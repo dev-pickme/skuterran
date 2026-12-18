@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  Home,
   History,
   Trophy,
   User,
@@ -13,18 +14,17 @@ import {
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { useToast } from "@/components/ui/Toast";
 import { AppLogo } from "@/components/ui/AppLogo";
-import { SkuterranNavIcon } from "@/components/ui/SkuterranNavIcon";
 import { useUserSettings } from "@/hooks/useUserSettings";
 
 const NAV_ITEMS_ID = [
-  { href: "/result", label: "Skuterran", icon: SkuterranNavIcon },
+  { href: "/result", label: "Skuterran", icon: Home },
   { href: "/history", label: "Riwayat", icon: History },
   { href: "/peringkat", label: "Peringkat", icon: Trophy },
   { href: "/akun", label: "Akun", icon: User },
 ];
 
 const NAV_ITEMS_EN = [
-  { href: "/result", label: "Skuterran", icon: SkuterranNavIcon },
+  { href: "/result", label: "Skuterran", icon: Home },
   { href: "/history", label: "History", icon: History },
   { href: "/peringkat", label: "Leaderboard", icon: Trophy },
   { href: "/akun", label: "Account", icon: User },
@@ -90,23 +90,7 @@ export function AppShell({
                       : "text-[#929AA5] hover:bg-[#1C222B] hover:text-[#F5F7FA]"
                   }`}
                 >
-                  {item.href === "/result" ? (
-                    active ? (
-                      <img
-                        src="/logo-light.png"
-                        alt={item.label}
-                        className="h-7 w-7 object-contain"
-                      />
-                    ) : (
-                      <img
-                        src="/nav-skuterran.png"
-                        alt={item.label}
-                        className="h-7 w-7 object-contain"
-                      />
-                    )
-                  ) : (
-                    <Icon className="h-[18px] w-[18px] shrink-0" />
-                  )}
+                  <Icon className="h-[18px] w-[18px] shrink-0" />
                 </Link>
               );
             })}
@@ -184,19 +168,7 @@ export function AppShell({
                     : "text-[#929AA5] active:bg-[#1C222B] active:text-[#F5F7FA]"
                 }`}
               >
-                {item.href === "/result" ? (
-                  active ? (
-                    <AppLogo className="h-7 w-7 object-contain" />
-                  ) : (
-                    <img
-                      src="/nav-skuterran.png"
-                      alt={item.label}
-                      className="h-7 w-7 object-contain"
-                    />
-                  )
-                ) : (
-                  <Icon className="h-5 w-5" />
-                )}
+                <Icon className="h-5 w-5" />
               </Link>
             );
           })}
