@@ -278,10 +278,19 @@ export default function TrackingPage() {
 
   const handleConfirmStop = async () => {
     setShowStopConfirm(false);
-    const summary = await tracker.stopTracking();
-    if (summary) {
-      setCompletedSummary(summary);
-      showToast("Perjalanan berhasil disimpan!", "success");
+    const result = await tracker.stopTracking();
+    if (result.trip) {
+      setCompletedSummary(result.trip);
+    }
+    if (result.savedToCloud) {
+      showToast("Perjalanan berhasil disimpan ke database!", "success");
+    } else {
+      showToast(
+        `Perjalanan belum tersimpan ke database: ${
+          result.errorMessage || "Periksa koneksi & migrasi Supabase."
+        }`,
+        "error"
+      );
     }
   };
 

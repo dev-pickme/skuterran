@@ -70,6 +70,7 @@ export default function ResultPage() {
   const { settings } = useUserSettings();
   const [trips, setTrips] = useState<Trip[]>([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState<string | null>(null);
   const [period, setPeriod] = useState<PeriodFilter>("7d");
   const [selectedDate, setSelectedDate] = useState<string>("");
   const [page, setPage] = useState(1);
@@ -77,6 +78,7 @@ export default function ResultPage() {
   useEffect(() => {
     const fetchTrips = async () => {
       if (!isSupabaseConfigured()) {
+        setFetchError("Supabase belum dikonfigurasi pada environment variables.");
         setLoading(false);
         return;
       }
@@ -84,19 +86,25 @@ export default function ResultPage() {
         const supabase = createClient();
         const {
           data: { user },
+          error: authErr,
         } = await supabase.auth.getUser();
-        if (!user) {
+        if (authErr || !user) {
+          setFetchError(
+            authErr?.message || "Anda belum login. Silakan login terlebih dahulu."
+          );
           setLoading(false);
           return;
         }
-        const { data } = await supabase
+        const { data, error } = await supabase
           .from("trips")
           .select("*")
           .eq("user_id", user.id)
           .order("start_time", { ascending: false })
           .limit(200);
 
-        if (data) {
+        if (error) {
+          setFetchError(`Gagal memuat data dari database: ${error.message}`);
+        } else if (data) {
           setTrips(data as Trip[]);
         }
       } finally {
@@ -198,6 +206,12 @@ export default function ResultPage() {
         </div>
 
         {/* Daily Summary */}
+        {fetchError && (
+          <div className="rounded-2xl border border-[#F06464]/40 bg-[#F06464]/10 p-4 text-xs text-[#F06464]">
+            {fetchError}
+          </div>
+        )}
+
         <section className="space-y-3">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-[#929AA5]">
             Ringkasan Hari Ini

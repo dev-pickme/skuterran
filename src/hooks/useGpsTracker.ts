@@ -457,7 +457,7 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
           data: { user },
         } = await supabase.auth.getUser();
         if (user) {
-          const { data } = await supabase
+          const { data, error } = await supabase
             .from("trips")
             .insert({
               user_id: user.id,
@@ -470,7 +470,10 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
             })
             .select("id")
             .single();
-          if (data?.id) {
+          if (error) {
+            console.error("[SKUTERRAN] Failed to create trip:", error.message);
+            setGpsError(`Gagal membuat sesi di database: ${error.message}`);
+          } else if (data?.id) {
             createdTripId = data.id;
           }
         }
@@ -550,7 +553,11 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
     syncProgressToSupabase,
   ]);
 
-  const stopTracking = useCallback(async (): Promise<Trip | null> => {
+  const stopTracking = useCallback(async (): Promise<{
+    trip: Trip | null;
+    savedToCloud: boolean;
+    errorMessage: string | null;
+  }> => {
     clearWatches();
     const endIso = new Date().toISOString();
     const finalAvg = calculateAverageSpeedKmh(
@@ -571,76 +578,98 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
     }
 
     let savedTrip: Trip | null = null;
+    let savedToCloud = false;
+    let errorMessage: string | null = null;
+
     if (isSupabaseConfigured()) {
       const supabase = createClient();
       const {
         data: { user },
+        error: authErr,
       } = await supabase.auth.getUser();
 
-      if (user) {
-        if (tripId) {
-          await syncProgressToSupabase(
-            tripId,
-            totalDistanceM,
-            activeDurationSeconds,
-            finalAvg,
-            maxSpeedKmh,
-            "completed"
-          );
-          const { data } = await supabase
-            .from("trips")
-            .update({
-              status: "completed",
-              end_time: endIso,
-              total_distance_m: totalDistanceM,
-              total_duration_seconds: activeDurationSeconds,
-              average_speed_kmh: finalAvg,
-              max_speed_kmh: maxSpeedKmh,
-              start_latitude: firstPt?.latitude ?? currentPosition?.lat ?? null,
-              start_longitude: firstPt?.longitude ?? currentPosition?.lon ?? null,
-              end_latitude: lastPt?.latitude ?? currentPosition?.lat ?? null,
-              end_longitude: lastPt?.longitude ?? currentPosition?.lon ?? null,
-            })
-            .eq("id", tripId)
-            .select("*")
-            .single();
-          savedTrip = (data as Trip) || null;
+      if (authErr || !user) {
+        errorMessage =
+          authErr?.message || "Sesi login tidak ditemukan. Silakan login ulang.";
+      } else if (tripId) {
+        await syncProgressToSupabase(
+          tripId,
+          totalDistanceM,
+          activeDurationSeconds,
+          finalAvg,
+          maxSpeedKmh,
+          "completed"
+        );
+        const { data, error } = await supabase
+          .from("trips")
+          .update({
+            status: "completed",
+            end_time: endIso,
+            total_distance_m: totalDistanceM,
+            total_duration_seconds: activeDurationSeconds,
+            average_speed_kmh: finalAvg,
+            max_speed_kmh: maxSpeedKmh,
+            start_latitude: firstPt?.latitude ?? currentPosition?.lat ?? null,
+            start_longitude: firstPt?.longitude ?? currentPosition?.lon ?? null,
+            end_latitude: lastPt?.latitude ?? currentPosition?.lat ?? null,
+            end_longitude: lastPt?.longitude ?? currentPosition?.lon ?? null,
+          })
+          .eq("id", tripId)
+          .select("*")
+          .single();
+        if (error) {
+          errorMessage = error.message;
         } else {
-          const { data } = await supabase
-            .from("trips")
-            .insert({
-              user_id: user.id,
-              trip_type: tripType,
-              status: "completed",
-              start_time: startTime ?? endIso,
-              end_time: endIso,
-              total_distance_m: totalDistanceM,
-              total_duration_seconds: activeDurationSeconds,
-              average_speed_kmh: finalAvg,
-              max_speed_kmh: maxSpeedKmh,
-              start_latitude: firstPt?.latitude ?? currentPosition?.lat ?? null,
-              start_longitude: firstPt?.longitude ?? currentPosition?.lon ?? null,
-              end_latitude: lastPt?.latitude ?? currentPosition?.lat ?? null,
-              end_longitude: lastPt?.longitude ?? currentPosition?.lon ?? null,
-              destination_name: destinationName,
-            })
-            .select("*")
-            .single();
           savedTrip = (data as Trip) || null;
+          savedToCloud = Boolean(savedTrip);
+        }
+      } else {
+        const { data, error } = await supabase
+          .from("trips")
+          .insert({
+            user_id: user.id,
+            trip_type: tripType,
+            status: "completed",
+            start_time: startTime ?? endIso,
+            end_time: endIso,
+            total_distance_m: totalDistanceM,
+            total_duration_seconds: activeDurationSeconds,
+            average_speed_kmh: finalAvg,
+            max_speed_kmh: maxSpeedKmh,
+            start_latitude: firstPt?.latitude ?? currentPosition?.lat ?? null,
+            start_longitude: firstPt?.longitude ?? currentPosition?.lon ?? null,
+            end_latitude: lastPt?.latitude ?? currentPosition?.lat ?? null,
+            end_longitude: lastPt?.longitude ?? currentPosition?.lon ?? null,
+            destination_name: destinationName,
+          })
+          .select("*")
+          .single();
+        if (error) {
+          errorMessage = error.message;
+        } else {
+          savedTrip = (data as Trip) || null;
+          savedToCloud = Boolean(savedTrip);
           if (savedTrip && pts.length > 0) {
-            await supabase.from("trip_locations").insert(
-              pts.map((p) => ({
-                trip_id: savedTrip!.id,
-                latitude: p.latitude,
-                longitude: p.longitude,
-                speed_kmh: p.speedKmh,
-                accuracy_m: p.accuracyM,
-                recorded_at: p.recordedAt,
-              }))
-            );
+            const { error: locErr } = await supabase
+              .from("trip_locations")
+              .insert(
+                pts.map((p) => ({
+                  trip_id: savedTrip!.id,
+                  latitude: p.latitude,
+                  longitude: p.longitude,
+                  speed_kmh: p.speedKmh,
+                  accuracy_m: p.accuracyM,
+                  recorded_at: p.recordedAt,
+                }))
+              );
+            if (locErr) {
+              console.error("[SKUTERRAN] Failed to save trip_locations:", locErr.message);
+            }
           }
         }
       }
+    } else {
+      errorMessage = "Supabase belum dikonfigurasi.";
     }
 
     if (!savedTrip) {
@@ -664,7 +693,7 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
       };
     }
 
-    return savedTrip;
+    return { trip: savedTrip, savedToCloud, errorMessage };
   }, [
     clearWatches,
     totalDistanceM,
