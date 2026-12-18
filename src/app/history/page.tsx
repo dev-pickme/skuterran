@@ -97,7 +97,7 @@ export default function HistoryPage() {
   return (
     <AppShell>
       <div className="space-y-6">
-        <div className="flex items-center justify-between gap-3">
+        <div className="sticky top-[calc(env(safe-area-inset-top)+0.25rem)] md:top-[4.25rem] z-30 -mx-3.5 px-3.5 sm:-mx-6 sm:px-6 py-2 bg-[#0B0D10]/90 backdrop-blur-md flex items-center justify-between gap-3">
           <h1 className="text-xl font-bold tracking-tight text-[#F5F7FA] sm:text-2xl">
             {isEn ? "History" : "Riwayat"}
           </h1>

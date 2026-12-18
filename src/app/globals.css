@@ -107,6 +107,10 @@ html.light .bg-\[\#0B0D10\]\/60 {
   background-color: rgba(244, 246, 248, 0.75) !important;
 }
 
+html.light .bg-\[\#0B0D10\]\/90 {
+  background-color: rgba(244, 246, 248, 0.92) !important;
+}
+
 html.light .bg-\[\#15191F\],
 html.light .bg-\[\#15191F\]\/95,
 html.light .bg-\[\#15191F\]\/90,
