@@ -4,31 +4,27 @@ import React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  LayoutDashboard,
-  Navigation,
   History,
   Trophy,
   User,
   LogOut,
-  Zap,
   AlertCircle,
 } from "lucide-react";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { useToast } from "@/components/ui/Toast";
 import { AppLogo } from "@/components/ui/AppLogo";
+import { SkuterranNavIcon } from "@/components/ui/SkuterranNavIcon";
 import { useUserSettings } from "@/hooks/useUserSettings";
 
 const NAV_ITEMS_ID = [
-  { href: "/result", label: "Skuterran", icon: LayoutDashboard },
-  { href: "/tracking", label: "Lacak", icon: Navigation },
+  { href: "/result", label: "Skuterran", icon: SkuterranNavIcon },
   { href: "/history", label: "Riwayat", icon: History },
   { href: "/peringkat", label: "Peringkat", icon: Trophy },
   { href: "/akun", label: "Akun", icon: User },
 ];
 
 const NAV_ITEMS_EN = [
-  { href: "/result", label: "Skuterran", icon: LayoutDashboard },
-  { href: "/tracking", label: "Tracking", icon: Navigation },
+  { href: "/result", label: "Skuterran", icon: SkuterranNavIcon },
   { href: "/history", label: "History", icon: History },
   { href: "/peringkat", label: "Leaderboard", icon: Trophy },
   { href: "/akun", label: "Account", icon: User },
@@ -95,19 +91,7 @@ export function AppShell({
                   }`}
                 >
                   {item.href === "/result" ? (
-                    active ? (
-                      <img
-                        src="/logo-light.png"
-                        alt={item.label}
-                        className="h-7 w-7 object-contain"
-                      />
-                    ) : (
-                      <img
-                        src="/nav-skuterran.png"
-                        alt={item.label}
-                        className="h-7 w-7 object-contain"
-                      />
-                    )
+                    <SkuterranNavIcon className="h-5 w-6 shrink-0" />
                   ) : (
                     <Icon className="h-[18px] w-[18px] shrink-0" />
                   )}
@@ -170,7 +154,7 @@ export function AppShell({
 
       {/* Mobile Rounded Floating Bottom Navbar */}
       <nav className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+1.5rem)] z-[1100] flex md:hidden justify-center px-3.5">
-        <div className="pointer-events-auto grid w-full max-w-xs grid-cols-5 gap-1 rounded-full border border-[#282E38]/90 bg-[#15191F]/90 p-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.55)] backdrop-blur-xl">
+        <div className="pointer-events-auto grid w-full max-w-xs grid-cols-4 gap-1 rounded-full border border-[#282E38]/90 bg-[#15191F]/90 p-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.55)] backdrop-blur-xl">
           {navItems.map((item) => {
             const active =
               pathname.startsWith(item.href) ||
@@ -189,15 +173,7 @@ export function AppShell({
                 }`}
               >
                 {item.href === "/result" ? (
-                  active ? (
-                    <AppLogo className="h-7 w-7 object-contain" />
-                  ) : (
-                    <img
-                      src="/nav-skuterran.png"
-                      alt={item.label}
-                      className="h-7 w-7 object-contain"
-                    />
-                  )
+                  <SkuterranNavIcon className="h-5 w-6" />
                 ) : (
                   <Icon className="h-5 w-5" />
                 )}

@@ -149,7 +149,7 @@ export default function SkuterranPage() {
             className="hidden sm:inline-flex items-center justify-center gap-2 rounded-xl bg-[#B8F36B] px-4 py-2.5 text-sm font-semibold text-[#0B0D10] transition-colors hover:bg-[#A6E355]"
           >
             <Navigation className="h-4 w-4" />
-            <span>{isEn ? "Start Tracking" : "Mulai Lacak"}</span>
+            <span>{isEn ? "Start" : "Mulai"}</span>
           </Link>
         </div>
 
@@ -197,7 +197,7 @@ export default function SkuterranPage() {
                   className="inline-flex sm:hidden min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-[#B8F36B] px-4 py-2 text-xs font-bold text-[#0B0D10] active:bg-[#A6E355]"
                 >
                   <Navigation className="h-3.5 w-3.5" />
-                  <span>{isEn ? "Track" : "Lacak"}</span>
+                  <span>{isEn ? "Start" : "Mulai"}</span>
                 </Link>
               </div>
 
@@ -242,8 +242,8 @@ export default function SkuterranPage() {
               </p>
               <p className="mt-1 text-xs text-[#929AA5]">
                 {isEn
-                  ? "Tap Track to record your first trip."
-                  : "Tekan Lacak untuk merekam perjalanan pertama Anda."}
+                  ? "Tap Start to record your first trip."
+                  : "Tekan Mulai untuk merekam perjalanan pertama Anda."}
               </p>
             </div>
           ) : (
