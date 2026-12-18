@@ -42,11 +42,11 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={{ showToast }}>
       {children}
-      <div className="pointer-events-none fixed right-4 top-[calc(env(safe-area-inset-top)+0.75rem)] z-[9999] flex flex-col gap-2 sm:max-w-sm">
+      <div className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+0.75rem)] z-[9999] flex flex-col items-center gap-2 px-4">
         {toasts.map((t) => (
           <div
             key={t.id}
-            className="pointer-events-auto flex items-center gap-2.5 rounded-xl border border-[#282E38] bg-[#1C222B] px-3.5 py-2.5 text-xs sm:text-sm text-[#F5F7FA] shadow-md transition-all"
+            className="pointer-events-auto flex w-full max-w-xs sm:max-w-sm items-center gap-2.5 rounded-full border border-[#282E38]/90 bg-[#15191F]/95 px-4 py-2.5 text-xs font-medium text-[#F5F7FA] shadow-[0_12px_32px_rgba(0,0,0,0.45)] backdrop-blur-xl transition-all"
           >
             {t.type === "success" && (
               <CheckCircle2 className="h-4 w-4 shrink-0 text-[#B8F36B]" />
@@ -57,13 +57,13 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             {t.type === "info" && (
               <Info className="h-4 w-4 shrink-0 text-[#929AA5]" />
             )}
-            <span className="flex-1 leading-snug">{t.message}</span>
+            <span className="flex-1 text-center leading-snug">{t.message}</span>
             <button
               onClick={() => dismiss(t.id)}
-              className="text-[#929AA5] hover:text-[#F5F7FA]"
+              className="shrink-0 text-[#929AA5] hover:text-[#F5F7FA]"
               aria-label="Tutup notifikasi"
             >
-              <X className="h-4 w-4" />
+              <X className="h-3.5 w-3.5" />
             </button>
           </div>
         ))}
