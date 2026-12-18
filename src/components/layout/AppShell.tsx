@@ -91,7 +91,19 @@ export function AppShell({
                   }`}
                 >
                   {item.href === "/result" ? (
-                    <SkuterranNavIcon className="h-5 w-6 shrink-0" />
+                    active ? (
+                      <img
+                        src="/logo-light.png"
+                        alt={item.label}
+                        className="h-7 w-7 object-contain"
+                      />
+                    ) : (
+                      <img
+                        src="/nav-skuterran.png"
+                        alt={item.label}
+                        className="h-7 w-7 object-contain"
+                      />
+                    )
                   ) : (
                     <Icon className="h-[18px] w-[18px] shrink-0" />
                   )}
@@ -173,7 +185,15 @@ export function AppShell({
                 }`}
               >
                 {item.href === "/result" ? (
-                  <SkuterranNavIcon className="h-5 w-6" />
+                  active ? (
+                    <AppLogo className="h-7 w-7 object-contain" />
+                  ) : (
+                    <img
+                      src="/nav-skuterran.png"
+                      alt={item.label}
+                      className="h-7 w-7 object-contain"
+                    />
+                  )
                 ) : (
                   <Icon className="h-5 w-5" />
                 )}
