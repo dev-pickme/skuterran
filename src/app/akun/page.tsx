@@ -19,6 +19,8 @@ import {
   Clock,
   Activity,
   Route as RouteIcon,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { StatCard } from "@/components/ui/StatCard";
@@ -51,6 +53,14 @@ function AkunContent() {
   const [trips, setTrips] = useState<Trip[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
+  const [showEmail, setShowEmail] = useState(false);
+
+  const maskEmail = (raw: string) => {
+    const [local, domain] = raw.split("@");
+    if (!domain) return raw;
+    const prefix = local.slice(0, Math.min(2, local.length));
+    return `${prefix}••••@${domain}`;
+  };
 
   useEffect(() => {
     try {
@@ -361,10 +371,40 @@ function AkunContent() {
               <h2 className="truncate text-base sm:text-lg font-bold text-[#F5F7FA]">
                 @{displayUsername}
               </h2>
-              <p className="flex items-center gap-1.5 truncate text-xs text-[#929AA5]">
+              <div className="flex items-center gap-1.5 text-xs text-[#929AA5]">
                 <Mail className="h-3 w-3 shrink-0" />
-                <span className="truncate">{email || "Mode Lokal"}</span>
-              </p>
+                <span className="truncate">
+                  {email
+                    ? showEmail
+                      ? email
+                      : maskEmail(email)
+                    : isEn
+                      ? "Local Mode"
+                      : "Mode Lokal"}
+                </span>
+                {email && (
+                  <button
+                    type="button"
+                    onClick={() => setShowEmail((prev) => !prev)}
+                    aria-label={
+                      showEmail
+                        ? isEn
+                          ? "Hide email"
+                          : "Sembunyikan email"
+                        : isEn
+                          ? "Show email"
+                          : "Tampilkan email"
+                    }
+                    className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-[#929AA5] transition-colors hover:text-[#B8F36B]"
+                  >
+                    {showEmail ? (
+                      <EyeOff className="h-3.5 w-3.5" />
+                    ) : (
+                      <Eye className="h-3.5 w-3.5" />
+                    )}
+                  </button>
+                )}
+              </div>
               {(displayFullName || profile?.created_at) && (
                 <p className="mt-0.5 truncate text-[11px] text-[#929AA5]">
                   {displayFullName ? displayFullName : ""}
