@@ -300,26 +300,61 @@ function AkunContent() {
   const displayAvatarUrl = profile?.avatar_url || localAvatarUrl || null;
   const activeScooter = getScooterById(profile?.scooter_id ?? localScooterId);
 
+  const maxRecordedSpeedKmh = trips.reduce(
+    (max, t) => Math.max(max, t.max_speed_kmh || 0),
+    0
+  );
+
   const achievements = [
     {
-      title: "First Ride",
-      desc: "Selesaikan perjalanan pertama",
+      title: isEn ? "First Ride" : "Perjalanan Pertama",
+      desc: isEn ? "Complete your 1st trip" : "Selesaikan 1 perjalanan",
       unlocked: trips.length >= 1,
     },
     {
       title: "10 KM Rider",
-      desc: "Tempuh total 10 KM",
+      desc: isEn ? "Ride 10 KM total" : "Tempuh total 10 KM",
       unlocked: totalDistM >= 10000,
     },
     {
       title: "50 KM Explorer",
-      desc: "Tempuh total 50 KM",
+      desc: isEn ? "Ride 50 KM total" : "Tempuh total 50 KM",
       unlocked: totalDistM >= 50000,
     },
     {
-      title: "Consistent Commuter",
-      desc: "Selesaikan 10 perjalanan",
+      title: "100 KM Century",
+      desc: isEn ? "Ride 100 KM total" : "Tempuh total 100 KM",
+      unlocked: totalDistM >= 100000,
+    },
+    {
+      title: "250 KM Voyager",
+      desc: isEn ? "Ride 250 KM total" : "Tempuh total 250 KM",
+      unlocked: totalDistM >= 250000,
+    },
+    {
+      title: isEn ? "Consistent Rider" : "Pengendara Rutin",
+      desc: isEn ? "Complete 10 trips" : "Selesaikan 10 perjalanan",
       unlocked: trips.length >= 10,
+    },
+    {
+      title: "25 Trips Pro",
+      desc: isEn ? "Complete 25 trips" : "Selesaikan 25 perjalanan",
+      unlocked: trips.length >= 25,
+    },
+    {
+      title: "50 Trips Legend",
+      desc: isEn ? "Complete 50 trips" : "Selesaikan 50 perjalanan",
+      unlocked: trips.length >= 50,
+    },
+    {
+      title: isEn ? "1 Hour Club" : "Klub 1 Jam",
+      desc: isEn ? "Ride 1 hour total" : "Berkendara total 1 jam",
+      unlocked: totalDurS >= 3600,
+    },
+    {
+      title: "Speedster 30+",
+      desc: isEn ? "Reach 30 km/h top speed" : "Capai 30 km/jam",
+      unlocked: maxRecordedSpeedKmh >= 30,
     },
   ];
 
