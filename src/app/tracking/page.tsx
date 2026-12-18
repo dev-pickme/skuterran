@@ -313,7 +313,7 @@ export default function TrackingPage() {
 
   return (
     <AppShell fullBleed>
-      <div className="relative h-[calc(100dvh-4.25rem)] md:h-dvh w-full overflow-hidden">
+      <div className="relative h-dvh w-full overflow-hidden">
         {/* Interactive Fullscreen Map */}
         <LiveTrackingMap
           currentPosition={tracker.currentPosition}
@@ -328,7 +328,7 @@ export default function TrackingPage() {
         />
 
         {/* Top Bar: GPS Status + Mode Switcher / Turn Instruction */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-[500] flex flex-col gap-2 p-2.5 sm:p-4">
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-[500] flex flex-col gap-2 p-2.5 md:pt-20 sm:px-4">
           <div className="flex items-center justify-between gap-2">
             <div className="pointer-events-auto">
               <GpsStatusPill
@@ -533,8 +533,8 @@ export default function TrackingPage() {
             )}
         </div>
 
-        {/* Bottom Control Panel — compact, lightweight, thumb-friendly */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[500] p-2.5 sm:p-4">
+        {/* Bottom Control Panel — positioned above mobile floating navbar */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-[5.25rem] md:bottom-4 z-[500] px-3 sm:px-4">
           <div className="pointer-events-auto mx-auto w-full max-w-lg rounded-2xl border border-[#282E38] bg-[#15191F]/95 p-3.5 sm:p-4">
             {!isTracking ? (
               <div className="space-y-3">

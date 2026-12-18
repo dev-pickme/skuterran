@@ -203,8 +203,8 @@ export default function LiveTrackingMap({
         className={`h-full w-full ${IS_STANDARD_OSM_TILES ? "osm-dark-map" : ""}`}
       />
 
-      {/* Minimal Map Controls — 44px touch targets, no heavy blur */}
-      <div className="absolute right-3 top-16 z-[500] flex flex-col gap-2">
+      {/* Minimal Map Controls — 44px touch targets, clears floating navbar */}
+      <div className="absolute right-3 top-16 md:top-32 z-[500] flex flex-col gap-2">
         <button
           onClick={handleZoomIn}
           className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#282E38] bg-[#15191F]/95 text-[#F5F7FA] active:bg-[#1C222B] hover:bg-[#1C222B]"
