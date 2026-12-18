@@ -86,14 +86,31 @@ export function AppShell({
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
+                  aria-label={item.label}
+                  title={item.label}
+                  className={`flex h-9 w-11 items-center justify-center rounded-xl transition-colors ${
                     active
                       ? "bg-[#B8F36B] text-[#0B0D10]"
                       : "text-[#929AA5] hover:bg-[#1C222B] hover:text-[#F5F7FA]"
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5 shrink-0" />
-                  <span>{item.label}</span>
+                  {item.href === "/result" ? (
+                    active ? (
+                      <img
+                        src="/logo-light.png"
+                        alt={item.label}
+                        className="h-5 w-5 object-contain"
+                      />
+                    ) : (
+                      <img
+                        src="/nav-skuterran.png"
+                        alt={item.label}
+                        className="h-5 w-5 object-contain"
+                      />
+                    )
+                  ) : (
+                    <Icon className="h-[18px] w-[18px] shrink-0" />
+                  )}
                 </Link>
               );
             })}
@@ -153,7 +170,7 @@ export function AppShell({
 
       {/* Mobile Rounded Floating Bottom Navbar */}
       <nav className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+1.5rem)] z-[1100] flex md:hidden justify-center px-3.5">
-        <div className="pointer-events-auto grid w-full max-w-md grid-cols-5 gap-1 rounded-full border border-[#282E38]/90 bg-[#15191F]/90 p-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.55)] backdrop-blur-xl">
+        <div className="pointer-events-auto grid w-full max-w-xs grid-cols-5 gap-1 rounded-full border border-[#282E38]/90 bg-[#15191F]/90 p-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.55)] backdrop-blur-xl">
           {navItems.map((item) => {
             const active =
               pathname.startsWith(item.href) ||
@@ -163,14 +180,27 @@ export function AppShell({
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex flex-col items-center justify-center gap-0.5 rounded-full py-2 text-[10px] font-semibold transition-colors ${
+                aria-label={item.label}
+                title={item.label}
+                className={`flex items-center justify-center rounded-full py-2.5 transition-colors ${
                   active
                     ? "bg-[#B8F36B]/18 text-[#B8F36B]"
                     : "text-[#929AA5] active:bg-[#1C222B] active:text-[#F5F7FA]"
                 }`}
               >
-                <Icon className="h-[18px] w-[18px]" />
-                <span>{item.label}</span>
+                {item.href === "/result" ? (
+                  active ? (
+                    <AppLogo className="h-5 w-5 object-contain" />
+                  ) : (
+                    <img
+                      src="/nav-skuterran.png"
+                      alt={item.label}
+                      className="h-5 w-5 object-contain"
+                    />
+                  )
+                ) : (
+                  <Icon className="h-5 w-5" />
+                )}
               </Link>
             );
           })}
