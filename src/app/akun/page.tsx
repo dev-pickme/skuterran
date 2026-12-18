@@ -223,7 +223,7 @@ export default function AkunPage() {
                     value={usernameInput}
                     onChange={(e) => setUsernameInput(e.target.value)}
                     placeholder="Username"
-                    className="rounded-xl border border-[#282E38] bg-[#0B0D10] px-3.5 py-2 text-sm font-semibold text-[#F5F7FA] focus:border-[#B8F36B] focus:outline-none"
+                    className="w-full sm:w-auto rounded-xl border border-[#282E38] bg-[#0B0D10] px-3.5 py-2.5 text-base sm:text-sm font-semibold text-[#F5F7FA] focus:border-[#B8F36B] focus:outline-none"
                   />
                   <button
                     type="submit"

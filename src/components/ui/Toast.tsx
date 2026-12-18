@@ -46,7 +46,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         {toasts.map((t) => (
           <div
             key={t.id}
-            className="pointer-events-auto flex items-center gap-3 rounded-xl border border-[#282E38] bg-[#1C222B]/95 px-4 py-3 text-sm text-[#F5F7FA] shadow-xl backdrop-blur-md transition-all"
+            className="pointer-events-auto flex items-center gap-2.5 rounded-xl border border-[#282E38] bg-[#1C222B] px-3.5 py-2.5 text-xs sm:text-sm text-[#F5F7FA] shadow-md transition-all"
           >
             {t.type === "success" && (
               <CheckCircle2 className="h-4 w-4 shrink-0 text-[#B8F36B]" />

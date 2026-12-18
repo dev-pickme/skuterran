@@ -11,6 +11,7 @@ import {
   ChevronRight,
   Route as RouteIcon,
   Activity,
+  RefreshCw,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
@@ -75,42 +76,45 @@ export default function ResultPage() {
   const [selectedDate, setSelectedDate] = useState<string>("");
   const [page, setPage] = useState(1);
 
-  useEffect(() => {
-    const fetchTrips = async () => {
-      if (!isSupabaseConfigured()) {
-        setFetchError("Supabase belum dikonfigurasi pada environment variables.");
+  const fetchTrips = async () => {
+    if (!isSupabaseConfigured()) {
+      setFetchError("Supabase belum dikonfigurasi pada environment variables.");
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    setFetchError(null);
+    try {
+      const supabase = createClient();
+      const {
+        data: { user },
+        error: authErr,
+      } = await supabase.auth.getUser();
+      if (authErr || !user) {
+        setFetchError(
+          authErr?.message || "Anda belum login. Silakan login terlebih dahulu."
+        );
         setLoading(false);
         return;
       }
-      try {
-        const supabase = createClient();
-        const {
-          data: { user },
-          error: authErr,
-        } = await supabase.auth.getUser();
-        if (authErr || !user) {
-          setFetchError(
-            authErr?.message || "Anda belum login. Silakan login terlebih dahulu."
-          );
-          setLoading(false);
-          return;
-        }
-        const { data, error } = await supabase
-          .from("trips")
-          .select("*")
-          .eq("user_id", user.id)
-          .order("start_time", { ascending: false })
-          .limit(200);
+      const { data, error } = await supabase
+        .from("trips")
+        .select("*")
+        .eq("user_id", user.id)
+        .order("start_time", { ascending: false })
+        .limit(200);
 
-        if (error) {
-          setFetchError(`Gagal memuat data dari database: ${error.message}`);
-        } else if (data) {
-          setTrips(data as Trip[]);
-        }
-      } finally {
-        setLoading(false);
+      if (error) {
+        setFetchError(`Gagal memuat data dari database: ${error.message}`);
+      } else if (data) {
+        setTrips(data as Trip[]);
       }
-    };
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
     void fetchTrips();
   }, []);
 
@@ -185,111 +189,133 @@ export default function ResultPage() {
 
   return (
     <AppShell>
-      <div className="space-y-8">
-        {/* Header */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="space-y-6">
+        {/* Compact Header */}
+        <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="text-xs font-medium uppercase tracking-widest text-[#B8F36B]">
+            <p className="text-[11px] font-medium uppercase tracking-widest text-[#B8F36B]">
               Dashboard Aktivitas
             </p>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#F5F7FA] sm:text-3xl">
+            <h1 className="text-xl font-bold tracking-tight text-[#F5F7FA] sm:text-2xl">
               Result & Riwayat
             </h1>
           </div>
-          <Link
-            href="/tracking"
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#B8F36B] px-5 py-3 text-sm font-semibold text-[#0B0D10] transition-colors hover:bg-[#A6E355]"
-          >
-            <Navigation className="h-4 w-4" />
-            <span>Mulai Tracking</span>
-          </Link>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => void fetchTrips()}
+              disabled={loading}
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#282E38] bg-[#15191F] text-[#929AA5] hover:text-[#F5F7FA] disabled:opacity-50"
+              aria-label="Muat ulang data"
+            >
+              <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
+            </button>
+            <Link
+              href="/tracking"
+              className="hidden sm:inline-flex items-center justify-center gap-2 rounded-xl bg-[#B8F36B] px-4 py-2.5 text-sm font-semibold text-[#0B0D10] transition-colors hover:bg-[#A6E355]"
+            >
+              <Navigation className="h-4 w-4" />
+              <span>Mulai Tracking</span>
+            </Link>
+          </div>
         </div>
 
-        {/* Daily Summary */}
         {fetchError && (
-          <div className="rounded-2xl border border-[#F06464]/40 bg-[#F06464]/10 p-4 text-xs text-[#F06464]">
+          <div className="rounded-2xl border border-[#F06464]/40 bg-[#F06464]/10 p-3.5 text-xs text-[#F06464]">
             {fetchError}
           </div>
         )}
 
-        <section className="space-y-3">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-[#929AA5]">
-            Ringkasan Hari Ini
-          </h2>
-
+        {/* Daily Summary */}
+        <section className="space-y-2.5">
           {loading ? (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <div
-                  key={i}
-                  className="h-28 animate-pulse rounded-2xl border border-[#282E38] bg-[#15191F]"
-                />
-              ))}
+            <div className="space-y-2.5">
+              <div className="h-24 animate-pulse rounded-2xl border border-[#282E38] bg-[#15191F]" />
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="h-20 animate-pulse rounded-2xl border border-[#282E38] bg-[#15191F]"
+                  />
+                ))}
+              </div>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-              <div className="col-span-2 sm:col-span-1 rounded-2xl border border-[#B8F36B]/30 bg-[#15191F] p-4">
-                <div className="flex items-center justify-between text-[#929AA5]">
-                  <span className="text-xs font-medium">Jarak Hari Ini</span>
-                  <RouteIcon className="h-4 w-4 text-[#B8F36B]" />
+            <div className="space-y-2.5">
+              {/* Hero Distance Card + Mobile Quick Start */}
+              <div className="flex items-center justify-between gap-4 rounded-2xl border border-[#B8F36B]/30 bg-[#15191F] p-4 sm:p-5">
+                <div>
+                  <div className="flex items-center gap-1.5 text-xs font-medium text-[#929AA5]">
+                    <RouteIcon className="h-3.5 w-3.5 text-[#B8F36B]" />
+                    <span>Jarak Hari Ini</span>
+                  </div>
+                  <div className="mt-1 flex items-baseline gap-1.5">
+                    <span className="text-3xl font-bold tabular-nums text-[#F5F7FA]">
+                      {distFormatted.value}
+                    </span>
+                    <span className="text-xs font-semibold text-[#B8F36B]">
+                      {distFormatted.unitLabel}
+                    </span>
+                  </div>
                 </div>
-                <div className="mt-3 flex items-baseline gap-1.5">
-                  <span className="text-2xl font-bold tabular-nums text-[#F5F7FA]">
-                    {distFormatted.value}
-                  </span>
-                  <span className="text-xs font-semibold text-[#B8F36B]">
-                    {distFormatted.unitLabel}
-                  </span>
-                </div>
+
+                <Link
+                  href="/tracking"
+                  className="inline-flex sm:hidden min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-[#B8F36B] px-4 py-2 text-xs font-bold text-[#0B0D10] active:bg-[#A6E355]"
+                >
+                  <Navigation className="h-3.5 w-3.5" />
+                  <span>Track</span>
+                </Link>
               </div>
 
-              <div className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4">
-                <div className="flex items-center justify-between text-[#929AA5]">
-                  <span className="text-xs font-medium">Durasi</span>
-                  <Clock className="h-4 w-4 text-[#929AA5]" />
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                <div className="rounded-2xl border border-[#282E38] bg-[#15191F] p-3.5">
+                  <div className="flex items-center justify-between text-[#929AA5]">
+                    <span className="text-[11px] font-medium">Durasi</span>
+                    <Clock className="h-3.5 w-3.5" />
+                  </div>
+                  <div className="mt-1.5 text-lg sm:text-xl font-bold tabular-nums text-[#F5F7FA]">
+                    {formatDuration(dailySummary.totalDurS)}
+                  </div>
                 </div>
-                <div className="mt-3 text-2xl font-bold tabular-nums text-[#F5F7FA]">
-                  {formatDuration(dailySummary.totalDurS)}
-                </div>
-              </div>
 
-              <div className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4">
-                <div className="flex items-center justify-between text-[#929AA5]">
-                  <span className="text-xs font-medium">Total Trip</span>
-                  <Activity className="h-4 w-4 text-[#929AA5]" />
+                <div className="rounded-2xl border border-[#282E38] bg-[#15191F] p-3.5">
+                  <div className="flex items-center justify-between text-[#929AA5]">
+                    <span className="text-[11px] font-medium">Total Trip</span>
+                    <Activity className="h-3.5 w-3.5" />
+                  </div>
+                  <div className="mt-1.5 text-lg sm:text-xl font-bold tabular-nums text-[#F5F7FA]">
+                    {dailySummary.tripCount}
+                  </div>
                 </div>
-                <div className="mt-3 text-2xl font-bold tabular-nums text-[#F5F7FA]">
-                  {dailySummary.tripCount}
-                </div>
-              </div>
 
-              <div className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4">
-                <div className="flex items-center justify-between text-[#929AA5]">
-                  <span className="text-xs font-medium">Rata-rata</span>
-                  <Gauge className="h-4 w-4 text-[#929AA5]" />
+                <div className="rounded-2xl border border-[#282E38] bg-[#15191F] p-3.5">
+                  <div className="flex items-center justify-between text-[#929AA5]">
+                    <span className="text-[11px] font-medium">Rata-rata</span>
+                    <Gauge className="h-3.5 w-3.5" />
+                  </div>
+                  <div className="mt-1.5 flex items-baseline gap-1">
+                    <span className="text-lg sm:text-xl font-bold tabular-nums text-[#F5F7FA]">
+                      {avgFormatted.value}
+                    </span>
+                    <span className="text-[10px] text-[#929AA5]">
+                      {avgFormatted.unitLabel}
+                    </span>
+                  </div>
                 </div>
-                <div className="mt-3 flex items-baseline gap-1">
-                  <span className="text-2xl font-bold tabular-nums text-[#F5F7FA]">
-                    {avgFormatted.value}
-                  </span>
-                  <span className="text-[11px] text-[#929AA5]">
-                    {avgFormatted.unitLabel}
-                  </span>
-                </div>
-              </div>
 
-              <div className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4">
-                <div className="flex items-center justify-between text-[#929AA5]">
-                  <span className="text-xs font-medium">Maksimum</span>
-                  <Zap className="h-4 w-4 text-[#B8F36B]" />
-                </div>
-                <div className="mt-3 flex items-baseline gap-1">
-                  <span className="text-2xl font-bold tabular-nums text-[#F5F7FA]">
-                    {maxFormatted.value}
-                  </span>
-                  <span className="text-[11px] text-[#929AA5]">
-                    {maxFormatted.unitLabel}
-                  </span>
+                <div className="rounded-2xl border border-[#282E38] bg-[#15191F] p-3.5">
+                  <div className="flex items-center justify-between text-[#929AA5]">
+                    <span className="text-[11px] font-medium">Maksimum</span>
+                    <Zap className="h-3.5 w-3.5 text-[#B8F36B]" />
+                  </div>
+                  <div className="mt-1.5 flex items-baseline gap-1">
+                    <span className="text-lg sm:text-xl font-bold tabular-nums text-[#F5F7FA]">
+                      {maxFormatted.value}
+                    </span>
+                    <span className="text-[10px] text-[#929AA5]">
+                      {maxFormatted.unitLabel}
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -297,24 +323,22 @@ export default function ResultPage() {
         </section>
 
         {/* Drive Today */}
-        <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-[#929AA5]">
-              Drive Today ({todayTrips.length})
-            </h2>
-          </div>
+        <section className="space-y-2.5">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-[#929AA5]">
+            Drive Today ({todayTrips.length})
+          </h2>
 
           {todayTrips.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[#282E38] bg-[#15191F]/60 p-8 text-center">
+            <div className="rounded-2xl border border-dashed border-[#282E38] bg-[#15191F]/60 p-6 text-center">
               <p className="text-sm font-medium text-[#F5F7FA]">
                 Belum ada perjalanan hari ini
               </p>
               <p className="mt-1 text-xs text-[#929AA5]">
-                Tekan tombol Mulai Tracking untuk merekam perjalanan pertama Anda.
+                Tekan Track untuk merekam perjalanan pertama Anda.
               </p>
             </div>
           ) : (
-            <div className="space-y-2.5">
+            <div className="space-y-2">
               {todayTrips.map((trip, index) => {
                 const d = formatDistance(
                   trip.total_distance_m,
@@ -342,14 +366,14 @@ export default function ResultPage() {
                   <Link
                     key={trip.id}
                     href={`/result/${trip.id}`}
-                    className="flex items-center justify-between gap-4 rounded-2xl border border-[#282E38] bg-[#15191F] p-4 transition-colors hover:border-[#B8F36B]/40 hover:bg-[#1C222B]"
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-2xl border border-[#282E38] bg-[#15191F] p-3.5 sm:p-4 transition-colors hover:border-[#B8F36B]/40 active:bg-[#1C222B]"
                   >
                     <div className="min-w-0 space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         <span className="text-sm font-bold text-[#F5F7FA]">
                           Trip #{index + 1}
                         </span>
-                        <span className="rounded-md bg-[#1C222B] px-2 py-0.5 text-[11px] font-medium text-[#929AA5]">
+                        <span className="rounded-md bg-[#1C222B] px-2 py-0.5 text-[10px] font-medium text-[#929AA5]">
                           {trip.trip_type === "route" ? "Route" : "Free Drive"}
                         </span>
                         <StatusBadge status={trip.status} />
@@ -362,14 +386,14 @@ export default function ResultPage() {
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-4 shrink-0 text-right">
-                      <div>
+                    <div className="flex items-center justify-between sm:justify-end gap-3 border-t border-[#282E38]/60 pt-2 sm:border-0 sm:pt-0 shrink-0 sm:text-right">
+                      <div className="flex items-baseline gap-2 sm:block">
                         <p className="text-sm font-bold tabular-nums text-[#B8F36B]">
                           {d.value} {d.unitLabel}
                         </p>
                         <p className="text-[11px] tabular-nums text-[#929AA5]">
                           {formatDuration(trip.total_duration_seconds)} • Avg{" "}
-                          {avg.value} • Max {max.value} {max.unitLabel}
+                          {avg.value} • Max {max.value}
                         </p>
                       </div>
                       <ChevronRight className="h-4 w-4 text-[#929AA5]" />
@@ -382,19 +406,19 @@ export default function ResultPage() {
         </section>
 
         {/* History */}
-        <section className="space-y-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <section className="space-y-3">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-[#929AA5]">
               Riwayat Perjalanan
             </h2>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
               {(
                 [
                   { id: "today", label: "Today" },
-                  { id: "7d", label: "7 Days" },
-                  { id: "30d", label: "30 Days" },
-                  { id: "all", label: "All Time" },
+                  { id: "7d", label: "7D" },
+                  { id: "30d", label: "30D" },
+                  { id: "all", label: "All" },
                 ] as const
               ).map((tab) => (
                 <button
@@ -404,7 +428,7 @@ export default function ResultPage() {
                     setPeriod(tab.id);
                     setPage(1);
                   }}
-                  className={`rounded-xl px-3 py-1.5 text-xs font-medium transition-colors ${
+                  className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-medium transition-colors ${
                     !selectedDate && period === tab.id
                       ? "bg-[#B8F36B] text-[#0B0D10]"
                       : "border border-[#282E38] bg-[#15191F] text-[#929AA5] hover:text-[#F5F7FA]"
@@ -414,7 +438,7 @@ export default function ResultPage() {
                 </button>
               ))}
 
-              <div className="relative flex items-center">
+              <div className="relative flex shrink-0 items-center">
                 <Calendar className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-[#929AA5]" />
                 <input
                   type="date"
@@ -423,18 +447,18 @@ export default function ResultPage() {
                     setSelectedDate(e.target.value);
                     setPage(1);
                   }}
-                  className="rounded-xl border border-[#282E38] bg-[#15191F] py-1.5 pl-8 pr-2.5 text-xs text-[#F5F7FA] focus:border-[#B8F36B] focus:outline-none"
+                  className="rounded-xl border border-[#282E38] bg-[#15191F] py-1.5 pl-8 pr-2 text-xs text-[#F5F7FA] focus:border-[#B8F36B] focus:outline-none"
                 />
               </div>
             </div>
           </div>
 
           {paginatedHistory.length === 0 ? (
-            <div className="rounded-2xl border border-[#282E38] bg-[#15191F] p-8 text-center text-sm text-[#929AA5]">
+            <div className="rounded-2xl border border-[#282E38] bg-[#15191F] p-6 text-center text-xs sm:text-sm text-[#929AA5]">
               Tidak ada riwayat perjalanan untuk filter yang dipilih.
             </div>
           ) : (
-            <div className="space-y-2.5">
+            <div className="space-y-2">
               {paginatedHistory.map((trip) => {
                 const d = formatDistance(
                   trip.total_distance_m,
@@ -464,11 +488,11 @@ export default function ResultPage() {
                   <Link
                     key={trip.id}
                     href={`/result/${trip.id}`}
-                    className="flex items-center justify-between gap-4 rounded-2xl border border-[#282E38] bg-[#15191F] p-4 transition-colors hover:border-[#B8F36B]/40 hover:bg-[#1C222B]"
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-2xl border border-[#282E38] bg-[#15191F] p-3.5 sm:p-4 transition-colors hover:border-[#B8F36B]/40 active:bg-[#1C222B]"
                   >
                     <div className="min-w-0 space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-semibold text-[#F5F7FA]">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="truncate text-sm font-semibold text-[#F5F7FA]">
                           {trip.destination_name ||
                             (trip.trip_type === "route"
                               ? "Route Trip"
@@ -481,8 +505,8 @@ export default function ResultPage() {
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-3 shrink-0 text-right">
-                      <div>
+                    <div className="flex items-center justify-between sm:justify-end gap-3 border-t border-[#282E38]/60 pt-2 sm:border-0 sm:pt-0 shrink-0 sm:text-right">
+                      <div className="flex items-baseline gap-2 sm:block">
                         <p className="text-sm font-bold tabular-nums text-[#F5F7FA]">
                           {d.value} {d.unitLabel}
                         </p>
@@ -507,7 +531,7 @@ export default function ResultPage() {
                     Sebelumnya
                   </button>
                   <span className="text-xs text-[#929AA5]">
-                    Halaman {page} dari {totalPages}
+                    {page} / {totalPages}
                   </span>
                   <button
                     disabled={page >= totalPages}

@@ -203,28 +203,28 @@ export default function LiveTrackingMap({
         className={`h-full w-full ${IS_STANDARD_OSM_TILES ? "osm-dark-map" : ""}`}
       />
 
-      {/* Minimal Map Controls */}
-      <div className="absolute right-3 top-20 z-[500] flex flex-col gap-2">
+      {/* Minimal Map Controls — 44px touch targets, no heavy blur */}
+      <div className="absolute right-3 top-16 z-[500] flex flex-col gap-2">
         <button
           onClick={handleZoomIn}
-          className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#282E38] bg-[#15191F]/90 text-[#F5F7FA] shadow-lg backdrop-blur-md hover:bg-[#1C222B]"
+          className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#282E38] bg-[#15191F]/95 text-[#F5F7FA] active:bg-[#1C222B] hover:bg-[#1C222B]"
           aria-label="Zoom In"
         >
           <Plus className="h-4 w-4" />
         </button>
         <button
           onClick={handleZoomOut}
-          className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#282E38] bg-[#15191F]/90 text-[#F5F7FA] shadow-lg backdrop-blur-md hover:bg-[#1C222B]"
+          className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#282E38] bg-[#15191F]/95 text-[#F5F7FA] active:bg-[#1C222B] hover:bg-[#1C222B]"
           aria-label="Zoom Out"
         >
           <Minus className="h-4 w-4" />
         </button>
         <button
           onClick={handleRecenter}
-          className={`flex h-10 w-10 items-center justify-center rounded-xl border shadow-lg backdrop-blur-md transition-colors ${
+          className={`flex h-11 w-11 items-center justify-center rounded-xl border transition-colors ${
             followUser
-              ? "border-[#B8F36B]/50 bg-[#B8F36B]/20 text-[#B8F36B]"
-              : "border-[#282E38] bg-[#15191F]/90 text-[#F5F7FA] hover:bg-[#1C222B]"
+              ? "border-[#B8F36B]/50 bg-[#15191F] text-[#B8F36B]"
+              : "border-[#282E38] bg-[#15191F]/95 text-[#F5F7FA] hover:bg-[#1C222B]"
           }`}
           aria-label="Pusatkan Lokasi"
         >

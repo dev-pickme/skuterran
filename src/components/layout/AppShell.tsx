@@ -49,24 +49,24 @@ export function AppShell({
   };
 
   return (
-    <div className="flex min-h-screen bg-[#0B0D10] text-[#F5F7FA]">
+    <div className="flex min-h-dvh bg-[#0B0D10] text-[#F5F7FA]">
       {/* Desktop Sidebar */}
-      <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 border-r border-[#282E38] bg-[#15191F]">
-        <div className="flex h-16 items-center gap-3 border-b border-[#282E38] px-6">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#B8F36B] text-[#0B0D10]">
-            <Zap className="h-5 w-5 fill-current" />
+      <aside className="hidden md:flex md:w-60 md:flex-col md:fixed md:inset-y-0 border-r border-[#282E38] bg-[#15191F]">
+        <div className="flex h-15 items-center gap-3 border-b border-[#282E38] px-5">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#B8F36B] text-[#0B0D10]">
+            <Zap className="h-4 w-4 fill-current" />
           </div>
           <div>
-            <span className="text-base font-bold tracking-wider text-[#F5F7FA]">
+            <span className="text-sm font-bold tracking-wider text-[#F5F7FA]">
               SKUTERRAN
             </span>
-            <p className="text-[11px] uppercase tracking-widest text-[#929AA5]">
+            <p className="text-[10px] uppercase tracking-widest text-[#929AA5]">
               E-Scooter Kick
             </p>
           </div>
         </div>
 
-        <nav className="flex-1 space-y-1.5 px-3 py-5">
+        <nav className="flex-1 space-y-1 px-3 py-4">
           {NAV_ITEMS.map((item) => {
             const active = pathname.startsWith(item.href);
             const Icon = item.icon;
@@ -99,13 +99,17 @@ export function AppShell({
       </aside>
 
       {/* Main Content */}
-      <div className="flex flex-1 flex-col md:pl-64 pb-20 md:pb-0">
+      <div
+        className={`flex flex-1 flex-col md:pl-60 ${
+          fullBleed ? "pb-[4.25rem] md:pb-0" : "pb-20 md:pb-0"
+        }`}
+      >
         {!configured && (
-          <div className="border-b border-[#282E38] bg-[#1C222B] px-4 py-2 text-xs text-[#929AA5] flex items-center gap-2">
+          <div className="border-b border-[#282E38] bg-[#15191F] px-3.5 py-2 text-xs text-[#929AA5] flex items-center gap-2">
             <AlertCircle className="h-3.5 w-3.5 text-[#B8F36B] shrink-0" />
-            <span>
+            <span className="truncate">
               Mode lokal: Isi <code className="text-[#F5F7FA]">.env.local</code>{" "}
-              dengan kredensial Supabase untuk sinkronisasi cloud & autentikasi.
+              untuk sync Supabase.
             </span>
           </div>
         )}
@@ -113,15 +117,15 @@ export function AppShell({
           className={
             fullBleed
               ? "flex-1 relative"
-              : "flex-1 mx-auto w-full max-w-5xl px-4 py-5 sm:px-6 sm:py-7"
+              : "flex-1 mx-auto w-full max-w-4xl px-3.5 py-4 sm:px-6 sm:py-6"
           }
         >
           {children}
         </main>
       </div>
 
-      {/* Mobile Bottom Navigation */}
-      <nav className="fixed bottom-0 inset-x-0 z-40 flex md:hidden items-center justify-around border-t border-[#282E38] bg-[#15191F]/95 px-2 py-2 backdrop-blur-md">
+      {/* Mobile Bottom Navigation — lightweight, touch-friendly, safe-area aware */}
+      <nav className="fixed bottom-0 inset-x-0 z-40 flex md:hidden items-center justify-around border-t border-[#282E38] bg-[#15191F] px-1 pt-1.5 pb-[max(0.4rem,env(safe-area-inset-bottom))]">
         {NAV_ITEMS.map((item) => {
           const active = pathname.startsWith(item.href);
           const Icon = item.icon;
@@ -129,11 +133,19 @@ export function AppShell({
             <Link
               key={item.href}
               href={item.href}
-              className={`flex flex-col items-center gap-1 rounded-xl px-3 py-1.5 text-[11px] font-medium transition-colors ${
-                active ? "text-[#B8F36B]" : "text-[#929AA5] hover:text-[#F5F7FA]"
+              className={`flex min-w-[56px] flex-col items-center justify-center gap-0.5 rounded-xl px-2.5 py-1.5 text-[10px] font-medium transition-colors ${
+                active
+                  ? "text-[#B8F36B]"
+                  : "text-[#929AA5] active:text-[#F5F7FA]"
               }`}
             >
-              <Icon className="h-5 w-5" />
+              <span
+                className={`flex h-7 w-11 items-center justify-center rounded-full transition-colors ${
+                  active ? "bg-[#B8F36B]/15" : "bg-transparent"
+                }`}
+              >
+                <Icon className="h-[18px] w-[18px]" />
+              </span>
               <span>{item.label}</span>
             </Link>
           );

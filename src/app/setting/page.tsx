@@ -105,7 +105,7 @@ export default function SettingPage() {
                     language: e.target.value as "id" | "en",
                   })
                 }
-                className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3 py-2 text-sm text-[#F5F7FA]"
+                className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3 py-2.5 text-base sm:text-sm text-[#F5F7FA]"
               >
                 <option value="id">Bahasa Indonesia</option>
                 <option value="en">English</option>
@@ -121,7 +121,7 @@ export default function SettingPage() {
                     theme: e.target.value as "dark" | "light" | "system",
                   })
                 }
-                className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3 py-2 text-sm text-[#F5F7FA]"
+                className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3 py-2.5 text-base sm:text-sm text-[#F5F7FA]"
               >
                 <option value="dark">Dark (Default)</option>
                 <option value="light">Light</option>
@@ -138,7 +138,7 @@ export default function SettingPage() {
                     distance_unit: e.target.value as "km" | "miles",
                   })
                 }
-                className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3 py-2 text-sm text-[#F5F7FA]"
+                className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3 py-2.5 text-base sm:text-sm text-[#F5F7FA]"
               >
                 <option value="km">Kilometer (KM)</option>
                 <option value="miles">Miles (MI)</option>
@@ -154,7 +154,7 @@ export default function SettingPage() {
                     speed_unit: e.target.value as "kmh" | "mph",
                   })
                 }
-                className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3 py-2 text-sm text-[#F5F7FA]"
+                className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3 py-2.5 text-base sm:text-sm text-[#F5F7FA]"
               >
                 <option value="kmh">KM/H</option>
                 <option value="mph">MPH</option>
@@ -188,7 +188,7 @@ export default function SettingPage() {
             </select>
           </div>
 
-          <div className="space-y-3 pt-1">
+          <div className="space-y-2.5 pt-1">
             {(
               [
                 {
@@ -207,25 +207,37 @@ export default function SettingPage() {
                   desc: "Panduan suara saat menggunakan mode Route.",
                 },
               ] as const
-            ).map((item) => (
-              <label
-                key={item.key}
-                className="flex items-center justify-between gap-4 rounded-xl border border-[#282E38] bg-[#0B0D10] p-3.5 cursor-pointer"
-              >
-                <div>
-                  <p className="text-sm font-medium text-[#F5F7FA]">
-                    {item.label}
-                  </p>
-                  <p className="text-xs text-[#929AA5]">{item.desc}</p>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={settings[item.key]}
-                  onChange={(e) => handleToggle(item.key, e.target.checked)}
-                  className="h-4 w-4 accent-[#B8F36B]"
-                />
-              </label>
-            ))}
+            ).map((item) => {
+              const enabled = settings[item.key];
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  role="switch"
+                  aria-checked={enabled}
+                  onClick={() => handleToggle(item.key, !enabled)}
+                  className="flex w-full items-center justify-between gap-4 rounded-xl border border-[#282E38] bg-[#0B0D10] p-3.5 text-left transition-colors active:bg-[#1C222B]"
+                >
+                  <div>
+                    <p className="text-sm font-medium text-[#F5F7FA]">
+                      {item.label}
+                    </p>
+                    <p className="text-xs text-[#929AA5]">{item.desc}</p>
+                  </div>
+                  <span
+                    className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
+                      enabled ? "bg-[#B8F36B]" : "bg-[#282E38]"
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-4 w-4 transform rounded-full bg-[#0B0D10] transition-transform ${
+                        enabled ? "translate-x-6" : "translate-x-1"
+                      }`}
+                    />
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </section>
 
@@ -264,7 +276,7 @@ export default function SettingPage() {
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="Password baru (min. 6 karakter)"
-              className="flex-1 rounded-xl border border-[#282E38] bg-[#0B0D10] px-3.5 py-2 text-sm text-[#F5F7FA] focus:border-[#B8F36B] focus:outline-none"
+              className="flex-1 rounded-xl border border-[#282E38] bg-[#0B0D10] px-3.5 py-2.5 text-base sm:text-sm text-[#F5F7FA] focus:border-[#B8F36B] focus:outline-none"
             />
             <button
               type="submit"
@@ -286,7 +298,7 @@ export default function SettingPage() {
         </section>
 
         {confirmDeleteHistory && (
-          <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+          <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/75 p-4">
             <div className="w-full max-w-sm rounded-2xl border border-[#282E38] bg-[#15191F] p-6 space-y-4">
               <h3 className="text-lg font-bold text-[#F5F7FA]">
                 Hapus Semua Riwayat?

@@ -87,9 +87,9 @@ function GpsStatusPill({
   const info = map[status];
   return (
     <div
-      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium backdrop-blur-md ${info.cls}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium ${info.cls}`}
     >
-      <Wifi className="h-3.5 w-3.5" />
+      <Wifi className="h-3 w-3" />
       <span>{info.label}</span>
     </div>
   );
@@ -313,7 +313,7 @@ export default function TrackingPage() {
 
   return (
     <AppShell fullBleed>
-      <div className="relative h-[calc(100vh-5rem)] md:h-screen w-full overflow-hidden">
+      <div className="relative h-[calc(100dvh-4.25rem)] md:h-dvh w-full overflow-hidden">
         {/* Interactive Fullscreen Map */}
         <LiveTrackingMap
           currentPosition={tracker.currentPosition}
@@ -328,7 +328,7 @@ export default function TrackingPage() {
         />
 
         {/* Top Bar: GPS Status + Mode Switcher / Turn Instruction */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-[500] flex flex-col gap-2 p-3 sm:p-4">
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-[500] flex flex-col gap-2 p-2.5 sm:p-4">
           <div className="flex items-center justify-between gap-2">
             <div className="pointer-events-auto">
               <GpsStatusPill
@@ -338,7 +338,7 @@ export default function TrackingPage() {
             </div>
 
             {!isTracking && (
-              <div className="pointer-events-auto flex rounded-xl border border-[#282E38] bg-[#15191F]/90 p-1 backdrop-blur-md">
+              <div className="pointer-events-auto flex rounded-xl border border-[#282E38] bg-[#15191F]/95 p-0.5">
                 <button
                   onClick={() => setMode("free_drive")}
                   className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
@@ -365,39 +365,39 @@ export default function TrackingPage() {
 
           {/* Background Warning */}
           {tracker.isBackgroundWarning && (
-            <div className="pointer-events-auto flex items-center justify-between gap-3 rounded-xl border border-amber-400/40 bg-[#15191F]/95 px-3.5 py-2.5 text-xs text-amber-200 shadow-lg backdrop-blur-md">
+            <div className="pointer-events-auto flex items-center justify-between gap-2 rounded-xl border border-amber-400/40 bg-[#15191F]/95 px-3 py-2 text-[11px] text-amber-200">
               <div className="flex items-center gap-2">
-                <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" />
+                <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-400" />
                 <span>
-                  Tracking GPS browser dapat terhenti jika layar dikunci atau
-                  tab berada di background.
+                  GPS browser dapat terhenti jika layar dikunci / tab ditutup.
                 </span>
               </div>
               <button
                 onClick={tracker.dismissBackgroundWarning}
-                className="text-[#929AA5] hover:text-[#F5F7FA]"
+                className="p-1 text-[#929AA5] hover:text-[#F5F7FA]"
+                aria-label="Tutup peringatan"
               >
-                <X className="h-4 w-4" />
+                <X className="h-3.5 w-3.5" />
               </button>
             </div>
           )}
 
           {/* GPS Error */}
           {tracker.gpsError && (
-            <div className="pointer-events-auto flex items-center gap-2 rounded-xl border border-[#F06464]/40 bg-[#15191F]/95 px-3.5 py-2.5 text-xs text-[#F06464] shadow-lg backdrop-blur-md">
-              <AlertTriangle className="h-4 w-4 shrink-0" />
+            <div className="pointer-events-auto flex items-center gap-2 rounded-xl border border-[#F06464]/40 bg-[#15191F]/95 px-3 py-2 text-[11px] text-[#F06464]">
+              <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
               <span>{tracker.gpsError}</span>
             </div>
           )}
 
           {/* Recoverable Interrupted Session */}
           {!isTracking && tracker.recoverableTrip && (
-            <div className="pointer-events-auto flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#B8F36B]/40 bg-[#15191F]/95 px-4 py-3 text-xs shadow-xl backdrop-blur-md">
-              <div>
-                <p className="font-semibold text-[#F5F7FA]">
-                  Sesi perjalanan sebelumnya ditemukan
+            <div className="pointer-events-auto flex items-center justify-between gap-2 rounded-xl border border-[#B8F36B]/40 bg-[#15191F]/95 px-3.5 py-2.5 text-xs">
+              <div className="min-w-0">
+                <p className="font-semibold text-[#F5F7FA] truncate">
+                  Sesi sebelumnya ditemukan
                 </p>
-                <p className="text-[#929AA5]">
+                <p className="text-[11px] text-[#929AA5]">
                   {
                     formatDistance(
                       tracker.recoverableTrip.totalDistanceM,
@@ -416,19 +416,19 @@ export default function TrackingPage() {
                   )}
                 </p>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex shrink-0 items-center gap-1.5">
                 <button
                   onClick={tracker.discardRecoverableSession}
-                  className="rounded-lg border border-[#282E38] px-3 py-1.5 text-[#929AA5] hover:text-[#F5F7FA]"
+                  className="rounded-lg border border-[#282E38] px-2.5 py-1.5 text-[11px] text-[#929AA5] hover:text-[#F5F7FA]"
                 >
                   Buang
                 </button>
                 <button
                   onClick={tracker.recoverSession}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#B8F36B] px-3 py-1.5 font-semibold text-[#0B0D10]"
+                  className="inline-flex items-center gap-1 rounded-lg bg-[#B8F36B] px-2.5 py-1.5 text-[11px] font-semibold text-[#0B0D10]"
                 >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  <span>Lanjutkan</span>
+                  <RotateCcw className="h-3 w-3" />
+                  <span>Lanjut</span>
                 </button>
               </div>
             </div>
@@ -436,22 +436,38 @@ export default function TrackingPage() {
 
           {/* Route Search Bar (Idle + Route Mode) */}
           {!isTracking && mode === "route" && (
-            <div className="pointer-events-auto mx-auto w-full max-w-lg space-y-2">
-              <form onSubmit={handleSearch} className="flex gap-2">
+            <div className="pointer-events-auto mx-auto w-full max-w-lg space-y-1.5">
+              <form onSubmit={handleSearch} className="flex gap-1.5">
                 <div className="relative flex-1">
-                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#929AA5]" />
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#929AA5]" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Cari tujuan (contoh: Stasiun Gambir)..."
-                    className="w-full rounded-xl border border-[#282E38] bg-[#15191F]/95 py-2.5 pl-10 pr-4 text-sm text-[#F5F7FA] placeholder-[#929AA5] shadow-lg backdrop-blur-md focus:border-[#B8F36B] focus:outline-none"
+                    placeholder="Cari tujuan..."
+                    className="w-full rounded-xl border border-[#282E38] bg-[#15191F]/95 py-2.5 pl-9 pr-8 text-base sm:text-sm text-[#F5F7FA] placeholder-[#929AA5] focus:border-[#B8F36B] focus:outline-none"
                   />
+                  {(searchQuery || confirmedDest) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery("");
+                        setSearchResults([]);
+                        setSelectedPlace(null);
+                        setConfirmedDest(null);
+                        setPlannedRoute(null);
+                      }}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#929AA5] hover:text-[#F5F7FA]"
+                      aria-label="Hapus pencarian"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  )}
                 </div>
                 <button
                   type="submit"
                   disabled={searching}
-                  className="rounded-xl border border-[#282E38] bg-[#1C222B]/95 px-4 text-xs font-semibold text-[#F5F7FA] hover:border-[#B8F36B]"
+                  className="rounded-xl border border-[#282E38] bg-[#1C222B] px-3.5 text-xs font-semibold text-[#F5F7FA] hover:border-[#B8F36B]"
                 >
                   {searching ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -462,7 +478,7 @@ export default function TrackingPage() {
               </form>
 
               {searchResults.length > 0 && (
-                <div className="max-h-52 overflow-y-auto rounded-xl border border-[#282E38] bg-[#15191F]/95 p-1.5 shadow-2xl backdrop-blur-md">
+                <div className="max-h-48 overflow-y-auto rounded-xl border border-[#282E38] bg-[#15191F] p-1.5">
                   {searchResults.map((place) => {
                     const isSelected =
                       selectedPlace?.place_id === place.place_id;
@@ -471,7 +487,7 @@ export default function TrackingPage() {
                         key={place.place_id}
                         type="button"
                         onClick={() => setSelectedPlace(place)}
-                        className={`flex w-full items-start gap-2.5 rounded-lg px-3 py-2 text-left text-xs transition-colors ${
+                        className={`flex w-full items-start gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition-colors ${
                           isSelected
                             ? "bg-[#B8F36B]/15 text-[#B8F36B]"
                             : "text-[#F5F7FA] hover:bg-[#1C222B]"
@@ -489,7 +505,7 @@ export default function TrackingPage() {
                       type="button"
                       onClick={handleConfirmLocation}
                       disabled={routingLoading}
-                      className="mt-1.5 flex w-full items-center justify-center gap-2 rounded-lg bg-[#B8F36B] py-2 text-xs font-semibold text-[#0B0D10]"
+                      className="mt-1.5 flex w-full items-center justify-center gap-2 rounded-lg bg-[#B8F36B] py-2.5 text-xs font-semibold text-[#0B0D10]"
                     >
                       {routingLoading ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -508,7 +524,7 @@ export default function TrackingPage() {
           {isTracking &&
             tracker.tripType === "route" &&
             plannedRoute?.steps[0] && (
-              <div className="pointer-events-auto mx-auto flex w-full max-w-lg items-center gap-3 rounded-xl border border-[#282E38] bg-[#15191F]/95 px-4 py-2.5 text-sm shadow-lg backdrop-blur-md">
+              <div className="pointer-events-auto mx-auto flex w-full max-w-lg items-center gap-2.5 rounded-xl border border-[#282E38] bg-[#15191F]/95 px-3.5 py-2 text-xs sm:text-sm">
                 <Navigation className="h-4 w-4 shrink-0 text-[#B8F36B]" />
                 <span className="truncate font-medium text-[#F5F7FA]">
                   {plannedRoute.steps[0].instruction}
@@ -517,16 +533,18 @@ export default function TrackingPage() {
             )}
         </div>
 
-        {/* Bottom Control Panel */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[500] p-3 sm:p-5">
-          <div className="pointer-events-auto mx-auto w-full max-w-xl rounded-2xl border border-[#282E38] bg-[#15191F]/95 p-4 sm:p-5 shadow-2xl backdrop-blur-md">
+        {/* Bottom Control Panel — compact, lightweight, thumb-friendly */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[500] p-2.5 sm:p-4">
+          <div className="pointer-events-auto mx-auto w-full max-w-lg rounded-2xl border border-[#282E38] bg-[#15191F]/95 p-3.5 sm:p-4">
             {!isTracking ? (
-              <div className="space-y-4">
+              <div className="space-y-3">
                 {mode === "route" && confirmedDest && plannedRoute ? (
-                  <div className="grid grid-cols-3 gap-2 rounded-xl border border-[#282E38] bg-[#0B0D10] p-3 text-center">
-                    <div>
-                      <p className="text-[11px] text-[#929AA5]">Estimasi Jarak</p>
-                      <p className="text-sm font-bold text-[#F5F7FA] tabular-nums">
+                  <div className="grid grid-cols-3 divide-x divide-[#282E38] rounded-xl border border-[#282E38] bg-[#0B0D10] py-2.5 text-center">
+                    <div className="px-2">
+                      <p className="text-[10px] uppercase tracking-wider text-[#929AA5]">
+                        Jarak
+                      </p>
+                      <p className="mt-0.5 text-xs sm:text-sm font-bold text-[#F5F7FA] tabular-nums">
                         {
                           formatDistance(
                             plannedRoute.distanceMeters,
@@ -541,33 +559,35 @@ export default function TrackingPage() {
                         }
                       </p>
                     </div>
-                    <div>
-                      <p className="text-[11px] text-[#929AA5]">Estimasi Waktu</p>
-                      <p className="text-sm font-bold text-[#F5F7FA] tabular-nums">
+                    <div className="px-2">
+                      <p className="text-[10px] uppercase tracking-wider text-[#929AA5]">
+                        Waktu
+                      </p>
+                      <p className="mt-0.5 text-xs sm:text-sm font-bold text-[#F5F7FA] tabular-nums">
                         {formatDuration(plannedRoute.durationSeconds)}
                       </p>
                     </div>
-                    <div>
-                      <p className="text-[11px] text-[#929AA5]">Tiba (ETA)</p>
-                      <p className="text-sm font-bold text-[#B8F36B] tabular-nums">
+                    <div className="px-2">
+                      <p className="text-[10px] uppercase tracking-wider text-[#929AA5]">
+                        ETA
+                      </p>
+                      <p className="mt-0.5 text-xs sm:text-sm font-bold text-[#B8F36B] tabular-nums">
                         {formatEtaTime(plannedRoute.durationSeconds)}
                       </p>
                     </div>
                   </div>
                 ) : (
-                  <div className="flex items-center justify-between text-xs text-[#929AA5]">
-                    <span>
-                      {mode === "free_drive"
-                        ? "Mode Free Drive — rekam perjalanan tanpa tujuan tetap."
-                        : "Cari dan konfirmasi tujuan untuk melihat rute."}
-                    </span>
-                  </div>
+                  <p className="text-center text-[11px] text-[#929AA5]">
+                    {mode === "free_drive"
+                      ? "Free Drive — rekam jarak, durasi, dan rute secara langsung."
+                      : "Cari tujuan di atas lalu konfirmasi lokasi."}
+                  </p>
                 )}
 
                 <button
                   onClick={handleStart}
                   disabled={mode === "route" && !confirmedDest}
-                  className="flex w-full items-center justify-center gap-2.5 rounded-xl bg-[#B8F36B] px-5 py-3.5 text-sm font-bold text-[#0B0D10] transition-colors hover:bg-[#A6E355] disabled:opacity-40"
+                  className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-[#B8F36B] px-5 py-3 text-sm font-bold text-[#0B0D10] transition-colors active:bg-[#A6E355] hover:bg-[#A6E355] disabled:opacity-40"
                 >
                   <Play className="h-4 w-4 fill-current" />
                   <span>
@@ -578,27 +598,33 @@ export default function TrackingPage() {
                 </button>
               </div>
             ) : (
-              <div className="space-y-4">
-                {/* Real-time Telemetry */}
-                <div className="grid grid-cols-3 gap-3 text-center">
-                  <div className="rounded-xl bg-[#0B0D10] p-2.5 border border-[#282E38]">
-                    <p className="text-[11px] text-[#929AA5]">Jarak</p>
-                    <p className="mt-0.5 text-lg font-bold tabular-nums text-[#B8F36B]">
+              <div className="space-y-3">
+                {/* Real-time Telemetry Strip */}
+                <div className="grid grid-cols-3 divide-x divide-[#282E38] rounded-xl border border-[#282E38] bg-[#0B0D10] py-2.5 text-center">
+                  <div className="px-1.5">
+                    <p className="text-[10px] uppercase tracking-wider text-[#929AA5]">
+                      Jarak
+                    </p>
+                    <p className="mt-0.5 text-base sm:text-lg font-bold tabular-nums text-[#B8F36B]">
                       {distFmt.value}{" "}
-                      <span className="text-[11px]">{distFmt.unitLabel}</span>
+                      <span className="text-[10px]">{distFmt.unitLabel}</span>
                     </p>
                   </div>
-                  <div className="rounded-xl bg-[#0B0D10] p-2.5 border border-[#282E38]">
-                    <p className="text-[11px] text-[#929AA5]">Durasi</p>
-                    <p className="mt-0.5 text-lg font-bold tabular-nums text-[#F5F7FA]">
+                  <div className="px-1.5">
+                    <p className="text-[10px] uppercase tracking-wider text-[#929AA5]">
+                      Durasi
+                    </p>
+                    <p className="mt-0.5 text-base sm:text-lg font-bold tabular-nums text-[#F5F7FA]">
                       {formatDuration(tracker.activeDurationSeconds)}
                     </p>
                   </div>
-                  <div className="rounded-xl bg-[#0B0D10] p-2.5 border border-[#282E38]">
-                    <p className="text-[11px] text-[#929AA5]">Kecepatan</p>
-                    <p className="mt-0.5 text-lg font-bold tabular-nums text-[#F5F7FA]">
+                  <div className="px-1.5">
+                    <p className="text-[10px] uppercase tracking-wider text-[#929AA5]">
+                      Speed
+                    </p>
+                    <p className="mt-0.5 text-base sm:text-lg font-bold tabular-nums text-[#F5F7FA]">
                       {currSpeedFmt.value}{" "}
-                      <span className="text-[11px] text-[#929AA5]">
+                      <span className="text-[10px] text-[#929AA5]">
                         {currSpeedFmt.unitLabel}
                       </span>
                     </p>
@@ -606,16 +632,16 @@ export default function TrackingPage() {
                 </div>
 
                 {/* Secondary Telemetry */}
-                <div className="flex items-center justify-between px-1 text-xs text-[#929AA5]">
+                <div className="flex items-center justify-between px-1 text-[11px] text-[#929AA5]">
                   <span>
-                    Avg:{" "}
+                    Avg{" "}
                     <strong className="text-[#F5F7FA]">
                       {avgSpeedFmt.value} {avgSpeedFmt.unitLabel}
                     </strong>
                   </span>
                   {tracker.tripType === "route" ? (
                     <span>
-                      Sisa:{" "}
+                      Sisa{" "}
                       <strong className="text-[#F5F7FA]">
                         {
                           formatDistance(
@@ -637,7 +663,7 @@ export default function TrackingPage() {
                     </span>
                   ) : (
                     <span>
-                      Max:{" "}
+                      Max{" "}
                       <strong className="text-[#F5F7FA]">
                         {maxSpeedFmt.value} {maxSpeedFmt.unitLabel}
                       </strong>
@@ -646,31 +672,31 @@ export default function TrackingPage() {
                 </div>
 
                 {/* Controls */}
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-2.5">
                   {tracker.status === "active" ? (
                     <button
                       onClick={tracker.pauseTracking}
-                      className="flex items-center justify-center gap-2 rounded-xl border border-[#282E38] bg-[#1C222B] py-3 text-sm font-semibold text-[#F5F7FA] hover:border-[#B8F36B]/50"
+                      className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#282E38] bg-[#1C222B] py-2.5 text-xs sm:text-sm font-semibold text-[#F5F7FA] hover:border-[#B8F36B]/50"
                     >
                       <Pause className="h-4 w-4" />
-                      <span>Pause Driving</span>
+                      <span>Pause</span>
                     </button>
                   ) : (
                     <button
                       onClick={tracker.resumeTracking}
-                      className="flex items-center justify-center gap-2 rounded-xl bg-[#B8F36B] py-3 text-sm font-semibold text-[#0B0D10] hover:bg-[#A6E355]"
+                      className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#B8F36B] py-2.5 text-xs sm:text-sm font-semibold text-[#0B0D10] hover:bg-[#A6E355]"
                     >
                       <Play className="h-4 w-4 fill-current" />
-                      <span>Resume Driving</span>
+                      <span>Resume</span>
                     </button>
                   )}
 
                   <button
                     onClick={() => setShowStopConfirm(true)}
-                    className="flex items-center justify-center gap-2 rounded-xl border border-[#F06464]/40 bg-[#F06464]/15 py-3 text-sm font-semibold text-[#F06464] hover:bg-[#F06464]/25"
+                    className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#F06464]/40 bg-[#F06464]/15 py-2.5 text-xs sm:text-sm font-semibold text-[#F06464] hover:bg-[#F06464]/25"
                   >
-                    <Square className="h-4 w-4 fill-current" />
-                    <span>Stop Driving</span>
+                    <Square className="h-3.5 w-3.5 fill-current" />
+                    <span>Stop</span>
                   </button>
                 </div>
               </div>
@@ -680,7 +706,7 @@ export default function TrackingPage() {
 
         {/* Stop Confirmation Modal */}
         {showStopConfirm && (
-          <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+          <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/75 p-4">
             <div className="w-full max-w-sm rounded-2xl border border-[#282E38] bg-[#15191F] p-6 space-y-4">
               <h3 className="text-lg font-bold text-[#F5F7FA]">
                 Akhiri Perjalanan?
@@ -709,7 +735,7 @@ export default function TrackingPage() {
 
         {/* Trip Summary Modal */}
         {completedSummary && (
-          <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+          <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/80 p-4">
             <div className="w-full max-w-md rounded-2xl border border-[#282E38] bg-[#15191F] p-6 space-y-5">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-widest text-[#B8F36B]">
