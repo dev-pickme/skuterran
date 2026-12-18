@@ -44,6 +44,8 @@ function AkunContent() {
   const [localUsername, setLocalUsername] = useState<string>("Rider Lokal");
   const [localFullName, setLocalFullName] = useState<string>("");
   const [localScooterId, setLocalScooterId] = useState<string | null>(null);
+  const [localAvatarUrl, setLocalAvatarUrl] = useState<string | null>(null);
+  const [userId, setUserId] = useState<string | null>(null);
   const [trips, setTrips] = useState<Trip[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -56,6 +58,8 @@ function AkunContent() {
       if (savedName) setLocalUsername(savedName);
       const savedFullName = localStorage.getItem("skuterran_local_fullname");
       if (savedFullName) setLocalFullName(savedFullName);
+      const savedAvatar = localStorage.getItem("skuterran_local_avatar");
+      if (savedAvatar) setLocalAvatarUrl(savedAvatar);
     } catch {
       // Ignore storage errors
     }
@@ -74,6 +78,7 @@ function AkunContent() {
           setLoading(false);
           return;
         }
+        setUserId(user.id);
         setEmail(user.email ?? "");
 
         const [{ data: prof }, { data: tripData }] = await Promise.all([
@@ -109,36 +114,147 @@ function AkunContent() {
   );
   const avgSpeedKmh = calculateAverageSpeedKmh(totalDistM, totalDurS);
 
+  const compressAvatarImage = (
+    file: File
+  ): Promise<{ blob: Blob; dataUrl: string }> => {
+    return new Promise((resolve, reject) => {
+      const objectUrl = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(objectUrl);
+        const maxSide = 512;
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const width = Math.max(1, Math.round(img.width * scale));
+        const height = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          reject(new Error("Canvas context unavailable"));
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.84);
+        canvas.toBlob(
+          (blob) => {
+            if (!blob) {
+              reject(new Error("Failed to encode image"));
+              return;
+            }
+            resolve({ blob, dataUrl });
+          },
+          "image/jpeg",
+          0.84
+        );
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(objectUrl);
+        reject(new Error("Unsupported image format"));
+      };
+      img.src = objectUrl;
+    });
+  };
+
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file || !isSupabaseConfigured() || !profile) return;
+    e.target.value = "";
+    if (!file) return;
 
     setUploading(true);
     try {
+      let uploadBlob: Blob = file;
+      let fallbackDataUrl: string | null = null;
+      try {
+        const compressed = await compressAvatarImage(file);
+        uploadBlob = compressed.blob;
+        fallbackDataUrl = compressed.dataUrl;
+      } catch {
+        // Use original file if canvas compression is unsupported for this format
+      }
+
+      if (!isSupabaseConfigured() || !userId) {
+        if (!fallbackDataUrl) {
+          showToast(
+            isEn
+              ? "Unsupported image format. Please use JPG or PNG."
+              : "Format gambar tidak didukung. Gunakan JPG atau PNG.",
+            "error"
+          );
+          return;
+        }
+        setLocalAvatarUrl(fallbackDataUrl);
+        try {
+          localStorage.setItem("skuterran_local_avatar", fallbackDataUrl);
+        } catch {
+          // Ignore storage quota errors
+        }
+        showToast(
+          isEn ? "Profile photo updated." : "Foto profil diperbarui.",
+          "success"
+        );
+        return;
+      }
+
       const supabase = createClient();
-      const ext = file.name.split(".").pop() || "jpg";
-      const filePath = `${profile.id}/avatar-${Date.now()}.${ext}`;
+      const ext = fallbackDataUrl
+        ? "jpg"
+        : file.name.split(".").pop()?.toLowerCase() || "jpg";
+      const filePath = `${userId}/avatar-${Date.now()}.${ext}`;
 
       const { error: uploadErr } = await supabase.storage
         .from("avatars")
-        .upload(filePath, file, { upsert: true });
+        .upload(filePath, uploadBlob, {
+          contentType: fallbackDataUrl
+            ? "image/jpeg"
+            : file.type || "image/jpeg",
+          upsert: false,
+        });
 
-      if (uploadErr) {
+      let finalUrl: string | null = null;
+      if (!uploadErr) {
+        const {
+          data: { publicUrl },
+        } = supabase.storage.from("avatars").getPublicUrl(filePath);
+        finalUrl = publicUrl;
+      } else if (fallbackDataUrl) {
+        // Fallback to compressed data URL when Storage bucket or RLS is unavailable
+        finalUrl = fallbackDataUrl;
+      } else {
         showToast(uploadErr.message, "error");
         return;
       }
 
-      const {
-        data: { publicUrl },
-      } = supabase.storage.from("avatars").getPublicUrl(filePath);
+      const { error: profErr } = await supabase.from("profiles").upsert(
+        {
+          id: userId,
+          avatar_url: finalUrl,
+        },
+        { onConflict: "id" }
+      );
 
-      await supabase
-        .from("profiles")
-        .update({ avatar_url: publicUrl })
-        .eq("id", profile.id);
+      if (profErr) {
+        showToast(profErr.message, "error");
+        return;
+      }
 
-      setProfile({ ...profile, avatar_url: publicUrl });
-      showToast("Foto profil diperbarui.", "success");
+      setLocalAvatarUrl(finalUrl);
+      if (profile) {
+        setProfile({ ...profile, avatar_url: finalUrl });
+      }
+      showToast(
+        isEn ? "Profile photo updated." : "Foto profil diperbarui.",
+        "success"
+      );
+    } catch (err) {
+      showToast(
+        err instanceof Error
+          ? err.message
+          : isEn
+            ? "Failed to upload photo."
+            : "Gagal mengunggah foto profil.",
+        "error"
+      );
     } finally {
       setUploading(false);
     }
@@ -152,6 +268,7 @@ function AkunContent() {
     (email ? email.split("@")[0] : localUsername) ||
     "Rider";
   const displayFullName = profile?.full_name || localFullName || "";
+  const displayAvatarUrl = profile?.avatar_url || localAvatarUrl || null;
   const activeScooter = getScooterById(profile?.scooter_id ?? localScooterId);
 
   const achievements = [
@@ -192,9 +309,9 @@ function AkunContent() {
           {/* 1. Profile Hero Card (matching Statistik card outline & color) */}
           <div className="flex items-center gap-3.5 rounded-2xl border border-[#282E38] bg-[#15191F] p-4 sm:p-5">
             <div className="relative h-16 w-16 shrink-0">
-              {profile?.avatar_url ? (
+              {displayAvatarUrl ? (
                 <img
-                  src={profile.avatar_url}
+                  src={displayAvatarUrl}
                   alt="Avatar"
                   className="h-16 w-16 rounded-full object-cover border border-[#B8F36B]/40"
                 />
