@@ -4,7 +4,6 @@ import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
-  Check,
   CheckCircle2,
   KeyRound,
   Loader2,
@@ -31,8 +30,8 @@ export default function EditDataDiriPage() {
   const { showToast } = useToast();
 
   const [userId, setUserId] = useState<string | null>(null);
-  const [hasProfileRow, setHasProfileRow] = useState(false);
   const [initialUsername, setInitialUsername] = useState("");
+  const [initialFullName, setInitialFullName] = useState("");
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("Rider Lokal");
   const [usernameStatus, setUsernameStatus] = useState<UsernameStatus>("idle");
@@ -74,24 +73,39 @@ export default function EditDataDiriPage() {
             : "";
         const fallbackName = user.email ? user.email.split("@")[0] : "Rider";
 
-        const { data: prof } = await supabase
+        const { data: prof, error: profErr } = await supabase
           .from("profiles")
-          .select("username, full_name")
+          .select("id, username, full_name")
           .eq("id", user.id)
           .maybeSingle();
 
-        if (prof) {
-          setHasProfileRow(true);
+        let resolvedProf: {
+          username?: string | null;
+          full_name?: string | null;
+        } | null = prof;
+
+        if (profErr) {
+          const { data: fallbackProf } = await supabase
+            .from("profiles")
+            .select("id, username")
+            .eq("id", user.id)
+            .maybeSingle();
+          resolvedProf = fallbackProf;
+        }
+
+        if (resolvedProf) {
           const resolvedUsername =
-            prof.username?.trim() || metaUsername || fallbackName;
+            resolvedProf.username?.trim() || metaUsername || fallbackName;
+          const resolvedFullName = resolvedProf.full_name ?? "";
           setUsername(resolvedUsername);
           setInitialUsername(resolvedUsername);
-          setFullName(prof.full_name ?? "");
+          setFullName(resolvedFullName);
+          setInitialFullName(resolvedFullName);
         } else {
-          setHasProfileRow(false);
           const resolvedUsername = metaUsername || fallbackName;
           setUsername(resolvedUsername);
           setInitialUsername(resolvedUsername);
+          setInitialFullName("");
         }
       } finally {
         setLoading(false);
@@ -238,37 +252,50 @@ export default function EditDataDiriPage() {
         }
       }
 
-      let saveErr: { message: string } | null = null;
-      if (hasProfileRow) {
-        const { error } = await supabase
-          .from("profiles")
-          .update({
+      // Update existing row first; only insert if no row exists
+      const { data: updatedRow, error: updateErr } = await supabase
+        .from("profiles")
+        .update({
+          username: trimmedUsername,
+          full_name: trimmedFullName || null,
+        })
+        .eq("id", userId)
+        .select("id")
+        .maybeSingle();
+
+      if (updateErr) {
+        // Fallback if full_name column hasn't been migrated yet
+        const { data: fallbackUpdated, error: fallbackUpdateErr } =
+          await supabase
+            .from("profiles")
+            .update({ username: trimmedUsername })
+            .eq("id", userId)
+            .select("id")
+            .maybeSingle();
+
+        if (fallbackUpdateErr) {
+          showToast(fallbackUpdateErr.message, "error");
+          return;
+        }
+
+        if (!fallbackUpdated) {
+          const { error: insertErr } = await supabase.from("profiles").insert({
+            id: userId,
             username: trimmedUsername,
-            full_name: trimmedFullName || null,
-          })
-          .eq("id", userId);
-        saveErr = error;
-      } else {
-        const { error } = await supabase.from("profiles").insert({
+          });
+          if (insertErr) {
+            showToast(insertErr.message, "error");
+            return;
+          }
+        }
+      } else if (!updatedRow) {
+        const { error: insertErr } = await supabase.from("profiles").insert({
           id: userId,
           username: trimmedUsername,
           full_name: trimmedFullName || null,
         });
-        saveErr = error;
-      }
-
-      if (saveErr) {
-        const { error: fallbackErr } = hasProfileRow
-          ? await supabase
-              .from("profiles")
-              .update({ username: trimmedUsername })
-              .eq("id", userId)
-          : await supabase.from("profiles").insert({
-              id: userId,
-              username: trimmedUsername,
-            });
-        if (fallbackErr) {
-          showToast(fallbackErr.message, "error");
+        if (insertErr) {
+          showToast(insertErr.message, "error");
           return;
         }
       }
@@ -320,6 +347,14 @@ export default function EditDataDiriPage() {
   };
 
   const supabaseReady = isSupabaseConfigured() && Boolean(userId);
+  const hasProfileChanges =
+    username.trim() !== initialUsername.trim() ||
+    fullName.trim() !== initialFullName.trim();
+  const canSavePassword =
+    supabaseReady &&
+    newPassword.length >= 6 &&
+    newPassword === confirmPassword &&
+    !savingPassword;
 
   return (
     <AppShell>
@@ -429,19 +464,23 @@ export default function EditDataDiriPage() {
               <button
                 type="submit"
                 disabled={
+                  !hasProfileChanges ||
                   savingProfile ||
                   usernameStatus === "taken" ||
                   usernameStatus === "checking" ||
                   usernameStatus === "too_short"
                 }
-                className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#B8F36B] py-2.5 text-xs font-bold text-[#0B0D10] hover:bg-[#A6E355] disabled:opacity-50"
+                className="flex min-h-[44px] w-full items-center justify-center rounded-xl bg-[#B8F36B] py-2.5 text-xs font-bold text-[#0B0D10] hover:bg-[#A6E355] disabled:opacity-40"
               >
-                {savingProfile ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Check className="h-4 w-4" />
-                )}
-                <span>Simpan Data Diri</span>
+                <span>
+                  {savingProfile
+                    ? isEn
+                      ? "Saving..."
+                      : "Menyimpan..."
+                    : isEn
+                      ? "Save Profile"
+                      : "Simpan Data Diri"}
+                </span>
               </button>
             </form>
 
@@ -493,15 +532,18 @@ export default function EditDataDiriPage() {
 
               <button
                 type="submit"
-                disabled={savingPassword || !supabaseReady}
-                className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#282E38] bg-[#1C222B] py-2.5 text-xs font-semibold text-[#F5F7FA] hover:border-[#B8F36B] disabled:opacity-50"
+                disabled={!canSavePassword}
+                className="flex min-h-[44px] w-full items-center justify-center rounded-xl border border-[#282E38] bg-[#1C222B] py-2.5 text-xs font-semibold text-[#F5F7FA] hover:border-[#B8F36B] disabled:opacity-40"
               >
-                {savingPassword ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <KeyRound className="h-3.5 w-3.5" />
-                )}
-                <span>Simpan Password Baru</span>
+                <span>
+                  {savingPassword
+                    ? isEn
+                      ? "Saving..."
+                      : "Menyimpan..."
+                    : isEn
+                      ? "Save New Password"
+                      : "Simpan Password Baru"}
+                </span>
               </button>
             </form>
           </div>
