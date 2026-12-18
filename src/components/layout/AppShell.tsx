@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Home,
+  Navigation,
   History,
   Trophy,
   User,
@@ -18,6 +19,7 @@ import { useUserSettings } from "@/hooks/useUserSettings";
 
 const NAV_ITEMS_ID = [
   { href: "/result", label: "Skuterran", icon: Home },
+  { href: "/tracking", label: "Lacak", icon: Navigation },
   { href: "/history", label: "Riwayat", icon: History },
   { href: "/peringkat", label: "Peringkat", icon: Trophy },
   { href: "/akun", label: "Akun", icon: User },
@@ -25,6 +27,7 @@ const NAV_ITEMS_ID = [
 
 const NAV_ITEMS_EN = [
   { href: "/result", label: "Skuterran", icon: Home },
+  { href: "/tracking", label: "Tracking", icon: Navigation },
   { href: "/history", label: "History", icon: History },
   { href: "/peringkat", label: "Leaderboard", icon: Trophy },
   { href: "/akun", label: "Account", icon: User },
@@ -150,7 +153,7 @@ export function AppShell({
 
       {/* Mobile Rounded Floating Bottom Navbar */}
       <nav className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+1.5rem)] z-[1100] flex md:hidden justify-center px-3.5">
-        <div className="pointer-events-auto grid w-full max-w-xs grid-cols-4 gap-1 rounded-full border border-[#282E38]/90 bg-[#15191F]/90 p-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.55)] backdrop-blur-xl">
+        <div className="pointer-events-auto grid w-full max-w-md grid-cols-5 gap-1 rounded-full border border-[#282E38]/90 bg-[#15191F]/90 p-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.55)] backdrop-blur-xl">
           {navItems.map((item) => {
             const active =
               pathname.startsWith(item.href) ||
