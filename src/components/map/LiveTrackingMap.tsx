@@ -3,7 +3,11 @@
 import React, { useEffect, useRef } from "react";
 import L from "leaflet";
 import { Plus, Minus, Crosshair } from "lucide-react";
-import { MAP_TILE_ATTRIBUTION, MAP_TILE_URL } from "@/lib/map-providers";
+import {
+  IS_STANDARD_OSM_TILES,
+  MAP_TILE_ATTRIBUTION,
+  MAP_TILE_URL,
+} from "@/lib/map-providers";
 
 interface LiveTrackingMapProps {
   currentPosition: { lat: number; lon: number; accuracyM: number } | null;
@@ -194,7 +198,10 @@ export default function LiveTrackingMap({
 
   return (
     <div className="relative h-full w-full">
-      <div ref={containerRef} className="h-full w-full" />
+      <div
+        ref={containerRef}
+        className={`h-full w-full ${IS_STANDARD_OSM_TILES ? "osm-dark-map" : ""}`}
+      />
 
       {/* Minimal Map Controls */}
       <div className="absolute right-3 top-20 z-[500] flex flex-col gap-2">

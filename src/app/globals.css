@@ -67,3 +67,8 @@ body {
 .leaflet-control-attribution a {
   color: #b8f36b !important;
 }
+
+/* Dark theme styling for standard OpenStreetMap tiles (preserves marker/polyline colors) */
+.osm-dark-map .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%) saturate(80%);
+}

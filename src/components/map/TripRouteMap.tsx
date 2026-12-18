@@ -2,7 +2,11 @@
 
 import React, { useEffect, useRef } from "react";
 import L from "leaflet";
-import { MAP_TILE_ATTRIBUTION, MAP_TILE_URL } from "@/lib/map-providers";
+import {
+  IS_STANDARD_OSM_TILES,
+  MAP_TILE_ATTRIBUTION,
+  MAP_TILE_URL,
+} from "@/lib/map-providers";
 
 interface TripRouteMapProps {
   points: Array<{ latitude: number; longitude: number }>;
@@ -98,7 +102,9 @@ export default function TripRouteMap({
   return (
     <div
       ref={containerRef}
-      className={`w-full rounded-2xl border border-[#282E38] overflow-hidden ${heightClass}`}
+      className={`w-full rounded-2xl border border-[#282E38] overflow-hidden ${heightClass} ${
+        IS_STANDARD_OSM_TILES ? "osm-dark-map" : ""
+      }`}
     />
   );
 }
