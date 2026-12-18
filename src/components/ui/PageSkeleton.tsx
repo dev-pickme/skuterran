@@ -1,0 +1,92 @@
+import React from "react";
+import { AppShell } from "@/components/layout/AppShell";
+
+export type SkeletonVariant = "dashboard" | "list" | "form" | "map";
+
+export function PageSkeleton({
+  variant = "dashboard",
+}: {
+  variant?: SkeletonVariant;
+}) {
+  if (variant === "map") {
+    return (
+      <AppShell fullBleed>
+        <div className="relative h-dvh w-full overflow-hidden bg-[#0B0D10]">
+          <div className="h-full w-full animate-pulse bg-[#15191F]/60" />
+          <div className="absolute inset-x-0 top-0 pt-[calc(env(safe-area-inset-top)+2rem)] px-3">
+            <div className="h-7 w-28 animate-pulse rounded-full bg-[#1C222B]" />
+          </div>
+          <div className="absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+6.75rem)] md:bottom-6 px-3 sm:px-4">
+            <div className="mx-auto h-36 w-full max-w-lg animate-pulse rounded-2xl border border-[#282E38] bg-[#15191F]" />
+          </div>
+        </div>
+      </AppShell>
+    );
+  }
+
+  return (
+    <AppShell>
+      <div className="space-y-5">
+        {/* Header skeleton */}
+        <div className="flex items-center justify-between gap-3">
+          <div className="h-7 w-36 animate-pulse rounded-xl bg-[#15191F]" />
+          <div className="h-9 w-9 animate-pulse rounded-xl bg-[#15191F]" />
+        </div>
+
+        {variant === "dashboard" && (
+          <>
+            <div className="h-24 animate-pulse rounded-2xl border border-[#282E38] bg-[#15191F]" />
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="h-20 animate-pulse rounded-2xl border border-[#282E38] bg-[#15191F]"
+                />
+              ))}
+            </div>
+            <div className="space-y-2">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="h-16 animate-pulse rounded-2xl border border-[#282E38] bg-[#15191F]"
+                />
+              ))}
+            </div>
+          </>
+        )}
+
+        {variant === "list" && (
+          <>
+            <div className="flex gap-2">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="h-8 w-16 animate-pulse rounded-full bg-[#15191F]"
+                />
+              ))}
+            </div>
+            <div className="space-y-2.5">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="h-20 animate-pulse rounded-2xl border border-[#282E38] bg-[#15191F]"
+                />
+              ))}
+            </div>
+          </>
+        )}
+
+        {variant === "form" && (
+          <div className="space-y-4">
+            {Array.from({ length: 2 }).map((_, i) => (
+              <div
+                key={i}
+                className="h-48 animate-pulse rounded-2xl border border-[#282E38] bg-[#15191F]"
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    </AppShell>
+  );
+}
