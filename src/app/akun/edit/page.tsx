@@ -2,19 +2,40 @@
 
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, KeyRound, Loader2, User } from "lucide-react";
+import {
+  AlertCircle,
+  Check,
+  CheckCircle2,
+  KeyRound,
+  Loader2,
+  User,
+} from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import { useUserSettings } from "@/hooks/useUserSettings";
 import { useToast } from "@/components/ui/Toast";
+
+type UsernameStatus =
+  | "idle"
+  | "checking"
+  | "current"
+  | "available"
+  | "taken"
+  | "too_short";
 
 export default function EditDataDiriPage() {
   const router = useRouter();
+  const { settings } = useUserSettings();
+  const isEn = settings.language === "en";
   const { showToast } = useToast();
 
   const [userId, setUserId] = useState<string | null>(null);
+  const [hasProfileRow, setHasProfileRow] = useState(false);
+  const [initialUsername, setInitialUsername] = useState("");
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("Rider Lokal");
+  const [usernameStatus, setUsernameStatus] = useState<UsernameStatus>("idle");
   const [fullName, setFullName] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -47,17 +68,30 @@ export default function EditDataDiriPage() {
         setUserId(user.id);
         setEmail(user.email ?? "");
 
+        const metaUsername =
+          typeof user.user_metadata?.username === "string"
+            ? user.user_metadata.username.trim()
+            : "";
+        const fallbackName = user.email ? user.email.split("@")[0] : "Rider";
+
         const { data: prof } = await supabase
           .from("profiles")
           .select("username, full_name")
           .eq("id", user.id)
-          .single();
+          .maybeSingle();
 
         if (prof) {
-          setUsername(
-            prof.username || (user.email ? user.email.split("@")[0] : "Rider")
-          );
+          setHasProfileRow(true);
+          const resolvedUsername =
+            prof.username?.trim() || metaUsername || fallbackName;
+          setUsername(resolvedUsername);
+          setInitialUsername(resolvedUsername);
           setFullName(prof.full_name ?? "");
+        } else {
+          setHasProfileRow(false);
+          const resolvedUsername = metaUsername || fallbackName;
+          setUsername(resolvedUsername);
+          setInitialUsername(resolvedUsername);
         }
       } finally {
         setLoading(false);
@@ -67,13 +101,97 @@ export default function EditDataDiriPage() {
     void loadProfile();
   }, []);
 
+  // Live database check for username availability
+  useEffect(() => {
+    if (loading) return;
+    const trimmed = username.trim();
+
+    if (trimmed.length < 3) {
+      setUsernameStatus("too_short");
+      return;
+    }
+
+    if (
+      initialUsername &&
+      trimmed.toLowerCase() === initialUsername.trim().toLowerCase()
+    ) {
+      setUsernameStatus("current");
+      return;
+    }
+
+    if (!isSupabaseConfigured() || !userId) {
+      setUsernameStatus("available");
+      return;
+    }
+
+    let cancelled = false;
+    setUsernameStatus("checking");
+
+    const timer = setTimeout(async () => {
+      try {
+        const supabase = createClient();
+        const { data: rpcAvailable, error: rpcErr } = await supabase.rpc(
+          "is_username_available",
+          {
+            check_username: trimmed,
+            current_user_id: userId,
+          }
+        );
+
+        if (cancelled) return;
+
+        if (!rpcErr && typeof rpcAvailable === "boolean") {
+          setUsernameStatus(rpcAvailable ? "available" : "taken");
+          return;
+        }
+
+        // Fallback if RPC migration 0006 hasn't been applied yet
+        const { data: rows, error: queryErr } = await supabase
+          .from("profiles")
+          .select("id")
+          .ilike("username", trimmed)
+          .neq("id", userId)
+          .limit(1);
+
+        if (cancelled) return;
+        if (queryErr) {
+          setUsernameStatus("idle");
+        } else {
+          setUsernameStatus(rows && rows.length > 0 ? "taken" : "available");
+        }
+      } catch {
+        if (!cancelled) setUsernameStatus("idle");
+      }
+    }, 400);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [username, initialUsername, userId, loading]);
+
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmedUsername = username.trim();
     const trimmedFullName = fullName.trim();
 
     if (trimmedUsername.length < 3) {
-      showToast("Username minimal 3 karakter.", "error");
+      showToast(
+        isEn
+          ? "Username must be at least 3 characters."
+          : "Username minimal 3 karakter.",
+        "error"
+      );
+      return;
+    }
+
+    if (usernameStatus === "taken") {
+      showToast(
+        isEn
+          ? "Username is already taken. Please choose another."
+          : "Username sudah digunakan. Pilih username lain.",
+        "error"
+      );
       return;
     }
 
@@ -86,33 +204,83 @@ export default function EditDataDiriPage() {
         } catch {
           // Ignore
         }
-        showToast("Data diri berhasil diperbarui.", "success");
+        showToast(
+          isEn ? "Profile updated." : "Data diri berhasil diperbarui.",
+          "success"
+        );
         router.push("/akun");
         router.refresh();
         return;
       }
 
       const supabase = createClient();
-      const { error } = await supabase
-        .from("profiles")
-        .update({
+
+      // Re-verify availability right before saving if username changed
+      if (
+        trimmedUsername.toLowerCase() !== initialUsername.trim().toLowerCase()
+      ) {
+        const { data: rpcAvailable, error: rpcErr } = await supabase.rpc(
+          "is_username_available",
+          {
+            check_username: trimmedUsername,
+            current_user_id: userId,
+          }
+        );
+        if (!rpcErr && rpcAvailable === false) {
+          setUsernameStatus("taken");
+          showToast(
+            isEn
+              ? "Username is already taken."
+              : "Username sudah digunakan oleh pengguna lain.",
+            "error"
+          );
+          return;
+        }
+      }
+
+      let saveErr: { message: string } | null = null;
+      if (hasProfileRow) {
+        const { error } = await supabase
+          .from("profiles")
+          .update({
+            username: trimmedUsername,
+            full_name: trimmedFullName || null,
+          })
+          .eq("id", userId);
+        saveErr = error;
+      } else {
+        const { error } = await supabase.from("profiles").insert({
+          id: userId,
           username: trimmedUsername,
           full_name: trimmedFullName || null,
-        })
-        .eq("id", userId);
+        });
+        saveErr = error;
+      }
 
-      if (error) {
-        const { error: fallbackErr } = await supabase
-          .from("profiles")
-          .update({ username: trimmedUsername })
-          .eq("id", userId);
+      if (saveErr) {
+        const { error: fallbackErr } = hasProfileRow
+          ? await supabase
+              .from("profiles")
+              .update({ username: trimmedUsername })
+              .eq("id", userId)
+          : await supabase.from("profiles").insert({
+              id: userId,
+              username: trimmedUsername,
+            });
         if (fallbackErr) {
           showToast(fallbackErr.message, "error");
           return;
         }
       }
 
-      showToast("Data diri berhasil diperbarui.", "success");
+      await supabase.auth.updateUser({
+        data: { username: trimmedUsername },
+      });
+
+      showToast(
+        isEn ? "Profile updated." : "Data diri berhasil diperbarui.",
+        "success"
+      );
       router.push("/akun");
       router.refresh();
     } finally {
@@ -182,9 +350,57 @@ export default function EditDataDiriPage() {
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  placeholder="Masukkan username (min. 3 karakter)"
+                  placeholder={
+                    isEn
+                      ? "Enter username (min. 3 characters)"
+                      : "Masukkan username (min. 3 karakter)"
+                  }
                   className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3.5 py-2.5 text-base sm:text-sm text-[#F5F7FA] focus:border-[#B8F36B] focus:outline-none"
                 />
+                {usernameStatus === "checking" && (
+                  <p className="flex items-center gap-1.5 text-[11px] text-[#929AA5]">
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                    <span>
+                      {isEn
+                        ? "Checking username availability..."
+                        : "Memeriksa ketersediaan username..."}
+                    </span>
+                  </p>
+                )}
+                {usernameStatus === "available" && (
+                  <p className="flex items-center gap-1.5 text-[11px] text-[#B8F36B]">
+                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                    <span>
+                      {isEn
+                        ? "Username is available."
+                        : "Username tersedia dan dapat digunakan."}
+                    </span>
+                  </p>
+                )}
+                {usernameStatus === "taken" && (
+                  <p className="flex items-center gap-1.5 text-[11px] text-[#F06464]">
+                    <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                    <span>
+                      {isEn
+                        ? "Username is already taken."
+                        : "Username sudah terdaftar, gunakan username lain."}
+                    </span>
+                  </p>
+                )}
+                {usernameStatus === "too_short" && (
+                  <p className="text-[11px] text-[#929AA5]">
+                    {isEn
+                      ? "Minimum 3 characters."
+                      : "Minimal 3 karakter."}
+                  </p>
+                )}
+                {usernameStatus === "current" && (
+                  <p className="text-[11px] text-[#929AA5]">
+                    {isEn
+                      ? "Your current username."
+                      : "Username Anda saat ini."}
+                  </p>
+                )}
               </div>
 
               <div className="space-y-1.5">
@@ -212,7 +428,12 @@ export default function EditDataDiriPage() {
 
               <button
                 type="submit"
-                disabled={savingProfile}
+                disabled={
+                  savingProfile ||
+                  usernameStatus === "taken" ||
+                  usernameStatus === "checking" ||
+                  usernameStatus === "too_short"
+                }
                 className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#B8F36B] py-2.5 text-xs font-bold text-[#0B0D10] hover:bg-[#A6E355] disabled:opacity-50"
               >
                 {savingProfile ? (

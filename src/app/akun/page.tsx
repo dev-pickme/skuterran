@@ -45,6 +45,7 @@ function AkunContent() {
   const [localFullName, setLocalFullName] = useState<string>("");
   const [localScooterId, setLocalScooterId] = useState<string | null>(null);
   const [localAvatarUrl, setLocalAvatarUrl] = useState<string | null>(null);
+  const [authMetaUsername, setAuthMetaUsername] = useState<string>("");
   const [userId, setUserId] = useState<string | null>(null);
   const [trips, setTrips] = useState<Trip[]>([]);
   const [loading, setLoading] = useState(true);
@@ -80,9 +81,12 @@ function AkunContent() {
         }
         setUserId(user.id);
         setEmail(user.email ?? "");
+        if (typeof user.user_metadata?.username === "string") {
+          setAuthMetaUsername(user.user_metadata.username.trim());
+        }
 
         const [{ data: prof }, { data: tripData }] = await Promise.all([
-          supabase.from("profiles").select("*").eq("id", user.id).single(),
+          supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
           supabase
             .from("trips")
             .select("*")
@@ -288,7 +292,8 @@ function AkunContent() {
   const avgFmt = formatSpeed(avgSpeedKmh, settings.speed_unit);
 
   const displayUsername =
-    profile?.username ||
+    profile?.username?.trim() ||
+    authMetaUsername ||
     (email ? email.split("@")[0] : localUsername) ||
     "Rider";
   const displayFullName = profile?.full_name || localFullName || "";
