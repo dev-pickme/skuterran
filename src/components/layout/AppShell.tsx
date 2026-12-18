@@ -99,13 +99,13 @@ export function AppShell({
                       <img
                         src="/logo-light.png"
                         alt={item.label}
-                        className="h-5 w-5 object-contain"
+                        className="h-7 w-7 object-contain"
                       />
                     ) : (
                       <img
                         src="/nav-skuterran.png"
                         alt={item.label}
-                        className="h-5 w-5 object-contain"
+                        className="h-7 w-7 object-contain"
                       />
                     )
                   ) : (
@@ -190,12 +190,12 @@ export function AppShell({
               >
                 {item.href === "/result" ? (
                   active ? (
-                    <AppLogo className="h-5 w-5 object-contain" />
+                    <AppLogo className="h-7 w-7 object-contain" />
                   ) : (
                     <img
                       src="/nav-skuterran.png"
                       alt={item.label}
-                      className="h-5 w-5 object-contain"
+                      className="h-7 w-7 object-contain"
                     />
                   )
                 ) : (
