@@ -4,12 +4,18 @@ import { useCallback, useEffect, useState } from "react";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import type { SavedLocation } from "@/types/database";
 
-const LOCAL_KEY = "skuterran_saved_locations";
+const LOCAL_KEY_PREFIX = "skuterran_saved_locations";
 
-function readLocalLocations(): SavedLocation[] {
+function getCacheKey(userId: string | null): string {
+  return userId
+    ? `${LOCAL_KEY_PREFIX}_${userId}`
+    : `${LOCAL_KEY_PREFIX}_local`;
+}
+
+function readLocalLocations(userId: string | null): SavedLocation[] {
   if (typeof window === "undefined") return [];
   try {
-    const raw = localStorage.getItem(LOCAL_KEY);
+    const raw = localStorage.getItem(getCacheKey(userId));
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? (parsed as SavedLocation[]) : [];
@@ -18,23 +24,24 @@ function readLocalLocations(): SavedLocation[] {
   }
 }
 
-function writeLocalLocations(items: SavedLocation[]) {
+function writeLocalLocations(userId: string | null, items: SavedLocation[]) {
   if (typeof window === "undefined") return;
   try {
-    localStorage.setItem(LOCAL_KEY, JSON.stringify(items));
+    localStorage.setItem(getCacheKey(userId), JSON.stringify(items));
   } catch {
     // Ignore storage quota errors
   }
 }
 
 export function useSavedLocations() {
+  const [userId, setUserId] = useState<string | null>(null);
   const [locations, setLocations] = useState<SavedLocation[]>([]);
   const [loading, setLoading] = useState(true);
 
   const loadLocations = useCallback(async () => {
-    const local = readLocalLocations();
     if (!isSupabaseConfigured()) {
-      setLocations(local);
+      setUserId(null);
+      setLocations(readLocalLocations(null));
       setLoading(false);
       return;
     }
@@ -45,10 +52,14 @@ export function useSavedLocations() {
         data: { user },
       } = await supabase.auth.getUser();
       if (!user) {
-        setLocations(local);
+        setUserId(null);
+        setLocations([]);
         setLoading(false);
         return;
       }
+
+      setUserId(user.id);
+      const userCached = readLocalLocations(user.id);
 
       const { data, error } = await supabase
         .from("saved_locations")
@@ -57,13 +68,14 @@ export function useSavedLocations() {
         .order("created_at", { ascending: false });
 
       if (!error && data) {
-        setLocations(data as SavedLocation[]);
-        writeLocalLocations(data as SavedLocation[]);
+        const rows = data as SavedLocation[];
+        setLocations(rows);
+        writeLocalLocations(user.id, rows);
       } else {
-        setLocations(local);
+        setLocations(userCached);
       }
     } catch {
-      setLocations(local);
+      setLocations([]);
     } finally {
       setLoading(false);
     }
@@ -91,13 +103,14 @@ export function useSavedLocations() {
       icon?: string;
       latitude: number;
       longitude: number;
-    }): Promise<{ ok: boolean; alreadySaved?: boolean }> => {
+    }): Promise<{ ok: boolean; alreadySaved?: boolean; errorMessage?: string }> => {
       if (isLocationSaved(input.latitude, input.longitude)) {
         return { ok: true, alreadySaved: true };
       }
 
       const optimistic: SavedLocation = {
         id: `local-${Date.now()}`,
+        user_id: userId ?? undefined,
         name: input.name,
         display_name: input.display_name,
         icon: input.icon ?? "pin",
@@ -113,55 +126,74 @@ export function useSavedLocations() {
             data: { user },
           } = await supabase.auth.getUser();
           if (user) {
-            const { data, error } = await supabase
+            const payload = {
+              user_id: user.id,
+              name: input.name,
+              display_name: input.display_name,
+              icon: input.icon ?? "pin",
+              latitude: input.latitude,
+              longitude: input.longitude,
+            };
+
+            let { data, error } = await supabase
               .from("saved_locations")
-              .insert({
-                user_id: user.id,
-                name: input.name,
-                display_name: input.display_name,
-                icon: input.icon ?? "pin",
-                latitude: input.latitude,
-                longitude: input.longitude,
-              })
+              .insert(payload)
               .select("*")
               .single();
+
+            // Fallback if icon column hasn't been migrated yet
+            if (error && error.message?.toLowerCase().includes("icon")) {
+              const { icon: _omit, ...withoutIcon } = payload;
+              void _omit;
+              const retry = await supabase
+                .from("saved_locations")
+                .insert(withoutIcon)
+                .select("*")
+                .single();
+              data = retry.data;
+              error = retry.error;
+            }
 
             if (!error && data) {
               const next = [data as SavedLocation, ...locations];
               setLocations(next);
-              writeLocalLocations(next);
+              writeLocalLocations(user.id, next);
               return { ok: true };
             }
           }
         } catch {
-          // Fall through to local save
+          // Fall through to per-user cache
         }
       }
 
       const next = [optimistic, ...locations];
       setLocations(next);
-      writeLocalLocations(next);
+      writeLocalLocations(userId, next);
       return { ok: true };
     },
-    [isLocationSaved, locations]
+    [isLocationSaved, locations, userId]
   );
 
   const removeLocation = useCallback(
     async (id: string) => {
       const next = locations.filter((l) => l.id !== id);
       setLocations(next);
-      writeLocalLocations(next);
+      writeLocalLocations(userId, next);
 
-      if (isSupabaseConfigured() && !id.startsWith("local-")) {
+      if (isSupabaseConfigured() && userId && !id.startsWith("local-")) {
         try {
           const supabase = createClient();
-          await supabase.from("saved_locations").delete().eq("id", id);
+          await supabase
+            .from("saved_locations")
+            .delete()
+            .eq("id", id)
+            .eq("user_id", userId);
         } catch {
           // Ignore if offline or table missing
         }
       }
     },
-    [locations]
+    [locations, userId]
   );
 
   const updateLocation = useCallback(
@@ -191,9 +223,9 @@ export function useSavedLocations() {
           : l
       );
       setLocations(next);
-      writeLocalLocations(next);
+      writeLocalLocations(userId, next);
 
-      if (isSupabaseConfigured() && !id.startsWith("local-")) {
+      if (isSupabaseConfigured() && userId && !id.startsWith("local-")) {
         try {
           const supabase = createClient();
           const payload: Record<string, unknown> = { name: trimmed };
@@ -209,15 +241,16 @@ export function useSavedLocations() {
           const { error } = await supabase
             .from("saved_locations")
             .update(payload)
-            .eq("id", id);
+            .eq("id", id)
+            .eq("user_id", userId);
 
           if (error && patch.icon !== undefined) {
-            // Fallback if icon column hasn't been migrated yet
             delete payload.icon;
             await supabase
               .from("saved_locations")
               .update(payload)
-              .eq("id", id);
+              .eq("id", id)
+              .eq("user_id", userId);
           }
         } catch {
           // Ignore if offline or table missing
@@ -225,7 +258,7 @@ export function useSavedLocations() {
       }
       return true;
     },
-    [locations]
+    [locations, userId]
   );
 
   return {
