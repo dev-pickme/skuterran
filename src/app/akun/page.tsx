@@ -197,10 +197,24 @@ function AkunContent() {
       }
 
       const supabase = createClient();
+      const {
+        data: { user: activeUser },
+      } = await supabase.auth.getUser();
+      const activeUserId = activeUser?.id || userId;
+      if (!activeUserId) {
+        showToast(
+          isEn
+            ? "Session expired. Please log in again."
+            : "Sesi berakhir. Silakan login ulang.",
+          "error"
+        );
+        return;
+      }
+
       const ext = fallbackDataUrl
         ? "jpg"
         : file.name.split(".").pop()?.toLowerCase() || "jpg";
-      const filePath = `${userId}/avatar-${Date.now()}.${ext}`;
+      const filePath = `${activeUserId}/avatar-${Date.now()}.${ext}`;
 
       const { error: uploadErr } = await supabase.storage
         .from("avatars")
@@ -225,13 +239,23 @@ function AkunContent() {
         return;
       }
 
-      const { error: profErr } = await supabase.from("profiles").upsert(
-        {
-          id: userId,
+      let profErr: { message: string } | null = null;
+      if (profile) {
+        const { error } = await supabase
+          .from("profiles")
+          .update({ avatar_url: finalUrl })
+          .eq("id", activeUserId);
+        profErr = error;
+      } else {
+        const { error } = await supabase.from("profiles").insert({
+          id: activeUserId,
+          username: activeUser?.email
+            ? activeUser.email.split("@")[0]
+            : localUsername,
           avatar_url: finalUrl,
-        },
-        { onConflict: "id" }
-      );
+        });
+        profErr = error;
+      }
 
       if (profErr) {
         showToast(profErr.message, "error");
