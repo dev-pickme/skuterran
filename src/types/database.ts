@@ -9,9 +9,21 @@ export type GpsAccuracyPreference = "high" | "balanced";
 export interface Profile {
   id: string;
   username: string | null;
+  full_name?: string | null;
+  scooter_id?: string | null;
   avatar_url: string | null;
   created_at: string;
   updated_at: string;
+}
+
+export interface SavedLocation {
+  id: string;
+  user_id?: string;
+  name: string;
+  display_name: string;
+  latitude: number;
+  longitude: number;
+  created_at: string;
 }
 
 export interface Trip {

@@ -97,7 +97,9 @@ export function AppShell({
       {/* Main Content */}
       <div
         className={`flex flex-1 flex-col ${
-          fullBleed ? "" : "pt-3 pb-24 md:pt-20 md:pb-8"
+          fullBleed
+            ? ""
+            : "pt-[calc(env(safe-area-inset-top)+1rem)] pb-[calc(env(safe-area-inset-bottom)+6.25rem)] md:pt-20 md:pb-8"
         }`}
       >
         {!configured && !fullBleed && (
@@ -124,8 +126,8 @@ export function AppShell({
       </div>
 
       {/* Mobile Floating Bottom Navbar */}
-      <nav className="pointer-events-none fixed inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-[600] flex md:hidden justify-center px-3">
-        <div className="pointer-events-auto grid w-full max-w-md grid-cols-4 gap-1 rounded-2xl border border-[#282E38] bg-[#15191F]/95 p-1.5 shadow-xl">
+      <nav className="pointer-events-none fixed inset-x-0 bottom-[max(0.75rem,calc(env(safe-area-inset-bottom)+0.375rem))] z-[600] flex md:hidden justify-center px-3.5">
+        <div className="pointer-events-auto grid w-full max-w-md grid-cols-4 gap-1 rounded-2xl border border-[#282E38] bg-[#15191F]/95 p-1.5 shadow-xl backdrop-blur-md">
           {NAV_ITEMS.map((item) => {
             const active =
               pathname.startsWith(item.href) ||

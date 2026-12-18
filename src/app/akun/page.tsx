@@ -7,13 +7,22 @@ import {
   Mail,
   Calendar,
   Camera,
-  Check,
   Award,
   Loader2,
   Settings,
+  Pencil,
+  Zap,
+  Gauge,
+  Battery,
+  Weight,
+  CircleDot,
+  ChevronRight,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { AccountSettingsPanel } from "@/components/akun/AccountSettingsPanel";
+import { EditProfileModal } from "@/components/akun/EditProfileModal";
+import { ScooterPickerModal } from "@/components/akun/ScooterPickerModal";
+import { getScooterById, type ElectricScooter } from "@/data/scooters";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { useUserSettings } from "@/hooks/useUserSettings";
 import { useToast } from "@/components/ui/Toast";
@@ -39,11 +48,15 @@ function AkunContent() {
 
   const [profile, setProfile] = useState<Profile | null>(null);
   const [email, setEmail] = useState<string>("");
-  const [usernameInput, setUsernameInput] = useState("");
+  const [localUsername, setLocalUsername] = useState<string>("Rider Lokal");
+  const [localFullName, setLocalFullName] = useState<string>("");
+  const [localScooterId, setLocalScooterId] = useState<string | null>(null);
   const [trips, setTrips] = useState<Trip[]>([]);
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [savingScooter, setSavingScooter] = useState(false);
+  const [showEditProfile, setShowEditProfile] = useState(false);
+  const [showScooterPicker, setShowScooterPicker] = useState(false);
 
   useEffect(() => {
     const tabParam = searchParams.get("tab");
@@ -52,6 +65,17 @@ function AkunContent() {
   }, [searchParams]);
 
   useEffect(() => {
+    try {
+      const savedScooter = localStorage.getItem("skuterran_scooter_id");
+      if (savedScooter) setLocalScooterId(savedScooter);
+      const savedName = localStorage.getItem("skuterran_local_username");
+      if (savedName) setLocalUsername(savedName);
+      const savedFullName = localStorage.getItem("skuterran_local_fullname");
+      if (savedFullName) setLocalFullName(savedFullName);
+    } catch {
+      // Ignore storage errors
+    }
+
     const loadAccount = async () => {
       if (!isSupabaseConfigured()) {
         setLoading(false);
@@ -78,8 +102,11 @@ function AkunContent() {
         ]);
 
         if (prof) {
-          setProfile(prof as Profile);
-          setUsernameInput(prof.username ?? "");
+          const typedProf = prof as Profile;
+          setProfile(typedProf);
+          if (typedProf.scooter_id) {
+            setLocalScooterId(typedProf.scooter_id);
+          }
         }
         if (tripData) {
           setTrips(tripData as Trip[]);
@@ -105,28 +132,98 @@ function AkunContent() {
   );
   const avgSpeedKmh = calculateAverageSpeedKmh(totalDistM, totalDurS);
 
-  const handleSaveUsername = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!isSupabaseConfigured() || !profile) return;
-    if (usernameInput.trim().length < 3) {
+  const handleSaveProfile = async (data: {
+    username: string;
+    fullName: string;
+  }): Promise<boolean> => {
+    if (data.username.length < 3) {
       showToast("Username minimal 3 karakter.", "error");
-      return;
+      return false;
     }
-    setSaving(true);
-    try {
-      const supabase = createClient();
-      const { error } = await supabase
-        .from("profiles")
-        .update({ username: usernameInput.trim() })
-        .eq("id", profile.id);
-      if (error) {
-        showToast(error.message, "error");
-        return;
+
+    if (!isSupabaseConfigured() || !profile) {
+      setLocalUsername(data.username);
+      setLocalFullName(data.fullName);
+      try {
+        localStorage.setItem("skuterran_local_username", data.username);
+        localStorage.setItem("skuterran_local_fullname", data.fullName);
+      } catch {
+        // Ignore
       }
-      setProfile({ ...profile, username: usernameInput.trim() });
-      showToast("Profil berhasil diperbarui.", "success");
+      showToast("Data diri berhasil diperbarui.", "success");
+      return true;
+    }
+
+    const supabase = createClient();
+    const { error } = await supabase
+      .from("profiles")
+      .update({
+        username: data.username,
+        full_name: data.fullName || null,
+      })
+      .eq("id", profile.id);
+
+    if (error) {
+      // Fallback if full_name column hasn't been migrated yet
+      const { error: fallbackErr } = await supabase
+        .from("profiles")
+        .update({ username: data.username })
+        .eq("id", profile.id);
+      if (fallbackErr) {
+        showToast(fallbackErr.message, "error");
+        return false;
+      }
+    }
+
+    setProfile({
+      ...profile,
+      username: data.username,
+      full_name: data.fullName || null,
+    });
+    showToast("Data diri berhasil diperbarui.", "success");
+    return true;
+  };
+
+  const handleChangePassword = async (newPassword: string): Promise<boolean> => {
+    if (!isSupabaseConfigured()) return false;
+    const supabase = createClient();
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    if (error) {
+      showToast(error.message, "error");
+      return false;
+    }
+    showToast("Password berhasil diperbarui.", "success");
+    return true;
+  };
+
+  const handleSelectScooter = async (scooter: ElectricScooter) => {
+    setSavingScooter(true);
+    try {
+      setLocalScooterId(scooter.id);
+      try {
+        localStorage.setItem("skuterran_scooter_id", scooter.id);
+      } catch {
+        // Ignore
+      }
+
+      if (isSupabaseConfigured() && profile) {
+        const supabase = createClient();
+        const { error } = await supabase
+          .from("profiles")
+          .update({ scooter_id: scooter.id })
+          .eq("id", profile.id);
+        if (!error) {
+          setProfile({ ...profile, scooter_id: scooter.id });
+        }
+      }
+
+      showToast(
+        `Skuter "${scooter.brand} ${scooter.model}" dipilih.`,
+        "success"
+      );
+      setShowScooterPicker(false);
     } finally {
-      setSaving(false);
+      setSavingScooter(false);
     }
   };
 
@@ -167,6 +264,13 @@ function AkunContent() {
 
   const distFmt = formatDistance(totalDistM, settings.distance_unit);
   const avgFmt = formatSpeed(avgSpeedKmh, settings.speed_unit);
+
+  const displayUsername =
+    profile?.username ||
+    (email ? email.split("@")[0] : localUsername) ||
+    "Rider";
+  const displayFullName = profile?.full_name || localFullName || "";
+  const activeScooter = getScooterById(profile?.scooter_id ?? localScooterId);
 
   const achievements = [
     {
@@ -269,26 +373,30 @@ function AkunContent() {
             </div>
 
             <div className="flex-1 space-y-3">
-              <form
-                onSubmit={handleSaveUsername}
-                className="flex flex-col gap-2 sm:flex-row sm:items-center"
-              >
-                <input
-                  type="text"
-                  value={usernameInput}
-                  onChange={(e) => setUsernameInput(e.target.value)}
-                  placeholder="Username"
-                  className="w-full sm:w-auto rounded-xl border border-[#282E38] bg-[#0B0D10] px-3.5 py-2.5 text-base sm:text-sm font-semibold text-[#F5F7FA] focus:border-[#B8F36B] focus:outline-none"
-                />
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div>
+                  <p className="text-[11px] font-medium uppercase tracking-wider text-[#B8F36B]">
+                    Username
+                  </p>
+                  <h2 className="text-lg sm:text-xl font-bold text-[#F5F7FA]">
+                    @{displayUsername}
+                  </h2>
+                  {displayFullName && (
+                    <p className="text-xs text-[#929AA5] mt-0.5">
+                      {displayFullName}
+                    </p>
+                  )}
+                </div>
+
                 <button
-                  type="submit"
-                  disabled={saving}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#B8F36B] px-4 py-2.5 text-xs font-semibold text-[#0B0D10] hover:bg-[#A6E355] disabled:opacity-50"
+                  type="button"
+                  onClick={() => setShowEditProfile(true)}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#282E38] bg-[#1C222B] px-3.5 py-2 text-xs font-semibold text-[#F5F7FA] transition-colors hover:border-[#B8F36B] hover:text-[#B8F36B]"
                 >
-                  <Check className="h-3.5 w-3.5" />
-                  <span>Simpan Username</span>
+                  <Pencil className="h-3.5 w-3.5" />
+                  <span>Ubah Data Diri & Password</span>
                 </button>
-              </form>
+              </div>
 
               <div className="flex flex-wrap gap-3 text-xs text-[#929AA5]">
                 <span className="inline-flex items-center gap-1.5">
@@ -308,6 +416,129 @@ function AkunContent() {
               </div>
             </div>
           </div>
+
+          {/* Active Electric Scooter Card */}
+          <section className="space-y-2.5">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-[#929AA5]">
+                Skuter yang Digunakan
+              </h2>
+              <button
+                type="button"
+                onClick={() => setShowScooterPicker(true)}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#B8F36B] hover:underline"
+              >
+                <span>{activeScooter ? "Ganti Skuter" : "Pilih Skuter"}</span>
+                <ChevronRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
+            {activeScooter ? (
+              <div className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4 sm:p-5 space-y-3.5">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="rounded-md bg-[#B8F36B]/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#B8F36B]">
+                        {activeScooter.brand}
+                      </span>
+                      <span className="text-[11px] text-[#929AA5]">
+                        {activeScooter.category}
+                      </span>
+                    </div>
+                    <h3 className="mt-1 text-base font-bold text-[#F5F7FA]">
+                      {activeScooter.model}
+                    </h3>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setShowScooterPicker(true)}
+                    className="shrink-0 rounded-xl border border-[#282E38] bg-[#0B0D10] px-3 py-1.5 text-xs font-semibold text-[#F5F7FA] hover:border-[#B8F36B]"
+                  >
+                    Ganti
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                  <div className="rounded-xl border border-[#282E38] bg-[#0B0D10] p-2.5">
+                    <p className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-[#929AA5]">
+                      <Gauge className="h-3 w-3 text-[#B8F36B]" />
+                      Top Speed
+                    </p>
+                    <p className="mt-1 text-sm font-bold text-[#F5F7FA]">
+                      {activeScooter.maxSpeedKmh} km/h
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-[#282E38] bg-[#0B0D10] p-2.5">
+                    <p className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-[#929AA5]">
+                      <Zap className="h-3 w-3 text-[#B8F36B]" />
+                      Jarak Tempuh
+                    </p>
+                    <p className="mt-1 text-sm font-bold text-[#F5F7FA]">
+                      {activeScooter.rangeKm} km
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-[#282E38] bg-[#0B0D10] p-2.5">
+                    <p className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-[#929AA5]">
+                      <Zap className="h-3 w-3 text-[#B8F36B]" />
+                      Motor
+                    </p>
+                    <p className="mt-1 text-xs font-semibold text-[#F5F7FA] truncate">
+                      {activeScooter.motorPower}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-[#282E38] bg-[#0B0D10] p-2.5">
+                    <p className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-[#929AA5]">
+                      <Battery className="h-3 w-3 text-[#B8F36B]" />
+                      Baterai
+                    </p>
+                    <p className="mt-1 text-xs font-semibold text-[#F5F7FA] truncate">
+                      {activeScooter.battery}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-[#282E38] bg-[#0B0D10] p-2.5">
+                    <p className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-[#929AA5]">
+                      <Weight className="h-3 w-3 text-[#B8F36B]" />
+                      Berat
+                    </p>
+                    <p className="mt-1 text-sm font-bold text-[#F5F7FA]">
+                      {activeScooter.weightKg} kg
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-[#282E38] bg-[#0B0D10] p-2.5">
+                    <p className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-[#929AA5]">
+                      <CircleDot className="h-3 w-3 text-[#B8F36B]" />
+                      Ban
+                    </p>
+                    <p className="mt-1 text-xs font-semibold text-[#F5F7FA] truncate">
+                      {activeScooter.tire}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setShowScooterPicker(true)}
+                className="flex w-full items-center justify-between gap-3 rounded-2xl border border-dashed border-[#282E38] bg-[#15191F] p-4 text-left transition-colors hover:border-[#B8F36B]"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1C222B] text-[#B8F36B]">
+                    <Zap className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-[#F5F7FA]">
+                      Belum memilih skuter
+                    </p>
+                    <p className="text-xs text-[#929AA5]">
+                      Ketuk untuk memilih merk & spesifikasi skuter elektrik Anda
+                    </p>
+                  </div>
+                </div>
+                <ChevronRight className="h-4 w-4 shrink-0 text-[#929AA5]" />
+              </button>
+            )}
+          </section>
 
           {/* Driving Statistics */}
           <section className="space-y-2.5">
@@ -382,6 +613,25 @@ function AkunContent() {
           </section>
         </div>
       )}
+
+      <EditProfileModal
+        open={showEditProfile}
+        initialUsername={displayUsername}
+        initialFullName={displayFullName}
+        email={email}
+        isSupabaseReady={isSupabaseConfigured() && Boolean(profile)}
+        onClose={() => setShowEditProfile(false)}
+        onSaveProfile={handleSaveProfile}
+        onChangePassword={handleChangePassword}
+      />
+
+      <ScooterPickerModal
+        open={showScooterPicker}
+        selectedId={activeScooter?.id}
+        saving={savingScooter}
+        onClose={() => setShowScooterPicker(false)}
+        onSelect={handleSelectScooter}
+      />
     </div>
   );
 }
