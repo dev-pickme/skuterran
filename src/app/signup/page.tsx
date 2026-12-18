@@ -3,9 +3,10 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Zap, Mail, Lock, User, ArrowRight, Loader2 } from "lucide-react";
+import { Mail, Lock, User, ArrowRight, Loader2 } from "lucide-react";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { useToast } from "@/components/ui/Toast";
+import { AppLogo } from "@/components/ui/AppLogo";
 
 export default function SignUpPage() {
   const router = useRouter();
@@ -83,9 +84,7 @@ export default function SignUpPage() {
     <div className="flex min-h-dvh flex-col items-center justify-center bg-[#0B0D10] px-4 pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-[calc(env(safe-area-inset-bottom)+2.5rem)]">
       <div className="w-full max-w-md space-y-8">
         <div className="flex flex-col items-center text-center">
-          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#B8F36B] text-[#0B0D10] shadow-lg shadow-[#B8F36B]/15">
-            <Zap className="h-6 w-6 fill-current" />
-          </div>
+          <AppLogo className="mb-3 h-14 w-14 object-contain" />
           <h1 className="text-2xl font-bold tracking-tight text-[#F5F7FA]">
             Buat Akun SKUTERRAN
           </h1>
