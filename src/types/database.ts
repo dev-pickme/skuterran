@@ -79,3 +79,13 @@ export interface OSRMRoute {
   durationSeconds: number;
   steps: RouteStep[];
 }
+
+export interface LeaderboardEntry {
+  rank: number;
+  user_id: string;
+  username: string;
+  avatar_url: string | null;
+  total_distance_m: number;
+  total_trips: number;
+  total_duration_seconds: number;
+}
