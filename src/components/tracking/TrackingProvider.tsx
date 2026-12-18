@@ -109,7 +109,7 @@ export function TrackingProvider({
 
       {/* Running Background Tracking Notification */}
       {showBackgroundBanner && (
-        <div className="pointer-events-none fixed inset-x-3.5 top-[calc(env(safe-area-inset-top)+0.625rem)] md:top-18 z-[1150] flex justify-center">
+        <div className="pointer-events-none fixed inset-x-3.5 top-[calc(env(safe-area-inset-top)+1.5rem)] md:top-18 z-[1150] flex justify-center">
           <Link
             href="/tracking"
             className="pointer-events-auto flex w-full max-w-md items-center justify-between gap-3 rounded-2xl border border-[#B8F36B]/50 bg-[#15191F]/95 px-3.5 py-2.5 shadow-[0_12px_30px_rgba(0,0,0,0.45)] backdrop-blur-md transition-colors hover:border-[#B8F36B]"
@@ -131,11 +131,11 @@ export function TrackingProvider({
                 <p className="truncate text-xs font-bold text-[#F5F7FA]">
                   {settings.language === "en"
                     ? tracker.status === "active"
-                      ? "Tracking running in background"
-                      : "Tracking paused"
+                      ? "Riding Now"
+                      : "Tracking Paused"
                     : tracker.status === "active"
-                      ? "Tracking berjalan di background"
-                      : "Tracking dijeda"}
+                      ? "Sedang Berkendara"
+                      : "Pelacakan Dijeda"}
                 </p>
                 <p className="truncate text-[11px] tabular-nums text-[#929AA5]">
                   <span className="font-semibold text-[#B8F36B]">

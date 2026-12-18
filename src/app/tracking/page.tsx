@@ -990,14 +990,9 @@ export default function TrackingPage() {
         {completedSummary && (
           <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-black/80 p-4">
             <div className="w-full max-w-md rounded-2xl border border-[#282E38] bg-[#15191F] p-6 space-y-5">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-widest text-[#B8F36B]">
-                  Trip Summary
-                </p>
-                <h3 className="mt-1 text-xl font-bold text-[#F5F7FA]">
-                  Perjalanan Selesai
-                </h3>
-              </div>
+              <h3 className="text-xl font-bold text-[#F5F7FA]">
+                {isEn ? "Trip Completed" : "Perjalanan Selesai"}
+              </h3>
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-xl border border-[#282E38] bg-[#0B0D10] p-3">

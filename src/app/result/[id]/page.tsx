@@ -4,8 +4,9 @@ import React, { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft, MapPin, Clock, Gauge, Zap, Route } from "lucide-react";
+import { MapPin, Clock, Gauge, Zap, Route } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { useUserSettings } from "@/hooks/useUserSettings";
 import { formatDistance, formatDuration, formatSpeed } from "@/lib/geo";
@@ -68,13 +69,11 @@ export default function TripDetailPage() {
     return (
       <AppShell>
         <div className="space-y-4">
-          <Link
-            href="/result"
-            className="inline-flex items-center gap-2 text-sm text-[#929AA5] hover:text-[#F5F7FA]"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            <span>Kembali ke Result</span>
-          </Link>
+          <PageHeader
+            backHref="/result"
+            backLabel="Kembali"
+            title="Detail Perjalanan"
+          />
           <div className="rounded-2xl border border-[#282E38] bg-[#15191F] p-8 text-center text-sm text-[#929AA5]">
             Data perjalanan tidak ditemukan.
           </div>
@@ -89,34 +88,27 @@ export default function TripDetailPage() {
 
   return (
     <AppShell>
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <Link
-            href="/result"
-            className="inline-flex items-center gap-2 text-sm text-[#929AA5] hover:text-[#F5F7FA]"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            <span>Kembali ke Result</span>
-          </Link>
-          <span className="rounded-full border border-[#282E38] bg-[#15191F] px-3 py-1 text-xs font-medium text-[#B8F36B]">
-            {trip.trip_type === "route" ? "Route Mode" : "Free Drive"}
-          </span>
-        </div>
+      <div className="space-y-5">
+        <PageHeader
+          backHref="/result"
+          backLabel="Kembali"
+          title="Detail Perjalanan"
+          right={
+            <span className="shrink-0 rounded-full border border-[#282E38] bg-[#15191F] px-3 py-1 text-xs font-medium text-[#B8F36B]">
+              {trip.trip_type === "route" ? "Rute" : "Bebas"}
+            </span>
+          }
+        />
 
-        <div>
-          <h1 className="text-2xl font-bold text-[#F5F7FA]">
-            {trip.destination_name || "Detail Perjalanan"}
-          </h1>
-          <p className="mt-1 text-xs text-[#929AA5]">
-            {new Date(trip.start_time).toLocaleString("id-ID")}
-            {trip.end_time
-              ? ` — ${new Date(trip.end_time).toLocaleTimeString([], {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })}`
-              : ""}
-          </p>
-        </div>
+        <p className="text-xs text-[#929AA5]">
+          {new Date(trip.start_time).toLocaleString("id-ID")}
+          {trip.end_time
+            ? ` — ${new Date(trip.end_time).toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit",
+              })}`
+            : ""}
+        </p>
 
         <TripRouteMap
           points={locations}
