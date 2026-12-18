@@ -23,6 +23,7 @@ import {
 import { AppShell } from "@/components/layout/AppShell";
 import { StatCard } from "@/components/ui/StatCard";
 import { getScooterById } from "@/data/scooters";
+import { getAchievements } from "@/lib/achievements";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { useUserSettings } from "@/hooks/useUserSettings";
 import { useToast } from "@/components/ui/Toast";
@@ -305,60 +306,16 @@ function AkunContent() {
     0
   );
 
-  const achievements = [
-    {
-      title: isEn ? "First Ride" : "Perjalanan Pertama",
-      desc: isEn ? "Complete your 1st trip" : "Selesaikan 1 perjalanan",
-      unlocked: trips.length >= 1,
-    },
-    {
-      title: "10 KM Rider",
-      desc: isEn ? "Ride 10 KM total" : "Tempuh total 10 KM",
-      unlocked: totalDistM >= 10000,
-    },
-    {
-      title: "50 KM Explorer",
-      desc: isEn ? "Ride 50 KM total" : "Tempuh total 50 KM",
-      unlocked: totalDistM >= 50000,
-    },
-    {
-      title: "100 KM Century",
-      desc: isEn ? "Ride 100 KM total" : "Tempuh total 100 KM",
-      unlocked: totalDistM >= 100000,
-    },
-    {
-      title: "250 KM Voyager",
-      desc: isEn ? "Ride 250 KM total" : "Tempuh total 250 KM",
-      unlocked: totalDistM >= 250000,
-    },
-    {
-      title: isEn ? "Consistent Rider" : "Pengendara Rutin",
-      desc: isEn ? "Complete 10 trips" : "Selesaikan 10 perjalanan",
-      unlocked: trips.length >= 10,
-    },
-    {
-      title: "25 Trips Pro",
-      desc: isEn ? "Complete 25 trips" : "Selesaikan 25 perjalanan",
-      unlocked: trips.length >= 25,
-    },
-    {
-      title: "50 Trips Legend",
-      desc: isEn ? "Complete 50 trips" : "Selesaikan 50 perjalanan",
-      unlocked: trips.length >= 50,
-    },
-    {
-      title: isEn ? "1 Hour Club" : "Klub 1 Jam",
-      desc: isEn ? "Ride 1 hour total" : "Berkendara total 1 jam",
-      unlocked: totalDurS >= 3600,
-    },
-    {
-      title: "Speedster 30+",
-      desc: isEn ? "Reach 30 km/h top speed" : "Capai 30 km/jam",
-      unlocked: maxRecordedSpeedKmh >= 30,
-    },
-  ];
+  const achievements = getAchievements({
+    totalDistM,
+    totalDurS,
+    tripCount: trips.length,
+    maxSpeedKmh: maxRecordedSpeedKmh,
+    isEn,
+  });
 
   const unlockedCount = achievements.filter((a) => a.unlocked).length;
+  const previewAchievements = achievements.slice(0, 4);
 
   return (
     <div className="space-y-5">
@@ -474,21 +431,29 @@ function AkunContent() {
             </div>
           </section>
 
-          {/* 3. Pencapaian Pribadi (Compact Badges above Skuter) */}
+          {/* 3. Pencapaian Pribadi (4 default badges + link to /akun/pencapaian) */}
           <section className="space-y-2">
             <div className="flex items-center justify-between px-1">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-[#929AA5]">
-                {isEn ? "Achievements" : "Pencapaian"}
-              </h2>
-              <span className="text-[11px] font-semibold text-[#929AA5]">
-                {unlockedCount}/{achievements.length}{" "}
-                {isEn ? "Unlocked" : "Terbuka"}
-              </span>
+              <div className="flex items-center gap-2">
+                <h2 className="text-xs font-semibold uppercase tracking-wider text-[#929AA5]">
+                  {isEn ? "Achievements" : "Pencapaian"}
+                </h2>
+                <span className="text-[11px] font-semibold text-[#929AA5]">
+                  ({unlockedCount}/{achievements.length})
+                </span>
+              </div>
+              <Link
+                href="/akun/pencapaian"
+                className="inline-flex items-center gap-0.5 text-xs font-semibold text-[#B8F36B] hover:underline"
+              >
+                <span>{isEn ? "View All" : "Lihat Semua"}</span>
+                <ChevronRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {achievements.map((ach) => (
+              {previewAchievements.map((ach) => (
                 <div
-                  key={ach.title}
+                  key={ach.id}
                   className={`flex items-center gap-2 rounded-xl border p-2.5 ${
                     ach.unlocked
                       ? "border-[#B8F36B]/40 bg-[#B8F36B]/10"
