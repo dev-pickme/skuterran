@@ -242,3 +242,13 @@ CREATE POLICY "Users can delete their own avatar"
     AND auth.role() = 'authenticated'
     AND (storage.foldername(name))[1] = auth.uid()::text
   );
+
+-- ----------------------------------------------------------------------------
+-- 7. SCHEMA & TABLE GRANTS FOR AUTHENTICATED ROLE
+-- ----------------------------------------------------------------------------
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT SELECT, INSERT, UPDATE ON public.profiles TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.trips TO authenticated;
+GRANT SELECT, INSERT, DELETE ON public.trip_locations TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.user_settings TO authenticated;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO authenticated;
