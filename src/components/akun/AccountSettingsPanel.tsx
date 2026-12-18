@@ -6,7 +6,6 @@ import {
   Sliders,
   Navigation,
   Shield,
-  KeyRound,
   Trash2,
   LogOut,
   Smartphone,
@@ -20,6 +19,7 @@ import { useToast } from "@/components/ui/Toast";
 export function AccountSettingsPanel() {
   const router = useRouter();
   const { settings, updateSettings } = useUserSettings();
+  const isEn = settings.language === "en";
   const { showToast } = useToast();
   const {
     canInstallAndroid,
@@ -29,7 +29,6 @@ export function AccountSettingsPanel() {
     openIosGuide,
   } = usePwaInstall();
 
-  const [newPassword, setNewPassword] = useState("");
   const [confirmDeleteHistory, setConfirmDeleteHistory] = useState(false);
 
   const handleToggle = async (
@@ -40,21 +39,12 @@ export function AccountSettingsPanel() {
     if (ok) showToast("Pengaturan disimpan.", "success");
   };
 
-  const handlePasswordChange = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (newPassword.length < 6) {
-      showToast("Password baru minimal 6 karakter.", "error");
-      return;
-    }
-    if (!isSupabaseConfigured()) return;
-    const supabase = createClient();
-    const { error } = await supabase.auth.updateUser({ password: newPassword });
-    if (error) {
-      showToast(error.message, "error");
-      return;
-    }
-    setNewPassword("");
-    showToast("Password berhasil diperbarui.", "success");
+  const handleSettingChange = async (
+    patch: Parameters<typeof updateSettings>[0],
+    message: string
+  ) => {
+    const ok = await updateSettings(patch);
+    if (ok) showToast(message, "success");
   };
 
   const handleDeleteHistory = async () => {
@@ -91,19 +81,25 @@ export function AccountSettingsPanel() {
       <section className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4 sm:p-5 space-y-4">
         <div className="flex items-center gap-2 text-sm font-semibold text-[#F5F7FA]">
           <Sliders className="h-4 w-4 text-[#B8F36B]" />
-          <span>General</span>
+          <span>{isEn ? "General" : "Umum"}</span>
         </div>
 
         <div className="grid gap-3.5 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <label className="text-xs text-[#929AA5]">Bahasa</label>
+            <label className="text-xs text-[#929AA5]">
+              {isEn ? "Language" : "Bahasa"}
+            </label>
             <select
               value={settings.language}
-              onChange={(e) =>
-                updateSettings({
-                  language: e.target.value as "id" | "en",
-                })
-              }
+              onChange={(e) => {
+                const language = e.target.value as "id" | "en";
+                void handleSettingChange(
+                  { language },
+                  language === "id"
+                    ? "Bahasa diubah ke Bahasa Indonesia."
+                    : "Language changed to English."
+                );
+              }}
               className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3 py-2.5 text-base sm:text-sm text-[#F5F7FA]"
             >
               <option value="id">Bahasa Indonesia</option>
@@ -112,47 +108,76 @@ export function AccountSettingsPanel() {
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs text-[#929AA5]">Tema</label>
+            <label className="text-xs text-[#929AA5]">
+              {isEn ? "Theme" : "Tema"}
+            </label>
             <select
               value={settings.theme}
-              onChange={(e) =>
-                updateSettings({
-                  theme: e.target.value as "dark" | "light" | "system",
-                })
-              }
+              onChange={(e) => {
+                const theme = e.target.value as "dark" | "light" | "system";
+                const labels = {
+                  dark: isEn ? "Dark (Default)" : "Gelap (Default)",
+                  light: isEn ? "Light" : "Terang",
+                  system: isEn ? "System" : "Sistem",
+                };
+                void handleSettingChange(
+                  { theme },
+                  isEn
+                    ? `Theme changed to ${labels[theme]}.`
+                    : `Tema diubah ke ${labels[theme]}.`
+                );
+              }}
               className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3 py-2.5 text-base sm:text-sm text-[#F5F7FA]"
             >
-              <option value="dark">Dark (Default)</option>
-              <option value="light">Light</option>
-              <option value="system">System</option>
+              <option value="dark">
+                {isEn ? "Dark (Default)" : "Gelap (Default)"}
+              </option>
+              <option value="light">{isEn ? "Light" : "Terang"}</option>
+              <option value="system">{isEn ? "System" : "Sistem"}</option>
             </select>
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs text-[#929AA5]">Unit Jarak</label>
+            <label className="text-xs text-[#929AA5]">
+              {isEn ? "Distance Unit" : "Unit Jarak"}
+            </label>
             <select
               value={settings.distance_unit}
-              onChange={(e) =>
-                updateSettings({
-                  distance_unit: e.target.value as "km" | "miles",
-                })
-              }
+              onChange={(e) => {
+                const distance_unit = e.target.value as "km" | "miles";
+                void handleSettingChange(
+                  { distance_unit },
+                  isEn
+                    ? `Distance unit changed to ${
+                        distance_unit === "km" ? "Kilometers (KM)" : "Miles (MI)"
+                      }.`
+                    : `Unit jarak diubah ke ${
+                        distance_unit === "km" ? "Kilometer (KM)" : "Mil (MI)"
+                      }.`
+                );
+              }}
               className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3 py-2.5 text-base sm:text-sm text-[#F5F7FA]"
             >
               <option value="km">Kilometer (KM)</option>
-              <option value="miles">Miles (MI)</option>
+              <option value="miles">
+                {isEn ? "Miles (MI)" : "Mil (MI)"}
+              </option>
             </select>
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs text-[#929AA5]">Unit Kecepatan</label>
+            <label className="text-xs text-[#929AA5]">
+              {isEn ? "Speed Unit" : "Unit Kecepatan"}
+            </label>
             <select
               value={settings.speed_unit}
-              onChange={(e) =>
-                updateSettings({
-                  speed_unit: e.target.value as "kmh" | "mph",
-                })
-              }
+              onChange={(e) => {
+                const speed_unit = e.target.value as "kmh" | "mph";
+                void handleSettingChange(
+                  { speed_unit },
+                  `Unit kecepatan diubah ke ${speed_unit.toUpperCase()}.`
+                );
+              }}
               className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3 py-2.5 text-base sm:text-sm text-[#F5F7FA]"
             >
               <option value="kmh">KM/H</option>
@@ -166,24 +191,44 @@ export function AccountSettingsPanel() {
       <section className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4 sm:p-5 space-y-4">
         <div className="flex items-center gap-2 text-sm font-semibold text-[#F5F7FA]">
           <Navigation className="h-4 w-4 text-[#B8F36B]" />
-          <span>Tracking</span>
+          <span>{isEn ? "Tracking" : "Pelacakan"}</span>
         </div>
 
         <div className="space-y-1.5">
           <label className="text-xs text-[#929AA5]">
-            Akurasi GPS (Filtering)
+            {isEn ? "GPS Accuracy (Filtering)" : "Akurasi GPS (Penyaringan)"}
           </label>
           <select
             value={settings.gps_accuracy_preference}
-            onChange={(e) =>
-              updateSettings({
-                gps_accuracy_preference: e.target.value as "high" | "balanced",
-              })
-            }
+            onChange={(e) => {
+              const gps_accuracy_preference = e.target.value as
+                | "high"
+                | "balanced";
+              void handleSettingChange(
+                { gps_accuracy_preference },
+                isEn
+                  ? `GPS accuracy changed to ${
+                      gps_accuracy_preference === "high"
+                        ? "High Accuracy"
+                        : "Balanced"
+                    }.`
+                  : `Akurasi GPS diubah ke ${
+                      gps_accuracy_preference === "high"
+                        ? "Akurasi Tinggi"
+                        : "Seimbang"
+                    }.`
+              );
+            }}
             className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3 py-2.5 text-base sm:text-sm text-[#F5F7FA]"
           >
-            <option value="high">High Accuracy (Filter ketat ≤ 45m)</option>
-            <option value="balanced">Balanced (Filter ≤ 85m)</option>
+            <option value="high">
+              {isEn
+                ? "High Accuracy (Strict ≤ 45m)"
+                : "Akurasi Tinggi (Ketat ≤ 45m)"}
+            </option>
+            <option value="balanced">
+              {isEn ? "Balanced (Filter ≤ 85m)" : "Seimbang (≤ 85m)"}
+            </option>
           </select>
         </div>
 
@@ -192,18 +237,24 @@ export function AccountSettingsPanel() {
             [
               {
                 key: "auto_save_trip",
-                label: "Auto Save Trip",
-                desc: "Simpan progres perjalanan secara berkala agar tidak hilang.",
+                label: isEn ? "Auto Save Trip" : "Simpan Perjalanan Otomatis",
+                desc: isEn
+                  ? "Periodically save trip progress so data is not lost."
+                  : "Simpan progres perjalanan secara berkala agar tidak hilang.",
               },
               {
                 key: "keep_screen_active",
-                label: "Keep Screen Active",
-                desc: "Mencegah layar mati selama tracking aktif (jika didukung browser).",
+                label: isEn ? "Keep Screen Active" : "Layar Tetap Menyala",
+                desc: isEn
+                  ? "Prevent screen from sleeping during active tracking."
+                  : "Mencegah layar mati selama pelacakan aktif (jika didukung browser).",
               },
               {
                 key: "voice_navigation",
-                label: "Voice Navigation",
-                desc: "Panduan suara saat menggunakan mode Route.",
+                label: isEn ? "Voice Navigation" : "Navigasi Suara",
+                desc: isEn
+                  ? "Voice guidance when using Route mode."
+                  : "Panduan suara saat menggunakan mode Rute.",
               },
             ] as const
           ).map((item) => {
@@ -296,45 +347,19 @@ export function AccountSettingsPanel() {
         </button>
       </section>
 
-      {/* Security & Logout */}
-      <section className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4 sm:p-5 space-y-4">
-        <div className="flex items-center gap-2 text-sm font-semibold text-[#F5F7FA]">
-          <KeyRound className="h-4 w-4 text-[#B8F36B]" />
-          <span>Keamanan Akun</span>
-        </div>
-
-        <form
-          onSubmit={handlePasswordChange}
-          className="flex flex-col gap-2 sm:flex-row"
+      {/* Logout */}
+      <section className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4 sm:p-5">
+        <button
+          onClick={handleLogout}
+          className="inline-flex items-center gap-2 rounded-xl border border-[#282E38] bg-[#0B0D10] px-4 py-2.5 text-xs font-semibold text-[#F06464] hover:border-[#F06464]/40"
         >
-          <input
-            type="password"
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
-            placeholder="Password baru (min. 6 karakter)"
-            className="flex-1 rounded-xl border border-[#282E38] bg-[#0B0D10] px-3.5 py-2.5 text-base sm:text-sm text-[#F5F7FA] focus:border-[#B8F36B] focus:outline-none"
-          />
-          <button
-            type="submit"
-            className="rounded-xl border border-[#282E38] bg-[#1C222B] px-4 py-2.5 text-xs font-semibold text-[#F5F7FA] hover:border-[#B8F36B]"
-          >
-            Ubah Password
-          </button>
-        </form>
-
-        <div className="pt-2 border-t border-[#282E38]">
-          <button
-            onClick={handleLogout}
-            className="inline-flex items-center gap-2 rounded-xl border border-[#282E38] bg-[#0B0D10] px-4 py-2.5 text-xs font-semibold text-[#F06464] hover:border-[#F06464]/40"
-          >
-            <LogOut className="h-4 w-4" />
-            <span>Keluar dari Akun</span>
-          </button>
-        </div>
+          <LogOut className="h-4 w-4" />
+          <span>{isEn ? "Log Out" : "Keluar dari Akun"}</span>
+        </button>
       </section>
 
       {confirmDeleteHistory && (
-        <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/75 p-4">
+        <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-black/75 p-4">
           <div className="w-full max-w-sm rounded-2xl border border-[#282E38] bg-[#15191F] p-6 space-y-4">
             <h3 className="text-lg font-bold text-[#F5F7FA]">
               Hapus Semua Riwayat?

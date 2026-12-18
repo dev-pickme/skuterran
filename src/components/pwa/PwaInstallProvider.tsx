@@ -8,6 +8,10 @@ import React, {
   useState,
 } from "react";
 import { Download, Share, PlusSquare, X } from "lucide-react";
+import {
+  applyThemePreference,
+  readCachedSettings,
+} from "@/hooks/useUserSettings";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -50,6 +54,8 @@ export function PwaInstallProvider({
 
   useEffect(() => {
     if (typeof window === "undefined") return;
+
+    applyThemePreference(readCachedSettings().theme);
 
     // Register Service Worker for PWA installability
     if ("serviceWorker" in navigator) {
@@ -142,7 +148,7 @@ export function PwaInstallProvider({
 
       {/* Lightweight non-intrusive install banner on mobile web */}
       {showBanner && !isStandalone && (deferredPrompt || isIosSafari) && (
-        <div className="fixed bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] inset-x-3.5 z-[550] mx-auto max-w-md md:hidden">
+        <div className="fixed bottom-[calc(env(safe-area-inset-bottom)+6.75rem)] inset-x-3.5 z-[1120] mx-auto max-w-md md:hidden">
           <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#B8F36B]/40 bg-[#15191F] px-3.5 py-2.5 shadow-lg">
             <div className="min-w-0">
               <p className="text-xs font-bold text-[#F5F7FA]">
@@ -178,7 +184,7 @@ export function PwaInstallProvider({
 
       {/* iOS Add to Home Screen Instructions Modal */}
       {showIosModal && (
-        <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/80 p-4">
+        <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-black/80 p-4">
           <div className="w-full max-w-sm rounded-2xl border border-[#282E38] bg-[#15191F] p-5 space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-[#F5F7FA]">

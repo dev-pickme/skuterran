@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { ToastProvider } from "@/components/ui/Toast";
 import { PwaInstallProvider } from "@/components/pwa/PwaInstallProvider";
+import { TrackingProvider } from "@/components/tracking/TrackingProvider";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -54,7 +55,9 @@ export default function RootLayout({
     <html lang="id" className={`${inter.variable} dark`}>
       <body className="min-h-screen bg-[#0B0D10] text-[#F5F7FA] antialiased selection:bg-[#B8F36B]/30 selection:text-[#B8F36B]">
         <ToastProvider>
-          <PwaInstallProvider>{children}</PwaInstallProvider>
+          <PwaInstallProvider>
+            <TrackingProvider>{children}</TrackingProvider>
+          </PwaInstallProvider>
         </ToastProvider>
       </body>
     </html>

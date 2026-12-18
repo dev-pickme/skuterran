@@ -151,14 +151,9 @@ export default function PeringkatPage() {
       <div className="space-y-5">
         {/* Header */}
         <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="text-[11px] font-medium uppercase tracking-widest text-[#B8F36B]">
-              Kompetisi Bulanan
-            </p>
-            <h1 className="text-xl font-bold tracking-tight text-[#F5F7FA] sm:text-2xl">
-              Peringkat
-            </h1>
-          </div>
+          <h1 className="text-xl font-bold tracking-tight text-[#F5F7FA] sm:text-2xl">
+            Peringkat
+          </h1>
 
           <button
             onClick={() => void loadLeaderboard()}

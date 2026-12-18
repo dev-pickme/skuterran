@@ -21,6 +21,7 @@ export interface SavedLocation {
   user_id?: string;
   name: string;
   display_name: string;
+  icon?: string | null;
   latitude: number;
   longitude: number;
   created_at: string;

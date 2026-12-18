@@ -313,6 +313,9 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
 
   // Preview GPS position before starting a trip
   const startLocationPreview = useCallback(() => {
+    if (statusRef.current === "active" || statusRef.current === "paused") {
+      return;
+    }
     if (typeof navigator === "undefined" || !("geolocation" in navigator)) {
       setGpsStatus("unsupported");
       setGpsError("Browser Anda tidak mendukung Geolocation API.");

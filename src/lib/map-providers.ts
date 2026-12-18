@@ -1,16 +1,15 @@
 import type { NominatimPlace, OSRMRoute, RouteStep } from "@/types/database";
+import { haversineDistanceMeters } from "@/lib/geo";
 
 export const MAP_TILE_URL =
   process.env.NEXT_PUBLIC_MAP_TILE_URL ||
-  "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+  "https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png";
 
 export const MAP_TILE_ATTRIBUTION =
   process.env.NEXT_PUBLIC_MAP_TILE_ATTRIBUTION ||
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, Tiles style by <a href="https://www.hotosm.org/" target="_blank">Humanitarian OpenStreetMap Team</a>';
 
-export const IS_STANDARD_OSM_TILES = MAP_TILE_URL.includes(
-  "tile.openstreetmap.org"
-);
+export const IS_STANDARD_OSM_TILES = MAP_TILE_URL.includes("openstreetmap.");
 
 const NOMINATIM_BASE = (
   process.env.NEXT_PUBLIC_NOMINATIM_URL || "https://nominatim.openstreetmap.org"
@@ -22,14 +21,24 @@ const OSRM_BASE = (
 
 export async function searchDestination(
   query: string,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  near?: { lat: number; lon: number } | null
 ): Promise<NominatimPlace[]> {
   const trimmed = query.trim();
   if (!trimmed) return [];
 
-  const url = `${NOMINATIM_BASE}/search?format=json&q=${encodeURIComponent(
+  let url = `${NOMINATIM_BASE}/search?format=json&q=${encodeURIComponent(
     trimmed
-  )}&limit=6&addressdetails=1`;
+  )}&limit=${near ? 10 : 6}&addressdetails=1`;
+
+  if (near) {
+    const delta = 0.35; // ~38 km bias around user's current position
+    const left = (near.lon - delta).toFixed(5);
+    const top = (near.lat + delta).toFixed(5);
+    const right = (near.lon + delta).toFixed(5);
+    const bottom = (near.lat - delta).toFixed(5);
+    url += `&viewbox=${left},${top},${right},${bottom}`;
+  }
 
   const res = await fetch(url, {
     signal,
@@ -42,7 +51,28 @@ export async function searchDestination(
     throw new Error(`Geocoding error (${res.status})`);
   }
 
-  return (await res.json()) as NominatimPlace[];
+  const results = (await res.json()) as NominatimPlace[];
+  if (!near || results.length <= 1) {
+    return results.slice(0, 6);
+  }
+
+  return results
+    .sort((a, b) => {
+      const da = haversineDistanceMeters(
+        near.lat,
+        near.lon,
+        parseFloat(a.lat),
+        parseFloat(a.lon)
+      );
+      const db = haversineDistanceMeters(
+        near.lat,
+        near.lon,
+        parseFloat(b.lat),
+        parseFloat(b.lon)
+      );
+      return da - db;
+    })
+    .slice(0, 6);
 }
 
 interface OSRMApiResponse {

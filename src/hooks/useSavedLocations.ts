@@ -88,6 +88,7 @@ export function useSavedLocations() {
     async (input: {
       name: string;
       display_name: string;
+      icon?: string;
       latitude: number;
       longitude: number;
     }): Promise<{ ok: boolean; alreadySaved?: boolean }> => {
@@ -99,6 +100,7 @@ export function useSavedLocations() {
         id: `local-${Date.now()}`,
         name: input.name,
         display_name: input.display_name,
+        icon: input.icon ?? "pin",
         latitude: input.latitude,
         longitude: input.longitude,
         created_at: new Date().toISOString(),
@@ -117,6 +119,7 @@ export function useSavedLocations() {
                 user_id: user.id,
                 name: input.name,
                 display_name: input.display_name,
+                icon: input.icon ?? "pin",
                 latitude: input.latitude,
                 longitude: input.longitude,
               })
@@ -161,12 +164,77 @@ export function useSavedLocations() {
     [locations]
   );
 
+  const updateLocation = useCallback(
+    async (
+      id: string,
+      patch: {
+        name: string;
+        icon?: string;
+        display_name?: string;
+        latitude?: number;
+        longitude?: number;
+      }
+    ) => {
+      const trimmed = patch.name.trim();
+      if (!trimmed) return false;
+
+      const next = locations.map((l) =>
+        l.id === id
+          ? {
+              ...l,
+              name: trimmed,
+              icon: patch.icon ?? l.icon ?? "pin",
+              display_name: patch.display_name ?? l.display_name,
+              latitude: patch.latitude ?? l.latitude,
+              longitude: patch.longitude ?? l.longitude,
+            }
+          : l
+      );
+      setLocations(next);
+      writeLocalLocations(next);
+
+      if (isSupabaseConfigured() && !id.startsWith("local-")) {
+        try {
+          const supabase = createClient();
+          const payload: Record<string, unknown> = { name: trimmed };
+          if (patch.icon !== undefined) payload.icon = patch.icon;
+          if (patch.display_name !== undefined) {
+            payload.display_name = patch.display_name;
+          }
+          if (patch.latitude !== undefined) payload.latitude = patch.latitude;
+          if (patch.longitude !== undefined) {
+            payload.longitude = patch.longitude;
+          }
+
+          const { error } = await supabase
+            .from("saved_locations")
+            .update(payload)
+            .eq("id", id);
+
+          if (error && patch.icon !== undefined) {
+            // Fallback if icon column hasn't been migrated yet
+            delete payload.icon;
+            await supabase
+              .from("saved_locations")
+              .update(payload)
+              .eq("id", id);
+          }
+        } catch {
+          // Ignore if offline or table missing
+        }
+      }
+      return true;
+    },
+    [locations]
+  );
+
   return {
     locations,
     loading,
     isLocationSaved,
     saveLocation,
     removeLocation,
+    updateLocation,
     reload: loadLocations,
   };
 }

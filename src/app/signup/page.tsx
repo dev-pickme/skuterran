@@ -80,7 +80,7 @@ export default function SignUpPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#0B0D10] px-4 py-10">
+    <div className="flex min-h-dvh flex-col items-center justify-center bg-[#0B0D10] px-4 pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-[calc(env(safe-area-inset-bottom)+2.5rem)]">
       <div className="w-full max-w-md space-y-8">
         <div className="flex flex-col items-center text-center">
           <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#B8F36B] text-[#0B0D10] shadow-lg shadow-[#B8F36B]/15">

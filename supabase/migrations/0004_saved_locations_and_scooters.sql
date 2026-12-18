@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS public.saved_locations (
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
   display_name TEXT NOT NULL,
+  icon TEXT DEFAULT 'pin',
   latitude DOUBLE PRECISION NOT NULL,
   longitude DOUBLE PRECISION NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
@@ -35,4 +36,9 @@ CREATE POLICY "Users can delete their own saved locations"
   ON public.saved_locations FOR DELETE
   USING (auth.uid() = user_id);
 
-GRANT SELECT, INSERT, DELETE ON public.saved_locations TO authenticated;
+CREATE POLICY "Users can update their own saved locations"
+  ON public.saved_locations FOR UPDATE
+  USING (auth.uid() = user_id)
+  WITH CHECK (auth.uid() = user_id);
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.saved_locations TO authenticated;

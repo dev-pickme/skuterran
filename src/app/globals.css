@@ -61,9 +61,9 @@ body {
   background: #3a4250;
 }
 
-/* Leaflet dark overrides */
+/* Leaflet overrides */
 .leaflet-container {
-  background: #0b0d10;
+  background: #e5e7eb;
   font-family: var(--font-sans);
 }
 
@@ -78,7 +78,84 @@ body {
   color: #b8f36b !important;
 }
 
-/* Dark theme styling for standard OpenStreetMap tiles (preserves marker/polyline colors) */
-.osm-dark-map .leaflet-tile-pane {
+/* Dark theme styling for OpenStreetMap tiles (preserves marker/polyline colors) */
+html.dark .leaflet-container {
+  background: #0b0d10;
+}
+
+html.dark .osm-dark-map .leaflet-tile-pane {
   filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%) saturate(80%);
+}
+
+/* Light theme overrides */
+html.light {
+  color-scheme: light;
+  --bg-base: #f4f6f8;
+  --surface: #ffffff;
+  --surface-elevated: #e9eef4;
+  --text-primary: #111827;
+  --text-secondary: #4b5563;
+  --border: #d8e0ea;
+}
+
+html.light body,
+html.light .bg-\[\#0B0D10\] {
+  background-color: #f4f6f8 !important;
+}
+
+html.light .bg-\[\#0B0D10\]\/60 {
+  background-color: rgba(244, 246, 248, 0.75) !important;
+}
+
+html.light .bg-\[\#15191F\],
+html.light .bg-\[\#15191F\]\/95,
+html.light .bg-\[\#15191F\]\/90,
+html.light .bg-\[\#15191F\]\/60 {
+  background-color: rgba(255, 255, 255, 0.94) !important;
+}
+
+html.light .bg-\[\#1C222B\] {
+  background-color: #e9eef4 !important;
+}
+
+html.light .text-\[\#F5F7FA\] {
+  color: #111827 !important;
+}
+
+html.light .text-\[\#929AA5\] {
+  color: #4b5563 !important;
+}
+
+html.light .border-\[\#282E38\],
+html.light .border-\[\#282E38\]\/90,
+html.light .border-\[\#282E38\]\/60 {
+  border-color: #d8e0ea !important;
+}
+
+html.light .text-\[\#B8F36B\] {
+  color: #0b0d10 !important;
+}
+
+html.light .bg-\[\#B8F36B\]\/15,
+html.light .bg-\[\#B8F36B\]\/18,
+html.light .bg-\[\#B8F36B\]\/10 {
+  background-color: rgba(11, 13, 16, 0.08) !important;
+}
+
+html.light .text-amber-300,
+html.light .text-amber-200 {
+  color: #b45309 !important;
+}
+
+html.light .leaflet-container {
+  background: #e5e7eb;
+}
+
+/* Theme-aware app logo switching */
+html.light .logo-for-dark {
+  display: none;
+}
+
+html:not(.light) .logo-for-light {
+  display: none;
 }
