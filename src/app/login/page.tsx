@@ -7,6 +7,7 @@ import { Mail, Lock, ArrowRight, Loader2 } from "lucide-react";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { useToast } from "@/components/ui/Toast";
 import { AppLogo } from "@/components/ui/AppLogo";
+import { GoogleAuthButton } from "@/components/auth/GoogleAuthButton";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -138,6 +139,16 @@ export default function LoginPage() {
               </>
             )}
           </button>
+
+          <div className="relative flex items-center py-1">
+            <div className="flex-1 border-t border-[#282E38]" />
+            <span className="px-3 text-[11px] uppercase tracking-wider text-[#929AA5]">
+              atau
+            </span>
+            <div className="flex-1 border-t border-[#282E38]" />
+          </div>
+
+          <GoogleAuthButton label="Masuk dengan Google" />
         </form>
 
         <p className="text-center text-sm text-[#929AA5]">
