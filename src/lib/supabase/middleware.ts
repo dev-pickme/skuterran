@@ -48,7 +48,7 @@ export async function updateSession(request: NextRequest) {
 
   if (user && (pathname === "/login" || pathname === "/signup")) {
     const resultUrl = request.nextUrl.clone();
-    resultUrl.pathname = "/result";
+    resultUrl.pathname = "/home";
     return NextResponse.redirect(resultUrl);
   }
 

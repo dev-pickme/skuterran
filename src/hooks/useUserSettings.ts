@@ -13,7 +13,7 @@ export const DEFAULT_SETTINGS: Omit<
   theme: "dark",
   distance_unit: "km",
   speed_unit: "kmh",
-  language: "id",
+  language: "en",
   gps_accuracy_preference: "high",
   auto_save_trip: true,
   keep_screen_active: true,

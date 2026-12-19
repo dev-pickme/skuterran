@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Home,
-  Navigation,
+  Globe,
   History,
   Trophy,
   User,
@@ -16,16 +16,16 @@ import { AppLogo } from "@/components/ui/AppLogo";
 import { useUserSettings } from "@/hooks/useUserSettings";
 
 const NAV_ITEMS_ID = [
-  { href: "/result", label: "Skuterran", icon: Home },
-  { href: "/tracking", label: "Lacak", icon: Navigation },
+  { href: "/home", label: "Home", icon: Home },
+  { href: "/global", label: "Global", icon: Globe },
   { href: "/history", label: "Riwayat", icon: History },
   { href: "/peringkat", label: "Peringkat", icon: Trophy },
   { href: "/akun", label: "Akun", icon: User },
 ];
 
 const NAV_ITEMS_EN = [
-  { href: "/result", label: "Skuterran", icon: Home },
-  { href: "/tracking", label: "Tracking", icon: Navigation },
+  { href: "/home", label: "Home", icon: Home },
+  { href: "/global", label: "Global", icon: Globe },
   { href: "/history", label: "History", icon: History },
   { href: "/peringkat", label: "Leaderboard", icon: Trophy },
   { href: "/akun", label: "Account", icon: User },
@@ -49,7 +49,7 @@ export function AppShell({
       {/* Desktop Left Vertical Sidebar */}
       <aside className="fixed inset-y-0 left-0 z-[1100] hidden w-16 flex-col items-center justify-between border-r border-[#282E38] bg-[#15191F] py-5 md:flex">
         <Link
-          href="/result"
+          href="/home"
           aria-label="SKUTERRAN"
           className="flex items-center justify-center"
         >

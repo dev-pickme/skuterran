@@ -17,8 +17,10 @@ import {
   Loader2,
   RotateCcw,
   Bookmark,
+  Share2,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
+import { ShareRouteModal } from "@/components/trips/ShareRouteModal";
 import { type GpsSignalStatus } from "@/hooks/useGpsTracker";
 import { useTracking } from "@/components/tracking/TrackingProvider";
 import { useUserSettings } from "@/hooks/useUserSettings";
@@ -121,6 +123,7 @@ export default function TrackingPage() {
   const isEn = settings.language === "en";
 
   const [followUser, setFollowUser] = useState(true);
+  const [shareSummaryOpen, setShareSummaryOpen] = useState(false);
 
   // Route mode state
   const [searchQuery, setSearchQuery] = useState("");
@@ -988,7 +991,9 @@ export default function TrackingPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-xl border border-[#282E38] bg-[#0B0D10] p-3">
-                  <p className="text-xs text-[#929AA5]">Total Jarak</p>
+                  <p className="text-xs text-[#929AA5]">
+                    {isEn ? "Distance" : "Total Jarak"}
+                  </p>
                   <p className="mt-1 text-lg font-bold text-[#B8F36B] tabular-nums">
                     {
                       formatDistance(
@@ -1005,13 +1010,17 @@ export default function TrackingPage() {
                   </p>
                 </div>
                 <div className="rounded-xl border border-[#282E38] bg-[#0B0D10] p-3">
-                  <p className="text-xs text-[#929AA5]">Total Durasi</p>
+                  <p className="text-xs text-[#929AA5]">
+                    {isEn ? "Time" : "Total Durasi"}
+                  </p>
                   <p className="mt-1 text-lg font-bold text-[#F5F7FA] tabular-nums">
                     {formatDuration(completedSummary.total_duration_seconds)}
                   </p>
                 </div>
                 <div className="rounded-xl border border-[#282E38] bg-[#0B0D10] p-3">
-                  <p className="text-xs text-[#929AA5]">Rata-rata</p>
+                  <p className="text-xs text-[#929AA5]">
+                    {isEn ? "Avg Speed" : "Rata-rata"}
+                  </p>
                   <p className="mt-1 text-lg font-bold text-[#F5F7FA] tabular-nums">
                     {
                       formatSpeed(
@@ -1028,7 +1037,9 @@ export default function TrackingPage() {
                   </p>
                 </div>
                 <div className="rounded-xl border border-[#282E38] bg-[#0B0D10] p-3">
-                  <p className="text-xs text-[#929AA5]">Kecepatan Maks</p>
+                  <p className="text-xs text-[#929AA5]">
+                    {isEn ? "Max Speed" : "Kecepatan Maks"}
+                  </p>
                   <p className="mt-1 text-lg font-bold text-[#F5F7FA] tabular-nums">
                     {
                       formatSpeed(
@@ -1046,23 +1057,38 @@ export default function TrackingPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-3 gap-2.5">
                 <button
                   onClick={() => setCompletedSummary(null)}
-                  className="rounded-xl border border-[#282E38] bg-[#1C222B] py-2.5 text-sm font-medium text-[#F5F7FA]"
+                  className="rounded-xl border border-[#282E38] bg-[#1C222B] py-2.5 text-xs font-semibold text-[#F5F7FA]"
                 >
-                  Tutup
+                  {isEn ? "Close" : "Tutup"}
                 </button>
-                    <Link
-                      href="/result"
-                      className="flex items-center justify-center rounded-xl bg-[#B8F36B] py-2.5 text-sm font-semibold text-[#0B0D10]"
-                    >
-                      {isEn ? "View Summary" : "Lihat Ringkasan"}
-                    </Link>
-                  </div>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setShareSummaryOpen(true)}
+                  className="flex items-center justify-center gap-1.5 rounded-xl border border-[#B8F36B]/50 bg-[#B8F36B]/10 py-2.5 text-xs font-bold text-[#B8F36B] hover:bg-[#B8F36B]/20"
+                >
+                  <Share2 className="h-3.5 w-3.5" />
+                  <span>{isEn ? "Share PNG" : "Bagikan"}</span>
+                </button>
+                <Link
+                  href="/home"
+                  className="flex items-center justify-center rounded-xl bg-[#B8F36B] py-2.5 text-xs font-bold text-[#0B0D10]"
+                >
+                  {isEn ? "Home" : "Ringkasan"}
+                </Link>
               </div>
-            )}
+            </div>
+          </div>
+        )}
+
+        {completedSummary && shareSummaryOpen && (
+          <ShareRouteModal
+            trip={completedSummary}
+            onClose={() => setShareSummaryOpen(false)}
+          />
+        )}
       </div>
     </AppShell>
   );

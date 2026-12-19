@@ -40,7 +40,7 @@ export default function SignUpPage() {
         "Supabase belum dikonfigurasi di .env.local. Membuka mode preview.",
         "info"
       );
-      router.push("/result");
+      router.push("/home");
       return;
     }
 
@@ -65,7 +65,7 @@ export default function SignUpPage() {
 
       if (data.session) {
         showToast("Akun berhasil dibuat!", "success");
-        router.push("/result");
+        router.push("/home");
         router.refresh();
       } else {
         showToast(

@@ -56,6 +56,10 @@ function AkunContent() {
   const [uploading, setUploading] = useState(false);
   const [pendingAvatarFile, setPendingAvatarFile] = useState<File | null>(null);
   const [showEmail, setShowEmail] = useState(false);
+  const [followCounts, setFollowCounts] = useState<{
+    followers: number;
+    following: number;
+  }>({ followers: 0, following: 0 });
 
   const maskEmail = (raw: string) => {
     const [local, domain] = raw.split("@");
@@ -98,13 +102,14 @@ function AkunContent() {
           setAuthMetaUsername(user.user_metadata.username.trim());
         }
 
-        const [{ data: prof }, { data: tripData }] = await Promise.all([
+        const [{ data: prof }, { data: tripData }, followRes] = await Promise.all([
           supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
           supabase
             .from("trips")
             .select("*")
             .eq("user_id", user.id)
             .eq("status", "completed"),
+          supabase.rpc("get_my_follow_counts"),
         ]);
 
         if (prof) {
@@ -116,6 +121,15 @@ function AkunContent() {
         }
         if (tripData) {
           setTrips(tripData as Trip[]);
+        }
+        const followRows = followRes.data as
+          | { followers_count: number; following_count: number }[]
+          | null;
+        if (followRows && followRows.length > 0) {
+          setFollowCounts({
+            followers: Number(followRows[0].followers_count) || 0,
+            following: Number(followRows[0].following_count) || 0,
+          });
         }
       } finally {
         setLoading(false);
@@ -373,29 +387,51 @@ function AkunContent() {
                   {displayFullName ? displayFullName : ""}
                   {displayFullName && profile?.created_at ? " • " : ""}
                   {profile?.created_at
-                    ? `Bergabung ${new Date(
+                    ? `${isEn ? "Joined" : "Bergabung"} ${new Date(
                         profile.created_at
-                      ).toLocaleDateString("id-ID", {
+                      ).toLocaleDateString(isEn ? "en-US" : "id-ID", {
                         month: "short",
                         year: "numeric",
                       })}`
                     : ""}
                 </p>
               )}
+              <div className="mt-1.5 flex items-center gap-3 text-xs">
+                <Link
+                  href={userId ? `/global/${userId}` : "/global"}
+                  className="text-[#929AA5] transition-colors hover:text-[#B8F36B]"
+                >
+                  <strong className="font-bold tabular-nums text-[#F5F7FA]">
+                    {followCounts.followers}
+                  </strong>{" "}
+                  {isEn ? "Followers" : "Pengikut"}
+                </Link>
+                <Link
+                  href={userId ? `/global/${userId}` : "/global"}
+                  className="text-[#929AA5] transition-colors hover:text-[#B8F36B]"
+                >
+                  <strong className="font-bold tabular-nums text-[#F5F7FA]">
+                    {followCounts.following}
+                  </strong>{" "}
+                  {isEn ? "Following" : "Mengikuti"}
+                </Link>
+              </div>
             </div>
 
             <div className="flex shrink-0 items-center gap-1.5">
               <Link
                 href="/akun/edit"
-                aria-label="Ubah Data Diri"
+                aria-label={isEn ? "Edit Profile" : "Ubah Data Diri"}
                 className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#282E38] bg-[#1C222B] px-3 text-xs font-semibold text-[#F5F7FA] transition-colors hover:border-[#B8F36B] hover:text-[#B8F36B]"
               >
                 <Pencil className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Ubah Data Diri</span>
+                <span className="hidden sm:inline">
+                  {isEn ? "Edit Profile" : "Ubah Data Diri"}
+                </span>
               </Link>
               <Link
                 href="/setting"
-                aria-label="Buka Setting"
+                aria-label={isEn ? "Open Settings" : "Buka Setting"}
                 className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#282E38] bg-[#1C222B] text-[#929AA5] transition-colors hover:border-[#B8F36B] hover:text-[#B8F36B]"
               >
                 <Settings className="h-4 w-4" />
@@ -406,11 +442,11 @@ function AkunContent() {
           {/* 2. Statistik Total (matching Skuterran 2x2 / 4-col cards) */}
           <section className="space-y-2.5">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-[#929AA5]">
-              Statistik Total
+              {isEn ? "Total Stats" : "Statistik Total"}
             </h2>
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
               <StatCard
-                label={isEn ? "Total Distance" : "Total Jarak"}
+                label={isEn ? "Distance" : "Total Jarak"}
                 value={distFmt.value}
                 unit={distFmt.unitLabel}
                 icon={<RouteIcon className="h-3.5 w-3.5 text-[#B8F36B]" />}

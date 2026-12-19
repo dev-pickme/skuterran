@@ -25,7 +25,7 @@ export default function LoginPage() {
         "Supabase belum dikonfigurasi di .env.local. Membuka mode preview.",
         "info"
       );
-      router.push("/result");
+      router.push("/home");
       return;
     }
 
@@ -47,7 +47,7 @@ export default function LoginPage() {
       }
 
       showToast("Selamat datang kembali!", "success");
-      router.push("/result");
+      router.push("/home");
       router.refresh();
     } catch {
       showToast("Terjadi kesalahan saat masuk.", "error");

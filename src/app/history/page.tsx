@@ -2,13 +2,14 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Calendar, ChevronRight, RefreshCw } from "lucide-react";
+import { Calendar, ChevronRight, RefreshCw, Share2 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import {
   StatusBadge,
   getTodayLocalStr,
   isSameLocalDate,
 } from "@/components/trips/StatusBadge";
+import { ShareRouteModal } from "@/components/trips/ShareRouteModal";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { useUserSettings } from "@/hooks/useUserSettings";
 import { formatDistance, formatDuration, formatSpeed } from "@/lib/geo";
@@ -27,6 +28,7 @@ export default function HistoryPage() {
   const [period, setPeriod] = useState<PeriodFilter>("7d");
   const [selectedDate, setSelectedDate] = useState<string>("");
   const [page, setPage] = useState(1);
+  const [shareTrip, setShareTrip] = useState<Trip | null>(null);
 
   const fetchTrips = useCallback(async () => {
     if (!isSupabaseConfigured()) {
@@ -202,39 +204,53 @@ export default function HistoryPage() {
                 );
 
                 return (
-                  <Link
+                  <div
                     key={trip.id}
-                    href={`/result/${trip.id}`}
-                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-2xl border border-[#282E38] bg-[#15191F] p-3.5 sm:p-4 transition-colors hover:border-[#B8F36B]/40 active:bg-[#1C222B]"
+                    className="flex items-center gap-2 rounded-2xl border border-[#282E38] bg-[#15191F] p-3.5 sm:p-4 transition-colors hover:border-[#B8F36B]/40"
                   >
-                    <div className="min-w-0 space-y-1">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="truncate text-sm font-semibold text-[#F5F7FA]">
-                          {trip.destination_name ||
-                            (trip.trip_type === "route"
-                              ? "Route Trip"
-                              : "Free Drive")}
-                        </span>
-                        <StatusBadge status={trip.status} />
+                    <Link
+                      href={`/home/${trip.id}`}
+                      className="flex flex-1 min-w-0 flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+                    >
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="truncate text-sm font-semibold text-[#F5F7FA]">
+                            {trip.destination_name ||
+                              (trip.trip_type === "route"
+                                ? "Route Trip"
+                                : "Free Drive")}
+                          </span>
+                          <StatusBadge status={trip.status} />
+                        </div>
+                        <p className="text-xs text-[#929AA5]">
+                          {dateLabel} • {timeLabel}
+                        </p>
                       </div>
-                      <p className="text-xs text-[#929AA5]">
-                        {dateLabel} • {timeLabel}
-                      </p>
-                    </div>
 
-                    <div className="flex items-center justify-between sm:justify-end gap-3 border-t border-[#282E38]/60 pt-2 sm:border-0 sm:pt-0 shrink-0 sm:text-right">
-                      <div className="flex items-baseline gap-2 sm:block">
-                        <p className="text-sm font-bold tabular-nums text-[#F5F7FA]">
-                          {d.value} {d.unitLabel}
-                        </p>
-                        <p className="text-[11px] tabular-nums text-[#929AA5]">
-                          {formatDuration(trip.total_duration_seconds)} •{" "}
-                          {avg.value} {avg.unitLabel}
-                        </p>
+                      <div className="flex items-center justify-between sm:justify-end gap-3 border-t border-[#282E38]/60 pt-2 sm:border-0 sm:pt-0 shrink-0 sm:text-right">
+                        <div className="flex items-baseline gap-2 sm:block">
+                          <p className="text-sm font-bold tabular-nums text-[#F5F7FA]">
+                            {d.value} {d.unitLabel}
+                          </p>
+                          <p className="text-[11px] tabular-nums text-[#929AA5]">
+                            {formatDuration(trip.total_duration_seconds)} •{" "}
+                            {avg.value} {avg.unitLabel}
+                          </p>
+                        </div>
+                        <ChevronRight className="h-4 w-4 text-[#929AA5]" />
                       </div>
-                      <ChevronRight className="h-4 w-4 text-[#929AA5]" />
-                    </div>
-                  </Link>
+                    </Link>
+
+                    <button
+                      type="button"
+                      onClick={() => setShareTrip(trip)}
+                      aria-label={isEn ? "Share route PNG" : "Bagikan rute PNG"}
+                      title={isEn ? "Share route PNG" : "Bagikan rute PNG"}
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#282E38] bg-[#0B0D10] text-[#B8F36B] transition-colors hover:border-[#B8F36B]"
+                    >
+                      <Share2 className="h-4 w-4" />
+                    </button>
+                  </div>
                 );
               })}
 
@@ -263,6 +279,10 @@ export default function HistoryPage() {
           )}
         </section>
       </div>
+
+      {shareTrip && (
+        <ShareRouteModal trip={shareTrip} onClose={() => setShareTrip(null)} />
+      )}
     </AppShell>
   );
 }
