@@ -67,8 +67,8 @@ export function AppShell({
     <div className="flex min-h-dvh flex-col bg-[#0B0D10] text-[#F5F7FA]">
       {/* Desktop Floating Top Navbar */}
       <header className="pointer-events-none fixed inset-x-0 top-3 z-[1100] hidden md:flex justify-center px-4">
-        <div className="pointer-events-auto flex w-full max-w-4xl items-center justify-between gap-4 rounded-2xl border border-[#282E38] bg-[#15191F]/95 px-3.5 py-2 shadow-lg">
-          <Link href="/result" className="flex items-center gap-2.5 pl-1">
+        <div className="pointer-events-auto flex w-full max-w-4xl items-center justify-between gap-4 rounded-2xl border border-[#282E38] bg-[#15191F]/95 p-2.5 shadow-lg">
+          <Link href="/result" className="flex items-center gap-2.5">
             <AppLogo className="h-8 w-8 object-contain shrink-0" />
             <span className="text-sm font-bold tracking-wider text-[#F5F7FA]">
               SKUTERRAN
@@ -152,8 +152,8 @@ export function AppShell({
       </div>
 
       {/* Mobile Rounded Floating Bottom Navbar */}
-      <nav className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+1.5rem)] z-[1100] flex md:hidden justify-center px-3.5">
-        <div className="pointer-events-auto grid w-full max-w-md grid-cols-5 gap-1 rounded-full border border-[#282E38]/90 bg-[#15191F]/90 p-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.55)] backdrop-blur-xl">
+      <nav className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+1.5rem)] z-[1100] flex md:hidden justify-center px-4">
+        <div className="pointer-events-auto grid w-full max-w-xs grid-cols-5 gap-1.5 rounded-full border border-[#282E38]/90 bg-[#15191F]/90 p-2 shadow-[0_12px_32px_rgba(0,0,0,0.55)] backdrop-blur-xl">
           {navItems.map((item) => {
             const active =
               pathname.startsWith(item.href) ||
@@ -165,7 +165,7 @@ export function AppShell({
                 href={item.href}
                 aria-label={item.label}
                 title={item.label}
-                className={`flex items-center justify-center rounded-full py-2.5 transition-colors ${
+                className={`flex items-center justify-center rounded-full p-2.5 transition-colors ${
                   active
                     ? "bg-[#B8F36B]/18 text-[#B8F36B]"
                     : "text-[#929AA5] active:bg-[#1C222B] active:text-[#F5F7FA]"
