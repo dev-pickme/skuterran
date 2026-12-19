@@ -957,24 +957,25 @@ export default function TrackingPage() {
           <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-black/75 p-4">
             <div className="w-full max-w-sm rounded-2xl border border-[#282E38] bg-[#15191F] p-6 space-y-4">
               <h3 className="text-lg font-bold text-[#F5F7FA]">
-                Akhiri Perjalanan?
+                {isEn ? "End Trip?" : "Akhiri Perjalanan?"}
               </h3>
               <p className="text-sm text-[#929AA5]">
-                Tracking GPS akan dihentikan dan data perjalanan akan disimpan ke
-                riwayat Anda.
+                {isEn
+                  ? "GPS tracking will stop and your trip will be saved to your history."
+                  : "Tracking GPS akan dihentikan dan data perjalanan akan disimpan ke riwayat Anda."}
               </p>
               <div className="grid grid-cols-2 gap-3 pt-2">
                 <button
                   onClick={() => setShowStopConfirm(false)}
                   className="rounded-xl border border-[#282E38] bg-[#1C222B] py-2.5 text-sm font-medium text-[#F5F7FA]"
                 >
-                  Batal
+                  {isEn ? "Cancel" : "Batal"}
                 </button>
                 <button
                   onClick={handleConfirmStop}
                   className="rounded-xl bg-[#F06464] py-2.5 text-sm font-semibold text-white"
                 >
-                  Ya, Akhiri
+                  {isEn ? "Yes, End Trip" : "Ya, Akhiri"}
                 </button>
               </div>
             </div>

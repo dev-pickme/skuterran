@@ -18,7 +18,7 @@ import type { LeaderboardEntry } from "@/types/database";
 
 type MonthScope = "current" | "previous";
 
-function getMonthRange(scope: MonthScope): {
+function getMonthRange(scope: MonthScope, isEn: boolean): {
   startIso: string;
   endIso: string;
   label: string;
@@ -38,7 +38,7 @@ function getMonthRange(scope: MonthScope): {
       ? new Date(year, month + 1, 1, 0, 0, 0, 0)
       : new Date(year, month, 1, 0, 0, 0, 0);
 
-  const label = start.toLocaleDateString("id-ID", {
+  const label = start.toLocaleDateString(isEn ? "en-US" : "id-ID", {
     month: "long",
     year: "numeric",
   });
@@ -93,17 +93,22 @@ function AvatarBadge({
 
 export default function PeringkatPage() {
   const { settings } = useUserSettings();
+  const isEn = settings.language === "en";
   const [scope, setScope] = useState<MonthScope>("current");
   const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const range = useMemo(() => getMonthRange(scope), [scope]);
+  const range = useMemo(() => getMonthRange(scope, isEn), [scope, isEn]);
 
   const loadLeaderboard = useCallback(async () => {
     if (!isSupabaseConfigured()) {
-      setErrorMsg("Supabase belum dikonfigurasi pada environment variables.");
+      setErrorMsg(
+        isEn
+          ? "Supabase is not configured in environment variables."
+          : "Supabase belum dikonfigurasi pada environment variables."
+      );
       setLoading(false);
       return;
     }
@@ -124,7 +129,9 @@ export default function PeringkatPage() {
 
       if (error) {
         setErrorMsg(
-          `Gagal memuat peringkat: ${error.message}. Pastikan migrasi 0003_leaderboard_rpc.sql sudah dijalankan di Supabase.`
+          isEn
+            ? `Failed to load leaderboard: ${error.message}`
+            : `Gagal memuat peringkat: ${error.message}. Pastikan migrasi 0003_leaderboard_rpc.sql sudah dijalankan di Supabase.`
         );
         setEntries([]);
       } else {
@@ -133,7 +140,7 @@ export default function PeringkatPage() {
     } finally {
       setLoading(false);
     }
-  }, [range.startIso, range.endIso]);
+  }, [range.startIso, range.endIso, isEn]);
 
   useEffect(() => {
     void loadLeaderboard();
@@ -152,14 +159,14 @@ export default function PeringkatPage() {
         {/* Header */}
         <div className="sticky top-[calc(env(safe-area-inset-top)+0.25rem)] md:top-0 z-30 -mx-3.5 px-3.5 sm:-mx-6 sm:px-6 py-2 bg-[#0B0D10]/90 backdrop-blur-md flex items-center justify-between gap-3">
           <h1 className="text-xl font-bold tracking-tight text-[#F5F7FA] sm:text-2xl">
-            Peringkat
+            {isEn ? "Leaderboard" : "Peringkat"}
           </h1>
 
           <button
             onClick={() => void loadLeaderboard()}
             disabled={loading}
             className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#282E38] bg-[#15191F] text-[#929AA5] hover:text-[#F5F7FA] disabled:opacity-50"
-            aria-label="Muat ulang peringkat"
+            aria-label={isEn ? "Reload leaderboard" : "Muat ulang peringkat"}
           >
             <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
           </button>
@@ -177,7 +184,7 @@ export default function PeringkatPage() {
                   : "text-[#929AA5] hover:text-[#F5F7FA]"
               }`}
             >
-              Bulan Ini
+              {isEn ? "This Month" : "Bulan Ini"}
             </button>
             <button
               type="button"
@@ -188,7 +195,7 @@ export default function PeringkatPage() {
                   : "text-[#929AA5] hover:text-[#F5F7FA]"
               }`}
             >
-              Bulan Lalu
+              {isEn ? "Last Month" : "Bulan Lalu"}
             </button>
           </div>
 
@@ -199,10 +206,12 @@ export default function PeringkatPage() {
             </span>
             {scope === "current" ? (
               <span className="text-[11px] text-[#B8F36B]">
-                • Reset {range.daysUntilReset} hari lagi
+                • {isEn ? `Resets in ${range.daysUntilReset}d` : `Reset ${range.daysUntilReset} hari lagi`}
               </span>
             ) : (
-              <span className="text-[11px] text-[#929AA5]">• Hasil Final</span>
+              <span className="text-[11px] text-[#929AA5]">
+                • {isEn ? "Final Results" : "Hasil Final"}
+              </span>
             )}
           </div>
         </div>
@@ -222,18 +231,32 @@ export default function PeringkatPage() {
               </div>
               <div>
                 <p className="text-xs text-[#929AA5]">
-                  Posisi Anda ({scope === "current" ? "Bulan Ini" : "Bulan Lalu"})
+                  {isEn ? "Your Rank" : "Posisi Anda"} (
+                  {scope === "current"
+                    ? isEn
+                      ? "This Month"
+                      : "Bulan Ini"
+                    : isEn
+                      ? "Last Month"
+                      : "Bulan Lalu"}
+                  )
                 </p>
                 <p className="text-sm font-bold text-[#F5F7FA]">
                   {myEntry
-                    ? `${myEntry.total_trips} trip tercatat`
-                    : "Belum ada trip selesai"}
+                    ? isEn
+                      ? `${myEntry.total_trips} trips recorded`
+                      : `${myEntry.total_trips} trip tercatat`
+                    : isEn
+                      ? "No completed trips yet"
+                      : "Belum ada trip selesai"}
                 </p>
               </div>
             </div>
 
             <div className="text-right">
-              <p className="text-[11px] text-[#929AA5]">Total Jarak</p>
+              <p className="text-[11px] text-[#929AA5]">
+                {isEn ? "Distance" : "Total Jarak"}
+              </p>
               <p className="text-base font-bold tabular-nums text-[#B8F36B]">
                 {
                   formatDistance(
@@ -266,11 +289,14 @@ export default function PeringkatPage() {
           <div className="rounded-2xl border border-dashed border-[#282E38] bg-[#15191F]/60 p-8 text-center">
             <Trophy className="mx-auto h-8 w-8 text-[#929AA5]" />
             <p className="mt-3 text-sm font-semibold text-[#F5F7FA]">
-              Belum ada data peringkat untuk {range.label}
+              {isEn
+                ? `No leaderboard data for ${range.label}`
+                : `Belum ada data peringkat untuk ${range.label}`}
             </p>
             <p className="mt-1 text-xs text-[#929AA5]">
-              Selesaikan perjalanan di menu Tracking untuk masuk papan peringkat
-              bulan ini.
+              {isEn
+                ? "Complete a trip to appear on this month's leaderboard."
+                : "Selesaikan perjalanan di menu Tracking untuk masuk papan peringkat bulan ini."}
             </p>
           </div>
         ) : (
@@ -312,7 +338,7 @@ export default function PeringkatPage() {
                             {item.username}
                             {isMe && (
                               <span className="ml-1.5 rounded bg-[#B8F36B]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#B8F36B]">
-                                Anda
+                                {isEn ? "You" : "Anda"}
                               </span>
                             )}
                           </p>
@@ -374,7 +400,7 @@ export default function PeringkatPage() {
                           {item.username}
                           {isMe && (
                             <span className="ml-1.5 rounded bg-[#B8F36B]/20 px-1.5 py-0.5 text-[10px] font-semibold text-[#B8F36B]">
-                              Anda
+                              {isEn ? "You" : "Anda"}
                             </span>
                           )}
                         </p>

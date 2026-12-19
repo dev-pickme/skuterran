@@ -457,12 +457,12 @@ function AkunContent() {
                 icon={<Activity className="h-3.5 w-3.5" />}
               />
               <StatCard
-                label={isEn ? "Duration" : "Durasi"}
+                label={isEn ? "Total Time" : "Durasi"}
                 value={formatDuration(totalDurS)}
                 icon={<Clock className="h-3.5 w-3.5" />}
               />
               <StatCard
-                label={isEn ? "Average" : "Rata-rata"}
+                label={isEn ? "Avg Speed" : "Rata-rata"}
                 value={avgFmt.value}
                 unit={avgFmt.unitLabel}
                 icon={<Gauge className="h-3.5 w-3.5" />}
@@ -628,10 +628,12 @@ function AkunContent() {
                   </div>
                   <div>
                     <p className="text-sm font-semibold text-[#F5F7FA]">
-                      Belum memilih skuter
+                      {isEn ? "No scooter selected" : "Belum memilih skuter"}
                     </p>
                     <p className="text-xs text-[#929AA5]">
-                      Ketuk untuk memilih merk & spesifikasi skuter Anda
+                      {isEn
+                        ? "Tap to choose your scooter brand & specifications"
+                        : "Ketuk untuk memilih merk & spesifikasi skuter Anda"}
                     </p>
                   </div>
                 </div>

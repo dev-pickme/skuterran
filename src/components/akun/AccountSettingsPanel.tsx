@@ -315,11 +315,17 @@ export function AccountSettingsPanel() {
       <section className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4 sm:p-5 space-y-3">
         <div className="flex items-center gap-2 text-sm font-semibold text-[#F5F7FA]">
           <Smartphone className="h-4 w-4 text-[#B8F36B]" />
-          <span>Install Aplikasi (iOS & Android)</span>
+          <span>
+            {isEn
+              ? "Install App (iOS & Android)"
+              : "Install Aplikasi (iOS & Android)"}
+          </span>
         </div>
         {isStandalone ? (
           <p className="text-xs text-[#B8F36B]">
-            SKUTERRAN sudah terpasang dan berjalan sebagai aplikasi.
+            {isEn
+              ? "SKUTERRAN is already installed and running as an app."
+              : "SKUTERRAN sudah terpasang dan berjalan sebagai aplikasi."}
           </p>
         ) : canInstallAndroid ? (
           <button
@@ -328,7 +334,9 @@ export function AccountSettingsPanel() {
             className="inline-flex items-center gap-2 rounded-xl bg-[#B8F36B] px-4 py-2.5 text-xs font-bold text-[#0B0D10] hover:bg-[#A6E355]"
           >
             <Download className="h-4 w-4" />
-            <span>Install ke Layar Utama</span>
+            <span>
+              {isEn ? "Install to Home Screen" : "Install ke Layar Utama"}
+            </span>
           </button>
         ) : isIosSafari ? (
           <button
@@ -337,13 +345,27 @@ export function AccountSettingsPanel() {
             className="inline-flex items-center gap-2 rounded-xl bg-[#B8F36B] px-4 py-2.5 text-xs font-bold text-[#0B0D10]"
           >
             <Download className="h-4 w-4" />
-            <span>Cara Install di iPhone / iPad</span>
+            <span>
+              {isEn
+                ? "How to Install on iPhone / iPad"
+                : "Cara Install di iPhone / iPad"}
+            </span>
           </button>
         ) : (
           <p className="text-xs text-[#929AA5]">
-            Buka di Chrome (Android) lalu pilih <strong>Install App</strong>,
-            atau di Safari (iOS) lalu pilih{" "}
-            <strong>Share → Add to Home Screen</strong>.
+            {isEn ? (
+              <>
+                Open in Chrome (Android) and select{" "}
+                <strong>Install App</strong>, or in Safari (iOS) and select{" "}
+                <strong>Share → Add to Home Screen</strong>.
+              </>
+            ) : (
+              <>
+                Buka di Chrome (Android) lalu pilih{" "}
+                <strong>Install App</strong>, atau di Safari (iOS) lalu pilih{" "}
+                <strong>Share → Add to Home Screen</strong>.
+              </>
+            )}
           </p>
         )}
       </section>
