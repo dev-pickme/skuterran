@@ -306,10 +306,9 @@ export default function PilihSkuterPage() {
             <button
               type="button"
               onClick={() => setShowCustomModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#B8F36B]/50 bg-[#B8F36B]/10 px-3 py-2 text-xs font-bold text-[#B8F36B] transition-colors hover:bg-[#B8F36B]/20"
+              className="text-xs font-bold text-[#B8F36B] transition-opacity hover:opacity-80"
             >
-              <Plus className="h-3.5 w-3.5" />
-              <span>Add Custom</span>
+              Add Custom
             </button>
           }
         />
@@ -379,10 +378,9 @@ export default function PilihSkuterPage() {
             <button
               type="button"
               onClick={() => setShowCustomModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#B8F36B] px-3.5 py-2 text-xs font-bold text-[#B8F36B] hover:bg-[#B8F36B]/10"
+              className="text-xs font-bold text-[#B8F36B] transition-opacity hover:opacity-80"
             >
-              <Plus className="h-3.5 w-3.5" />
-              <span>Add Custom</span>
+              Add Custom
             </button>
           </div>
         ) : (

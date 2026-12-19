@@ -4,6 +4,7 @@ import "./globals.css";
 import { ToastProvider } from "@/components/ui/Toast";
 import { PwaInstallProvider } from "@/components/pwa/PwaInstallProvider";
 import { TrackingProvider } from "@/components/tracking/TrackingProvider";
+import { SplashScreen } from "@/components/ui/SplashScreen";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -55,6 +56,7 @@ export default function RootLayout({
     <html lang="id" className={`${inter.variable} dark`}>
       <body className="min-h-screen bg-[#0B0D10] text-[#F5F7FA] antialiased selection:bg-[#B8F36B]/30 selection:text-[#B8F36B]">
         <ToastProvider>
+          <SplashScreen />
           <PwaInstallProvider>
             <TrackingProvider>{children}</TrackingProvider>
           </PwaInstallProvider>
