@@ -144,7 +144,7 @@ export default function HomePage() {
           <div className="flex items-center gap-2.5">
             <AppLogo className="h-8 w-8 sm:h-9 sm:w-9 object-contain shrink-0" />
             <h1 className="text-xl font-bold tracking-tight text-[#F5F7FA] sm:text-2xl">
-              Home
+              Skuterran
             </h1>
           </div>
         </div>

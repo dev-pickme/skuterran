@@ -411,11 +411,12 @@ export default function PilihSkuterPage() {
                         <span className="rounded-md bg-[#1C222B] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#B8F36B]">
                           {scooter.brand}
                         </span>
-                        {scooter.isCustom && (
-                          <span className="rounded-md bg-[#B8F36B] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#0B0D10]">
-                            Custom
-                          </span>
-                        )}
+                        {scooter.isCustom &&
+                          scooter.brand.trim().toLowerCase() !== "custom" && (
+                            <span className="rounded-md bg-[#B8F36B] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#0B0D10]">
+                              Custom
+                            </span>
+                          )}
                         <span className="text-[11px] text-[#929AA5]">
                           {scooter.category}
                         </span>
@@ -476,11 +477,12 @@ export default function PilihSkuterPage() {
                 <p className="text-[10px] uppercase tracking-wider text-[#929AA5]">
                   {isEn ? "Selected Scooter" : "Skuter Terpilih"}
                 </p>
-                {selectedScooter?.isCustom && (
-                  <span className="rounded bg-[#B8F36B] px-1.5 py-0.5 text-[9px] font-bold uppercase text-[#0B0D10]">
-                    Custom
-                  </span>
-                )}
+                {selectedScooter?.isCustom &&
+                  selectedScooter.brand.trim().toLowerCase() !== "custom" && (
+                    <span className="rounded bg-[#B8F36B] px-1.5 py-0.5 text-[9px] font-bold uppercase text-[#0B0D10]">
+                      Custom
+                    </span>
+                  )}
               </div>
               <p className="truncate text-xs sm:text-sm font-bold text-[#F5F7FA]">
                 {selectedScooter
@@ -515,14 +517,9 @@ export default function PilihSkuterPage() {
             className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-[#282E38] bg-[#15191F] p-5 shadow-2xl space-y-4"
           >
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <h3 className="text-base font-bold text-[#F5F7FA]">
-                  {isEn ? "Add Custom Scooter" : "Tambah Skuter Custom"}
-                </h3>
-                <span className="rounded-md bg-[#B8F36B] px-2 py-0.5 text-[10px] font-bold uppercase text-[#0B0D10]">
-                  Custom
-                </span>
-              </div>
+              <h3 className="text-base font-bold text-[#F5F7FA]">
+                {isEn ? "Add Custom Scooter" : "Tambah Skuter Custom"}
+              </h3>
               <button
                 type="button"
                 onClick={() => setShowCustomModal(false)}

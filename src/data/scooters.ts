@@ -414,18 +414,6 @@ export const ELECTRIC_SCOOTERS: ElectricScooter[] = [
     tire: '8.5" Honeycomb Solid',
     category: "Compact",
   },
-  {
-    id: "custom-other",
-    brand: "Lainnya",
-    model: "Skuter Elektrik Lainnya / Custom",
-    maxSpeedKmh: 25,
-    rangeKm: 30,
-    motorPower: "350W+",
-    battery: "Standard Li-Ion",
-    weightKg: 15,
-    tire: '8.5" - 10"',
-    category: "Commuter",
-  },
 ];
 
 export const SCOOTER_BRANDS: string[] = [
