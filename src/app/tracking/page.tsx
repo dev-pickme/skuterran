@@ -825,8 +825,8 @@ export default function TrackingPage() {
                   <p className="text-center text-[11px] text-[#929AA5]">
                     {mode === "free_drive"
                       ? isEn
-                        ? "Free Drive — record distance, duration, and route live."
-                        : "Berkendara Bebas — rekam jarak, durasi, dan rute secara langsung."
+                        ? "Record distance, duration, and route live."
+                        : "Rekam jarak, durasi, dan rute secara langsung."
                       : isEn
                         ? "Search destination above and confirm location."
                         : "Cari tujuan di atas lalu konfirmasi lokasi."}
@@ -839,15 +839,7 @@ export default function TrackingPage() {
                   className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-[#B8F36B] px-5 py-3 text-sm font-bold text-[#0B0D10] transition-colors active:bg-[#A6E355] hover:bg-[#A6E355] disabled:opacity-40"
                 >
                   <Play className="h-4 w-4 fill-current" />
-                  <span>
-                    {mode === "free_drive"
-                      ? isEn
-                        ? "Free Drive Now"
-                        : "Mulai Sekarang"
-                      : isEn
-                        ? "Start Driving"
-                        : "Mulai Berkendara"}
-                  </span>
+                  <span>{isEn ? "Start" : "Mulai"}</span>
                 </button>
               </div>
             ) : (
