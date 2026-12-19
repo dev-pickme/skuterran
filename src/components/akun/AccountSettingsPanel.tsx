@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Sliders,
@@ -10,6 +11,8 @@ import {
   LogOut,
   Smartphone,
   Download,
+  FileText,
+  ChevronRight,
 } from "lucide-react";
 import { useUserSettings } from "@/hooks/useUserSettings";
 import { usePwaInstall } from "@/components/pwa/PwaInstallProvider";
@@ -345,6 +348,24 @@ export function AccountSettingsPanel() {
           <Trash2 className="h-4 w-4" />
           <span>Hapus Semua Riwayat Perjalanan</span>
         </button>
+      </section>
+
+      {/* Legal */}
+      <section className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4 sm:p-5">
+        <Link
+          href="/legal"
+          className="flex items-center justify-between gap-3 text-left transition hover:opacity-85"
+        >
+          <div className="flex items-center gap-2.5">
+            <FileText className="h-4 w-4 shrink-0 text-[#B8F36B]" />
+            <span className="text-sm font-semibold text-[#F5F7FA]">
+              {isEn
+                ? "Privacy Policy & Terms of Service"
+                : "Kebijakan Privasi & Ketentuan Layanan"}
+            </span>
+          </div>
+          <ChevronRight className="h-4 w-4 shrink-0 text-[#929AA5]" />
+        </Link>
       </section>
 
       {/* Logout */}
