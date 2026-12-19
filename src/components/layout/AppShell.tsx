@@ -89,7 +89,7 @@ export function AppShell({
                   title={item.label}
                   className={`flex h-9 w-11 items-center justify-center rounded-xl transition-colors ${
                     active
-                      ? "bg-[#B8F36B] text-[#0B0D10]"
+                      ? "bg-[#0B0D10]/85 text-[#B8F36B]"
                       : "text-[#929AA5] hover:bg-[#1C222B] hover:text-[#F5F7FA]"
                   }`}
                 >
@@ -167,7 +167,7 @@ export function AppShell({
                 title={item.label}
                 className={`flex items-center justify-center rounded-full p-2.5 transition-colors ${
                   active
-                    ? "bg-[#B8F36B]/18 text-[#B8F36B]"
+                    ? "bg-[#0B0D10]/85 text-[#B8F36B]"
                     : "text-[#929AA5] active:bg-[#1C222B] active:text-[#F5F7FA]"
                 }`}
               >
