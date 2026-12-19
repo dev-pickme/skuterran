@@ -512,10 +512,15 @@ function AkunContent() {
               <div className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4 space-y-3">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <span className="rounded-md bg-[#B8F36B]/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#B8F36B]">
                         {activeScooter.brand}
                       </span>
+                      {activeScooter.isCustom && (
+                        <span className="rounded-md bg-[#B8F36B] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#0B0D10]">
+                          Custom
+                        </span>
+                      )}
                       <span className="text-[11px] text-[#929AA5]">
                         {activeScooter.category}
                       </span>

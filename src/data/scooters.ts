@@ -9,6 +9,7 @@ export interface ElectricScooter {
   weightKg: number;
   tire: string;
   category: "Commuter" | "Performance" | "Off-Road" | "Compact";
+  isCustom?: boolean;
 }
 
 export const ELECTRIC_SCOOTERS: ElectricScooter[] = [
@@ -432,7 +433,57 @@ export const SCOOTER_BRANDS: string[] = [
   ...Array.from(new Set(ELECTRIC_SCOOTERS.map((s) => s.brand))),
 ];
 
+export const SCOOTER_CATEGORIES: ElectricScooter["category"][] = [
+  "Commuter",
+  "Performance",
+  "Off-Road",
+  "Compact",
+];
+
+export const CUSTOM_SCOOTER_PREFIX = "custom:";
+
+export function serializeScooterId(scooter: ElectricScooter): string {
+  if (scooter.isCustom || scooter.id.startsWith("custom-")) {
+    return `${CUSTOM_SCOOTER_PREFIX}${JSON.stringify({
+      ...scooter,
+      isCustom: true,
+    })}`;
+  }
+  return scooter.id;
+}
+
+export function parseCustomScooter(
+  id: string | null | undefined
+): ElectricScooter | null {
+  if (!id || !id.startsWith(CUSTOM_SCOOTER_PREFIX)) return null;
+  try {
+    const parsed = JSON.parse(id.slice(CUSTOM_SCOOTER_PREFIX.length)) as Partial<ElectricScooter>;
+    if (!parsed || typeof parsed.brand !== "string" || typeof parsed.model !== "string") {
+      return null;
+    }
+    return {
+      id: typeof parsed.id === "string" ? parsed.id : `custom-${Date.now()}`,
+      brand: parsed.brand,
+      model: parsed.model,
+      maxSpeedKmh: Number(parsed.maxSpeedKmh) || 25,
+      rangeKm: Number(parsed.rangeKm) || 30,
+      motorPower: parsed.motorPower || "-",
+      battery: parsed.battery || "-",
+      weightKg: Number(parsed.weightKg) || 15,
+      tire: parsed.tire || "-",
+      category: SCOOTER_CATEGORIES.includes(parsed.category as ElectricScooter["category"])
+        ? (parsed.category as ElectricScooter["category"])
+        : "Commuter",
+      isCustom: true,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export function getScooterById(id: string | null | undefined): ElectricScooter | null {
   if (!id) return null;
+  const custom = parseCustomScooter(id);
+  if (custom) return custom;
   return ELECTRIC_SCOOTERS.find((s) => s.id === id) ?? null;
 }
