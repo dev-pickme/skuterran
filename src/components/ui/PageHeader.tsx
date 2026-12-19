@@ -18,7 +18,7 @@ export function PageHeader({
   right,
 }: PageHeaderProps) {
   return (
-    <div className="sticky top-[calc(env(safe-area-inset-top)+0.25rem)] md:top-[4.25rem] z-30 -mx-3.5 px-3.5 sm:-mx-6 sm:px-6 py-2 bg-[#0B0D10]/90 backdrop-blur-md flex items-center justify-between gap-3">
+    <div className="sticky top-[calc(env(safe-area-inset-top)+0.25rem)] md:top-0 z-30 -mx-3.5 px-3.5 sm:-mx-6 sm:px-6 py-2 bg-[#0B0D10]/90 backdrop-blur-md flex items-center justify-between gap-3">
       <div className="flex items-center gap-3 min-w-0">
         <Link
           href={backHref}

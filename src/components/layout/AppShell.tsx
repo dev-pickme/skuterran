@@ -2,18 +2,16 @@
 
 import React from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   Home,
   Navigation,
   History,
   Trophy,
   User,
-  LogOut,
   AlertCircle,
 } from "lucide-react";
-import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
-import { useToast } from "@/components/ui/Toast";
+import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { AppLogo } from "@/components/ui/AppLogo";
 import { useUserSettings } from "@/hooks/useUserSettings";
 
@@ -41,81 +39,56 @@ export function AppShell({
   fullBleed?: boolean;
 }) {
   const pathname = usePathname();
-  const router = useRouter();
-  const { showToast } = useToast();
   const { settings } = useUserSettings();
   const isEn = settings.language === "en";
   const navItems = isEn ? NAV_ITEMS_EN : NAV_ITEMS_ID;
   const configured = isSupabaseConfigured();
 
-  const handleLogout = async () => {
-    if (!configured) {
-      router.push("/login");
-      return;
-    }
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    showToast(
-      isEn ? "Signed out successfully." : "Berhasil keluar dari akun.",
-      "info"
-    );
-    router.push("/login");
-    router.refresh();
-  };
-
   return (
     <div className="flex min-h-dvh flex-col bg-[#0B0D10] text-[#F5F7FA]">
-      {/* Desktop Floating Top Navbar */}
-      <header className="pointer-events-none fixed inset-x-0 top-3 z-[1100] hidden md:flex justify-center px-4">
-        <div className="pointer-events-auto flex w-full max-w-4xl items-center justify-between gap-4 rounded-2xl border border-[#282E38] bg-[#15191F]/95 p-2.5 shadow-lg">
-          <Link href="/result" className="flex items-center gap-2.5">
-            <AppLogo className="h-8 w-8 object-contain shrink-0" />
-            <span className="text-sm font-bold tracking-wider text-[#F5F7FA]">
-              SKUTERRAN
-            </span>
-          </Link>
+      {/* Desktop Left Vertical Sidebar */}
+      <aside className="fixed inset-y-0 left-0 z-[1100] hidden w-16 flex-col items-center justify-between border-r border-[#282E38] bg-[#15191F] py-5 md:flex">
+        <Link
+          href="/result"
+          aria-label="SKUTERRAN"
+          className="flex items-center justify-center"
+        >
+          <AppLogo className="h-7 w-7 object-contain shrink-0" />
+        </Link>
 
-          <nav className="flex items-center gap-1">
-            {navItems.map((item) => {
-              const active =
-                pathname.startsWith(item.href) ||
-                (item.href === "/akun" && pathname.startsWith("/setting"));
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-label={item.label}
-                  title={item.label}
-                  className={`flex h-9 w-11 items-center justify-center rounded-xl transition-colors ${
-                    active
-                      ? "bg-[#0B0D10]/85 text-[#B8F36B]"
-                      : "text-[#929AA5] hover:bg-[#1C222B] hover:text-[#F5F7FA]"
-                  }`}
-                >
-                  <Icon className="h-[18px] w-[18px] shrink-0" />
-                </Link>
-              );
-            })}
-          </nav>
+        <nav className="flex flex-col items-center gap-3">
+          {navItems.map((item) => {
+            const active =
+              pathname.startsWith(item.href) ||
+              (item.href === "/akun" && pathname.startsWith("/setting"));
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-label={item.label}
+                title={item.label}
+                className={`flex h-10 w-10 items-center justify-center rounded-xl transition-colors ${
+                  active
+                    ? "bg-[#0B0D10]/85 text-[#B8F36B]"
+                    : "text-[#929AA5] hover:bg-[#1C222B] hover:text-[#F5F7FA]"
+                }`}
+              >
+                <Icon className="h-5 w-5 shrink-0" />
+              </Link>
+            );
+          })}
+        </nav>
 
-          <button
-            onClick={handleLogout}
-            className="flex items-center gap-1.5 rounded-xl border border-transparent px-3 py-2 text-xs font-medium text-[#929AA5] transition-colors hover:border-[#282E38] hover:bg-[#1C222B] hover:text-[#F06464]"
-            aria-label={isEn ? "Log out" : "Keluar"}
-          >
-            <LogOut className="h-3.5 w-3.5" />
-            <span>{isEn ? "Log out" : "Keluar"}</span>
-          </button>
-        </div>
-      </header>
+        <div className="h-7 w-7" aria-hidden="true" />
+      </aside>
 
       {/* Main Content */}
       <div
-        className={`flex flex-1 min-w-0 flex-col ${
+        className={`flex flex-1 min-w-0 flex-col md:pl-16 ${
           fullBleed
             ? ""
-            : "pt-[calc(env(safe-area-inset-top)+2rem)] pb-[calc(env(safe-area-inset-bottom)+8rem)] md:pt-20 md:pb-8"
+            : "pt-[calc(env(safe-area-inset-top)+2rem)] pb-[calc(env(safe-area-inset-bottom)+8rem)] md:pt-6 md:pb-8"
         }`}
       >
         {!configured && !fullBleed && (

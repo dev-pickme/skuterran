@@ -137,20 +137,13 @@ export default function SkuterranPage() {
   return (
     <AppShell>
       <div className="space-y-6">
-        <div className="sticky top-[calc(env(safe-area-inset-top)+0.25rem)] md:top-[4.25rem] z-30 -mx-3.5 px-3.5 sm:-mx-6 sm:px-6 py-2 bg-[#0B0D10]/90 backdrop-blur-md flex items-center justify-between gap-3">
+        <div className="sticky top-[calc(env(safe-area-inset-top)+0.25rem)] z-30 -mx-3.5 px-3.5 sm:-mx-6 sm:px-6 py-2 bg-[#0B0D10]/90 backdrop-blur-md flex items-center justify-between gap-3 md:hidden">
           <div className="flex items-center gap-2.5">
             <AppLogo className="h-8 w-8 sm:h-9 sm:w-9 object-contain shrink-0" />
             <h1 className="text-xl font-bold tracking-tight text-[#F5F7FA] sm:text-2xl">
               Skuterran
             </h1>
           </div>
-          <Link
-            href="/tracking"
-            className="hidden sm:inline-flex items-center justify-center gap-2 rounded-xl bg-[#B8F36B] px-4 py-2.5 text-sm font-semibold text-[#0B0D10] transition-colors hover:bg-[#A6E355]"
-          >
-            <Navigation className="h-4 w-4" />
-            <span>{isEn ? "Start" : "Mulai"}</span>
-          </Link>
         </div>
 
         {fetchError && (
@@ -194,7 +187,7 @@ export default function SkuterranPage() {
 
                 <Link
                   href="/tracking"
-                  className="inline-flex sm:hidden min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-[#B8F36B] px-4 py-2 text-xs font-bold text-[#0B0D10] active:bg-[#A6E355]"
+                  className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-[#B8F36B] px-4 py-2 text-xs font-bold text-[#0B0D10] active:bg-[#A6E355] hover:bg-[#A6E355]"
                 >
                   <Navigation className="h-3.5 w-3.5" />
                   <span>{isEn ? "Start" : "Mulai"}</span>

@@ -439,7 +439,7 @@ export default function TrackingPage() {
         />
 
         {/* Top Bar: GPS Status + Warnings / Route Search */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-[500] flex flex-col gap-2.5 pt-[calc(env(safe-area-inset-top)+2rem)] px-3 pb-2.5 md:pt-20 sm:px-4">
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-[500] flex flex-col gap-2.5 pt-[calc(env(safe-area-inset-top)+2rem)] px-3 pb-2.5 md:pt-5 sm:px-4">
           <div className="flex items-center justify-between gap-2">
             <div className="pointer-events-auto">
               <GpsStatusPill
