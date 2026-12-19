@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -33,6 +33,23 @@ export function AccountSettingsPanel() {
   } = usePwaInstall();
 
   const [confirmDeleteHistory, setConfirmDeleteHistory] = useState(false);
+  const [canDeleteHistory, setCanDeleteHistory] = useState(false);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured()) return;
+    let cancelled = false;
+    const supabase = createClient();
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (!cancelled) {
+        setCanDeleteHistory(
+          user?.email?.toLowerCase() === "ghffrnyrms@gmail.com"
+        );
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleToggle = async (
     key: "auto_save_trip" | "keep_screen_active" | "voice_navigation",
@@ -57,7 +74,7 @@ export function AccountSettingsPanel() {
     const {
       data: { user },
     } = await supabase.auth.getUser();
-    if (!user) return;
+    if (!user || user.email?.toLowerCase() !== "ghffrnyrms@gmail.com") return;
     const { error } = await supabase
       .from("trips")
       .delete()
@@ -331,24 +348,33 @@ export function AccountSettingsPanel() {
         )}
       </section>
 
-      {/* Privacy */}
-      <section className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4 sm:p-5 space-y-3.5">
-        <div className="flex items-center gap-2 text-sm font-semibold text-[#F5F7FA]">
-          <Shield className="h-4 w-4 text-[#B8F36B]" />
-          <span>Privasi & Data Lokasi</span>
-        </div>
-        <p className="text-xs text-[#929AA5]">
-          Data lokasi GPS dan riwayat perjalanan Anda dilindungi dengan Row
-          Level Security (RLS) dan hanya dapat diakses oleh akun Anda sendiri.
-        </p>
-        <button
-          onClick={() => setConfirmDeleteHistory(true)}
-          className="inline-flex items-center gap-2 rounded-xl border border-[#F06464]/40 bg-[#F06464]/10 px-4 py-2.5 text-xs font-semibold text-[#F06464] hover:bg-[#F06464]/20"
-        >
-          <Trash2 className="h-4 w-4" />
-          <span>Hapus Semua Riwayat Perjalanan</span>
-        </button>
-      </section>
+      {/* Privacy & Delete All History (restricted to ghffrnyrms@gmail.com) */}
+      {canDeleteHistory && (
+        <section className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4 sm:p-5 space-y-3.5">
+          <div className="flex items-center gap-2 text-sm font-semibold text-[#F5F7FA]">
+            <Shield className="h-4 w-4 text-[#B8F36B]" />
+            <span>
+              {isEn ? "Privacy & Location Data" : "Privasi & Data Lokasi"}
+            </span>
+          </div>
+          <p className="text-xs text-[#929AA5]">
+            {isEn
+              ? "Your GPS location data and trip history are protected by Row Level Security (RLS) and can only be accessed by your own account."
+              : "Data lokasi GPS dan riwayat perjalanan Anda dilindungi dengan Row Level Security (RLS) dan hanya dapat diakses oleh akun Anda sendiri."}
+          </p>
+          <button
+            onClick={() => setConfirmDeleteHistory(true)}
+            className="inline-flex items-center gap-2 rounded-xl border border-[#F06464]/40 bg-[#F06464]/10 px-4 py-2.5 text-xs font-semibold text-[#F06464] hover:bg-[#F06464]/20"
+          >
+            <Trash2 className="h-4 w-4" />
+            <span>
+              {isEn
+                ? "Delete All Trip History"
+                : "Hapus Semua Riwayat Perjalanan"}
+            </span>
+          </button>
+        </section>
+      )}
 
       {/* Legal */}
       <section className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4 sm:p-5">
@@ -379,7 +405,7 @@ export function AccountSettingsPanel() {
         </button>
       </section>
 
-      {confirmDeleteHistory && (
+      {canDeleteHistory && confirmDeleteHistory && (
         <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-black/75 p-4">
           <div className="w-full max-w-sm rounded-2xl border border-[#282E38] bg-[#15191F] p-6 space-y-4">
             <h3 className="text-lg font-bold text-[#F5F7FA]">
