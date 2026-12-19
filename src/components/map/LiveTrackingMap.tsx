@@ -209,7 +209,7 @@ export default function LiveTrackingMap({
       <div
         className={`absolute right-3 z-[500] flex flex-col gap-2 transition-all ${
           shiftControlsDown
-            ? "top-[calc(env(safe-area-inset-top)+11.25rem)] md:top-40"
+            ? "top-[calc(env(safe-area-inset-top)+12rem)] md:top-44"
             : "top-[calc(env(safe-area-inset-top)+2rem)] md:top-20"
         }`}
       >

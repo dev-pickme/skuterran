@@ -615,14 +615,14 @@ export default function TrackingPage() {
                           aria-label={
                             saved ? "Lokasi tersimpan" : "Simpan lokasi"
                           }
-                          className={`shrink-0 rounded-md p-1.5 transition-colors ${
+                          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors ${
                             saved
                               ? "text-[#B8F36B]"
                               : "text-[#929AA5] hover:bg-[#282E38] hover:text-[#F5F7FA]"
                           }`}
                         >
                           <Bookmark
-                            className={`h-3.5 w-3.5 ${saved ? "fill-current" : ""}`}
+                            className={`h-4 w-4 ${saved ? "fill-current" : ""}`}
                           />
                         </button>
                       </div>
@@ -678,14 +678,14 @@ export default function TrackingPage() {
                               loc.name
                             );
                           }}
-                          className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors max-w-[160px] truncate shadow-sm ${
+                          className={`inline-flex h-11 shrink-0 items-center gap-2 rounded-xl border px-3.5 text-xs font-semibold transition-colors max-w-[180px] truncate shadow-sm ${
                             isActive
                               ? "border-[#B8F36B] bg-[#B8F36B] text-[#0B0D10]"
                               : "border-[#282E38] bg-[#15191F] text-[#F5F7FA] hover:border-[#3A4250]"
                           }`}
                         >
                           <LocIcon
-                            className={`h-3.5 w-3.5 shrink-0 ${
+                            className={`h-4 w-4 shrink-0 ${
                               isActive ? "text-[#0B0D10]" : "text-[#B8F36B]"
                             }`}
                           />
@@ -699,9 +699,9 @@ export default function TrackingPage() {
                     href="/tracking/addresses"
                     aria-label={isEn ? "Choose an address" : "Pilih Alamat"}
                     title={isEn ? "Choose an address" : "Pilih Alamat"}
-                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#282E38] bg-[#15191F] text-[#B8F36B] shadow-sm transition-colors hover:border-[#B8F36B]"
+                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#282E38] bg-[#15191F]/95 text-[#B8F36B] shadow-sm transition-colors hover:border-[#B8F36B] hover:bg-[#1C222B] active:bg-[#1C222B]"
                   >
-                    <Bookmark className="h-3.5 w-3.5 fill-current" />
+                    <Bookmark className="h-4 w-4 fill-current" />
                   </Link>
                 </div>
               )}
@@ -760,14 +760,14 @@ export default function TrackingPage() {
                       <button
                         type="button"
                         onClick={() => void handleSaveConfirmedDest()}
-                        className={`inline-flex shrink-0 items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                        className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors ${
                           isLocationSaved(confirmedDest.lat, confirmedDest.lon)
                             ? "border-[#B8F36B]/40 bg-[#B8F36B]/15 text-[#B8F36B]"
                             : "border-[#282E38] bg-[#0B0D10] text-[#929AA5] hover:border-[#B8F36B] hover:text-[#F5F7FA]"
                         }`}
                       >
                         <Bookmark
-                          className={`h-3 w-3 ${
+                          className={`h-4 w-4 ${
                             isLocationSaved(
                               confirmedDest.lat,
                               confirmedDest.lon
