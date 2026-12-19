@@ -150,7 +150,7 @@ export default function TripDetailPage() {
           <div className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4">
             <div className="flex items-center gap-2 text-xs text-[#929AA5]">
               <Clock className="h-4 w-4 text-[#929AA5]" />
-              <span>{isEn ? "Time" : "Durasi Aktif"}</span>
+              <span>{isEn ? "Time" : "Waktu Tempuh"}</span>
             </div>
             <p className="mt-2 text-xl font-bold tabular-nums text-[#F5F7FA]">
               {formatDuration(trip.total_duration_seconds)}
