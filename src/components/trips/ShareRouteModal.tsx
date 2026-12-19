@@ -69,6 +69,8 @@ function drawRoutePath(
   trip: Trip,
   padTop: number,
   padBottom: number,
+  padX = 180,
+  lineWidth = 18,
   opacity = 1
 ) {
   const usablePoints = points.length >= 2 ? points : buildFallbackPoints(trip);
@@ -98,7 +100,6 @@ function drawRoutePath(
 
     const spanX = Math.max(1e-6, maxX - minX);
     const spanY = Math.max(1e-6, maxY - minY);
-    const padX = 180;
     const availW = CANVAS_SIZE - padX * 2;
     const availH = CANVAS_SIZE - padTop - padBottom;
     const scale = Math.min(availW / spanX, availH / spanY);
@@ -111,11 +112,11 @@ function drawRoutePath(
     ctx.save();
     ctx.globalAlpha = opacity;
     ctx.strokeStyle = "#B6FF29";
-    ctx.lineWidth = 18;
+    ctx.lineWidth = lineWidth;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
     ctx.shadowColor = "rgba(182, 255, 41, 0.35)";
-    ctx.shadowBlur = 16;
+    ctx.shadowBlur = 14;
 
     ctx.beginPath();
     projected.forEach((pt, idx) => {
@@ -131,7 +132,13 @@ function drawRoutePath(
     ctx.globalAlpha = opacity;
     ctx.fillStyle = "#B6FF29";
     ctx.beginPath();
-    ctx.arc(CANVAS_SIZE / 2, CANVAS_SIZE / 2, 20, 0, Math.PI * 2);
+    ctx.arc(
+      CANVAS_SIZE / 2,
+      padTop + (CANVAS_SIZE - padTop - padBottom) / 2,
+      14,
+      0,
+      Math.PI * 2
+    );
     ctx.fill();
     ctx.restore();
   }
@@ -154,15 +161,13 @@ function renderSharePng(
   ctx.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
 
   if (layoutMode === "route") {
-    drawRoutePath(ctx, points, trip, 160, 160, 1);
+    drawRoutePath(ctx, points, trip, 160, 160, 180, 18, 1);
     return canvas.toDataURL("image/png");
   }
 
-  if (layoutMode === "both") {
-    drawRoutePath(ctx, points, trip, 140, 220, 0.35);
-  }
+  const showRoute = layoutMode === "both";
 
-  // Stats layout matching reference: vertical centered stack + bottom white logo + "skuterran."
+  // Stats section: Distance, Time, Max Speed, Avg Speed
   const d = formatDistance(trip.total_distance_m, distanceUnit);
   const avg = formatSpeed(trip.average_speed_kmh, speedUnit);
   const max = formatSpeed(trip.max_speed_kmh, speedUnit);
@@ -180,37 +185,53 @@ function renderSharePng(
   ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
   ctx.shadowBlur = 12;
 
-  const startY = 170;
-  const rowGap = 152;
+  const startY = showRoute ? 105 : 170;
+  const rowGap = showRoute ? 115 : 152;
+  const labelFont = showRoute
+    ? "500 24px Inter, system-ui, sans-serif"
+    : "500 28px Inter, system-ui, sans-serif";
+  const valueFont = showRoute
+    ? "800 50px Inter, system-ui, sans-serif"
+    : "800 66px Inter, system-ui, sans-serif";
+  const valueOffset = showRoute ? 47 : 62;
 
   stats.forEach((item, index) => {
     const labelY = startY + index * rowGap;
-    const valueY = labelY + 62;
+    const valueY = labelY + valueOffset;
 
     ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
-    ctx.font = "500 28px Inter, system-ui, sans-serif";
+    ctx.font = labelFont;
     ctx.fillText(item.label, CANVAS_SIZE / 2, labelY);
 
     ctx.fillStyle = "#FFFFFF";
-    ctx.font = "800 66px Inter, system-ui, sans-serif";
+    ctx.font = valueFont;
     ctx.fillText(item.value, CANVAS_SIZE / 2, valueY);
   });
+  ctx.restore();
+
+  // Route section: placed cleanly below Avg Speed and above Logo
+  if (showRoute) {
+    drawRoutePath(ctx, points, trip, 550, 175, 220, 13, 1);
+  }
 
   // Bottom Brand Mark: white wing+lightning icon + "skuterran."
+  ctx.save();
+  ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
+  ctx.shadowBlur = 12;
   const brandText = "skuterran.";
-  ctx.font = "800 40px Inter, system-ui, sans-serif";
+  ctx.font = "800 38px Inter, system-ui, sans-serif";
   const textWidth = ctx.measureText(brandText).width;
-  const logoH = 52;
+  const logoH = 48;
   const logoW = whiteLogo
     ? Math.round((whiteLogo.width / whiteLogo.height) * logoH)
     : 0;
   const gap = whiteLogo ? 14 : 0;
   const totalW = logoW + gap + textWidth;
   const startX = (CANVAS_SIZE - totalW) / 2;
-  const brandY = CANVAS_SIZE - 110;
+  const brandY = CANVAS_SIZE - 80;
 
   if (whiteLogo) {
-    ctx.drawImage(whiteLogo, startX, brandY - logoH + 10, logoW, logoH);
+    ctx.drawImage(whiteLogo, startX, brandY - logoH + 9, logoW, logoH);
   }
 
   ctx.textAlign = "left";
@@ -232,7 +253,7 @@ export function ShareRouteModal({
 
   const [points, setPoints] = useState<RoutePoint[]>(initialPoints ?? []);
   const [loadingPoints, setLoadingPoints] = useState(!initialPoints);
-  const [layoutMode, setLayoutMode] = useState<ShareLayoutMode>("stats");
+  const [layoutMode, setLayoutMode] = useState<ShareLayoutMode>("both");
   const [whiteLogo, setWhiteLogo] = useState<HTMLCanvasElement | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string>("");
 
@@ -364,9 +385,9 @@ export function ShareRouteModal({
         <div className="grid grid-cols-3 gap-1 rounded-xl border border-[#282E38] bg-[#0B0D10] p-1">
           {(
             [
+              { key: "both" as const, label: isEn ? "All" : "Lengkap" },
               { key: "stats" as const, label: isEn ? "Stats" : "Statistik" },
-              { key: "both" as const, label: isEn ? "Stats + Route" : "Lengkap" },
-              { key: "route" as const, label: isEn ? "Route Only" : "Rute Saja" },
+              { key: "route" as const, label: isEn ? "Route" : "Rute" },
             ] as const
           ).map((item) => (
             <button
