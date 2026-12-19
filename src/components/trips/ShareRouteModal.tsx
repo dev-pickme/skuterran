@@ -13,6 +13,8 @@ export interface RoutePoint {
   longitude: number;
 }
 
+type ShareLayoutMode = "stats" | "route" | "both";
+
 interface ShareRouteModalProps {
   trip: Trip;
   initialPoints?: RoutePoint[];
@@ -37,21 +39,38 @@ function buildFallbackPoints(trip: Trip): RoutePoint[] {
   return pts;
 }
 
-function renderRoutePng(
+function loadWhiteLogoCanvas(): Promise<HTMLCanvasElement | null> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = img.naturalWidth || 128;
+      c.height = img.naturalHeight || 128;
+      const ctx = c.getContext("2d");
+      if (!ctx) {
+        resolve(null);
+        return;
+      }
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      ctx.globalCompositeOperation = "source-in";
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0, 0, c.width, c.height);
+      resolve(c);
+    };
+    img.onerror = () => resolve(null);
+    img.src = "/logo.png";
+  });
+}
+
+function drawRoutePath(
+  ctx: CanvasRenderingContext2D,
   points: RoutePoint[],
   trip: Trip,
-  includeStats: boolean,
-  distanceUnit: "km" | "miles",
-  speedUnit: "kmh" | "mph"
-): string {
-  const canvas = document.createElement("canvas");
-  canvas.width = CANVAS_SIZE;
-  canvas.height = CANVAS_SIZE;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return "";
-
-  ctx.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
-
+  padTop: number,
+  padBottom: number,
+  opacity = 1
+) {
   const usablePoints = points.length >= 2 ? points : buildFallbackPoints(trip);
 
   if (usablePoints.length >= 2) {
@@ -80,8 +99,6 @@ function renderRoutePng(
     const spanX = Math.max(1e-6, maxX - minX);
     const spanY = Math.max(1e-6, maxY - minY);
     const padX = 180;
-    const padTop = 160;
-    const padBottom = includeStats ? 310 : 160;
     const availW = CANVAS_SIZE - padX * 2;
     const availH = CANVAS_SIZE - padTop - padBottom;
     const scale = Math.min(availW / spanX, availH / spanY);
@@ -92,6 +109,7 @@ function renderRoutePng(
     const offsetY = padTop + (availH - drawH) / 2;
 
     ctx.save();
+    ctx.globalAlpha = opacity;
     ctx.strokeStyle = "#B6FF29";
     ctx.lineWidth = 18;
     ctx.lineCap = "round";
@@ -110,55 +128,95 @@ function renderRoutePng(
     ctx.restore();
   } else if (usablePoints.length === 1) {
     ctx.save();
+    ctx.globalAlpha = opacity;
     ctx.fillStyle = "#B6FF29";
     ctx.beginPath();
     ctx.arc(CANVAS_SIZE / 2, CANVAS_SIZE / 2, 20, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
+}
 
-  if (includeStats) {
-    const d = formatDistance(trip.total_distance_m, distanceUnit);
-    const avg = formatSpeed(trip.average_speed_kmh, speedUnit);
-    const max = formatSpeed(trip.max_speed_kmh, speedUnit);
-    const timeStr = formatDuration(trip.total_duration_seconds);
+function renderSharePng(
+  points: RoutePoint[],
+  trip: Trip,
+  layoutMode: ShareLayoutMode,
+  distanceUnit: "km" | "miles",
+  speedUnit: "kmh" | "mph",
+  whiteLogo: HTMLCanvasElement | null
+): string {
+  const canvas = document.createElement("canvas");
+  canvas.width = CANVAS_SIZE;
+  canvas.height = CANVAS_SIZE;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return "";
 
-    ctx.save();
-    ctx.textAlign = "center";
+  ctx.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
 
-    // Subtle dark pill behind stats for readability over any photo
-    const boxW = 860;
-    const boxH = 190;
-    const boxX = (CANVAS_SIZE - boxW) / 2;
-    const boxY = CANVAS_SIZE - boxH - 64;
-    ctx.fillStyle = "rgba(11, 13, 16, 0.65)";
-    ctx.beginPath();
-    ctx.roundRect(boxX, boxY, boxW, boxH, 32);
-    ctx.fill();
-
-    const cols = [
-      { label: "DISTANCE", value: `${d.value} ${d.unitLabel}` },
-      { label: "TIME", value: timeStr },
-      { label: "AVG SPEED", value: `${avg.value} ${avg.unitLabel}` },
-      { label: "MAX SPEED", value: `${max.value} ${max.unitLabel}` },
-    ];
-
-    cols.forEach((col, i) => {
-      const cx = boxX + (boxW / 4) * (i + 0.5);
-      ctx.fillStyle = "#929AA5";
-      ctx.font = "600 22px Inter, system-ui, sans-serif";
-      ctx.fillText(col.label, cx, boxY + 62);
-
-      ctx.fillStyle = i === 0 ? "#B6FF29" : "#F5F7FA";
-      ctx.font = "700 36px Inter, system-ui, sans-serif";
-      ctx.fillText(col.value, cx, boxY + 114);
-    });
-
-    ctx.fillStyle = "#B6FF29";
-    ctx.font = "800 24px Inter, system-ui, sans-serif";
-    ctx.fillText("SKUTERRAN", CANVAS_SIZE / 2, boxY + 164);
-    ctx.restore();
+  if (layoutMode === "route") {
+    drawRoutePath(ctx, points, trip, 160, 160, 1);
+    return canvas.toDataURL("image/png");
   }
+
+  if (layoutMode === "both") {
+    drawRoutePath(ctx, points, trip, 140, 220, 0.35);
+  }
+
+  // Stats layout matching reference: vertical centered stack + bottom white logo + "skuterran."
+  const d = formatDistance(trip.total_distance_m, distanceUnit);
+  const avg = formatSpeed(trip.average_speed_kmh, speedUnit);
+  const max = formatSpeed(trip.max_speed_kmh, speedUnit);
+  const timeStr = formatDuration(trip.total_duration_seconds);
+
+  const stats = [
+    { label: "Distance", value: `${d.value} ${d.unitLabel}` },
+    { label: "Time", value: timeStr },
+    { label: "Max Speed", value: `${max.value} ${max.unitLabel}` },
+    { label: "Avg Speed", value: `${avg.value} ${avg.unitLabel}` },
+  ];
+
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
+  ctx.shadowBlur = 12;
+
+  const startY = 170;
+  const rowGap = 152;
+
+  stats.forEach((item, index) => {
+    const labelY = startY + index * rowGap;
+    const valueY = labelY + 62;
+
+    ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+    ctx.font = "500 28px Inter, system-ui, sans-serif";
+    ctx.fillText(item.label, CANVAS_SIZE / 2, labelY);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "800 66px Inter, system-ui, sans-serif";
+    ctx.fillText(item.value, CANVAS_SIZE / 2, valueY);
+  });
+
+  // Bottom Brand Mark: white wing+lightning icon + "skuterran."
+  const brandText = "skuterran.";
+  ctx.font = "800 40px Inter, system-ui, sans-serif";
+  const textWidth = ctx.measureText(brandText).width;
+  const logoH = 52;
+  const logoW = whiteLogo
+    ? Math.round((whiteLogo.width / whiteLogo.height) * logoH)
+    : 0;
+  const gap = whiteLogo ? 14 : 0;
+  const totalW = logoW + gap + textWidth;
+  const startX = (CANVAS_SIZE - totalW) / 2;
+  const brandY = CANVAS_SIZE - 110;
+
+  if (whiteLogo) {
+    ctx.drawImage(whiteLogo, startX, brandY - logoH + 10, logoW, logoH);
+  }
+
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillText(brandText, startX + logoW + gap, brandY);
+  ctx.restore();
 
   return canvas.toDataURL("image/png");
 }
@@ -174,8 +232,13 @@ export function ShareRouteModal({
 
   const [points, setPoints] = useState<RoutePoint[]>(initialPoints ?? []);
   const [loadingPoints, setLoadingPoints] = useState(!initialPoints);
-  const [includeStats, setIncludeStats] = useState(false);
+  const [layoutMode, setLayoutMode] = useState<ShareLayoutMode>("stats");
+  const [whiteLogo, setWhiteLogo] = useState<HTMLCanvasElement | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string>("");
+
+  useEffect(() => {
+    void loadWhiteLogoCanvas().then(setWhiteLogo);
+  }, []);
 
   useEffect(() => {
     if (initialPoints) {
@@ -207,21 +270,23 @@ export function ShareRouteModal({
 
   useEffect(() => {
     if (loadingPoints) return;
-    const url = renderRoutePng(
+    const url = renderSharePng(
       points,
       trip,
-      includeStats,
+      layoutMode,
       settings.distance_unit,
-      settings.speed_unit
+      settings.speed_unit,
+      whiteLogo
     );
     setPreviewUrl(url);
   }, [
     loadingPoints,
     points,
     trip,
-    includeStats,
+    layoutMode,
     settings.distance_unit,
     settings.speed_unit,
+    whiteLogo,
   ]);
 
   const tripTitle =
@@ -281,7 +346,7 @@ export function ShareRouteModal({
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
             <h3 className="truncate text-base font-bold text-[#F5F7FA]">
-              {isEn ? "Share Route PNG" : "Bagikan Rute PNG"}
+              {isEn ? "Share PNG" : "Bagikan PNG"}
             </h3>
             <p className="truncate text-xs text-[#929AA5]">{tripTitle}</p>
           </div>
@@ -295,7 +360,31 @@ export function ShareRouteModal({
           </button>
         </div>
 
-        {/* Transparent Checkerboard Preview */}
+        {/* Layout Selector */}
+        <div className="grid grid-cols-3 gap-1 rounded-xl border border-[#282E38] bg-[#0B0D10] p-1">
+          {(
+            [
+              { key: "stats" as const, label: isEn ? "Stats" : "Statistik" },
+              { key: "both" as const, label: isEn ? "Stats + Route" : "Lengkap" },
+              { key: "route" as const, label: isEn ? "Route Only" : "Rute Saja" },
+            ] as const
+          ).map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              onClick={() => setLayoutMode(item.key)}
+              className={`rounded-lg py-1.5 text-[11px] font-bold transition-colors ${
+                layoutMode === item.key
+                  ? "bg-[#B8F36B] text-[#0B0D10]"
+                  : "text-[#929AA5] hover:text-[#F5F7FA]"
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Transparent Preview */}
         <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-2xl border border-[#282E38] bg-[#0B0D10] bg-[radial-gradient(#282E38_1px,transparent_1px)] [background-size:14px_14px]">
           {loadingPoints ? (
             <Loader2 className="h-6 w-6 animate-spin text-[#B8F36B]" />
@@ -303,24 +392,11 @@ export function ShareRouteModal({
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={previewUrl}
-              alt="Transparent route preview"
+              alt="Transparent share preview"
               className="h-full w-full object-contain"
             />
           ) : null}
         </div>
-
-        {/* Toggle Stats Overlay */}
-        <label className="flex cursor-pointer items-center justify-between rounded-xl border border-[#282E38] bg-[#0B0D10] px-3.5 py-2.5 text-xs">
-          <span className="font-medium text-[#F5F7FA]">
-            {isEn ? "Include Trip Stats" : "Sertakan Statistik Trip"}
-          </span>
-          <input
-            type="checkbox"
-            checked={includeStats}
-            onChange={(e) => setIncludeStats(e.target.checked)}
-            className="h-4 w-4 accent-[#B8F36B]"
-          />
-        </label>
 
         <div className="grid grid-cols-2 gap-2.5">
           <button
