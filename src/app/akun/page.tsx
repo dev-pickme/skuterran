@@ -28,6 +28,7 @@ import { getScooterById } from "@/data/scooters";
 import { getAchievements } from "@/lib/achievements";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { useUserSettings } from "@/hooks/useUserSettings";
+import { AvatarCropModal } from "@/components/akun/AvatarCropModal";
 import { useToast } from "@/components/ui/Toast";
 import {
   calculateAverageSpeedKmh,
@@ -53,6 +54,7 @@ function AkunContent() {
   const [trips, setTrips] = useState<Trip[]>([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
+  const [pendingAvatarFile, setPendingAvatarFile] = useState<File | null>(null);
   const [showEmail, setShowEmail] = useState(false);
 
   const maskEmail = (raw: string) => {
@@ -129,81 +131,49 @@ function AkunContent() {
   );
   const avgSpeedKmh = calculateAverageSpeedKmh(totalDistM, totalDurS);
 
-  const compressAvatarImage = (
-    file: File
-  ): Promise<{ blob: Blob; dataUrl: string }> => {
-    return new Promise((resolve, reject) => {
-      const objectUrl = URL.createObjectURL(file);
-      const img = new Image();
-      img.onload = () => {
-        URL.revokeObjectURL(objectUrl);
-        const maxSide = 512;
-        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-        const width = Math.max(1, Math.round(img.width * scale));
-        const height = Math.max(1, Math.round(img.height * scale));
-        const canvas = document.createElement("canvas");
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) {
-          reject(new Error("Canvas context unavailable"));
-          return;
-        }
-        ctx.drawImage(img, 0, 0, width, height);
-        const dataUrl = canvas.toDataURL("image/jpeg", 0.84);
-        canvas.toBlob(
-          (blob) => {
-            if (!blob) {
-              reject(new Error("Failed to encode image"));
-              return;
-            }
-            resolve({ blob, dataUrl });
-          },
-          "image/jpeg",
-          0.84
-        );
-      };
-      img.onerror = () => {
-        URL.revokeObjectURL(objectUrl);
-        reject(new Error("Unsupported image format"));
-      };
-      img.src = objectUrl;
-    });
-  };
-
-  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleAvatarSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      showToast(
+        isEn
+          ? "Please select an image file (JPG or PNG)."
+          : "Pilih file gambar (JPG atau PNG).",
+        "error"
+      );
+      return;
+    }
+    setPendingAvatarFile(file);
+  };
+
+  const handleCroppedAvatarUpload = async ({
+    blob,
+    dataUrl,
+  }: {
+    blob: Blob;
+    dataUrl: string;
+  }) => {
+    if (blob.size > 5 * 1024 * 1024) {
+      showToast(
+        isEn
+          ? "Compressed image still exceeds 5 MB. Please choose another photo."
+          : "Ukuran foto setelah kompresi melebihi 5 MB. Pilih foto lain.",
+        "error"
+      );
+      return;
+    }
 
     setUploading(true);
     try {
-      let uploadBlob: Blob = file;
-      let fallbackDataUrl: string | null = null;
-      try {
-        const compressed = await compressAvatarImage(file);
-        uploadBlob = compressed.blob;
-        fallbackDataUrl = compressed.dataUrl;
-      } catch {
-        // Use original file if canvas compression is unsupported for this format
-      }
-
       if (!isSupabaseConfigured() || !userId) {
-        if (!fallbackDataUrl) {
-          showToast(
-            isEn
-              ? "Unsupported image format. Please use JPG or PNG."
-              : "Format gambar tidak didukung. Gunakan JPG atau PNG.",
-            "error"
-          );
-          return;
-        }
-        setLocalAvatarUrl(fallbackDataUrl);
+        setLocalAvatarUrl(dataUrl);
         try {
-          localStorage.setItem("skuterran_local_avatar", fallbackDataUrl);
+          localStorage.setItem("skuterran_local_avatar", dataUrl);
         } catch {
           // Ignore storage quota errors
         }
+        setPendingAvatarFile(null);
         showToast(
           isEn ? "Profile photo updated." : "Foto profil diperbarui.",
           "success"
@@ -226,17 +196,12 @@ function AkunContent() {
         return;
       }
 
-      const ext = fallbackDataUrl
-        ? "jpg"
-        : file.name.split(".").pop()?.toLowerCase() || "jpg";
-      const filePath = `${activeUserId}/avatar-${Date.now()}.${ext}`;
+      const filePath = `${activeUserId}/avatar-${Date.now()}.jpg`;
 
       const { error: uploadErr } = await supabase.storage
         .from("avatars")
-        .upload(filePath, uploadBlob, {
-          contentType: fallbackDataUrl
-            ? "image/jpeg"
-            : file.type || "image/jpeg",
+        .upload(filePath, blob, {
+          contentType: "image/jpeg",
           upsert: false,
         });
 
@@ -246,12 +211,9 @@ function AkunContent() {
           data: { publicUrl },
         } = supabase.storage.from("avatars").getPublicUrl(filePath);
         finalUrl = publicUrl;
-      } else if (fallbackDataUrl) {
-        // Fallback to compressed data URL when Storage bucket or RLS is unavailable
-        finalUrl = fallbackDataUrl;
       } else {
-        showToast(uploadErr.message, "error");
-        return;
+        // Fallback to compressed data URL when Storage bucket or RLS is unavailable
+        finalUrl = dataUrl;
       }
 
       let profErr: { message: string } | null = null;
@@ -281,6 +243,7 @@ function AkunContent() {
       if (profile) {
         setProfile({ ...profile, avatar_url: finalUrl });
       }
+      setPendingAvatarFile(null);
       showToast(
         isEn ? "Profile photo updated." : "Foto profil diperbarui.",
         "success"
@@ -361,7 +324,7 @@ function AkunContent() {
                 <input
                   type="file"
                   accept="image/*"
-                  onChange={handleAvatarUpload}
+                  onChange={handleAvatarSelect}
                   className="hidden"
                 />
               </label>
@@ -636,6 +599,17 @@ function AkunContent() {
             )}
           </section>
         </div>
+      )}
+
+      {pendingAvatarFile && (
+        <AvatarCropModal
+          file={pendingAvatarFile}
+          isEn={isEn}
+          onCancel={() => {
+            if (!uploading) setPendingAvatarFile(null);
+          }}
+          onConfirm={handleCroppedAvatarUpload}
+        />
       )}
     </div>
   );
