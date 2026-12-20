@@ -11,6 +11,7 @@ export interface Profile {
   username: string | null;
   full_name?: string | null;
   scooter_id?: string | null;
+  is_contributor?: boolean;
   avatar_url: string | null;
   created_at: string;
   updated_at: string;

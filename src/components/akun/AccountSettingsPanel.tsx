@@ -14,6 +14,7 @@ import {
   FileText,
   ChevronRight,
 } from "lucide-react";
+import { useContributor } from "@/hooks/useContributor";
 import { useUserSettings } from "@/hooks/useUserSettings";
 import { usePwaInstall } from "@/components/pwa/PwaInstallProvider";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
@@ -21,6 +22,7 @@ import { useToast } from "@/components/ui/Toast";
 
 export function AccountSettingsPanel() {
   const router = useRouter();
+  const contributor = useContributor();
   const { settings, updateSettings } = useUserSettings();
   const isEn = settings.language === "en";
   const { showToast } = useToast();
@@ -397,6 +399,40 @@ export function AccountSettingsPanel() {
           </button>
         </section>
       )}
+
+      <section id="contributor" className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4 sm:p-5 space-y-3">
+        <button
+          type="button"
+          role="switch"
+          aria-label="Contributor"
+          aria-checked={contributor.enabled}
+          aria-describedby="contributor-description"
+          disabled={contributor.loading || contributor.saving || !contributor.userId}
+          onClick={async () => {
+            const enabled = !contributor.enabled;
+            if (await contributor.update(enabled)) {
+              showToast(enabled ? "Contributor enabled." : "Contributor disabled.", "success");
+            }
+          }}
+          className="flex w-full items-center justify-between gap-4 text-left disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <div>
+            <p className="text-sm font-semibold text-[#F5F7FA]">Contributor</p>
+            <p id="contributor-description" className="mt-1 text-xs text-[#929AA5]">
+              {isEn ? "Contribute scooter parking locations to Spark." : "Bagikan lokasi parkir skuter di Spark."}
+            </p>
+          </div>
+          <span className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${contributor.enabled ? "bg-[#B8F36B]" : "bg-[#282E38]"}`}>
+            <span className={`inline-block h-4 w-4 rounded-full bg-[#0B0D10] transition-transform ${contributor.enabled ? "translate-x-6" : "translate-x-1"}`} />
+          </span>
+        </button>
+        {contributor.error && <p role="alert" className="text-xs text-[#F06464]">{contributor.error}</p>}
+        {!contributor.loading && !contributor.userId && !contributor.error && (
+          <Link href="/login" className="inline-block text-xs font-semibold text-[#B8F36B]">
+            {isEn ? "Sign in to become a contributor" : "Login untuk menjadi contributor"}
+          </Link>
+        )}
+      </section>
 
       {/* Legal */}
       <section className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4 sm:p-5">

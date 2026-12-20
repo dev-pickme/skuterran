@@ -35,10 +35,12 @@ export function AppShell({
   children,
   fullBleed = false,
   hideNav = false,
+  hideMobileNav = false,
 }: {
   children: React.ReactNode;
   fullBleed?: boolean;
   hideNav?: boolean;
+  hideMobileNav?: boolean;
 }) {
   const pathname = usePathname();
   const { settings } = useUserSettings();
@@ -131,7 +133,7 @@ export function AppShell({
       </div>
 
       {/* Mobile Rounded Floating Bottom Navbar */}
-      {!hideNav && (
+      {!hideNav && !hideMobileNav && (
         <nav className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+1.5rem)] z-[1100] flex md:hidden justify-center px-4">
           <div className="pointer-events-auto grid w-full max-w-xs grid-cols-5 gap-1.5 rounded-full border border-[#282E38]/90 bg-[#15191F]/90 p-2 shadow-[0_12px_32px_rgba(0,0,0,0.55)] backdrop-blur-xl">
             {navItems.map((item) => {

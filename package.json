@@ -2,20 +2,22 @@
   "name": "skuterran",
   "version": "1.0.0",
   "private": true,
-  "description": "SKUTERRAN — E-Scooter Kick GPS Tracking Web App",
+  "description": "SKUTERRAN \u2014 E-Scooter Kick GPS Tracking Web App",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "predev": "node scripts/prepare-map-worker.cjs",
+    "prebuild": "node scripts/prepare-map-worker.cjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.5.2",
     "@supabase/supabase-js": "^2.49.1",
     "leaflet": "^1.9.4",
-    "leaflet-rotate": "0.6.2",
     "lucide-react": "^0.475.0",
+    "maplibre-gl": "6.23.0",
     "next": "^15.2.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"

@@ -237,9 +237,6 @@ export default function HomePage() {
             </div>
             <div className="min-w-0">
               <p className="text-xs font-bold text-[#F5F7FA]">Spark</p>
-              <p className="truncate text-[10px] text-[#929AA5]">
-                {isEn ? "Parking" : "Parkir"}
-              </p>
             </div>
           </Link>
 

@@ -12,7 +12,7 @@ import {
   AlertTriangle,
   Wifi,
   MapPin,
-  Check,
+  ArrowLeft,
   X,
   Loader2,
   RotateCcw,
@@ -24,6 +24,8 @@ import { ShareRouteModal } from "@/components/trips/ShareRouteModal";
 import { type GpsSignalStatus } from "@/hooks/useGpsTracker";
 import { useTracking } from "@/components/tracking/TrackingProvider";
 import { useUserSettings } from "@/hooks/useUserSettings";
+import { useSelectedScooter } from "@/hooks/useSelectedScooter";
+import { estimateTripSeconds, remainingRouteMeters } from "@/lib/trip-estimate";
 import { useSavedLocations } from "@/hooks/useSavedLocations";
 import { useToast } from "@/components/ui/Toast";
 import {
@@ -103,6 +105,12 @@ function GpsStatusPill({
 
 export default function TrackingPage() {
   const { settings } = useUserSettings();
+  const selectedScooter = useSelectedScooter();
+  const [estimateClock, setEstimateClock] = useState(Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setEstimateClock(Date.now()), 30000);
+    return () => clearInterval(timer);
+  }, []);
   const {
     locations: savedLocations,
     isLocationSaved,
@@ -131,10 +139,9 @@ export default function TrackingPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState<NominatimPlace[]>([]);
   const [searching, setSearching] = useState(false);
-  const [selectedPlace, setSelectedPlace] = useState<NominatimPlace | null>(
-    null
-  );
   const [routingLoading, setRoutingLoading] = useState(false);
+  const routeRequestRef = useRef(0);
+  useEffect(() => () => { routeRequestRef.current += 1; }, []);
   const lastRerouteAtRef = useRef<number>(0);
   const skipNextAutoSearchRef = useRef(false);
 
@@ -227,6 +234,7 @@ export default function TrackingPage() {
         );
         return;
       }
+      const requestId = ++routeRequestRef.current;
       setRoutingLoading(true);
       try {
         const route = await fetchRoute(
@@ -235,29 +243,35 @@ export default function TrackingPage() {
           destLat,
           destLon
         );
+        if (requestId !== routeRequestRef.current) return;
         setPlannedRoute(route);
         setConfirmedDest({ lat: destLat, lon: destLon, name: destName });
         setFollowUser(false);
       } catch (err) {
+        if (requestId !== routeRequestRef.current) return;
         showToast(
           err instanceof Error ? err.message : "Gagal menghitung rute OSRM.",
           "error"
         );
       } finally {
-        setRoutingLoading(false);
+        if (requestId === routeRequestRef.current) setRoutingLoading(false);
       }
     },
     [tracker.currentPosition, showToast]
   );
 
-  const handleConfirmLocation = async () => {
-    if (!selectedPlace) return;
-    const lat = parseFloat(selectedPlace.lat);
-    const lon = parseFloat(selectedPlace.lon);
-    const shortName = selectedPlace.display_name.split(",")[0];
+  const handleSelectPlace = (place: NominatimPlace) => {
+    const target = {
+      lat: parseFloat(place.lat),
+      lon: parseFloat(place.lon),
+      name: place.display_name.split(",")[0].trim(),
+    };
     skipNextAutoSearchRef.current = true;
+    setSearchQuery(target.name);
     setSearchResults([]);
-    await calculateRouteTo(lat, lon, shortName);
+    setConfirmedDest(target);
+    setPlannedRoute(null);
+    setPendingRouteTarget(target);
   };
 
   // Auto-calculate route when returning from /tracking/addresses
@@ -265,11 +279,14 @@ export default function TrackingPage() {
     if (!pendingRouteTarget || !tracker.currentPosition) return;
     const target = pendingRouteTarget;
     setPendingRouteTarget(null);
-    skipNextAutoSearchRef.current = true;
-    setSearchQuery(target.name);
+    if (searchQuery !== target.name) {
+      skipNextAutoSearchRef.current = true;
+      setSearchQuery(target.name);
+    }
     void calculateRouteTo(target.lat, target.lon, target.name);
   }, [
     pendingRouteTarget,
+    searchQuery,
     tracker.currentPosition,
     calculateRouteTo,
     setPendingRouteTarget,
@@ -347,37 +364,22 @@ export default function TrackingPage() {
     showToast,
   ]);
 
-  // Remaining distance & ETA for Route mode
+  const plannedDurationSeconds = estimateTripSeconds(
+    plannedRoute?.distanceMeters ?? 0, selectedScooter?.maxSpeedKmh
+  );
   const remainingMetrics = useMemo(() => {
-    if (!confirmedDest || !tracker.currentPosition) {
-      return {
-        remainingM: plannedRoute?.distanceMeters ?? 0,
-        remainingS: plannedRoute?.durationSeconds ?? 0,
-      };
-    }
-    const straightM = haversineDistanceMeters(
-      tracker.currentPosition.lat,
-      tracker.currentPosition.lon,
-      confirmedDest.lat,
-      confirmedDest.lon
-    );
-    const remainingM = Math.max(
-      straightM,
-      (plannedRoute?.distanceMeters ?? straightM) - tracker.totalDistanceM
-    );
-    const speedMs =
-      tracker.averageSpeedKmh > 2
-        ? tracker.averageSpeedKmh / 3.6
-        : 15 / 3.6;
-    const remainingS = remainingM / speedMs;
-    return { remainingM, remainingS };
-  }, [
-    confirmedDest,
-    tracker.currentPosition,
-    tracker.totalDistanceM,
-    tracker.averageSpeedKmh,
-    plannedRoute,
-  ]);
+    const remainingM = plannedRoute && tracker.currentPosition
+      ? remainingRouteMeters(plannedRoute.coordinates, tracker.currentPosition)
+      : plannedRoute?.distanceMeters ?? 0;
+    return {
+      remainingM,
+      remainingS: estimateTripSeconds(remainingM, selectedScooter?.maxSpeedKmh,
+        tracker.averageSpeedKmh, tracker.activeDurationSeconds),
+    };
+  }, [plannedRoute, tracker.currentPosition, selectedScooter?.maxSpeedKmh,
+    tracker.averageSpeedKmh, tracker.activeDurationSeconds]);
+  const plannedEta = new Date(estimateClock + plannedDurationSeconds * 1000)
+    .toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
   const heading = useDeviceHeading();
 
@@ -396,6 +398,7 @@ export default function TrackingPage() {
 
   const handleConfirmStop = async () => {
     setShowStopConfirm(false);
+    routeRequestRef.current += 1;
     setPlannedRoute(null);
     setConfirmedDest(null);
     setPendingRouteTarget(null);
@@ -433,7 +436,7 @@ export default function TrackingPage() {
     tracker.status === "active" || tracker.status === "paused";
 
   return (
-    <AppShell fullBleed>
+    <AppShell fullBleed hideMobileNav>
       <div className="relative h-dvh w-full overflow-hidden">
         {/* Interactive Fullscreen Map */}
         <LiveTrackingMap
@@ -567,9 +570,11 @@ export default function TrackingPage() {
                       <button
                         type="button"
                         onClick={() => {
+                          routeRequestRef.current += 1;
+                          setRoutingLoading(false);
                           setSearchQuery("");
                           setSearchResults([]);
-                          setSelectedPlace(null);
+                          setPendingRouteTarget(null);
                           setConfirmedDest(null);
                           setPlannedRoute(null);
                         }}
@@ -586,8 +591,6 @@ export default function TrackingPage() {
               {searchResults.length > 0 && (
                 <div className="max-h-48 overflow-y-auto rounded-xl border border-[#282E38] bg-[#15191F] p-1.5">
                   {searchResults.map((place) => {
-                    const isSelected =
-                      selectedPlace?.place_id === place.place_id;
                     const pLat = parseFloat(place.lat);
                     const pLon = parseFloat(place.lon);
                     const saved = isLocationSaved(pLat, pLon);
@@ -606,15 +609,11 @@ export default function TrackingPage() {
                     return (
                       <div
                         key={place.place_id}
-                        className={`flex items-start gap-1.5 rounded-lg px-2 py-1.5 transition-colors ${
-                          isSelected
-                            ? "bg-[#B8F36B]/15 text-[#B8F36B]"
-                            : "text-[#F5F7FA] hover:bg-[#1C222B]"
-                        }`}
+                        className="flex items-start gap-1.5 rounded-lg px-2 py-1.5 text-[#F5F7FA] transition-colors hover:bg-[#1C222B]"
                       >
                         <button
                           type="button"
-                          onClick={() => setSelectedPlace(place)}
+                          onClick={() => handleSelectPlace(place)}
                           className="flex flex-1 items-start gap-2 text-left text-xs min-w-0"
                         >
                           <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
@@ -649,23 +648,7 @@ export default function TrackingPage() {
                       </div>
                     );
                   })}
-                  {selectedPlace && (
-                    <button
-                      type="button"
-                      onClick={handleConfirmLocation}
-                      disabled={routingLoading}
-                      className="mt-1.5 flex w-full items-center justify-center gap-2 rounded-lg bg-[#B8F36B] py-2.5 text-xs font-semibold text-[#0B0D10]"
-                    >
-                      {routingLoading ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      ) : (
-                        <Check className="h-3.5 w-3.5" />
-                      )}
-                      <span>
-                        {isEn ? "Confirm Location" : "Konfirmasi Lokasi"}
-                      </span>
-                    </button>
-                  )}
+
                 </div>
               )}
 
@@ -742,9 +725,17 @@ export default function TrackingPage() {
             )}
         </div>
 
-        {/* Bottom Control Panel — Thumb Zone positioned above rounded floating navbar */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+6.75rem)] md:bottom-6 z-[500] px-3 sm:px-4">
-          <div className="pointer-events-auto mx-auto w-full max-w-lg rounded-2xl border border-[#282E38] bg-[#15191F]/95 p-3.5 sm:p-4 backdrop-blur-md shadow-xl">
+        {/* Bottom Control Panel */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+1rem)] md:bottom-6 z-[500] px-3 sm:px-4">
+          <div className="pointer-events-auto relative mx-auto w-full max-w-lg rounded-2xl border border-[#282E38] bg-[#15191F]/95 p-3.5 sm:p-4 backdrop-blur-md shadow-xl">
+            <Link
+              href="/home"
+              aria-label="Back to Home"
+              title="Back to Home"
+              className="absolute -top-14 left-0 flex h-11 w-11 items-center justify-center rounded-full border border-[#282E38] bg-[#15191F]/95 text-[#F5F7FA] shadow-lg backdrop-blur-md transition-colors hover:border-[#B8F36B] hover:text-[#B8F36B]"
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </Link>
             {!isTracking ? (
               <div className="space-y-3">
                 {/* Thumb-accessible Mode Switcher */}
@@ -799,15 +790,19 @@ export default function TrackingPage() {
                         />
                         <span>
                           {isLocationSaved(confirmedDest.lat, confirmedDest.lon)
-                            ? "Tersimpan"
-                            : "Simpan Lokasi"}
+                            ? "Saved"
+                            : "Save Location"}
                         </span>
                       </button>
                     </div>
+                    <p className="text-[10px] text-[#929AA5]">
+                      Estimate at {selectedScooter?.maxSpeedKmh ?? 15} km/h
+                      {selectedScooter ? ` · ${selectedScooter.brand} ${selectedScooter.model}` : " · default speed"}
+                    </p>
                     <div className="grid grid-cols-3 divide-x divide-[#282E38] rounded-xl border border-[#282E38] bg-[#0B0D10] py-2.5 text-center">
                     <div className="px-2">
                       <p className="text-[10px] uppercase tracking-wider text-[#929AA5]">
-                        Jarak
+                        Distance
                       </p>
                       <p className="mt-0.5 text-xs sm:text-sm font-bold text-[#F5F7FA] tabular-nums">
                         {
@@ -826,10 +821,10 @@ export default function TrackingPage() {
                     </div>
                     <div className="px-2">
                       <p className="text-[10px] uppercase tracking-wider text-[#929AA5]">
-                        Waktu
+                        Time
                       </p>
                       <p className="mt-0.5 text-xs sm:text-sm font-bold text-[#F5F7FA] tabular-nums">
-                        {formatDuration(plannedRoute.durationSeconds)}
+                        {formatDuration(plannedDurationSeconds)}
                       </p>
                     </div>
                     <div className="px-2">
@@ -837,26 +832,28 @@ export default function TrackingPage() {
                         ETA
                       </p>
                       <p className="mt-0.5 text-xs sm:text-sm font-bold text-[#B8F36B] tabular-nums">
-                        {formatEtaTime(plannedRoute.durationSeconds)}
+                        {plannedEta}
                       </p>
                     </div>
                   </div>
                   </div>
                 ) : (
                   <p className="text-center text-[11px] text-[#929AA5]">
-                    {mode === "free_drive"
+                    {routingLoading || (pendingRouteTarget && !tracker.currentPosition)
+                      ? isEn ? "Preparing your route..." : "Menyiapkan rute Anda..."
+                      : mode === "free_drive"
                       ? isEn
                         ? "Record distance, duration, and route live."
                         : "Rekam jarak, durasi, dan rute secara langsung."
                       : isEn
-                        ? "Search destination above and confirm location."
-                        : "Cari tujuan di atas lalu konfirmasi lokasi."}
+                        ? "Search above and tap an address to select it."
+                        : "Cari tujuan di atas lalu ketuk alamat untuk memilihnya."}
                   </p>
                 )}
 
                 <button
                   onClick={handleStart}
-                  disabled={mode === "route" && !confirmedDest}
+                  disabled={mode === "route" && (!confirmedDest || !plannedRoute || routingLoading)}
                   className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-[#B8F36B] px-5 py-3 text-sm font-bold text-[#0B0D10] transition-colors active:bg-[#A6E355] hover:bg-[#A6E355] disabled:opacity-40"
                 >
                   <Play className="h-4 w-4 fill-current" />
@@ -869,7 +866,7 @@ export default function TrackingPage() {
                 <div className="grid grid-cols-3 divide-x divide-[#282E38] rounded-xl border border-[#282E38] bg-[#0B0D10] py-2.5 text-center">
                   <div className="px-1.5">
                     <p className="text-[10px] uppercase tracking-wider text-[#929AA5]">
-                      {isEn ? "Distance" : "Jarak"}
+                      Distance
                     </p>
                     <p className="mt-0.5 text-base sm:text-lg font-bold tabular-nums text-[#B8F36B]">
                       {distFmt.value}{" "}
@@ -878,7 +875,7 @@ export default function TrackingPage() {
                   </div>
                   <div className="px-1.5">
                     <p className="text-[10px] uppercase tracking-wider text-[#929AA5]">
-                      {isEn ? "Duration" : "Durasi"}
+                      Time
                     </p>
                     <p className="mt-0.5 text-base sm:text-lg font-bold tabular-nums text-[#F5F7FA]">
                       {formatDuration(tracker.activeDurationSeconds)}
@@ -1011,7 +1008,7 @@ export default function TrackingPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-xl border border-[#282E38] bg-[#0B0D10] p-3">
                   <p className="text-xs text-[#929AA5]">
-                    {isEn ? "Distance" : "Total Jarak"}
+                    Distance
                   </p>
                   <p className="mt-1 text-lg font-bold text-[#B8F36B] tabular-nums">
                     {
@@ -1030,7 +1027,7 @@ export default function TrackingPage() {
                 </div>
                 <div className="rounded-xl border border-[#282E38] bg-[#0B0D10] p-3">
                   <p className="text-xs text-[#929AA5]">
-                    {isEn ? "Time" : "Total Durasi"}
+                    Time
                   </p>
                   <p className="mt-1 text-lg font-bold text-[#F5F7FA] tabular-nums">
                     {formatDuration(completedSummary.total_duration_seconds)}

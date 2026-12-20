@@ -1,14 +1,11 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
-import L from "@/lib/leaflet-global";
-import "leaflet-rotate";
+import React, { useEffect, useRef, useState } from "react";
+import { Map, Marker, Popup, LngLatBounds, AttributionControl, getVersion, setWorkerUrl, type GeoJSONSource } from "maplibre-gl";
+import "maplibre-gl/dist/maplibre-gl.css";
 import { Plus, Minus, Crosshair } from "lucide-react";
-import {
-  IS_STANDARD_OSM_TILES,
-  MAP_TILE_ATTRIBUTION,
-  MAP_TILE_URL,
-} from "@/lib/map-providers";
+
+setWorkerUrl(`/maplibre/${getVersion()}/maplibre-gl-worker.mjs`);
 
 interface LiveTrackingMapProps {
   currentPosition: { lat: number; lon: number; accuracyM: number } | null;
@@ -23,210 +20,176 @@ interface LiveTrackingMapProps {
   onRecenter: () => void;
 }
 
+const EMPTY: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] };
+function lineData(coordinates: number[][]): GeoJSON.FeatureCollection {
+  return coordinates.length < 2 ? EMPTY : {
+    type: "FeatureCollection", features: [{ type: "Feature", properties: {},
+      geometry: { type: "LineString", coordinates } }],
+  };
+}
+function accuracyData(lat: number, lon: number, radiusM: number): GeoJSON.FeatureCollection {
+  const coordinates = Array.from({ length: 65 }, (_, i) => {
+    const angle = i * Math.PI / 32;
+    return [lon + Math.cos(angle) * radiusM / (111320 * Math.max(0.01, Math.cos(lat * Math.PI / 180))),
+      lat + Math.sin(angle) * radiusM / 111320];
+  });
+  return { type: "FeatureCollection", features: [{ type: "Feature", properties: {},
+    geometry: { type: "Polygon", coordinates: [coordinates] } }] };
+}
+
 export default function LiveTrackingMap({
-  currentPosition,
-  destination,
-  plannedRouteCoords,
-  recordedPoints,
-  followUser,
-  heading,
-  isDriving,
-  shiftControlsDown = false,
-  onUserPan,
-  onRecenter,
+  currentPosition, destination, plannedRouteCoords, recordedPoints, followUser,
+  heading, isDriving, shiftControlsDown = false, onUserPan, onRecenter,
 }: LiveTrackingMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const mapRef = useRef<L.Map | null>(null);
-  const userMarkerRef = useRef<L.Marker | null>(null);
-  const accuracyCircleRef = useRef<L.Circle | null>(null);
-  const destMarkerRef = useRef<L.CircleMarker | null>(null);
-  const plannedLineRef = useRef<L.Polyline | null>(null);
-  const recordedLineRef = useRef<L.Polyline | null>(null);
+  const mapRef = useRef<Map | null>(null);
+  const userMarkerRef = useRef<Marker | null>(null);
+  const destMarkerRef = useRef<Marker | null>(null);
+  const panRef = useRef(onUserPan);
+  panRef.current = onUserPan;
+  const initialPosition = useRef(currentPosition);
+  const [ready, setReady] = useState(false);
+  const [mapError, setMapError] = useState(false);
 
-  // Initialize Leaflet map
   useEffect(() => {
-    if (!containerRef.current || mapRef.current) return;
-
-    const map = L.map(containerRef.current, {
-      center: currentPosition
-        ? [currentPosition.lat, currentPosition.lon]
-        : [-6.2088, 106.8456],
-      zoom: 16,
-      zoomControl: false,
-      rotate: true,
-      rotateControl: false,
-    });
-
-    L.tileLayer(MAP_TILE_URL, {
-      attribution: MAP_TILE_ATTRIBUTION,
-      maxZoom: 19,
-    }).addTo(map);
-
-    map.on("dragstart", () => {
-      onUserPan?.();
-    });
-
+    if (!containerRef.current) return;
+    let map: Map;
+    try {
+      const position = initialPosition.current;
+      map = new Map({
+        container: containerRef.current,
+        style: "https://tiles.openfreemap.org/styles/positron",
+        center: position ? [position.lon, position.lat] : [106.8456, -6.2088],
+        zoom: 16, maxZoom: 19, pitch: 0, maxPitch: 0,
+        attributionControl: false,
+      });
+    } catch {
+      setMapError(true);
+      return;
+    }
+    map.addControl(new AttributionControl({ compact: true }), "top-left");
     mapRef.current = map;
-
+    map.dragRotate.disable();
+    map.touchZoomRotate.disableRotation();
+    map.on("dragstart", () => panRef.current?.());
+    map.on("error", () => { if (!map.isStyleLoaded()) setMapError(true); });
+    map.on("load", () => {
+      // Keep street names at navigation zoom levels; remove POIs, shields,
+      // neighbourhood labels and other symbols that compete with the route.
+      for (const layer of map.getStyle().layers) {
+        if (layer.type !== "symbol") continue;
+        if (layer["source-layer"] !== "transportation_name" || layer.layout?.["icon-image"]) {
+          map.setLayoutProperty(layer.id, "visibility", "none");
+        } else {
+          map.setLayerZoomRange(layer.id, Math.max(layer.minzoom ?? 0, 15), layer.maxzoom ?? 24);
+        }
+      }
+      for (const id of ["accuracy", "planned", "recorded"]) {
+        map.addSource(id, { type: "geojson", data: EMPTY });
+      }
+      map.addLayer({ id: "accuracy-fill", source: "accuracy", type: "fill",
+        paint: { "fill-color": "#93c83e", "fill-opacity": 0.12 } });
+      map.addLayer({ id: "accuracy-border", source: "accuracy", type: "line",
+        paint: { "line-color": "#78a82f", "line-width": 1 } });
+      map.addLayer({ id: "planned-line", source: "planned", type: "line",
+        paint: { "line-color": "#3b82f6", "line-width": 5, "line-dasharray": [2, 1.5] } });
+      map.addLayer({ id: "recorded-border", source: "recorded", type: "line",
+        paint: { "line-color": "#416b14", "line-width": 7 } });
+      map.addLayer({ id: "recorded-line", source: "recorded", type: "line",
+        paint: { "line-color": "#B8F36B", "line-width": 4 } });
+      setMapError(false);
+      setReady(true);
+    });
+    const observer = new ResizeObserver(() => map.resize());
+    observer.observe(containerRef.current);
     return () => {
+      observer.disconnect();
+      userMarkerRef.current?.remove();
+      destMarkerRef.current?.remove();
       map.remove();
       mapRef.current = null;
       userMarkerRef.current = null;
-      accuracyCircleRef.current = null;
       destMarkerRef.current = null;
-      plannedLineRef.current = null;
-      recordedLineRef.current = null;
+      setReady(false);
     };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
 
-  // Update user GPS marker & accuracy ring
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !currentPosition) return;
-
-    const latLng: [number, number] = [currentPosition.lat, currentPosition.lon];
-
+    const coordinates: [number, number] = [currentPosition.lon, currentPosition.lat];
     if (!userMarkerRef.current) {
-      accuracyCircleRef.current = L.circle(latLng, {
-        radius: currentPosition.accuracyM,
-        color: "#B8F36B",
-        weight: 1,
-        fillColor: "#B8F36B",
-        fillOpacity: 0.1,
-      }).addTo(map);
-
-      userMarkerRef.current = L.marker(latLng, {
-        icon: L.divIcon({
-          className: "tracking-user-marker",
-          iconSize: [48, 64],
-          iconAnchor: [24, 32],
-          html: '<div class="tracking-heading"><span class="tracking-view-cone"></span><img src="/user-marker.png" alt="Your location" width="48" height="64" /></div>',
-        }),
-        interactive: false,
-        zIndexOffset: 1000,
-      }).addTo(map);
-
-      map.setView(latLng, 16);
+      const element = document.createElement("div");
+      element.className = "tracking-user-marker";
+      element.style.width = "48px";
+      element.style.height = "64px";
+      element.innerHTML = '<div class="tracking-heading"><span class="tracking-view-cone"></span><img src="/user-marker.png" alt="Your location" width="48" height="64" /></div>';
+      userMarkerRef.current = new Marker({ element, rotationAlignment: "map" })
+        .setLngLat(coordinates).addTo(map);
+      map.jumpTo({ center: coordinates });
     } else {
-      userMarkerRef.current.setLatLng(latLng);
-      accuracyCircleRef.current?.setLatLng(latLng);
-      accuracyCircleRef.current?.setRadius(currentPosition.accuracyM);
-      if (followUser) {
-        map.panTo(latLng, { animate: true });
-      }
+      userMarkerRef.current.setLngLat(coordinates);
+      if (followUser) map.easeTo({ center: coordinates, duration: 300 });
     }
-  }, [currentPosition, followUser]);
+    if (ready) (map.getSource("accuracy") as GeoJSONSource)?.setData(
+      accuracyData(currentPosition.lat, currentPosition.lon, currentPosition.accuracyM));
+  }, [currentPosition, followUser, ready]);
 
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
-    // Leaflet bearing is the rotation of the map, opposite the compass heading.
-    const bearing = isDriving && followUser && heading !== null ? -heading : 0;
-    map.setBearing(bearing);
-    const element = userMarkerRef.current?.getElement()?.querySelector<HTMLElement>(".tracking-heading");
-    if (element) {
-      element.style.transform = `rotate(${(heading ?? 0) + bearing}deg)`;
-      element.classList.toggle("has-heading", heading !== null);
-    }
-  }, [heading, isDriving, followUser, currentPosition]);
+    map.setBearing(isDriving && followUser && heading !== null ? heading : 0);
+    userMarkerRef.current?.setRotation(heading ?? 0);
+    userMarkerRef.current?.getElement().querySelector(".tracking-heading")
+      ?.classList.toggle("has-heading", heading !== null);
+  }, [heading, isDriving, followUser, currentPosition, ready]);
 
-  // Update destination marker
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
-
-    if (destMarkerRef.current) {
-      destMarkerRef.current.remove();
-      destMarkerRef.current = null;
-    }
-
+    destMarkerRef.current?.remove();
+    destMarkerRef.current = null;
     if (destination) {
-      destMarkerRef.current = L.circleMarker([destination.lat, destination.lon], {
-        radius: 9,
-        color: "#0B0D10",
-        weight: 3,
-        fillColor: "#F06464",
-        fillOpacity: 1,
-      })
-        .bindPopup(destination.name)
-        .addTo(map);
+      destMarkerRef.current = new Marker({ color: "#F06464" })
+        .setLngLat([destination.lon, destination.lat])
+        .setPopup(new Popup({ offset: 25 }).setText(destination.name)).addTo(map);
     }
-  }, [destination]);
+  }, [destination, ready]);
 
-  // Update planned OSRM route polyline
   useEffect(() => {
     const map = mapRef.current;
-    if (!map) return;
-
-    if (plannedLineRef.current) {
-      plannedLineRef.current.remove();
-      plannedLineRef.current = null;
+    if (!map || !ready) return;
+    const coordinates = plannedRouteCoords.map(([lat, lon]) => [lon, lat]);
+    (map.getSource("planned") as GeoJSONSource).setData(lineData(coordinates));
+    if (!followUser && coordinates.length > 1) {
+      const bounds = new LngLatBounds();
+      coordinates.forEach(([lon, lat]) => bounds.extend([lon, lat]));
+      map.fitBounds(bounds, { padding: 60, duration: 400, maxZoom: 17 });
     }
+  }, [plannedRouteCoords, followUser, ready]);
 
-    if (plannedRouteCoords.length > 1) {
-      plannedLineRef.current = L.polyline(plannedRouteCoords, {
-        color: "#60A5FA",
-        weight: 5,
-        opacity: 0.85,
-        dashArray: "8 6",
-      }).addTo(map);
-
-      if (!followUser) {
-        map.fitBounds(plannedLineRef.current.getBounds(), {
-          padding: [48, 48],
-        });
-      }
-    }
-  }, [plannedRouteCoords, followUser]);
-
-  // Update recorded GPS trail polyline
   useEffect(() => {
     const map = mapRef.current;
-    if (!map) return;
+    if (!map || !ready) return;
+    (map.getSource("recorded") as GeoJSONSource).setData(lineData(
+      recordedPoints.map(p => [p.longitude, p.latitude])));
+  }, [recordedPoints, ready]);
 
-    const coords: [number, number][] = recordedPoints.map((p) => [
-      p.latitude,
-      p.longitude,
-    ]);
-
-    if (!recordedLineRef.current) {
-      if (coords.length > 1) {
-        recordedLineRef.current = L.polyline(coords, {
-          color: "#B8F36B",
-          weight: 5,
-          opacity: 0.95,
-        }).addTo(map);
-      }
-    } else {
-      recordedLineRef.current.setLatLngs(coords);
-    }
-  }, [recordedPoints]);
-
-  const handleZoomIn = () => {
-    mapRef.current?.zoomIn();
-  };
-
-  const handleZoomOut = () => {
-    mapRef.current?.zoomOut();
-  };
-
+  const handleZoomIn = () => { mapRef.current?.zoomIn(); };
+  const handleZoomOut = () => { mapRef.current?.zoomOut(); };
   const handleRecenter = () => {
-    if (currentPosition && mapRef.current) {
-      mapRef.current.setView(
-        [currentPosition.lat, currentPosition.lon],
-        17,
-        { animate: true }
-      );
-    }
+    if (currentPosition) mapRef.current?.easeTo({
+      center: [currentPosition.lon, currentPosition.lat], zoom: 17, duration: 300,
+    });
     onRecenter();
   };
 
   return (
-    <div className="relative h-full w-full">
-      <div
-        ref={containerRef}
-        className={`h-full w-full ${IS_STANDARD_OSM_TILES ? "osm-dark-map" : ""}`}
-      />
+    <div className="tracking-clean-map relative h-full w-full">
+      <div ref={containerRef} className="h-full w-full" />
+      {mapError && <div role="status" className="absolute left-3 bottom-64 z-[500] max-w-64 rounded-xl bg-[#15191F]/95 p-3 text-xs text-[#F5F7FA]">
+        Map unavailable. GPS recording can continue. Check your connection and WebGL support.
+      </div>}
 
       {/* Minimal Map Controls — aligned with GPS pill in Free Drive, shifted cleanly below searchbar & saved strip in Route */}
       <div

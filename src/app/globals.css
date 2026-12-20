@@ -170,3 +170,5 @@ html:not(.light) .logo-for-light {
 .tracking-heading img { position: relative; width: 48px; height: 64px; object-fit: contain; }
 .tracking-view-cone { display: none; position: absolute; width: 100px; height: 100px; left: -26px; bottom: 32px; background: linear-gradient(to top, #b8f36b88, #b8f36b00); clip-path: polygon(50% 100%, 0 0, 100% 0); pointer-events: none; }
 .has-heading .tracking-view-cone { display: block; }
+
+.tracking-clean-map .maplibregl-ctrl-top-left { top: env(safe-area-inset-top, 0px); }

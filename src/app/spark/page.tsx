@@ -18,6 +18,8 @@ import {
   X,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
+import { useContributor } from "@/hooks/useContributor";
+import { getContributorStatus } from "@/lib/contributor";
 import { useUserSettings } from "@/hooks/useUserSettings";
 import { useToast } from "@/components/ui/Toast";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
@@ -109,6 +111,8 @@ async function reverseGeocodeAddress(
 
 export default function SparkPage() {
   const { settings } = useUserSettings();
+  const contributor = useContributor();
+  const canAddParking = contributor.enabled && !contributor.loading && Boolean(contributor.userId);
   const { showToast } = useToast();
   const isEn = settings.language === "en";
 
@@ -226,7 +230,12 @@ export default function SparkPage() {
     setResolvingAddress(false);
   }, []);
 
+  useEffect(() => {
+    if (!contributor.enabled) { setAddMode(false); setPickMode(false); }
+  }, [contributor.enabled]);
+
   const handleStartAddSpot = async () => {
+    if (!canAddParking) return;
     setSelectedSpot(null);
     setAddMode(true);
     if (userPosition && !pickedLoc) {
@@ -277,6 +286,10 @@ export default function SparkPage() {
 
   const handleSubmitSpot = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!canAddParking) {
+      showToast(isEn ? "Enable Contributor in Settings to add parking." : "Aktifkan Contributor di Pengaturan untuk menambah parkiran.", "info");
+      return;
+    }
     if (!pickedLoc) {
       showToast(
         isEn
@@ -308,18 +321,17 @@ export default function SparkPage() {
     }
 
     setSubmitting(true);
+    const uploadedPaths: string[] = [];
+    let insertAttempted = false;
     try {
       const supabase = createClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (!user) {
-        showToast(
-          isEn ? "Please sign in first." : "Silakan login terlebih dahulu.",
-          "error"
-        );
-        return;
+      // Recheck the server at submission; a stale open form cannot grant access.
+      const permission = await getContributorStatus();
+      if (!permission.userId || !permission.enabled) {
+        void contributor.reload();
+        throw new Error(isEn ? "Only contributors can add parking. Enable Contributor in Settings." : "Hanya contributor yang bisa menambah parkiran. Aktifkan Contributor di Pengaturan.");
       }
+      const user = { id: permission.userId };
 
       const { data: prof } = await supabase
         .from("profiles")
@@ -329,8 +341,6 @@ export default function SparkPage() {
 
       const username =
         prof?.username?.trim() ||
-        user.user_metadata?.username ||
-        user.email?.split("@")[0] ||
         "Rider";
 
       const uploadedUrls: string[] = [];
@@ -344,6 +354,7 @@ export default function SparkPage() {
             upsert: false,
           });
         if (!upErr) {
+          uploadedPaths.push(path);
           const {
             data: { publicUrl },
           } = supabase.storage.from("parking-photos").getPublicUrl(path);
@@ -353,6 +364,7 @@ export default function SparkPage() {
         }
       }
 
+      insertAttempted = true;
       const { data: inserted, error } = await supabase
         .from("scooter_parking")
         .insert({
@@ -369,10 +381,7 @@ export default function SparkPage() {
         .select("*")
         .single();
 
-      if (error) {
-        showToast(error.message, "error");
-        return;
-      }
+      if (error) throw new Error(error.message);
 
       if (inserted) {
         const newSpot = inserted as ScooterParkingSpot;
@@ -393,6 +402,9 @@ export default function SparkPage() {
         "success"
       );
     } catch (error) {
+      if (!insertAttempted && uploadedPaths.length) {
+        await createClient().storage.from("parking-photos").remove(uploadedPaths).catch(() => {});
+      }
       showToast(error instanceof Error ? error.message : "Gagal menyimpan parkiran.", "error");
     } finally {
       setSubmitting(false);
@@ -418,7 +430,7 @@ export default function SparkPage() {
           }}
         />
 
-        {/* Top Search Bar + Back + Add */}
+        {/* Top search bar */}
         <div className="pointer-events-none absolute inset-x-0 top-[calc(env(safe-area-inset-top)+1rem)] z-[600] px-3.5 sm:px-6">
           <div className="pointer-events-auto mx-auto max-w-xl space-y-2">
             <div className="flex items-center gap-2">
@@ -436,11 +448,7 @@ export default function SparkPage() {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={
-                    isEn
-                      ? "Search Spark parking location..."
-                      : "Cari lokasi parkir Spark..."
-                  }
+                  placeholder="Search Scooter Parking"
                   className="h-11 w-full rounded-xl border border-[#282E38] bg-[#15191F]/95 pl-9 pr-9 text-sm text-[#F5F7FA] placeholder-[#929AA5] shadow-lg backdrop-blur-md focus:border-[#B8F36B] focus:outline-none"
                 />
                 {searching ? (
@@ -461,14 +469,6 @@ export default function SparkPage() {
                 )}
               </div>
 
-              <button
-                type="button"
-                onClick={() => void handleStartAddSpot()}
-                aria-label={isEn ? "Add parking spot" : "Tambah lokasi parkir"}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#B8F36B] text-[#0B0D10] shadow-lg hover:bg-[#A6E355]"
-              >
-                <Plus className="h-5 w-5" />
-              </button>
             </div>
 
             {pickMode && (
@@ -514,118 +514,136 @@ export default function SparkPage() {
           </div>
         </div>
 
-        {/* Bottom Sheet: Selected Parking Spot */}
-        {selectedSpot && !addMode && (
-          <div className="fixed inset-x-0 bottom-0 z-[700] mx-auto max-w-xl rounded-t-3xl border-t border-x border-[#282E38] bg-[#15191F] p-4 sm:p-5 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] shadow-2xl space-y-3.5">
-            <div className="mx-auto h-1 w-10 rounded-full bg-[#282E38]" />
-
-            <div className="flex items-start justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <CircleParking className="h-5 w-5 text-[#B8F36B]" />
-                <span className="text-sm font-bold text-[#F5F7FA]">
-                  Spark • Scooter Parking
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedSpot(null)}
-                className="flex h-8 w-8 items-center justify-center rounded-xl text-[#929AA5] hover:bg-[#1C222B] hover:text-[#F5F7FA]"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            {/* Photo Slider (max 3 photos) */}
-            {selectedSpot.photos && selectedSpot.photos.length > 0 && (
-              <div className="relative overflow-hidden rounded-2xl border border-[#282E38] bg-[#0B0D10]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={selectedSpot.photos[slideIdx] || selectedSpot.photos[0]}
-                  alt="Scooter parking"
-                  className="h-44 sm:h-52 w-full object-cover"
-                />
-                {selectedSpot.photos.length > 1 && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setSlideIdx((prev) =>
-                          prev === 0 ? selectedSpot.photos.length - 1 : prev - 1
-                        )
-                      }
-                      className="absolute left-2 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white"
-                      aria-label="Previous photo"
-                    >
-                      <ChevronLeft className="h-4 w-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setSlideIdx((prev) =>
-                          prev === selectedSpot.photos.length - 1 ? 0 : prev + 1
-                        )
-                      }
-                      className="absolute right-2 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white"
-                      aria-label="Next photo"
-                    >
-                      <ChevronRight className="h-4 w-4" />
-                    </button>
-                    <div className="absolute bottom-2 inset-x-0 flex justify-center gap-1.5">
-                      {selectedSpot.photos.map((_, idx) => (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() => setSlideIdx(idx)}
-                          className={`h-1.5 rounded-full transition-all ${
-                            idx === slideIdx
-                              ? "w-5 bg-[#B8F36B]"
-                              : "w-1.5 bg-white/50"
-                          }`}
-                          aria-label={`Photo ${idx + 1}`}
-                        />
-                      ))}
-                    </div>
-                  </>
+        {/* One floating card: add parking by default, location details when selected. */}
+        {!addMode && !pickMode && (
+          <div className="pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+1rem)] z-[700] px-3 sm:px-4">
+            <section aria-label="Spark parking" className="pointer-events-auto mx-auto max-h-[65dvh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#282E38] bg-[#15191F]/95 p-3.5 shadow-xl backdrop-blur-md sm:p-4 space-y-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-sm font-bold text-[#F5F7FA]">
+                  <CircleParking className="h-5 w-5 text-[#B8F36B]" />
+                  Spark
+                </div>
+                {selectedSpot && (
+                  <button type="button" onClick={() => setSelectedSpot(null)} aria-label="Close parking details"
+                    className="flex h-9 w-9 items-center justify-center rounded-xl text-[#929AA5] hover:bg-[#1C222B] hover:text-[#F5F7FA]">
+                    <X className="h-4 w-4" />
+                  </button>
                 )}
               </div>
-            )}
+              {selectedSpot ? (
+                <>
+                  {/* Photo Slider (max 3 photos) */}
+                  {selectedSpot.photos && selectedSpot.photos.length > 0 && (
+                    <div className="relative overflow-hidden rounded-2xl border border-[#282E38] bg-[#0B0D10]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={selectedSpot.photos[slideIdx] || selectedSpot.photos[0]}
+                        alt="Scooter parking"
+                        className="h-44 sm:h-52 w-full object-cover"
+                      />
+                      {selectedSpot.photos.length > 1 && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setSlideIdx((prev) =>
+                                prev === 0 ? selectedSpot.photos.length - 1 : prev - 1
+                              )
+                            }
+                            className="absolute left-2 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white"
+                            aria-label="Previous photo"
+                          >
+                            <ChevronLeft className="h-4 w-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setSlideIdx((prev) =>
+                                prev === selectedSpot.photos.length - 1 ? 0 : prev + 1
+                              )
+                            }
+                            className="absolute right-2 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white"
+                            aria-label="Next photo"
+                          >
+                            <ChevronRight className="h-4 w-4" />
+                          </button>
+                          <div className="absolute bottom-2 inset-x-0 flex justify-center gap-1.5">
+                            {selectedSpot.photos.map((_, idx) => (
+                              <button
+                                key={idx}
+                                type="button"
+                                onClick={() => setSlideIdx(idx)}
+                                className={`h-1.5 rounded-full transition-all ${
+                                  idx === slideIdx
+                                    ? "w-5 bg-[#B8F36B]"
+                                    : "w-1.5 bg-white/50"
+                                }`}
+                                aria-label={`Photo ${idx + 1}`}
+                              />
+                            ))}
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  )}
 
-            {/* Address by maps */}
-            <div className="flex items-start gap-2 text-xs text-[#F5F7FA]">
-              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#B8F36B]" />
-              <p className="leading-relaxed">{selectedSpot.address}</p>
-            </div>
+                  {/* Address by maps */}
+                  <div className="flex items-start gap-2 text-xs text-[#F5F7FA]">
+                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#B8F36B]" />
+                    <p className="leading-relaxed">{selectedSpot.address}</p>
+                  </div>
 
-            {/* Badges */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              {selectedSpot.charger_available && (
-                <span className="inline-flex items-center gap-1 rounded-lg bg-[#B8F36B]/15 border border-[#B8F36B]/40 px-2.5 py-1 text-[11px] font-bold text-[#B8F36B]">
-                  <BatteryCharging className="h-3.5 w-3.5" />
-                  Charger Available
-                </span>
+                  {/* Badges */}
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {selectedSpot.charger_available && (
+                      <span className="inline-flex items-center gap-1 rounded-lg bg-[#B8F36B]/15 border border-[#B8F36B]/40 px-2.5 py-1 text-[11px] font-bold text-[#B8F36B]">
+                        <BatteryCharging className="h-3.5 w-3.5" />
+                        Charger Available
+                      </span>
+                    )}
+                    {selectedSpot.free_parking && (
+                      <span className="inline-flex items-center rounded-lg bg-emerald-500/15 border border-emerald-500/40 px-2.5 py-1 text-[11px] font-bold text-emerald-400">
+                        Free Parking
+                      </span>
+                    )}
+                    <span className="inline-flex items-center rounded-lg border border-[#282E38] bg-[#0B0D10] px-2.5 py-1 text-[11px] font-semibold text-[#F5F7FA]">
+                      {selectedSpot.location_type === "indoor" ? "Indoor" : "Outdoor"}
+                    </span>
+                  </div>
+
+                  {/* Uploader note */}
+                  <p className="text-[11px] text-[#929AA5]">
+                    {isEn ? "Uploaded by " : "Diunggah oleh "}
+                    <span className="font-semibold text-[#B8F36B]">
+                      @{selectedSpot.username}
+                    </span>
+                  </p>
+                </>
+              ) : (
+                <p className="text-xs text-[#929AA5]">
+                  {isEn ? "Tap a scooter on the map to view parking details." : "Ketuk skuter di peta untuk melihat detail parkiran."}
+                </p>
               )}
-              {selectedSpot.free_parking && (
-                <span className="inline-flex items-center rounded-lg bg-emerald-500/15 border border-emerald-500/40 px-2.5 py-1 text-[11px] font-bold text-emerald-400">
-                  Free Parking
-                </span>
+              <button type="button" onClick={() => void handleStartAddSpot()}
+                disabled={!canAddParking}
+                className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-[#B8F36B] px-4 py-3 text-sm font-bold text-[#0B0D10] transition-colors hover:bg-[#A6E355] disabled:cursor-not-allowed disabled:opacity-40">
+                <Plus className="h-4 w-4" /> Add New Parking
+              </button>
+              {!canAddParking && (
+                <p className="text-center text-xs text-[#929AA5]">
+                  {contributor.loading ? (isEn ? "Checking contributor status..." : "Memeriksa status contributor...") : (
+                    <Link href="/setting#contributor" className="font-semibold text-[#B8F36B] hover:underline">
+                      {isEn ? "Enable Contributor in Settings to add parking" : "Aktifkan Contributor di Pengaturan untuk menambah parkiran"}
+                    </Link>
+                  )}
+                </p>
               )}
-              <span className="inline-flex items-center rounded-lg border border-[#282E38] bg-[#0B0D10] px-2.5 py-1 text-[11px] font-semibold text-[#F5F7FA]">
-                {selectedSpot.location_type === "indoor" ? "Indoor" : "Outdoor"}
-              </span>
-            </div>
-
-            {/* Uploader note */}
-            <p className="text-[11px] text-[#929AA5]">
-              {isEn ? "Uploaded by " : "Diunggah oleh "}
-              <span className="font-semibold text-[#B8F36B]">
-                @{selectedSpot.username}
-              </span>
-            </p>
+            </section>
           </div>
         )}
 
         {/* Add Parking Spot Modal */}
-        {addMode && (
+        {addMode && canAddParking && (
           <div className="fixed inset-0 z-[800] flex items-end sm:items-center justify-center bg-black/75 p-0 sm:p-4 backdrop-blur-sm">
             <form
               onSubmit={handleSubmitSpot}
@@ -783,7 +801,7 @@ export default function SparkPage() {
 
               <button
                 type="submit"
-                disabled={submitting || compressingPhoto}
+                disabled={submitting || compressingPhoto || !canAddParking}
                 className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-[#B8F36B] text-sm font-bold text-[#0B0D10] hover:bg-[#A6E355] disabled:opacity-50"
               >
                 {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
