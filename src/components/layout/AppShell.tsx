@@ -18,25 +18,27 @@ import { useUserSettings } from "@/hooks/useUserSettings";
 const NAV_ITEMS_ID = [
   { href: "/home", label: "Home", icon: Home },
   { href: "/global", label: "Global", icon: Globe },
-  { href: "/history", label: "Riwayat", icon: History },
   { href: "/peringkat", label: "Peringkat", icon: Trophy },
+  { href: "/history", label: "Riwayat", icon: History },
   { href: "/akun", label: "Akun", icon: User },
 ];
 
 const NAV_ITEMS_EN = [
   { href: "/home", label: "Home", icon: Home },
   { href: "/global", label: "Global", icon: Globe },
-  { href: "/history", label: "History", icon: History },
   { href: "/peringkat", label: "Leaderboard", icon: Trophy },
+  { href: "/history", label: "History", icon: History },
   { href: "/akun", label: "Account", icon: User },
 ];
 
 export function AppShell({
   children,
   fullBleed = false,
+  hideNav = false,
 }: {
   children: React.ReactNode;
   fullBleed?: boolean;
+  hideNav?: boolean;
 }) {
   const pathname = usePathname();
   const { settings } = useUserSettings();
@@ -47,7 +49,8 @@ export function AppShell({
   return (
     <div className="flex min-h-dvh flex-col bg-[#0B0D10] text-[#F5F7FA]">
       {/* Desktop Left Vertical Sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-[1100] hidden w-16 flex-col items-center justify-between border-r border-[#282E38] bg-[#15191F] py-5 md:flex">
+      {!hideNav && (
+        <aside className="fixed inset-y-0 left-0 z-[1100] hidden w-16 flex-col items-center justify-between border-r border-[#282E38] bg-[#15191F] py-5 md:flex">
         <Link
           href="/home"
           aria-label="SKUTERRAN"
@@ -82,13 +85,16 @@ export function AppShell({
 
         <div className="h-7 w-7" aria-hidden="true" />
       </aside>
+      )}
 
       {/* Main Content */}
       <div
-        className={`flex flex-1 min-w-0 flex-col md:pl-16 ${
+        className={`flex flex-1 min-w-0 flex-col ${hideNav ? "" : "md:pl-16"} ${
           fullBleed
             ? ""
-            : "pt-[calc(env(safe-area-inset-top)+2rem)] pb-[calc(env(safe-area-inset-bottom)+8rem)] md:pt-6 md:pb-8"
+            : hideNav
+              ? "pt-[calc(env(safe-area-inset-top)+2rem)] pb-[calc(env(safe-area-inset-bottom)+5.5rem)] md:pt-6 md:pb-8"
+              : "pt-[calc(env(safe-area-inset-top)+2rem)] pb-[calc(env(safe-area-inset-bottom)+8rem)] md:pt-6 md:pb-8"
         }`}
       >
         {!configured && !fullBleed && (
@@ -125,31 +131,33 @@ export function AppShell({
       </div>
 
       {/* Mobile Rounded Floating Bottom Navbar */}
-      <nav className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+1.5rem)] z-[1100] flex md:hidden justify-center px-4">
-        <div className="pointer-events-auto grid w-full max-w-xs grid-cols-5 gap-1.5 rounded-full border border-[#282E38]/90 bg-[#15191F]/90 p-2 shadow-[0_12px_32px_rgba(0,0,0,0.55)] backdrop-blur-xl">
-          {navItems.map((item) => {
-            const active =
-              pathname.startsWith(item.href) ||
-              (item.href === "/akun" && pathname.startsWith("/setting"));
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-label={item.label}
-                title={item.label}
-                className={`flex items-center justify-center rounded-full p-2.5 transition-colors ${
-                  active
-                    ? "bg-[#0B0D10]/85 text-[#B8F36B]"
-                    : "text-[#929AA5] active:bg-[#1C222B] active:text-[#F5F7FA]"
-                }`}
-              >
-                <Icon className="h-5 w-5" />
-              </Link>
-            );
-          })}
-        </div>
-      </nav>
+      {!hideNav && (
+        <nav className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+1.5rem)] z-[1100] flex md:hidden justify-center px-4">
+          <div className="pointer-events-auto grid w-full max-w-xs grid-cols-5 gap-1.5 rounded-full border border-[#282E38]/90 bg-[#15191F]/90 p-2 shadow-[0_12px_32px_rgba(0,0,0,0.55)] backdrop-blur-xl">
+            {navItems.map((item) => {
+              const active =
+                pathname.startsWith(item.href) ||
+                (item.href === "/akun" && pathname.startsWith("/setting"));
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-label={item.label}
+                  title={item.label}
+                  className={`flex items-center justify-center rounded-full p-2.5 transition-colors ${
+                    active
+                      ? "bg-[#0B0D10]/85 text-[#B8F36B]"
+                      : "text-[#929AA5] active:bg-[#1C222B] active:text-[#F5F7FA]"
+                  }`}
+                >
+                  <Icon className="h-5 w-5" />
+                </Link>
+              );
+            })}
+          </div>
+        </nav>
+      )}
     </div>
   );
 }

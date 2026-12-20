@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { queueCompletedTrip, uploadCompletedTrip, flushTripOutbox } from "@/lib/trip-outbox";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import {
   calculateAverageSpeedKmh,
@@ -25,6 +26,7 @@ export type GpsSignalStatus =
   | "unsupported";
 
 export interface TrackedPoint {
+  clientPointId?: string;
   latitude: number;
   longitude: number;
   speedKmh: number;
@@ -33,6 +35,8 @@ export interface TrackedPoint {
 }
 
 export interface PersistedTripState {
+  userId?: string;
+  lastSyncedPointIdx?: number;
   tripId: string | null;
   tripType: TripType;
   status: TripStatus;
@@ -85,6 +89,9 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
   const [recoverableTrip, setRecoverableTrip] =
     useState<PersistedTripState | null>(null);
 
+  const [isOnline, setIsOnline] = useState(true);
+  const userIdRef = useRef<string | undefined>(undefined);
+  const syncLockRef = useRef<Promise<void>>(Promise.resolve());
   const watchIdRef = useRef<number | null>(null);
   const previewWatchIdRef = useRef<number | null>(null);
   const lastSampleRef = useRef<GpsSample | null>(null);
@@ -120,27 +127,29 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
   // Persist active/paused trip to localStorage
   const persistLocal = useCallback(
     (override?: Partial<PersistedTripState>) => {
-      if (!autoSave) return;
+      // Keep the route log even when optional cloud autosave is disabled.
       if (statusRef.current !== "active" && statusRef.current !== "paused") {
         return;
       }
       try {
         const state: PersistedTripState = {
-          tripId: override?.tripId ?? tripId,
+          userId: userIdRef.current,
+          lastSyncedPointIdx: lastSyncedPointIdxRef.current,
+          tripId: override && "tripId" in override ? override.tripId! : tripId,
           tripType: override?.tripType ?? tripType,
           status: (override?.status ?? statusRef.current) as TripStatus,
           startTime: override?.startTime ?? startTime ?? new Date().toISOString(),
-          destinationName: override?.destinationName ?? destinationName,
+          destinationName: override && "destinationName" in override ? override.destinationName! : destinationName,
           totalDistanceM: override?.totalDistanceM ?? totalDistanceM,
           activeDurationSeconds:
             override?.activeDurationSeconds ?? activeDurationSeconds,
           maxSpeedKmh: override?.maxSpeedKmh ?? maxSpeedKmh,
           points: override?.points ?? pointsRef.current,
-          lastSample: override?.lastSample ?? lastSampleRef.current,
+          lastSample: override && "lastSample" in override ? override.lastSample! : lastSampleRef.current,
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch {
-        // Ignore quota errors
+        setGpsError("Penyimpanan log lokal penuh atau tidak tersedia. Jangan tutup halaman perjalanan.");
       }
     },
     [
@@ -211,6 +220,9 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
     };
   }, [status, keepScreenActive]);
 
+  const tripMetadataRef = useRef({ tripType, startTime, destinationName });
+  tripMetadataRef.current = { tripType, startTime, destinationName };
+
   // Sync buffered points & trip metrics to Supabase periodically
   const syncProgressToSupabase = useCallback(
     async (
@@ -221,14 +233,33 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
       maxKmh: number,
       currentStatus: TripStatus
     ) => {
-      if (!isSupabaseConfigured()) return;
+      if (!isSupabaseConfigured() || !navigator.onLine) return;
+      const previous = syncLockRef.current;
+      let release!: () => void;
+      syncLockRef.current = new Promise<void>((resolve) => { release = resolve; });
+      await previous;
+      try {
       const supabase = createClient();
 
-      // Flush new points
       const allPts = pointsRef.current;
+      const metadata = tripMetadataRef.current;
+      if (!userIdRef.current || !metadata.startTime) return;
+      const { error: tripError } = await supabase.from("trips").upsert({
+        id: currentTripId,
+        user_id: userIdRef.current,
+        trip_type: metadata.tripType,
+        start_time: metadata.startTime,
+        destination_name: metadata.destinationName,
+        status: currentStatus,
+        start_latitude: allPts[0]?.latitude ?? null,
+        start_longitude: allPts[0]?.longitude ?? null,
+      }, { onConflict: "id" });
+      if (tripError) return;
+      // Flush new points
       const startIdx = lastSyncedPointIdxRef.current;
       if (allPts.length > startIdx) {
         const batch: TripLocation[] = allPts.slice(startIdx).map((p) => ({
+          client_point_id: p.clientPointId,
           trip_id: currentTripId,
           latitude: p.latitude,
           longitude: p.longitude,
@@ -238,7 +269,7 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
         }));
         const { error: locErr } = await supabase
           .from("trip_locations")
-          .insert(batch);
+          .upsert(batch, { onConflict: "client_point_id", ignoreDuplicates: true });
         if (!locErr) {
           lastSyncedPointIdxRef.current = allPts.length;
         }
@@ -257,35 +288,46 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
           end_longitude: lastPt?.longitude ?? null,
         })
         .eq("id", currentTripId);
+      } catch {
+        // The local log is retained and retried when connectivity returns.
+      } finally {
+        release();
+      }
     },
     []
   );
 
-  // Periodic background sync every 15s while active
+  // Read the latest metrics without resetting the interval on every timer tick.
+  const syncLatestRef = useRef(() => {});
+  syncLatestRef.current = () => {
+    persistLocal();
+    void flushTripOutbox();
+    if (tripId && (statusRef.current === "active" || statusRef.current === "paused")) {
+      void syncProgressToSupabase(tripId, totalDistanceM, activeDurationSeconds,
+        averageSpeedKmh, maxSpeedKmh, statusRef.current);
+    }
+  };
   useEffect(() => {
-    if (status !== "active" || !tripId) return;
-    const interval = setInterval(() => {
-      persistLocal();
-      void syncProgressToSupabase(
-        tripId,
-        totalDistanceM,
-        activeDurationSeconds,
-        averageSpeedKmh,
-        maxSpeedKmh,
-        "active"
-      );
-    }, 15000);
-    return () => clearInterval(interval);
-  }, [
-    status,
-    tripId,
-    totalDistanceM,
-    activeDurationSeconds,
-    averageSpeedKmh,
-    maxSpeedKmh,
-    persistLocal,
-    syncProgressToSupabase,
-  ]);
+    const online = () => { setIsOnline(true); syncLatestRef.current(); };
+    const offline = () => { setIsOnline(false); syncLatestRef.current(); };
+    setIsOnline(navigator.onLine);
+    void flushTripOutbox();
+    window.addEventListener("online", online);
+    window.addEventListener("offline", offline);
+    const interval = setInterval(() => syncLatestRef.current(), 15000);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener("online", online);
+      window.removeEventListener("offline", offline);
+    };
+  }, []);
+  useEffect(() => {
+    if (status === "active" || status === "paused") persistLocal();
+  }, [points, status, persistLocal]);
+
+  useEffect(() => {
+    if (tripId) syncLatestRef.current();
+  }, [tripId]);
 
   const clearWatches = useCallback(() => {
     if (watchIdRef.current !== null && typeof navigator !== "undefined") {
@@ -409,13 +451,15 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
         if (evaluation.deltaMeters > 0 || pointsRef.current.length === 0) {
           setTotalDistanceM((prev) => prev + evaluation.deltaMeters);
           const newPt: TrackedPoint = {
+            clientPointId: crypto.randomUUID(),
             latitude: lat,
             longitude: lon,
             speedKmh: evaluation.speedKmh,
             accuracyM: acc,
             recordedAt: new Date(sample.timestamp).toISOString(),
           };
-          setPoints((prev) => [...prev, newPt]);
+          pointsRef.current = [...pointsRef.current, newPt];
+          setPoints(pointsRef.current);
         }
       },
       (err) => {
@@ -448,37 +492,20 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
       setCurrentSpeedKmh(0);
       setMaxSpeedKmh(0);
       setPoints([]);
+      pointsRef.current = [];
+      userIdRef.current = undefined;
       lastSampleRef.current = null;
       lastSyncedPointIdxRef.current = 0;
       setIsBackgroundWarning(false);
       setRecoverableTrip(null);
 
-      let createdTripId: string | null = null;
+      const createdTripId = crypto.randomUUID();
       if (isSupabaseConfigured()) {
-        const supabase = createClient();
-        const {
-          data: { user },
-        } = await supabase.auth.getUser();
-        if (user) {
-          const { data, error } = await supabase
-            .from("trips")
-            .insert({
-              user_id: user.id,
-              trip_type: type,
-              status: "active",
-              start_time: nowIso,
-              start_latitude: currentPosition?.lat ?? null,
-              start_longitude: currentPosition?.lon ?? null,
-              destination_name: destName ?? null,
-            })
-            .select("id")
-            .single();
-          if (error) {
-            console.error("[SKUTERRAN] Failed to create trip:", error.message);
-            setGpsError(`Gagal membuat sesi di database: ${error.message}`);
-          } else if (data?.id) {
-            createdTripId = data.id;
-          }
+        try {
+          const { data: { session } } = await createClient().auth.getSession();
+          userIdRef.current = session?.user.id;
+        } catch {
+          setGpsError("Sesi akun tidak tersedia; perjalanan tetap direkam lokal.");
         }
       }
 
@@ -571,147 +598,51 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
     const firstPt = pts[0];
     const lastPt = pts[pts.length - 1];
 
+    const savedTrip: Trip = {
+      id: tripId ?? crypto.randomUUID(),
+      user_id: userIdRef.current ?? "local",
+      trip_type: tripType,
+      status: "completed",
+      start_time: startTime ?? endIso,
+      end_time: endIso,
+      total_distance_m: totalDistanceM,
+      total_duration_seconds: activeDurationSeconds,
+      average_speed_kmh: finalAvg,
+      max_speed_kmh: maxSpeedKmh,
+      start_latitude: firstPt?.latitude ?? currentPosition?.lat ?? null,
+      start_longitude: firstPt?.longitude ?? currentPosition?.lon ?? null,
+      end_latitude: lastPt?.latitude ?? currentPosition?.lat ?? null,
+      end_longitude: lastPt?.longitude ?? currentPosition?.lon ?? null,
+      destination_name: destinationName,
+      created_at: startTime ?? endIso,
+    };
+    const entry = { trip: savedTrip, points: pts };
+    let errorMessage: string | null = null;
+    try {
+      // Durable handoff before clearing the active log or making network requests.
+      queueCompletedTrip(entry);
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      errorMessage = "Log lokal tidak dapat disimpan. Penyimpanan perangkat penuh atau tidak tersedia.";
+    }
     setStatus("idle");
     statusRef.current = "idle";
     setCurrentSpeedKmh(0);
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      // Ignore
+    setPoints([]);
+    // Wait for an in-flight active update so it cannot overwrite completed status.
+    await syncLockRef.current;
+    pointsRef.current = [];
+    const savedToCloud = await uploadCompletedTrip(entry);
+    if (!savedToCloud && !errorMessage) {
+      errorMessage = "Perjalanan tersimpan di perangkat dan akan dicoba kembali saat online.";
     }
-
-    let savedTrip: Trip | null = null;
-    let savedToCloud = false;
-    let errorMessage: string | null = null;
-
-    if (isSupabaseConfigured()) {
-      const supabase = createClient();
-      const {
-        data: { user },
-        error: authErr,
-      } = await supabase.auth.getUser();
-
-      if (authErr || !user) {
-        errorMessage =
-          authErr?.message || "Sesi login tidak ditemukan. Silakan login ulang.";
-      } else if (tripId) {
-        await syncProgressToSupabase(
-          tripId,
-          totalDistanceM,
-          activeDurationSeconds,
-          finalAvg,
-          maxSpeedKmh,
-          "completed"
-        );
-        const { data, error } = await supabase
-          .from("trips")
-          .update({
-            status: "completed",
-            end_time: endIso,
-            total_distance_m: totalDistanceM,
-            total_duration_seconds: activeDurationSeconds,
-            average_speed_kmh: finalAvg,
-            max_speed_kmh: maxSpeedKmh,
-            start_latitude: firstPt?.latitude ?? currentPosition?.lat ?? null,
-            start_longitude: firstPt?.longitude ?? currentPosition?.lon ?? null,
-            end_latitude: lastPt?.latitude ?? currentPosition?.lat ?? null,
-            end_longitude: lastPt?.longitude ?? currentPosition?.lon ?? null,
-          })
-          .eq("id", tripId)
-          .select("*")
-          .single();
-        if (error) {
-          errorMessage = error.message;
-        } else {
-          savedTrip = (data as Trip) || null;
-          savedToCloud = Boolean(savedTrip);
-        }
-      } else {
-        const { data, error } = await supabase
-          .from("trips")
-          .insert({
-            user_id: user.id,
-            trip_type: tripType,
-            status: "completed",
-            start_time: startTime ?? endIso,
-            end_time: endIso,
-            total_distance_m: totalDistanceM,
-            total_duration_seconds: activeDurationSeconds,
-            average_speed_kmh: finalAvg,
-            max_speed_kmh: maxSpeedKmh,
-            start_latitude: firstPt?.latitude ?? currentPosition?.lat ?? null,
-            start_longitude: firstPt?.longitude ?? currentPosition?.lon ?? null,
-            end_latitude: lastPt?.latitude ?? currentPosition?.lat ?? null,
-            end_longitude: lastPt?.longitude ?? currentPosition?.lon ?? null,
-            destination_name: destinationName,
-          })
-          .select("*")
-          .single();
-        if (error) {
-          errorMessage = error.message;
-        } else {
-          savedTrip = (data as Trip) || null;
-          savedToCloud = Boolean(savedTrip);
-          if (savedTrip && pts.length > 0) {
-            const { error: locErr } = await supabase
-              .from("trip_locations")
-              .insert(
-                pts.map((p) => ({
-                  trip_id: savedTrip!.id,
-                  latitude: p.latitude,
-                  longitude: p.longitude,
-                  speed_kmh: p.speedKmh,
-                  accuracy_m: p.accuracyM,
-                  recorded_at: p.recordedAt,
-                }))
-              );
-            if (locErr) {
-              console.error("[SKUTERRAN] Failed to save trip_locations:", locErr.message);
-            }
-          }
-        }
-      }
-    } else {
-      errorMessage = "Supabase belum dikonfigurasi.";
-    }
-
-    if (!savedTrip) {
-      savedTrip = {
-        id: tripId || `local-${Date.now()}`,
-        user_id: "local",
-        trip_type: tripType,
-        status: "completed",
-        start_time: startTime ?? endIso,
-        end_time: endIso,
-        total_distance_m: totalDistanceM,
-        total_duration_seconds: activeDurationSeconds,
-        average_speed_kmh: finalAvg,
-        max_speed_kmh: maxSpeedKmh,
-        start_latitude: firstPt?.latitude ?? currentPosition?.lat ?? null,
-        start_longitude: firstPt?.longitude ?? currentPosition?.lon ?? null,
-        end_latitude: lastPt?.latitude ?? currentPosition?.lat ?? null,
-        end_longitude: lastPt?.longitude ?? currentPosition?.lon ?? null,
-        destination_name: destinationName,
-        created_at: startTime ?? endIso,
-      };
-    }
-
     return { trip: savedTrip, savedToCloud, errorMessage };
-  }, [
-    clearWatches,
-    totalDistanceM,
-    activeDurationSeconds,
-    maxSpeedKmh,
-    tripId,
-    tripType,
-    startTime,
-    destinationName,
-    currentPosition,
-    syncProgressToSupabase,
-  ]);
+  }, [clearWatches, totalDistanceM, activeDurationSeconds, maxSpeedKmh,
+    tripId, tripType, startTime, destinationName, currentPosition]);
 
   const recoverSession = useCallback(() => {
     if (!recoverableTrip) return;
+    userIdRef.current = recoverableTrip.userId;
     setTripId(recoverableTrip.tripId);
     setTripType(recoverableTrip.tripType);
     setStartTime(recoverableTrip.startTime);
@@ -719,9 +650,11 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
     setTotalDistanceM(recoverableTrip.totalDistanceM);
     setActiveDurationSeconds(recoverableTrip.activeDurationSeconds);
     setMaxSpeedKmh(recoverableTrip.maxSpeedKmh);
-    setPoints(recoverableTrip.points);
+    const restoredPoints = recoverableTrip.points.map((point) => ({ ...point, clientPointId: point.clientPointId ?? crypto.randomUUID() }));
+    pointsRef.current = restoredPoints;
+    setPoints(restoredPoints);
     lastSampleRef.current = null;
-    lastSyncedPointIdxRef.current = 0;
+    lastSyncedPointIdxRef.current = recoverableTrip.lastSyncedPointIdx ?? 0;
     setStatus("paused");
     statusRef.current = "paused";
     setRecoverableTrip(null);
@@ -752,6 +685,7 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
 
   return {
     status,
+    isOnline,
     tripType,
     tripId,
     startTime,

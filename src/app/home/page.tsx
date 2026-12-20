@@ -11,6 +11,7 @@ import {
   Route as RouteIcon,
   Activity,
   Share2,
+  CircleParking,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { AppLogo } from "@/components/ui/AppLogo";
@@ -223,6 +224,35 @@ export default function HomePage() {
               </div>
             </div>
           )}
+        </section>
+
+        {/* Quick Menu 4x1 */}
+        <section className="grid grid-cols-4 gap-2.5">
+          <Link
+            href="/spark"
+            className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#282E38] bg-[#15191F] p-3 text-center transition-colors hover:border-[#B8F36B]/50 active:bg-[#1C222B]"
+          >
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#B8F36B]/15 text-[#B8F36B]">
+              <CircleParking className="h-5 w-5" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-[#F5F7FA]">Spark</p>
+              <p className="truncate text-[10px] text-[#929AA5]">
+                {isEn ? "Parking" : "Parkir"}
+              </p>
+            </div>
+          </Link>
+
+          {Array.from({ length: 3 }).map((_, idx) => (
+            <div
+              key={idx}
+              aria-hidden="true"
+              className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#282E38]/60 bg-[#15191F]/35 p-3 opacity-45"
+            >
+              <div className="h-10 w-10 rounded-xl bg-[#1C222B]/50" />
+              <div className="mt-1.5 h-2.5 w-10 rounded bg-[#1C222B]/60" />
+            </div>
+          ))}
         </section>
 
         {/* 6. Drive Today */}

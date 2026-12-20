@@ -59,6 +59,7 @@ export default function PilihSkuterPage() {
 
   const [userId, setUserId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [initialSelectedId, setInitialSelectedId] = useState<string | null>(null);
   const [customScooters, setCustomScooters] = useState<ElectricScooter[]>([]);
   const [query, setQuery] = useState("");
   const [brandFilter, setBrandFilter] = useState("Semua");
@@ -88,6 +89,7 @@ export default function PilihSkuterPage() {
         const parsedCustom = parseCustomScooter(localId);
         if (parsedCustom) {
           setSelectedId(parsedCustom.id);
+          setInitialSelectedId(parsedCustom.id);
           if (!storedCustom.some((c) => c.id === parsedCustom.id)) {
             const merged = [parsedCustom, ...storedCustom];
             setCustomScooters(merged);
@@ -95,6 +97,7 @@ export default function PilihSkuterPage() {
           }
         } else {
           setSelectedId(localId);
+          setInitialSelectedId(localId);
         }
       }
     } catch {
@@ -124,6 +127,7 @@ export default function PilihSkuterPage() {
           const parsedCustom = parseCustomScooter(prof.scooter_id);
           if (parsedCustom) {
             setSelectedId(parsedCustom.id);
+            setInitialSelectedId(parsedCustom.id);
             setCustomScooters((prev) => {
               if (prev.some((c) => c.id === parsedCustom.id)) return prev;
               const merged = [parsedCustom, ...prev];
@@ -132,6 +136,7 @@ export default function PilihSkuterPage() {
             });
           } else {
             setSelectedId(prof.scooter_id);
+            setInitialSelectedId(prof.scooter_id);
           }
         }
       } finally {
@@ -296,7 +301,7 @@ export default function PilihSkuterPage() {
   };
 
   return (
-    <AppShell>
+    <AppShell hideNav>
       <div className="min-w-0 space-y-4 pb-20">
         <PageHeader
           backHref="/akun"
@@ -469,39 +474,19 @@ export default function PilihSkuterPage() {
           </div>
         )}
 
-        {/* Fixed Save / Konfirmasi Bar above mobile floating navbar */}
-        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+6.75rem)] md:bottom-6 z-[550] px-3.5 sm:px-6">
-          <div className="pointer-events-auto mx-auto flex w-full max-w-4xl items-center justify-between gap-3 rounded-2xl border border-[#282E38] bg-[#15191F]/95 p-3 shadow-xl backdrop-blur-md">
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <p className="text-[10px] uppercase tracking-wider text-[#929AA5]">
-                  {isEn ? "Selected Scooter" : "Skuter Terpilih"}
-                </p>
-                {selectedScooter?.isCustom &&
-                  selectedScooter.brand.trim().toLowerCase() !== "custom" && (
-                    <span className="rounded bg-[#B8F36B] px-1.5 py-0.5 text-[9px] font-bold uppercase text-[#0B0D10]">
-                      Custom
-                    </span>
-                  )}
-              </div>
-              <p className="truncate text-xs sm:text-sm font-bold text-[#F5F7FA]">
-                {selectedScooter
-                  ? `${selectedScooter.brand} ${selectedScooter.model}`
-                  : isEn
-                    ? "Not selected"
-                    : "Belum dipilih"}
-              </p>
-            </div>
+        {/* Fixed Save Changes Button at bottom */}
+        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+1.5rem)] z-[550] px-3.5 sm:px-6">
+          <div className="pointer-events-auto mx-auto w-full max-w-4xl">
             <button
               type="button"
-              disabled={!selectedScooter || saving}
+              disabled={!selectedScooter || selectedId === initialSelectedId || saving}
               onClick={() => void handleConfirmSave()}
-              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#B8F36B] px-4 py-2.5 text-xs font-bold text-[#0B0D10] transition-colors hover:bg-[#A6E355] disabled:opacity-40"
+              className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-[#B8F36B] px-5 py-3 text-sm font-bold text-[#0B0D10] shadow-xl transition-colors hover:bg-[#A6E355] disabled:cursor-not-allowed disabled:opacity-40"
             >
               {saving ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
-                <Check className="h-3.5 w-3.5" />
+                <Check className="h-4 w-4" />
               )}
               <span>{isEn ? "Save Changes" : "Simpan Perubahan"}</span>
             </button>

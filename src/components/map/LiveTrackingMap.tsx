@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-import L from "leaflet";
+import L from "@/lib/leaflet-global";
+import "leaflet-rotate";
 import { Plus, Minus, Crosshair } from "lucide-react";
 import {
   IS_STANDARD_OSM_TILES,
@@ -15,6 +16,8 @@ interface LiveTrackingMapProps {
   plannedRouteCoords: [number, number][];
   recordedPoints: Array<{ latitude: number; longitude: number }>;
   followUser: boolean;
+  heading: number | null;
+  isDriving: boolean;
   shiftControlsDown?: boolean;
   onUserPan?: () => void;
   onRecenter: () => void;
@@ -26,13 +29,15 @@ export default function LiveTrackingMap({
   plannedRouteCoords,
   recordedPoints,
   followUser,
+  heading,
+  isDriving,
   shiftControlsDown = false,
   onUserPan,
   onRecenter,
 }: LiveTrackingMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
-  const userMarkerRef = useRef<L.CircleMarker | null>(null);
+  const userMarkerRef = useRef<L.Marker | null>(null);
   const accuracyCircleRef = useRef<L.Circle | null>(null);
   const destMarkerRef = useRef<L.CircleMarker | null>(null);
   const plannedLineRef = useRef<L.Polyline | null>(null);
@@ -48,6 +53,8 @@ export default function LiveTrackingMap({
         : [-6.2088, 106.8456],
       zoom: 16,
       zoomControl: false,
+      rotate: true,
+      rotateControl: false,
     });
 
     L.tileLayer(MAP_TILE_URL, {
@@ -88,12 +95,15 @@ export default function LiveTrackingMap({
         fillOpacity: 0.1,
       }).addTo(map);
 
-      userMarkerRef.current = L.circleMarker(latLng, {
-        radius: 9,
-        color: "#0B0D10",
-        weight: 3,
-        fillColor: "#B8F36B",
-        fillOpacity: 1,
+      userMarkerRef.current = L.marker(latLng, {
+        icon: L.divIcon({
+          className: "tracking-user-marker",
+          iconSize: [48, 64],
+          iconAnchor: [24, 32],
+          html: '<div class="tracking-heading"><span class="tracking-view-cone"></span><img src="/user-marker.png" alt="Your location" width="48" height="64" /></div>',
+        }),
+        interactive: false,
+        zIndexOffset: 1000,
       }).addTo(map);
 
       map.setView(latLng, 16);
@@ -106,6 +116,19 @@ export default function LiveTrackingMap({
       }
     }
   }, [currentPosition, followUser]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    // Leaflet bearing is the rotation of the map, opposite the compass heading.
+    const bearing = isDriving && followUser && heading !== null ? -heading : 0;
+    map.setBearing(bearing);
+    const element = userMarkerRef.current?.getElement()?.querySelector<HTMLElement>(".tracking-heading");
+    if (element) {
+      element.style.transform = `rotate(${(heading ?? 0) + bearing}deg)`;
+      element.classList.toggle("has-heading", heading !== null);
+    }
+  }, [heading, isDriving, followUser, currentPosition]);
 
   // Update destination marker
   useEffect(() => {

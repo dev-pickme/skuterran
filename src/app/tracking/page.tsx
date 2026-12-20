@@ -41,6 +41,8 @@ import type {
   Trip,
 } from "@/types/database";
 
+import { useDeviceHeading, requestHeadingPermission } from "@/hooks/useDeviceHeading";
+
 const LiveTrackingMap = dynamic(
   () => import("@/components/map/LiveTrackingMap"),
   {
@@ -142,8 +144,8 @@ export default function TrackingPage() {
 
   // Start GPS preview on mount
   useEffect(() => {
-    tracker.startLocationPreview();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    if (tracker.status === "idle") tracker.startLocationPreview();
+  }, [tracker.status, tracker.startLocationPreview]);
 
   // Live debounced autocomplete preview as user types destination
   useEffect(() => {
@@ -377,7 +379,10 @@ export default function TrackingPage() {
     plannedRoute,
   ]);
 
+  const heading = useDeviceHeading();
+
   const handleStart = async () => {
+    void requestHeadingPermission();
     if (mode === "route" && !confirmedDest) {
       showToast("Pilih dan konfirmasi lokasi tujuan terlebih dahulu.", "info");
       return;
@@ -391,6 +396,9 @@ export default function TrackingPage() {
 
   const handleConfirmStop = async () => {
     setShowStopConfirm(false);
+    setPlannedRoute(null);
+    setConfirmedDest(null);
+    setPendingRouteTarget(null);
     const result = await tracker.stopTracking();
     if (result.trip) {
       setCompletedSummary(result.trip);
@@ -434,13 +442,23 @@ export default function TrackingPage() {
           plannedRouteCoords={
             mode === "route" && plannedRoute ? plannedRoute.coordinates : []
           }
-          recordedPoints={tracker.points}
+          heading={heading}
+          isDriving={tracker.status === "active"}
+          recordedPoints={isTracking ? tracker.points : []}
           followUser={followUser}
           shiftControlsDown={!isTracking && mode === "route"}
           onUserPan={() => setFollowUser(false)}
-          onRecenter={() => setFollowUser(true)}
+          onRecenter={() => {
+            void requestHeadingPermission();
+            setFollowUser(true);
+          }}
         />
 
+        {!tracker.isOnline && isTracking && (
+          <div role="status" className="absolute inset-x-4 top-28 z-[600] rounded-xl bg-amber-950/95 p-3 text-center text-xs text-amber-100">
+            Offline — titik GPS disimpan di perangkat dan disinkronkan saat online kembali.
+          </div>
+        )}
         {/* Top Bar: GPS Status + Warnings / Route Search */}
         <div className="pointer-events-none absolute inset-x-0 top-0 z-[500] flex flex-col gap-2.5 pt-[calc(env(safe-area-inset-top)+2rem)] px-3 pb-2.5 md:pt-5 sm:px-4">
           <div className="flex items-center justify-between gap-2">

@@ -163,3 +163,10 @@ html.light .logo-for-dark {
 html:not(.light) .logo-for-light {
   display: none;
 }
+
+/* Fixed CSS pixels: marker and field of view do not grow with map zoom. */
+.tracking-user-marker { background: transparent; border: 0; }
+.tracking-heading { position: relative; width: 48px; height: 64px; transform-origin: center; }
+.tracking-heading img { position: relative; width: 48px; height: 64px; object-fit: contain; }
+.tracking-view-cone { display: none; position: absolute; width: 100px; height: 100px; left: -26px; bottom: 32px; background: linear-gradient(to top, #b8f36b88, #b8f36b00); clip-path: polygon(50% 100%, 0 0, 100% 0); pointer-events: none; }
+.has-heading .tracking-view-cone { display: block; }
