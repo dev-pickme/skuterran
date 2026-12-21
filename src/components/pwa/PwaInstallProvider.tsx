@@ -148,31 +148,31 @@ export function PwaInstallProvider({
 
       {/* Lightweight non-intrusive install banner on mobile web */}
       {showBanner && !isStandalone && (deferredPrompt || isIosSafari) && (
-        <div className="fixed bottom-[calc(env(safe-area-inset-bottom)+6.75rem)] inset-x-3.5 z-[1120] mx-auto max-w-md hidden">
-          <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#B6FF29]/40 bg-[#15191F] px-3.5 py-2.5 shadow-lg">
+        <div className="fixed bottom-[calc(env(safe-area-inset-bottom)+6.75rem)] inset-x-3.5 z-[1120] mx-auto w-full max-w-[354px] overflow-hidden rounded-[18px] border border-[#282E38] bg-[#14181E] shadow-lg">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/figma/pwa-install-banner.png"
+            alt="Skuterran electric scooter"
+            className="h-[100px] w-full object-cover object-[center_72%]"
+          />
+          <div className="flex items-center justify-between gap-2 px-3 py-2.5">
             <div className="min-w-0">
-              <p className="text-xs font-bold text-[#F5F7FA]">
-                Install SKUTERRAN
-              </p>
-              <p className="truncate text-[11px] text-[#929AA5]">
-                {deferredPrompt
-                  ? "Pasang aplikasi di layar utama Android."
-                  : "Tambahkan ke Home Screen iPhone/iPad."}
+              <p className="text-xs font-bold text-[#F5F7FA]">Install SKUTERRAN</p>
+              <p className="truncate text-[10px] text-[#929AA5]">
+                {deferredPrompt ? "Pasang ke layar utama." : "Tambahkan ke Home Screen."}
               </p>
             </div>
-            <div className="flex shrink-0 items-center gap-1.5">
+            <div className="flex shrink-0 items-center gap-1">
               <button
-                onClick={
-                  deferredPrompt ? promptAndroidInstall : () => setShowIosModal(true)
-                }
-                className="inline-flex items-center gap-1 rounded-xl bg-[#B6FF29] px-3 py-1.5 text-xs font-bold text-[#0B0D10]"
+                onClick={deferredPrompt ? promptAndroidInstall : () => setShowIosModal(true)}
+                className="inline-flex h-9 items-center gap-1 rounded-xl bg-[#B6FF29] px-3 text-xs font-bold text-[#0B0D10]"
               >
                 <Download className="h-3.5 w-3.5" />
                 <span>Install</span>
               </button>
               <button
                 onClick={dismissBanner}
-                className="p-1 text-[#929AA5] hover:text-[#F5F7FA]"
+                className="flex h-9 w-8 items-center justify-center text-[#929AA5] hover:text-[#F5F7FA]"
                 aria-label="Tutup"
               >
                 <X className="h-4 w-4" />
