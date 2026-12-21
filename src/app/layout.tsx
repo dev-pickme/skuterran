@@ -5,6 +5,7 @@ import { ToastProvider } from "@/components/ui/Toast";
 import { PwaInstallProvider } from "@/components/pwa/PwaInstallProvider";
 import { TrackingProvider } from "@/components/tracking/TrackingProvider";
 import { SplashScreen } from "@/components/ui/SplashScreen";
+import { Analytics } from "@vercel/analytics/next";
 
 const montserrat = localFont({
   src: [
@@ -70,6 +71,7 @@ export default function RootLayout({
             <TrackingProvider>{children}</TrackingProvider>
           </PwaInstallProvider>
         </ToastProvider>
+        <Analytics />
       </body>
     </html>
   );

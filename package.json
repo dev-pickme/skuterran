@@ -2,7 +2,7 @@
   "name": "skuterran",
   "version": "1.0.0",
   "private": true,
-  "description": "SKUTERRAN \u2014 E-Scooter Kick GPS Tracking Web App",
+  "description": "SKUTERRAN — E-Scooter Kick GPS Tracking Web App",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -15,6 +15,7 @@
   "dependencies": {
     "@supabase/ssr": "^0.5.2",
     "@supabase/supabase-js": "^2.49.1",
+    "@vercel/analytics": "^2.0.1",
     "leaflet": "^1.9.4",
     "lucide-react": "^0.475.0",
     "maplibre-gl": "6.23.0",
