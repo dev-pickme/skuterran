@@ -396,7 +396,7 @@ export function ShareRouteModal({
               onClick={() => setLayoutMode(item.key)}
               className={`rounded-lg py-1.5 text-[11px] font-bold transition-colors ${
                 layoutMode === item.key
-                  ? "bg-[#B8F36B] text-[#0B0D10]"
+                  ? "bg-[#B6FF29] text-[#0B0D10]"
                   : "text-[#929AA5] hover:text-[#F5F7FA]"
               }`}
             >
@@ -408,7 +408,7 @@ export function ShareRouteModal({
         {/* Transparent Preview */}
         <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-2xl border border-[#282E38] bg-[#0B0D10] bg-[radial-gradient(#282E38_1px,transparent_1px)] [background-size:14px_14px]">
           {loadingPoints ? (
-            <Loader2 className="h-6 w-6 animate-spin text-[#B8F36B]" />
+            <Loader2 className="h-6 w-6 animate-spin text-[#B6FF29]" />
           ) : previewUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -433,7 +433,7 @@ export function ShareRouteModal({
             type="button"
             onClick={() => void handleShare()}
             disabled={!previewUrl || loadingPoints}
-            className="flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-[#B8F36B] text-xs font-bold text-[#0B0D10] hover:bg-[#A6E355] disabled:opacity-40"
+            className="flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-[#B6FF29] text-xs font-bold text-[#0B0D10] hover:bg-[#B6FF29] disabled:opacity-40"
           >
             <Share2 className="h-4 w-4" />
             <span>{isEn ? "Share" : "Bagikan"}</span>

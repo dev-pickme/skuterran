@@ -2,8 +2,9 @@
 
 import React, { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
-import { Clock, Gauge, Zap, Route, Share2 } from "lucide-react";
+import { Share2 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ShareRouteModal } from "@/components/trips/ShareRouteModal";
@@ -91,82 +92,38 @@ export default function TripDetailPage() {
   const max = formatSpeed(trip.max_speed_kmh, settings.speed_unit);
   return (
     <AppShell fullBleed hideMobileNav>
-      <div className="mx-auto w-full max-w-4xl space-y-6 px-6 pt-[calc(env(safe-area-inset-top)+44px)] pb-12">
-        <PageHeader
-          backHref={backHref}
-          backLabel={isEn ? "Back" : "Kembali"}
-          title="Trip Summary"
-          right={
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => setShowShare(true)}
-                className="flex h-10 w-10 items-center justify-center text-[#B6FF29]"
-                aria-label={isEn ? "Share route PNG" : "Bagikan rute PNG"}
-                title={isEn ? "Share route PNG" : "Bagikan rute PNG"}
-              >
-                <Share2 className="h-4 w-4" />
-              </button>
-            </div>
-          }
-        />
+      <main className="mx-auto w-full max-w-[402px] px-6 pb-12 pt-[calc(env(safe-area-inset-top)+44px)]">
+        <header className="flex h-[50px] items-center gap-[10px]">
+          <Link href={backHref} aria-label={isEn ? "Back" : "Kembali"} className="flex h-11 w-11 shrink-0 items-center justify-center"><img src="/figma/user-profile-back.svg" alt="" width="44" height="44" /></Link>
+          <h1 className="min-w-0 flex-1 truncate text-[19px] font-bold text-[#FEFFFF]">Trip Summary</h1>
+          <button type="button" onClick={() => setShowShare(true)} className="flex h-10 w-10 shrink-0 items-center justify-center text-[#B6FF29]" aria-label={isEn ? "Share route PNG" : "Bagikan rute PNG"} title={isEn ? "Share route PNG" : "Bagikan rute PNG"}>
+            <img src="/figma/trip-summary-share.svg" alt="" width="20" height="20" />
+          </button>
+        </header>
 
-        <h2 className="text-[32px] font-bold text-[#FEFFFF]">{trip.trip_type === "route" ? (trip.destination_name || "Route") : "Free Drive"}</h2>
-        <p className="-mt-4 text-xl text-[#FEFFFF]/70">{isEn ? "Trip completed " : "Perjalanan selesai "}{new Date(trip.end_time || trip.start_time).toLocaleString(isEn ? "en-US" : "id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</p>
-
-        <TripRouteMap
-          points={locations}
-          startLat={trip.start_latitude}
-          startLon={trip.start_longitude}
-          endLat={trip.end_latitude}
-          endLon={trip.end_longitude}
-        />
-
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-3xl border-2 border-[#282E38] bg-[#14181E] p-6">
-            <div className="flex items-center gap-2 text-xs text-[#929AA5]">
-              <Route className="h-4 w-4 text-[#B8F36B]" />
-              <span>{isEn ? "Distance" : "Total Jarak"}</span>
-            </div>
-            <p className="mt-2 text-xl font-bold tabular-nums text-[#F5F7FA]">
-              {d.value} <span className="text-xs text-[#B8F36B]">{d.unitLabel}</span>
-            </p>
+        <section className="mt-8 space-y-3">
+          <div className="space-y-2">
+            <h2 className="text-base font-bold text-[#FEFFFF]">{trip.trip_type === "route" ? (trip.destination_name || "Route") : "Free Drive"}</h2>
+            <p className="text-xs text-[#FEFFFF]/70">{isEn ? "Trip completed " : "Perjalanan selesai "}{new Date(trip.end_time || trip.start_time).toLocaleString(isEn ? "en-US" : "id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</p>
           </div>
 
-          <div className="rounded-3xl border-2 border-[#282E38] bg-[#14181E] p-6">
-            <div className="flex items-center gap-2 text-xs text-[#929AA5]">
-              <Clock className="h-4 w-4 text-[#929AA5]" />
-              <span>{isEn ? "Time" : "Waktu Tempuh"}</span>
-            </div>
-            <p className="mt-2 text-xl font-bold tabular-nums text-[#F5F7FA]">
-              {formatDuration(trip.total_duration_seconds)}
-            </p>
-          </div>
+          <TripRouteMap points={locations} startLat={trip.start_latitude} startLon={trip.start_longitude} endLat={trip.end_latitude} endLon={trip.end_longitude} heightClass="h-[200px]" />
 
-          <div className="rounded-3xl border-2 border-[#282E38] bg-[#14181E] p-6">
-            <div className="flex items-center gap-2 text-xs text-[#929AA5]">
-              <Gauge className="h-4 w-4 text-[#929AA5]" />
-              <span>{isEn ? "Avg Speed" : "Kecepatan Rata-rata"}</span>
-            </div>
-            <p className="mt-2 text-xl font-bold tabular-nums text-[#F5F7FA]">
-              {avg.value}{" "}
-              <span className="text-xs text-[#929AA5]">{avg.unitLabel}</span>
-            </p>
+          <div className="grid grid-cols-2 gap-3">
+            {[
+              { label: isEn ? "Distance" : "Jarak", value: d.value, unit: d.unitLabel, icon: "stat-distance" },
+              { label: isEn ? "Avg Speed" : "Rata-rata", value: avg.value, unit: avg.unitLabel, icon: "stat-avg" },
+              { label: isEn ? "Total Time" : "Total Waktu", value: formatDuration(trip.total_duration_seconds), unit: "", icon: "stat-time" },
+              { label: isEn ? "Max Speed" : "Kecepatan Maks", value: max.value, unit: max.unitLabel, icon: "stat-max" },
+            ].map((stat) => (
+              <div key={stat.icon} className="flex min-h-[72px] flex-col gap-[10px] rounded-xl border border-[#282E38] bg-[#14181E] p-3">
+                <div className="flex items-center justify-between text-[10px] text-[#FEFFFF]/70"><span>{stat.label}</span><img src={`/figma/${stat.icon}.svg`} alt="" width="12" height="12" /></div>
+                <div className="flex items-center gap-0.5 whitespace-nowrap leading-none"><span className="text-xl font-bold text-[#FEFFFF]">{stat.value}</span>{stat.unit && <span className="text-[10px] text-[#B6FF29]/70">{stat.unit}</span>}</div>
+              </div>
+            ))}
           </div>
-
-          <div className="rounded-3xl border-2 border-[#282E38] bg-[#14181E] p-6">
-            <div className="flex items-center gap-2 text-xs text-[#929AA5]">
-              <Zap className="h-4 w-4 text-[#B8F36B]" />
-              <span>{isEn ? "Max Speed" : "Kecepatan Maks"}</span>
-            </div>
-            <p className="mt-2 text-xl font-bold tabular-nums text-[#F5F7FA]">
-              {max.value}{" "}
-              <span className="text-xs text-[#929AA5]">{max.unitLabel}</span>
-            </p>
-          </div>
-        </div>
-
-      </div>
+        </section>
+      </main>
 
       {showShare && (
         <ShareRouteModal

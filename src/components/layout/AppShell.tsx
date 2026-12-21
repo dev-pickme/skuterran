@@ -75,7 +75,7 @@ export function AppShell({
                 title={item.label}
                 className={`flex h-10 w-10 items-center justify-center rounded-xl transition-colors ${
                   active
-                    ? "bg-[#0B0D10]/85 text-[#B8F36B]"
+                    ? "bg-[#0B0D10]/85 text-[#B6FF29]"
                     : "text-[#929AA5] hover:bg-[#1C222B] hover:text-[#F5F7FA]"
                 }`}
               >
@@ -102,7 +102,7 @@ export function AppShell({
         {!configured && !fullBleed && (
           <div className="mx-auto mb-2 w-full max-w-4xl px-6">
             <div className="rounded-xl border border-[#282E38] bg-[#15191F] px-3.5 py-2 text-xs text-[#929AA5] flex items-center gap-2">
-              <AlertCircle className="h-3.5 w-3.5 text-[#B8F36B] shrink-0" />
+              <AlertCircle className="h-3.5 w-3.5 text-[#B6FF29] shrink-0" />
               <span className="truncate">
                 {isEn ? (
                   <>

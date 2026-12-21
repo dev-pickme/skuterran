@@ -49,7 +49,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             className="pointer-events-auto flex w-full max-w-xs sm:max-w-sm items-center gap-2.5 rounded-full border border-[#282E38]/90 bg-[#15191F]/95 px-4 py-2.5 text-xs font-medium text-[#F5F7FA] shadow-[0_12px_32px_rgba(0,0,0,0.45)] backdrop-blur-xl transition-all"
           >
             {t.type === "success" && (
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#B8F36B]" />
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#B6FF29]" />
             )}
             {t.type === "error" && (
               <AlertTriangle className="h-4 w-4 shrink-0 text-[#F06464]" />

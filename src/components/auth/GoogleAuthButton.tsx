@@ -49,7 +49,7 @@ export function GoogleAuthButton({
       type="button"
       onClick={() => void handleGoogleLogin()}
       disabled={loading}
-      className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-[#282E38] bg-[#0B0D10] py-3 text-sm font-semibold text-[#F5F7FA] transition-colors hover:border-[#B8F36B]/60 hover:bg-[#1C222B] disabled:opacity-50"
+      className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-[#282E38] bg-[#0B0D10] py-3 text-sm font-semibold text-[#F5F7FA] transition-colors hover:border-[#B6FF29]/60 hover:bg-[#1C222B] disabled:opacity-50"
     >
       {loading ? (
         <Loader2 className="h-4 w-4 animate-spin" />

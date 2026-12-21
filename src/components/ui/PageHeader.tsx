@@ -23,7 +23,7 @@ export function PageHeader({
         <Link
           href={backHref}
           aria-label={backLabel}
-          className="inline-flex h-9 w-7 shrink-0 items-center justify-start text-[#F5F7FA] transition-colors hover:text-[#B8F36B]"
+          className="inline-flex h-9 w-7 shrink-0 items-center justify-start text-[#F5F7FA] transition-colors hover:text-[#B6FF29]"
         >
           <ArrowLeft className="h-5 w-5" />
         </Link>

@@ -54,7 +54,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${inter.variable} dark`}>
-      <body className="min-h-screen bg-[#0B0D10] text-[#F5F7FA] antialiased selection:bg-[#B8F36B]/30 selection:text-[#B8F36B]">
+      <body className="min-h-screen bg-[#0B0D10] text-[#F5F7FA] antialiased selection:bg-[#B6FF29]/30 selection:text-[#B6FF29]">
         <ToastProvider>
           <SplashScreen />
           <PwaInstallProvider>

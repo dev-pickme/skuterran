@@ -102,7 +102,7 @@ export function AccountSettingsPanel() {
       {/* General */}
       <section className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4 sm:p-5 space-y-4">
         <div className="flex items-center gap-2 text-sm font-semibold text-[#F5F7FA]">
-          <Sliders className="h-4 w-4 text-[#B8F36B]" />
+          <Sliders className="h-4 w-4 text-[#B6FF29]" />
           <span>{isEn ? "General" : "Umum"}</span>
         </div>
 
@@ -212,7 +212,7 @@ export function AccountSettingsPanel() {
       {/* Tracking */}
       <section className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4 sm:p-5 space-y-4">
         <div className="flex items-center gap-2 text-sm font-semibold text-[#F5F7FA]">
-          <Navigation className="h-4 w-4 text-[#B8F36B]" />
+          <Navigation className="h-4 w-4 text-[#B6FF29]" />
           <span>{isEn ? "Tracking" : "Pelacakan"}</span>
         </div>
 
@@ -298,7 +298,7 @@ export function AccountSettingsPanel() {
                 </div>
                 <span
                   className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
-                    enabled ? "bg-[#B8F36B]" : "bg-[#282E38]"
+                    enabled ? "bg-[#B6FF29]" : "bg-[#282E38]"
                   }`}
                 >
                   <span
@@ -316,7 +316,7 @@ export function AccountSettingsPanel() {
       {/* Install App (PWA iOS & Android) */}
       <section className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4 sm:p-5 space-y-3">
         <div className="flex items-center gap-2 text-sm font-semibold text-[#F5F7FA]">
-          <Smartphone className="h-4 w-4 text-[#B8F36B]" />
+          <Smartphone className="h-4 w-4 text-[#B6FF29]" />
           <span>
             {isEn
               ? "Install App (iOS & Android)"
@@ -324,7 +324,7 @@ export function AccountSettingsPanel() {
           </span>
         </div>
         {isStandalone ? (
-          <p className="text-xs text-[#B8F36B]">
+          <p className="text-xs text-[#B6FF29]">
             {isEn
               ? "SKUTERRAN is already installed and running as an app."
               : "SKUTERRAN sudah terpasang dan berjalan sebagai aplikasi."}
@@ -333,7 +333,7 @@ export function AccountSettingsPanel() {
           <button
             type="button"
             onClick={() => void promptAndroidInstall()}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#B8F36B] px-4 py-2.5 text-xs font-bold text-[#0B0D10] hover:bg-[#A6E355]"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#B6FF29] px-4 py-2.5 text-xs font-bold text-[#0B0D10] hover:bg-[#B6FF29]"
           >
             <Download className="h-4 w-4" />
             <span>
@@ -344,7 +344,7 @@ export function AccountSettingsPanel() {
           <button
             type="button"
             onClick={openIosGuide}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#B8F36B] px-4 py-2.5 text-xs font-bold text-[#0B0D10]"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#B6FF29] px-4 py-2.5 text-xs font-bold text-[#0B0D10]"
           >
             <Download className="h-4 w-4" />
             <span>
@@ -376,7 +376,7 @@ export function AccountSettingsPanel() {
       {canDeleteHistory && (
         <section className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4 sm:p-5 space-y-3.5">
           <div className="flex items-center gap-2 text-sm font-semibold text-[#F5F7FA]">
-            <Shield className="h-4 w-4 text-[#B8F36B]" />
+            <Shield className="h-4 w-4 text-[#B6FF29]" />
             <span>
               {isEn ? "Privacy & Location Data" : "Privasi & Data Lokasi"}
             </span>
@@ -422,13 +422,13 @@ export function AccountSettingsPanel() {
               {isEn ? "Contribute scooter parking locations to Spark." : "Bagikan lokasi parkir skuter di Spark."}
             </p>
           </div>
-          <span className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${contributor.enabled ? "bg-[#B8F36B]" : "bg-[#282E38]"}`}>
+          <span className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${contributor.enabled ? "bg-[#B6FF29]" : "bg-[#282E38]"}`}>
             <span className={`inline-block h-4 w-4 rounded-full bg-[#0B0D10] transition-transform ${contributor.enabled ? "translate-x-6" : "translate-x-1"}`} />
           </span>
         </button>
         {contributor.error && <p role="alert" className="text-xs text-[#F06464]">{contributor.error}</p>}
         {!contributor.loading && !contributor.userId && !contributor.error && (
-          <Link href="/login" className="inline-block text-xs font-semibold text-[#B8F36B]">
+          <Link href="/login" className="inline-block text-xs font-semibold text-[#B6FF29]">
             {isEn ? "Sign in to become a contributor" : "Login untuk menjadi contributor"}
           </Link>
         )}
@@ -441,7 +441,7 @@ export function AccountSettingsPanel() {
           className="flex items-center justify-between gap-3 text-left transition hover:opacity-85"
         >
           <div className="flex items-center gap-2.5">
-            <FileText className="h-4 w-4 shrink-0 text-[#B8F36B]" />
+            <FileText className="h-4 w-4 shrink-0 text-[#B6FF29]" />
             <span className="text-sm font-semibold text-[#F5F7FA]">
               {isEn
                 ? "Privacy Policy & Terms of Service"

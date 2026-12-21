@@ -5,8 +5,8 @@
   --color-bg-base: #0b0d10;
   --color-surface: #15191f;
   --color-surface-elevated: #1c222b;
-  --color-primary: #b8f36b;
-  --color-primary-hover: #a6e355;
+  --color-primary: #b6ff29;
+  --color-primary-hover: #b6ff29;
   --color-text-primary: #f5f7fa;
   --color-text-secondary: #929aa5;
   --color-border: #282e38;
@@ -19,7 +19,7 @@
   --bg-base: #0b0d10;
   --surface: #15191f;
   --surface-elevated: #1c222b;
-  --primary: #b8f36b;
+  --primary: #b6ff29;
   --text-primary: #f5f7fa;
   --text-secondary: #929aa5;
   --border: #282e38;
@@ -75,7 +75,7 @@ body {
 }
 
 .leaflet-control-attribution a {
-  color: #b8f36b !important;
+  color: #b6ff29 !important;
 }
 
 /* Dark theme styling for OpenStreetMap tiles (preserves marker/polyline colors) */
@@ -136,13 +136,13 @@ html.light .border-\[\#282E38\]\/60 {
   border-color: #d8e0ea !important;
 }
 
-html.light .text-\[\#B8F36B\] {
+html.light .text-\[\#B6FF29\] {
   color: #0b0d10 !important;
 }
 
-html.light .bg-\[\#B8F36B\]\/15,
-html.light .bg-\[\#B8F36B\]\/18,
-html.light .bg-\[\#B8F36B\]\/10 {
+html.light .bg-\[\#B6FF29\]\/15,
+html.light .bg-\[\#B6FF29\]\/18,
+html.light .bg-\[\#B6FF29\]\/10 {
   background-color: rgba(11, 13, 16, 0.08) !important;
 }
 
@@ -168,7 +168,7 @@ html:not(.light) .logo-for-light {
 .tracking-user-marker { background: transparent; border: 0; }
 .tracking-heading { position: relative; width: 48px; height: 64px; transform-origin: center; }
 .tracking-heading img { position: relative; width: 48px; height: 64px; object-fit: contain; }
-.tracking-view-cone { display: none; position: absolute; width: 100px; height: 100px; left: -26px; bottom: 32px; background: linear-gradient(to top, #b8f36b88, #b8f36b00); clip-path: polygon(50% 100%, 0 0, 100% 0); pointer-events: none; }
+.tracking-view-cone { display: none; position: absolute; width: 100px; height: 100px; left: -26px; bottom: 32px; background: linear-gradient(to top, #b6ff2988, #b6ff2900); clip-path: polygon(50% 100%, 0 0, 100% 0); pointer-events: none; }
 .has-heading .tracking-view-cone { display: block; }
 
 .tracking-clean-map .maplibregl-ctrl-top-left { top: env(safe-area-inset-top, 0px); }

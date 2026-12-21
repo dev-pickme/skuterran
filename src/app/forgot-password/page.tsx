@@ -59,8 +59,8 @@ export default function ForgotPasswordPage() {
           </div>
 
           {sent ? (
-            <div className="flex items-start gap-3 rounded-xl border border-[#B8F36B]/30 bg-[#B8F36B]/10 p-4 text-sm text-[#F5F7FA]">
-              <CheckCircle2 className="h-5 w-5 shrink-0 text-[#B8F36B]" />
+            <div className="flex items-start gap-3 rounded-xl border border-[#B6FF29]/30 bg-[#B6FF29]/10 p-4 text-sm text-[#F5F7FA]">
+              <CheckCircle2 className="h-5 w-5 shrink-0 text-[#B6FF29]" />
               <div>
                 Email pemulihan telah dikirim ke{" "}
                 <span className="font-semibold">{email}</span>. Periksa kotak
@@ -81,7 +81,7 @@ export default function ForgotPasswordPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="nama@email.com"
-                    className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] py-2.5 pl-10 pr-4 text-sm text-[#F5F7FA] placeholder-[#929AA5]/60 focus:border-[#B8F36B] focus:outline-none"
+                    className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] py-2.5 pl-10 pr-4 text-sm text-[#F5F7FA] placeholder-[#929AA5]/60 focus:border-[#B6FF29] focus:outline-none"
                   />
                 </div>
               </div>
@@ -89,7 +89,7 @@ export default function ForgotPasswordPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#B8F36B] px-4 py-3 text-sm font-semibold text-[#0B0D10] transition-colors hover:bg-[#A6E355] disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#B6FF29] px-4 py-3 text-sm font-semibold text-[#0B0D10] transition-colors hover:bg-[#B6FF29] disabled:opacity-60"
               >
                 {loading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />

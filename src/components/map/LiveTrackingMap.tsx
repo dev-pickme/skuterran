@@ -87,15 +87,15 @@ export default function LiveTrackingMap({
         map.addSource(id, { type: "geojson", data: EMPTY });
       }
       map.addLayer({ id: "accuracy-fill", source: "accuracy", type: "fill",
-        paint: { "fill-color": "#93c83e", "fill-opacity": 0.12 } });
+        paint: { "fill-color": "#b6ff29", "fill-opacity": 0.12 } });
       map.addLayer({ id: "accuracy-border", source: "accuracy", type: "line",
-        paint: { "line-color": "#78a82f", "line-width": 1 } });
+        paint: { "line-color": "#b6ff29", "line-width": 1 } });
       map.addLayer({ id: "planned-line", source: "planned", type: "line",
         paint: { "line-color": "#3b82f6", "line-width": 5, "line-dasharray": [2, 1.5] } });
       map.addLayer({ id: "recorded-border", source: "recorded", type: "line",
-        paint: { "line-color": "#416b14", "line-width": 7 } });
+        paint: { "line-color": "#0b0d10", "line-width": 7 } });
       map.addLayer({ id: "recorded-line", source: "recorded", type: "line",
-        paint: { "line-color": "#B8F36B", "line-width": 4 } });
+        paint: { "line-color": "#B6FF29", "line-width": 4 } });
       setMapError(false);
       setReady(true);
     });
@@ -216,7 +216,7 @@ export default function LiveTrackingMap({
           onClick={handleRecenter}
           className={`hidden md:flex h-11 w-11 items-center justify-center rounded-xl border transition-colors ${
             followUser
-              ? "border-[#B8F36B]/50 bg-[#15191F] text-[#B8F36B]"
+              ? "border-[#B6FF29]/50 bg-[#15191F] text-[#B6FF29]"
               : "border-[#282E38] bg-[#15191F]/95 text-[#F5F7FA] hover:bg-[#1C222B]"
           }`}
           aria-label="Pusatkan Lokasi"

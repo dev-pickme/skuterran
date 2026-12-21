@@ -149,7 +149,7 @@ export function PwaInstallProvider({
       {/* Lightweight non-intrusive install banner on mobile web */}
       {showBanner && !isStandalone && (deferredPrompt || isIosSafari) && (
         <div className="fixed bottom-[calc(env(safe-area-inset-bottom)+6.75rem)] inset-x-3.5 z-[1120] mx-auto max-w-md md:hidden">
-          <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#B8F36B]/40 bg-[#15191F] px-3.5 py-2.5 shadow-lg">
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#B6FF29]/40 bg-[#15191F] px-3.5 py-2.5 shadow-lg">
             <div className="min-w-0">
               <p className="text-xs font-bold text-[#F5F7FA]">
                 Install SKUTERRAN
@@ -165,7 +165,7 @@ export function PwaInstallProvider({
                 onClick={
                   deferredPrompt ? promptAndroidInstall : () => setShowIosModal(true)
                 }
-                className="inline-flex items-center gap-1 rounded-xl bg-[#B8F36B] px-3 py-1.5 text-xs font-bold text-[#0B0D10]"
+                className="inline-flex items-center gap-1 rounded-xl bg-[#B6FF29] px-3 py-1.5 text-xs font-bold text-[#0B0D10]"
               >
                 <Download className="h-3.5 w-3.5" />
                 <span>Install</span>
@@ -200,7 +200,7 @@ export function PwaInstallProvider({
 
             <ol className="space-y-3 text-xs text-[#929AA5]">
               <li className="flex items-start gap-2.5">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#1C222B] text-[#B8F36B]">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#1C222B] text-[#B6FF29]">
                   <Share className="h-3.5 w-3.5" />
                 </span>
                 <span>
@@ -209,7 +209,7 @@ export function PwaInstallProvider({
                 </span>
               </li>
               <li className="flex items-start gap-2.5">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#1C222B] text-[#B8F36B]">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#1C222B] text-[#B6FF29]">
                   <PlusSquare className="h-3.5 w-3.5" />
                 </span>
                 <span>
@@ -222,7 +222,7 @@ export function PwaInstallProvider({
 
             <button
               onClick={() => setShowIosModal(false)}
-              className="w-full rounded-xl bg-[#B8F36B] py-2.5 text-xs font-bold text-[#0B0D10]"
+              className="w-full rounded-xl bg-[#B6FF29] py-2.5 text-xs font-bold text-[#0B0D10]"
             >
               Mengerti
             </button>

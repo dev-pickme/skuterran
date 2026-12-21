@@ -85,7 +85,7 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="nama@email.com"
-                className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] py-2.5 pl-10 pr-4 text-base sm:text-sm text-[#F5F7FA] placeholder-[#929AA5]/60 focus:border-[#B8F36B] focus:outline-none"
+                className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] py-2.5 pl-10 pr-4 text-base sm:text-sm text-[#F5F7FA] placeholder-[#929AA5]/60 focus:border-[#B6FF29] focus:outline-none"
               />
             </div>
           </div>
@@ -102,7 +102,7 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] py-2.5 pl-10 pr-4 text-base sm:text-sm text-[#F5F7FA] placeholder-[#929AA5]/60 focus:border-[#B8F36B] focus:outline-none"
+                className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] py-2.5 pl-10 pr-4 text-base sm:text-sm text-[#F5F7FA] placeholder-[#929AA5]/60 focus:border-[#B6FF29] focus:outline-none"
               />
             </div>
           </div>
@@ -113,13 +113,13 @@ export default function LoginPage() {
                 type="checkbox"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
-                className="h-4 w-4 rounded border-[#282E38] bg-[#0B0D10] accent-[#B8F36B]"
+                className="h-4 w-4 rounded border-[#282E38] bg-[#0B0D10] accent-[#B6FF29]"
               />
               <span>Remember me</span>
             </label>
             <Link
               href="/forgot-password"
-              className="font-medium text-[#B8F36B] hover:underline"
+              className="font-medium text-[#B6FF29] hover:underline"
             >
               Lupa password?
             </Link>
@@ -128,7 +128,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#B8F36B] px-4 py-3 text-sm font-semibold text-[#0B0D10] transition-colors hover:bg-[#A6E355] disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#B6FF29] px-4 py-3 text-sm font-semibold text-[#0B0D10] transition-colors hover:bg-[#B6FF29] disabled:opacity-60"
           >
             {loading ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -155,7 +155,7 @@ export default function LoginPage() {
           Belum punya akun?{" "}
           <Link
             href="/signup"
-            className="font-medium text-[#B8F36B] hover:underline"
+            className="font-medium text-[#B6FF29] hover:underline"
           >
             Daftar sekarang
           </Link>

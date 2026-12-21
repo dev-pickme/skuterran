@@ -112,17 +112,17 @@ export function TrackingProvider({
         <div className="pointer-events-none fixed inset-x-3.5 md:left-16 top-[calc(env(safe-area-inset-top)+1.5rem)] md:top-4 z-[1150] flex justify-center">
           <Link
             href="/tracking"
-            className="pointer-events-auto flex w-full max-w-md items-center justify-between gap-3 rounded-2xl border border-[#B8F36B]/50 bg-[#15191F]/95 px-3.5 py-2.5 shadow-[0_12px_30px_rgba(0,0,0,0.45)] backdrop-blur-md transition-colors hover:border-[#B8F36B]"
+            className="pointer-events-auto flex w-full max-w-md items-center justify-between gap-3 rounded-2xl border border-[#B6FF29]/50 bg-[#15191F]/95 px-3.5 py-2.5 shadow-[0_12px_30px_rgba(0,0,0,0.45)] backdrop-blur-md transition-colors hover:border-[#B6FF29]"
           >
             <div className="flex min-w-0 items-center gap-2.5">
               <span className="relative flex h-3 w-3 shrink-0 items-center justify-center">
                 {tracker.status === "active" && (
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#B8F36B] opacity-75" />
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#B6FF29] opacity-75" />
                 )}
                 <span
                   className={`relative inline-flex h-2.5 w-2.5 rounded-full ${
                     tracker.status === "active"
-                      ? "bg-[#B8F36B]"
+                      ? "bg-[#B6FF29]"
                       : "bg-amber-400"
                   }`}
                 />
@@ -138,7 +138,7 @@ export function TrackingProvider({
                       : "Pelacakan Dijeda"}
                 </p>
                 <p className="truncate text-[11px] tabular-nums text-[#929AA5]">
-                  <span className="font-semibold text-[#B8F36B]">
+                  <span className="font-semibold text-[#B6FF29]">
                     {distFmt.value} {distFmt.unitLabel}
                   </span>{" "}
                   • {formatDuration(tracker.activeDurationSeconds)} •{" "}
@@ -147,7 +147,7 @@ export function TrackingProvider({
               </div>
             </div>
 
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-[#B8F36B] px-2.5 py-1.5 text-[11px] font-bold text-[#0B0D10]">
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-[#B6FF29] px-2.5 py-1.5 text-[11px] font-bold text-[#0B0D10]">
               <Navigation className="h-3 w-3" />
               <span>{settings.language === "en" ? "Open" : "Buka"}</span>
               <ChevronRight className="h-3 w-3" />

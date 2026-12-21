@@ -27,16 +27,24 @@ export default function TripRouteMap({ points, startLat, startLon, endLat, endLo
     map.on("load", () => {
       if (coords.length > 1) {
         map.addSource("trip", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: coords } } });
-        map.addLayer({ id: "trip-border", type: "line", source: "trip", paint: { "line-color": "#416b14", "line-width": 7 } });
-        map.addLayer({ id: "trip-line", type: "line", source: "trip", paint: { "line-color": "#B8F36B", "line-width": 4 } });
+        map.addLayer({ id: "trip-border", type: "line", source: "trip", paint: { "line-color": "#0B0D10", "line-width": 7 } });
+        map.addLayer({ id: "trip-line", type: "line", source: "trip", paint: { "line-color": "#B6FF29", "line-width": 4 } });
         const bounds = new LngLatBounds(); coords.forEach(c => bounds.extend(c));
         map.fitBounds(bounds, { padding: 40, maxZoom: 17 });
       }
     });
-    new Marker({ color: "#B8F36B" }).setLngLat(first).addTo(map);
-    if (first[0] !== last[0] || first[1] !== last[1]) new Marker({ color: "#F06464" }).setLngLat(last).addTo(map);
+    const startPin = document.createElement("img");
+    startPin.src = "/figma/trip-summary-pin-start.svg";
+    startPin.alt = "";
+    new Marker({ element: startPin, anchor: "bottom" }).setLngLat(first).addTo(map);
+    if (first[0] !== last[0] || first[1] !== last[1]) {
+      const endPin = document.createElement("img");
+      endPin.src = "/figma/trip-summary-pin-end.svg";
+      endPin.alt = "";
+      new Marker({ element: endPin, anchor: "bottom" }).setLngLat(last).addTo(map);
+    }
     const observer = new ResizeObserver(() => map.resize()); observer.observe(containerRef.current);
     return () => { observer.disconnect(); map.remove(); };
   }, [points, startLat, startLon, endLat, endLon]);
-  return <div ref={containerRef} className={`w-full overflow-hidden rounded-2xl border border-[#282E38] ${heightClass}`} />;
+  return <div ref={containerRef} className={`w-full overflow-hidden rounded-xl border border-[#282E38] ${heightClass}`} />;
 }

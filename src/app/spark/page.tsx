@@ -300,6 +300,15 @@ export default function SparkPage() {
 
   const handleSubmitSpot = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isSupabaseConfigured()) {
+      showToast(
+        isEn
+          ? "Supabase API key required. Configure NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY and NEXT_PUBLIC_SUPABASE_URL."
+          : "API key Supabase diperlukan. Atur NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY dan NEXT_PUBLIC_SUPABASE_URL.",
+        "error"
+      );
+      return;
+    }
     if (!canAddParking) {
       showToast(isEn ? "Enable Contributor in Settings to add parking." : "Aktifkan Contributor di Pengaturan untuk menambah parkiran.", "info");
       return;
@@ -329,11 +338,6 @@ export default function SparkPage() {
       );
       return;
     }
-    if (!isSupabaseConfigured()) {
-      showToast("Supabase is not configured.", "error");
-      return;
-    }
-
     setSubmitting(true);
     const uploadedPaths: string[] = [];
     let insertAttempted = false;
@@ -374,7 +378,7 @@ export default function SparkPage() {
           } = supabase.storage.from("parking-photos").getPublicUrl(path);
           uploadedUrls.push(publicUrl);
         } else {
-          throw new Error(upErr.message);
+          throw new Error(`Parking photo upload failed: ${upErr.message}`);
         }
       }
 
@@ -419,7 +423,17 @@ export default function SparkPage() {
       if (!insertAttempted && uploadedPaths.length) {
         await createClient().storage.from("parking-photos").remove(uploadedPaths).catch(() => {});
       }
-      showToast(error instanceof Error ? error.message : "Gagal menyimpan parkiran.", "error");
+      const message = error instanceof Error ? error.message : "Gagal menyimpan parkiran.";
+      const normalized = message.toLowerCase();
+      if (normalized.includes("api key") || normalized.includes("apikey")) {
+        showToast(isEn ? "Supabase API key is missing or invalid. Configure NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY and redeploy." : "API key Supabase belum diatur atau tidak valid. Atur NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY lalu deploy ulang.", "error");
+      } else if (normalized.includes("parking photo upload failed") && (normalized.includes("bucket") || normalized.includes("not found"))) {
+        showToast(isEn ? "Parking photo storage is not configured. Apply migration 0012_spark_storage_repair.sql." : "Storage foto parkir belum dikonfigurasi. Terapkan migration 0012_spark_storage_repair.sql.", "error");
+      } else if (normalized.includes("row-level security") || normalized.includes("permission denied")) {
+        showToast(isEn ? "Photo upload was blocked. Confirm Contributor is enabled for this account and apply the latest Spark storage migration." : "Upload foto ditolak. Pastikan Contributor aktif untuk akun ini dan terapkan migration Spark terbaru.", "error");
+      } else {
+        showToast(message, "error");
+      }
     } finally {
       setSubmitting(false);
     }
@@ -466,7 +480,7 @@ export default function SparkPage() {
                   className="h-[42px] w-full rounded-3xl border border-[#282E38] bg-[#14181E] pl-[42px] pr-9 text-base text-[#FEFFFF] placeholder-[#FEFFFF]/70 focus:border-[#B6FF29] focus:outline-none"
                 />
                 {searching ? (
-                  <Loader2 className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-[#B8F36B]" />
+                  <Loader2 className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-[#B6FF29]" />
                 ) : (
                   searchQuery && (
                     <button
@@ -486,7 +500,7 @@ export default function SparkPage() {
             </div>
 
             {pickMode && (
-              <div className="flex items-center justify-between rounded-xl border border-[#B8F36B] bg-[#15191F]/95 px-3.5 py-2.5 text-xs text-[#F5F7FA] shadow-lg">
+              <div className="flex items-center justify-between rounded-xl border border-[#B6FF29] bg-[#15191F]/95 px-3.5 py-2.5 text-xs text-[#F5F7FA] shadow-lg">
                 <span>
                   {isEn
                     ? "Tap on the map to set parking location"
@@ -498,7 +512,7 @@ export default function SparkPage() {
                     setPickMode(false);
                     setAddMode(true);
                   }}
-                  className="font-bold text-[#B8F36B]"
+                  className="font-bold text-[#B6FF29]"
                 >
                   {isEn ? "Cancel" : "Batal"}
                 </button>
@@ -519,7 +533,7 @@ export default function SparkPage() {
                     }}
                     className="flex w-full items-start gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-[#F5F7FA] hover:bg-[#1C222B]"
                   >
-                    <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#B8F36B]" />
+                    <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#B6FF29]" />
                     <span className="line-clamp-2">{place.display_name}</span>
                   </button>
                 ))}
@@ -591,7 +605,7 @@ export default function SparkPage() {
                                 onClick={() => setSlideIdx(idx)}
                                 className={`h-1.5 rounded-full transition-all ${
                                   idx === slideIdx
-                                    ? "w-5 bg-[#B8F36B]"
+                                    ? "w-5 bg-[#B6FF29]"
                                     : "w-1.5 bg-white/50"
                                 }`}
                                 aria-label={`Photo ${idx + 1}`}
@@ -612,7 +626,7 @@ export default function SparkPage() {
                   {/* Badges */}
                   <div className="flex flex-wrap items-center gap-1.5">
                     {selectedSpot.charger_available && (
-                      <span className="inline-flex items-center gap-1 rounded-lg bg-[#B8F36B]/15 border border-[#B8F36B]/40 px-2.5 py-1 text-[11px] font-bold text-[#B8F36B]">
+                      <span className="inline-flex items-center gap-1 rounded-lg bg-[#B6FF29]/15 border border-[#B6FF29]/40 px-2.5 py-1 text-[11px] font-bold text-[#B6FF29]">
                         <BatteryCharging className="h-3.5 w-3.5" />
                         Charger Available
                       </span>
@@ -630,7 +644,7 @@ export default function SparkPage() {
                   {/* Uploader note */}
                   <p className="hidden text-[11px] text-[#929AA5]">
                     {isEn ? "Uploaded by " : "Diunggah oleh "}
-                    <span className="font-semibold text-[#B8F36B]">
+                    <span className="font-semibold text-[#B6FF29]">
                       @{selectedSpot.username}
                     </span>
                   </p>
@@ -641,14 +655,18 @@ export default function SparkPage() {
                 </p>
               )}
               <button type="button" onClick={() => selectedSpot ? window.location.assign(`/tracking?destination=${encodeURIComponent(selectedSpot.address)}&lat=${selectedSpot.latitude}&lon=${selectedSpot.longitude}`) : void handleStartAddSpot()}
-                disabled={!canAddParking}
-                className={`flex h-[42px] w-full items-center justify-center gap-1 rounded-xl bg-[#B6FF29] px-6 text-xs font-bold text-[#14181E] transition-colors hover:bg-[#A6E355] disabled:cursor-not-allowed disabled:opacity-40 ${selectedSpot ? "" : ""}`}>
+                disabled={!selectedSpot && !canAddParking}
+                className={`flex h-[42px] w-full items-center justify-center gap-1 rounded-xl bg-[#B6FF29] px-6 text-xs font-bold text-[#14181E] transition-colors hover:bg-[#B6FF29] disabled:cursor-not-allowed disabled:opacity-40 ${selectedSpot ? "" : ""}`}>
                 {selectedSpot ? <><img src="/figma/tracking-start.svg" alt="" width="24" height="24" />Route Here</> : <><Plus className="h-6 w-6" />Add Parking Spot</>}
               </button>
               {!canAddParking && (
                 <p className="text-center text-xs text-[#929AA5]">
-                  {contributor.loading ? (isEn ? "Checking contributor status..." : "Memeriksa status contributor...") : (
-                    <Link href="/setting#contributor" className="font-semibold text-[#B8F36B] hover:underline">
+                  {!isSupabaseConfigured() ? (
+                    isEn
+                      ? "Supabase API key required. Configure NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY and NEXT_PUBLIC_SUPABASE_URL."
+                      : "API key Supabase diperlukan. Atur NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY dan NEXT_PUBLIC_SUPABASE_URL."
+                  ) : contributor.loading ? (isEn ? "Checking contributor status..." : "Memeriksa status contributor...") : (
+                    <Link href="/setting#contributor" className="font-semibold text-[#B6FF29] hover:underline">
                       {isEn ? "Enable Contributor in Settings to add parking" : "Aktifkan Contributor di Pengaturan untuk menambah parkiran"}
                     </Link>
                   )}
@@ -690,7 +708,7 @@ export default function SparkPage() {
                       setAddMode(false);
                       setPickMode(true);
                     }}
-                    className="text-xs font-bold text-[#B8F36B]"
+                    className="text-xs font-bold text-[#B6FF29]"
                   >
                     {isEn ? "Pick on Map" : "Pilih di Peta"}
                   </button>
@@ -709,7 +727,7 @@ export default function SparkPage() {
                         ? "Parking address from map"
                         : "Alamat parkiran dari peta"
                   }
-                  className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3 py-2 text-xs text-[#F5F7FA] focus:border-[#B8F36B] focus:outline-none"
+                  className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3 py-2 text-xs text-[#F5F7FA] focus:border-[#B6FF29] focus:outline-none"
                 />
               </div>
 
@@ -744,7 +762,7 @@ export default function SparkPage() {
                     </div>
                   ))}
                   {photos.length < 3 && (
-                    <label className="relative flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-[#282E38] bg-[#0B0D10] text-[#929AA5] hover:border-[#B8F36B] hover:text-[#B8F36B]">
+                    <label className="relative flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-[#282E38] bg-[#0B0D10] text-[#929AA5] hover:border-[#B6FF29] hover:text-[#B6FF29]">
                       {compressingPhoto ? (
                         <Loader2 className="h-5 w-5 animate-spin" />
                       ) : (
@@ -783,7 +801,7 @@ export default function SparkPage() {
                     type="checkbox"
                     checked={chargerAvailable}
                     onChange={(e) => setChargerAvailable(e.target.checked)}
-                    className="h-4 w-4 accent-[#B8F36B]"
+                    className="h-4 w-4 accent-[#B6FF29]"
                   />
                 </label>
 
@@ -795,7 +813,7 @@ export default function SparkPage() {
                     type="checkbox"
                     checked={freeParking}
                     onChange={(e) => setFreeParking(e.target.checked)}
-                    className="h-4 w-4 accent-[#B8F36B]"
+                    className="h-4 w-4 accent-[#B6FF29]"
                   />
                 </label>
 
@@ -807,7 +825,7 @@ export default function SparkPage() {
                       onClick={() => setLocationType(type)}
                       className={`rounded-xl py-2.5 text-xs font-bold capitalize transition-colors ${
                         locationType === type
-                          ? "bg-[#B8F36B] text-[#0B0D10]"
+                          ? "bg-[#B6FF29] text-[#0B0D10]"
                           : "border border-[#282E38] bg-[#0B0D10] text-[#929AA5]"
                       }`}
                     >
@@ -820,7 +838,7 @@ export default function SparkPage() {
               <button
                 type="submit"
                 disabled={submitting || compressingPhoto || !canAddParking}
-                className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-[#B8F36B] text-sm font-bold text-[#0B0D10] hover:bg-[#A6E355] disabled:opacity-50"
+                className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-[#B6FF29] text-sm font-bold text-[#0B0D10] hover:bg-[#B6FF29] disabled:opacity-50"
               >
                 {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
                 <span>{isEn ? "Save Parking Spot" : "Simpan Parkiran"}</span>

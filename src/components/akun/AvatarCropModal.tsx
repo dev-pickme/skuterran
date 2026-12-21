@@ -278,7 +278,7 @@ export function AvatarCropModal({
                   boxShadow: "0 0 0 9999px rgba(11, 13, 16, 0.55)",
                 }}
               >
-                <div className="h-full w-full rounded-full border-2 border-[#B8F36B]/85 shadow-[0_0_0_9999px_rgba(11,13,16,0.55)]" />
+                <div className="h-full w-full rounded-full border-2 border-[#B6FF29]/85 shadow-[0_0_0_9999px_rgba(11,13,16,0.55)]" />
               </div>
             )}
           </div>
@@ -291,7 +291,7 @@ export function AvatarCropModal({
               type="button"
               onClick={() => handleZoomChange(zoom - 0.2)}
               disabled={zoom <= 1 || submitting}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#282E38] bg-[#0B0D10] text-[#F5F7FA] hover:border-[#B8F36B] disabled:opacity-40"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#282E38] bg-[#0B0D10] text-[#F5F7FA] hover:border-[#B6FF29] disabled:opacity-40"
               aria-label={isEn ? "Zoom out" : "Perkecil"}
             >
               <ZoomOut className="h-4 w-4" />
@@ -304,14 +304,14 @@ export function AvatarCropModal({
               value={zoom}
               onChange={(e) => handleZoomChange(parseFloat(e.target.value))}
               disabled={submitting}
-              className="h-1.5 flex-1 cursor-pointer accent-[#B8F36B]"
+              className="h-1.5 flex-1 cursor-pointer accent-[#B6FF29]"
               aria-label={isEn ? "Zoom" : "Perbesar"}
             />
             <button
               type="button"
               onClick={() => handleZoomChange(zoom + 0.2)}
               disabled={zoom >= 3 || submitting}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#282E38] bg-[#0B0D10] text-[#F5F7FA] hover:border-[#B8F36B] disabled:opacity-40"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#282E38] bg-[#0B0D10] text-[#F5F7FA] hover:border-[#B6FF29] disabled:opacity-40"
               aria-label={isEn ? "Zoom in" : "Perbesar"}
             >
               <ZoomIn className="h-4 w-4" />
@@ -323,7 +323,7 @@ export function AvatarCropModal({
                 setOffset({ x: 0, y: 0 });
               }}
               disabled={submitting}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#282E38] bg-[#0B0D10] text-[#929AA5] hover:border-[#B8F36B] hover:text-[#F5F7FA] disabled:opacity-40"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#282E38] bg-[#0B0D10] text-[#929AA5] hover:border-[#B6FF29] hover:text-[#F5F7FA] disabled:opacity-40"
               title={isEn ? "Reset crop" : "Reset"}
               aria-label={isEn ? "Reset crop" : "Reset"}
             >
@@ -352,7 +352,7 @@ export function AvatarCropModal({
             type="button"
             onClick={handleSave}
             disabled={submitting || loadError || !naturalSize}
-            className="flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-[#B8F36B] text-xs font-bold text-[#0B0D10] hover:bg-[#A6E355] disabled:opacity-50"
+            className="flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-[#B6FF29] text-xs font-bold text-[#0B0D10] hover:bg-[#B6FF29] disabled:opacity-50"
           >
             {submitting ? (
               <Loader2 className="h-4 w-4 animate-spin" />

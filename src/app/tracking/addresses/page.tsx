@@ -247,7 +247,7 @@ export default function ChooseAddressPage() {
             <button
               type="button"
               onClick={() => setShowAddForm((v) => !v)}
-              className="inline-flex shrink-0 items-center gap-1 rounded-xl px-2 py-1.5 text-xs font-semibold text-[#B8F36B] transition-colors hover:bg-[#B8F36B]/10"
+              className="inline-flex shrink-0 items-center gap-1 rounded-xl px-2 py-1.5 text-xs font-semibold text-[#B6FF29] transition-colors hover:bg-[#B6FF29]/10"
             >
               {showAddForm ? (
                 <span>{isEn ? "Cancel" : "Batal"}</span>
@@ -262,9 +262,9 @@ export default function ChooseAddressPage() {
         {showAddForm && (
           <form
             onSubmit={handleSaveNew}
-            className="rounded-2xl border border-[#B8F36B]/40 bg-[#15191F] p-4 space-y-3"
+            className="rounded-2xl border border-[#B6FF29]/40 bg-[#15191F] p-4 space-y-3"
           >
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#B8F36B]">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#B6FF29]">
               {isEn ? "Add New Address" : "Tambah Alamat Baru"}
             </p>
 
@@ -285,7 +285,7 @@ export default function ChooseAddressPage() {
                       title={isEn ? opt.labelEn : opt.labelId}
                       className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-colors ${
                         active
-                          ? "border-[#B8F36B] bg-[#B8F36B] text-[#0B0D10]"
+                          ? "border-[#B6FF29] bg-[#B6FF29] text-[#0B0D10]"
                           : "border-[#282E38] bg-[#0B0D10] text-[#929AA5] hover:text-[#F5F7FA]"
                       }`}
                     >
@@ -309,7 +309,7 @@ export default function ChooseAddressPage() {
                 placeholder={
                   isEn ? "Home / Office / Cafe" : "Rumah / Kantor / Kafe"
                 }
-                className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3.5 py-2.5 text-base sm:text-sm text-[#F5F7FA] focus:border-[#B8F36B] focus:outline-none"
+                className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3.5 py-2.5 text-base sm:text-sm text-[#F5F7FA] focus:border-[#B6FF29] focus:outline-none"
               />
             </div>
 
@@ -332,10 +332,10 @@ export default function ChooseAddressPage() {
                       ? "Type address or place name..."
                       : "Ketik nama jalan atau lokasi..."
                   }
-                  className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] py-2.5 pl-9 pr-9 text-base sm:text-sm text-[#F5F7FA] focus:border-[#B8F36B] focus:outline-none"
+                  className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] py-2.5 pl-9 pr-9 text-base sm:text-sm text-[#F5F7FA] focus:border-[#B6FF29] focus:outline-none"
                 />
                 {searching && (
-                  <Loader2 className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-[#B8F36B]" />
+                  <Loader2 className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-[#B6FF29]" />
                 )}
               </div>
             </div>
@@ -367,11 +367,11 @@ export default function ChooseAddressPage() {
                       }}
                       className="flex w-full items-start gap-2 rounded-lg px-2.5 py-2 text-left text-xs text-[#F5F7FA] hover:bg-[#1C222B]"
                     >
-                      <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#B8F36B]" />
+                      <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#B6FF29]" />
                       <div className="min-w-0 flex-1">
                         <p className="line-clamp-2">{place.display_name}</p>
                         {distFmt && (
-                          <p className="mt-0.5 text-[10px] font-semibold text-[#B8F36B]">
+                          <p className="mt-0.5 text-[10px] font-semibold text-[#B6FF29]">
                             {distFmt.value} {distFmt.unitLabel}{" "}
                             {isEn ? "from your location" : "dari lokasi Anda"}
                           </p>
@@ -384,8 +384,8 @@ export default function ChooseAddressPage() {
             )}
 
             {selectedPlace && (
-              <div className="flex items-start gap-2 rounded-xl border border-[#B8F36B]/40 bg-[#B8F36B]/10 p-3 text-xs text-[#F5F7FA]">
-                <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#B8F36B]" />
+              <div className="flex items-start gap-2 rounded-xl border border-[#B6FF29]/40 bg-[#B6FF29]/10 p-3 text-xs text-[#F5F7FA]">
+                <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#B6FF29]" />
                 <span className="flex-1">{selectedPlace.display_name}</span>
                 <button
                   type="button"
@@ -401,7 +401,7 @@ export default function ChooseAddressPage() {
             <button
               type="submit"
               disabled={!selectedPlace || savingNew}
-              className="flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-xl bg-[#B8F36B] py-2.5 text-xs font-bold text-[#0B0D10] hover:bg-[#A6E355] disabled:opacity-40"
+              className="flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-xl bg-[#B6FF29] py-2.5 text-xs font-bold text-[#0B0D10] hover:bg-[#B6FF29] disabled:opacity-40"
             >
               {savingNew ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -416,7 +416,7 @@ export default function ChooseAddressPage() {
         {/* Saved Locations List */}
         <section className="space-y-2.5">
           <div className="flex items-center gap-2">
-            <Bookmark className="h-3.5 w-3.5 text-[#B8F36B]" />
+            <Bookmark className="h-3.5 w-3.5 text-[#B6FF29]" />
             <h2 className="text-xs font-semibold uppercase tracking-wider text-[#929AA5]">
               {isEn ? "Saved Locations" : "Lokasi Tersimpan"} ({locations.length})
             </h2>
@@ -473,7 +473,7 @@ export default function ChooseAddressPage() {
                                   title={isEn ? opt.labelEn : opt.labelId}
                                   className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-colors ${
                                     active
-                                      ? "border-[#B8F36B] bg-[#B8F36B] text-[#0B0D10]"
+                                      ? "border-[#B6FF29] bg-[#B6FF29] text-[#0B0D10]"
                                       : "border-[#282E38] bg-[#0B0D10] text-[#929AA5] hover:text-[#F5F7FA]"
                                   }`}
                                 >
@@ -493,7 +493,7 @@ export default function ChooseAddressPage() {
                             value={editingName}
                             onChange={(e) => setEditingName(e.target.value)}
                             placeholder={isEn ? "Address name" : "Nama alamat"}
-                            className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3 py-2 text-base sm:text-sm text-[#F5F7FA] focus:border-[#B8F36B] focus:outline-none"
+                            className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3 py-2 text-base sm:text-sm text-[#F5F7FA] focus:border-[#B6FF29] focus:outline-none"
                           />
                         </div>
 
@@ -516,10 +516,10 @@ export default function ChooseAddressPage() {
                                   ? "Search new address..."
                                   : "Cari alamat baru..."
                               }
-                              className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] py-2 pl-9 pr-9 text-base sm:text-sm text-[#F5F7FA] focus:border-[#B8F36B] focus:outline-none"
+                              className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] py-2 pl-9 pr-9 text-base sm:text-sm text-[#F5F7FA] focus:border-[#B6FF29] focus:outline-none"
                             />
                             {editingSearching && (
-                              <Loader2 className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-[#B8F36B]" />
+                              <Loader2 className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-[#B6FF29]" />
                             )}
                           </div>
 
@@ -536,7 +536,7 @@ export default function ChooseAddressPage() {
                                     }}
                                     className="flex w-full items-start gap-2 rounded-lg px-2 py-1.5 text-left text-xs text-[#F5F7FA] hover:bg-[#1C222B]"
                                   >
-                                    <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#B8F36B]" />
+                                    <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#B6FF29]" />
                                     <span className="line-clamp-2">
                                       {place.display_name}
                                     </span>
@@ -561,7 +561,7 @@ export default function ChooseAddressPage() {
                           <button
                             type="submit"
                             disabled={savingEdit}
-                            className="flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl bg-[#B8F36B] text-xs font-bold text-[#0B0D10] disabled:opacity-50"
+                            className="flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl bg-[#B6FF29] text-xs font-bold text-[#0B0D10] disabled:opacity-50"
                           >
                             {savingEdit ? (
                               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -576,7 +576,7 @@ export default function ChooseAddressPage() {
                       <div className="space-y-3">
                         <div className="flex items-start justify-between gap-3">
                           <div className="flex min-w-0 flex-1 items-start gap-2.5">
-                            <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#1C222B] text-[#B8F36B]">
+                            <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#1C222B] text-[#B6FF29]">
                               <LocIcon className="h-4 w-4" />
                             </div>
                             <div className="min-w-0 flex-1">
@@ -599,7 +599,7 @@ export default function ChooseAddressPage() {
                                 )
                               }
                               aria-label={isEn ? "Options" : "Opsi"}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#282E38] bg-[#0B0D10] text-[#929AA5] hover:border-[#B8F36B] hover:text-[#F5F7FA]"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#282E38] bg-[#0B0D10] text-[#929AA5] hover:border-[#B6FF29] hover:text-[#F5F7FA]"
                             >
                               <MoreVertical className="h-4 w-4" />
                             </button>
@@ -619,7 +619,7 @@ export default function ChooseAddressPage() {
                                   }}
                                   className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs font-medium text-[#F5F7FA] hover:bg-[#282E38]"
                                 >
-                                  <Pencil className="h-3.5 w-3.5 text-[#B8F36B]" />
+                                  <Pencil className="h-3.5 w-3.5 text-[#B6FF29]" />
                                   <span>{isEn ? "Edit" : "Ubah"}</span>
                                 </button>
                                 <button
@@ -656,7 +656,7 @@ export default function ChooseAddressPage() {
                             });
                             router.push("/tracking");
                           }}
-                          className="flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-xl border border-[#B8F36B] bg-transparent py-2 text-xs font-bold text-[#B8F36B] transition-colors hover:bg-[#B8F36B]/10"
+                          className="flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-xl border border-[#B6FF29] bg-transparent py-2 text-xs font-bold text-[#B6FF29] transition-colors hover:bg-[#B6FF29]/10"
                         >
                           <Navigation className="h-3.5 w-3.5" />
                           <span>{isEn ? "Use" : "Gunakan"}</span>

@@ -72,7 +72,7 @@ function AvatarBadge({
         src={url}
         alt={username}
         className={`h-10 w-10 shrink-0 rounded-xl object-cover border ${
-          highlight ? "border-[#B8F36B]" : "border-[#282E38]"
+          highlight ? "border-[#B6FF29]" : "border-[#282E38]"
         }`}
       />
     );
@@ -82,7 +82,7 @@ function AvatarBadge({
     <div
       className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border text-sm font-bold ${
         highlight
-          ? "border-[#B8F36B]/50 bg-[#B8F36B]/15 text-[#B8F36B]"
+          ? "border-[#B6FF29]/50 bg-[#B6FF29]/15 text-[#B6FF29]"
           : "border-[#282E38] bg-[#1C222B] text-[#F5F7FA]"
       }`}
     >
@@ -178,7 +178,7 @@ export default function PeringkatPage() {
               onClick={() => setScope("current")}
               className={`rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
                 scope === "current"
-                  ? "bg-[#B8F36B] text-[#0B0D10]"
+                  ? "bg-[#B6FF29] text-[#0B0D10]"
                   : "text-[#929AA5] hover:text-[#F5F7FA]"
               }`}
             >
@@ -189,7 +189,7 @@ export default function PeringkatPage() {
               onClick={() => setScope("previous")}
               className={`rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
                 scope === "previous"
-                  ? "bg-[#B8F36B] text-[#0B0D10]"
+                  ? "bg-[#B6FF29] text-[#0B0D10]"
                   : "text-[#929AA5] hover:text-[#F5F7FA]"
               }`}
             >
@@ -198,12 +198,12 @@ export default function PeringkatPage() {
           </div>
 
           <div className="inline-flex items-center gap-2 self-start rounded-xl border border-[#282E38] bg-[#15191F] px-3 py-2 text-xs text-[#929AA5]">
-            <Calendar className="h-3.5 w-3.5 text-[#B8F36B]" />
+            <Calendar className="h-3.5 w-3.5 text-[#B6FF29]" />
             <span className="font-medium text-[#F5F7FA] capitalize">
               {range.label}
             </span>
             {scope === "current" ? (
-              <span className="text-[11px] text-[#B8F36B]">
+              <span className="text-[11px] text-[#B6FF29]">
                 • {isEn ? `Resets in ${range.daysUntilReset}d` : `Reset ${range.daysUntilReset} hari lagi`}
               </span>
             ) : (
@@ -222,9 +222,9 @@ export default function PeringkatPage() {
 
         {/* Current User Position */}
         {!loading && !errorMsg && (
-          <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#B8F36B]/30 bg-[#15191F] p-4">
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#B6FF29]/30 bg-[#15191F] p-4">
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#B8F36B]/15 text-base font-bold tabular-nums text-[#B8F36B]">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#B6FF29]/15 text-base font-bold tabular-nums text-[#B6FF29]">
                 {myEntry ? `#${myEntry.rank}` : "—"}
               </div>
               <div>
@@ -255,7 +255,7 @@ export default function PeringkatPage() {
               <p className="text-[11px] text-[#929AA5]">
                 {isEn ? "Distance" : "Total Jarak"}
               </p>
-              <p className="text-base font-bold tabular-nums text-[#B8F36B]">
+              <p className="text-base font-bold tabular-nums text-[#B6FF29]">
                 {
                   formatDistance(
                     myEntry?.total_distance_m ?? 0,
@@ -310,7 +310,7 @@ export default function PeringkatPage() {
                   const isMe = item.user_id === currentUserId;
                   const medalColor =
                     item.rank === 1
-                      ? "text-[#B8F36B] border-[#B8F36B]/40"
+                      ? "text-[#B6FF29] border-[#B6FF29]/40"
                       : item.rank === 2
                         ? "text-slate-300 border-slate-400/30"
                         : "text-amber-400 border-amber-400/30";
@@ -335,7 +335,7 @@ export default function PeringkatPage() {
                           <p className="truncate text-sm font-bold text-[#F5F7FA]">
                             {item.username}
                             {isMe && (
-                              <span className="ml-1.5 rounded bg-[#B8F36B]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#B8F36B]">
+                              <span className="ml-1.5 rounded bg-[#B6FF29]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[#B6FF29]">
                                 {isEn ? "You" : "Anda"}
                               </span>
                             )}
@@ -351,7 +351,7 @@ export default function PeringkatPage() {
                         <Medal className="h-4 w-4 shrink-0" />
                         <span className="text-sm sm:text-base font-bold tabular-nums text-[#F5F7FA]">
                           {dist.value}{" "}
-                          <span className="text-[11px] text-[#B8F36B]">
+                          <span className="text-[11px] text-[#B6FF29]">
                             {dist.unitLabel}
                           </span>
                         </span>
@@ -376,14 +376,14 @@ export default function PeringkatPage() {
                     key={item.user_id}
                     className={`flex items-center justify-between gap-3 rounded-2xl border p-3.5 transition-colors ${
                       isMe
-                        ? "border-[#B8F36B]/40 bg-[#B8F36B]/10"
+                        ? "border-[#B6FF29]/40 bg-[#B6FF29]/10"
                         : "border-[#282E38] bg-[#15191F]"
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <span
                         className={`w-7 text-center text-sm font-bold tabular-nums ${
-                          item.rank <= 3 ? "text-[#B8F36B]" : "text-[#929AA5]"
+                          item.rank <= 3 ? "text-[#B6FF29]" : "text-[#929AA5]"
                         }`}
                       >
                         #{item.rank}
@@ -397,7 +397,7 @@ export default function PeringkatPage() {
                         <p className="truncate text-sm font-semibold text-[#F5F7FA]">
                           {item.username}
                           {isMe && (
-                            <span className="ml-1.5 rounded bg-[#B8F36B]/20 px-1.5 py-0.5 text-[10px] font-semibold text-[#B8F36B]">
+                            <span className="ml-1.5 rounded bg-[#B6FF29]/20 px-1.5 py-0.5 text-[10px] font-semibold text-[#B6FF29]">
                               {isEn ? "You" : "Anda"}
                             </span>
                           )}
@@ -414,10 +414,10 @@ export default function PeringkatPage() {
                     </div>
 
                     <div className="flex items-center gap-1.5 shrink-0 text-right">
-                      <RouteIcon className="hidden sm:block h-3.5 w-3.5 text-[#B8F36B]" />
+                      <RouteIcon className="hidden sm:block h-3.5 w-3.5 text-[#B6FF29]" />
                       <span className="text-sm font-bold tabular-nums text-[#F5F7FA]">
                         {dist.value}{" "}
-                        <span className="text-[11px] text-[#B8F36B]">
+                        <span className="text-[11px] text-[#B6FF29]">
                           {dist.unitLabel}
                         </span>
                       </span>

@@ -79,14 +79,14 @@ export default function PencapaianPage() {
             <span className="font-semibold text-[#F5F7FA]">
               {isEn ? "Total Progress" : "Progres Keseluruhan"}
             </span>
-            <span className="font-bold text-[#B8F36B]">
+            <span className="font-bold text-[#B6FF29]">
               {unlockedCount}/{achievements.length}{" "}
               {isEn ? "Unlocked" : "Terbuka"}
             </span>
           </div>
           <div className="h-2 w-full overflow-hidden rounded-full bg-[#0B0D10]">
             <div
-              className="h-full rounded-full bg-[#B8F36B] transition-all"
+              className="h-full rounded-full bg-[#B6FF29] transition-all"
               style={{ width: `${overallPct}%` }}
             />
           </div>
@@ -109,7 +109,7 @@ export default function PencapaianPage() {
                 key={ach.id}
                 className={`rounded-2xl border p-4 space-y-3 transition-colors ${
                   ach.unlocked
-                    ? "border-[#B8F36B]/40 bg-[#B8F36B]/10"
+                    ? "border-[#B6FF29]/40 bg-[#B6FF29]/10"
                     : "border-[#282E38] bg-[#15191F]"
                 }`}
               >
@@ -118,7 +118,7 @@ export default function PencapaianPage() {
                     <div
                       className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
                         ach.unlocked
-                          ? "bg-[#B8F36B] text-[#0B0D10]"
+                          ? "bg-[#B6FF29] text-[#0B0D10]"
                           : "bg-[#1C222B] text-[#929AA5]"
                       }`}
                     >
@@ -133,7 +133,7 @@ export default function PencapaianPage() {
                   </div>
 
                   {ach.unlocked ? (
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#B8F36B] px-2.5 py-0.5 text-[10px] font-bold text-[#0B0D10]">
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#B6FF29] px-2.5 py-0.5 text-[10px] font-bold text-[#0B0D10]">
                       <CheckCircle2 className="h-3 w-3" />
                       <span>{isEn ? "Unlocked" : "Terbuka"}</span>
                     </span>
@@ -155,7 +155,7 @@ export default function PencapaianPage() {
                   <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#0B0D10]">
                     <div
                       className={`h-full rounded-full transition-all ${
-                        ach.unlocked ? "bg-[#B8F36B]" : "bg-[#929AA5]/40"
+                        ach.unlocked ? "bg-[#B6FF29]" : "bg-[#929AA5]/40"
                       }`}
                       style={{ width: `${ach.progressPct}%` }}
                     />

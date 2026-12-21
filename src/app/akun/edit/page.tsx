@@ -378,7 +378,7 @@ export default function EditDataDiriPage() {
               onSubmit={handleSaveProfile}
               className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4 sm:p-5 space-y-4"
             >
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#B8F36B]">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#B6FF29]">
                 <User className="h-3.5 w-3.5" />
                 <span>Data Diri</span>
               </div>
@@ -394,7 +394,7 @@ export default function EditDataDiriPage() {
                       ? "Enter username (min. 3 characters)"
                       : "Masukkan username (min. 3 karakter)"
                   }
-                  className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3.5 py-2.5 text-base sm:text-sm text-[#F5F7FA] focus:border-[#B8F36B] focus:outline-none"
+                  className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3.5 py-2.5 text-base sm:text-sm text-[#F5F7FA] focus:border-[#B6FF29] focus:outline-none"
                 />
                 {usernameStatus === "checking" && (
                   <p className="flex items-center gap-1.5 text-[11px] text-[#929AA5]">
@@ -407,7 +407,7 @@ export default function EditDataDiriPage() {
                   </p>
                 )}
                 {usernameStatus === "available" && (
-                  <p className="flex items-center gap-1.5 text-[11px] text-[#B8F36B]">
+                  <p className="flex items-center gap-1.5 text-[11px] text-[#B6FF29]">
                     <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                     <span>
                       {isEn
@@ -451,7 +451,7 @@ export default function EditDataDiriPage() {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Nama lengkap Anda"
-                  className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3.5 py-2.5 text-base sm:text-sm text-[#F5F7FA] focus:border-[#B8F36B] focus:outline-none"
+                  className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3.5 py-2.5 text-base sm:text-sm text-[#F5F7FA] focus:border-[#B6FF29] focus:outline-none"
                 />
               </div>
 
@@ -479,7 +479,7 @@ export default function EditDataDiriPage() {
                   usernameStatus === "checking" ||
                   usernameStatus === "too_short"
                 }
-                className="flex min-h-[44px] w-full items-center justify-center rounded-xl bg-[#B8F36B] py-2.5 text-xs font-bold text-[#0B0D10] hover:bg-[#A6E355] disabled:opacity-40"
+                className="flex min-h-[44px] w-full items-center justify-center rounded-xl bg-[#B6FF29] py-2.5 text-xs font-bold text-[#0B0D10] hover:bg-[#B6FF29] disabled:opacity-40"
               >
                 <span>
                   {savingProfile
@@ -498,7 +498,7 @@ export default function EditDataDiriPage() {
               onSubmit={handleChangePassword}
               className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4 sm:p-5 space-y-4"
             >
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#B8F36B]">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#B6FF29]">
                 <KeyRound className="h-3.5 w-3.5" />
                 <span>Ubah Password</span>
               </div>
@@ -517,7 +517,7 @@ export default function EditDataDiriPage() {
                   onChange={(e) => setNewPassword(e.target.value)}
                   disabled={!supabaseReady}
                   placeholder="Minimal 6 karakter"
-                  className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3.5 py-2.5 text-base sm:text-sm text-[#F5F7FA] focus:border-[#B8F36B] focus:outline-none disabled:opacity-50"
+                  className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3.5 py-2.5 text-base sm:text-sm text-[#F5F7FA] focus:border-[#B6FF29] focus:outline-none disabled:opacity-50"
                 />
               </div>
 
@@ -531,7 +531,7 @@ export default function EditDataDiriPage() {
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   disabled={!supabaseReady}
                   placeholder="Ulangi password baru"
-                  className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3.5 py-2.5 text-base sm:text-sm text-[#F5F7FA] focus:border-[#B8F36B] focus:outline-none disabled:opacity-50"
+                  className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3.5 py-2.5 text-base sm:text-sm text-[#F5F7FA] focus:border-[#B6FF29] focus:outline-none disabled:opacity-50"
                 />
               </div>
 
@@ -542,7 +542,7 @@ export default function EditDataDiriPage() {
               <button
                 type="submit"
                 disabled={!canSavePassword}
-                className="flex min-h-[44px] w-full items-center justify-center rounded-xl border border-[#282E38] bg-[#1C222B] py-2.5 text-xs font-semibold text-[#F5F7FA] hover:border-[#B8F36B] disabled:opacity-40"
+                className="flex min-h-[44px] w-full items-center justify-center rounded-xl border border-[#282E38] bg-[#1C222B] py-2.5 text-xs font-semibold text-[#F5F7FA] hover:border-[#B6FF29] disabled:opacity-40"
               >
                 <span>
                   {savingPassword
