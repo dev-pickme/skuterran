@@ -18,12 +18,12 @@ export function PageHeader({
   right,
 }: PageHeaderProps) {
   return (
-    <div className="page-gutter-bleed sticky top-[env(safe-area-inset-top)] z-30 flex h-12 items-center justify-between gap-3 bg-[#0B0D10]/90 backdrop-blur-md">
+    <div className="page-gutter-bleed sticky -top-[env(safe-area-inset-top)] z-30 -mt-[env(safe-area-inset-top)] flex min-h-[calc(48px+env(safe-area-inset-top))] items-end justify-between gap-3 bg-[#0B0D10]/95 pb-1.5 pt-[env(safe-area-inset-top)] backdrop-blur-md">
       <div className="flex items-center gap-3 min-w-0">
         <Link
           href={backHref}
           aria-label={backLabel}
-          className="inline-flex h-10 w-8 shrink-0 items-center justify-start text-[#F5F7FA] transition-colors hover:text-[#B6FF29]"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[#F5F7FA] transition-colors hover:bg-[#14181E] hover:text-[#B6FF29]"
         >
           <ArrowLeft className="h-5 w-5" />
         </Link>
@@ -36,7 +36,7 @@ export function PageHeader({
           )}
         </div>
       </div>
-      {right}
+      {right && <div className="flex h-11 shrink-0 items-center">{right}</div>}
     </div>
   );
 }

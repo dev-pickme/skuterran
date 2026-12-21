@@ -189,7 +189,7 @@ export default function GlobalPage() {
   return (
     <AppShell fullBleed={isSearchPage} hideMobileNav={isSearchPage}>
       <div className={isSearchPage ? "page-container page-container--search min-h-dvh pb-12 pt-[calc(env(safe-area-inset-top)+44px)]" : "page-section-stack"}>
-        {!isSearchPage && <div className="page-gutter-bleed sticky top-[env(safe-area-inset-top)] z-30 flex items-center justify-between gap-3 bg-[#0B0D10]/90 py-2 backdrop-blur-md">
+        {!isSearchPage && <div className="page-gutter-bleed sticky -top-[env(safe-area-inset-top)] z-30 -mt-[env(safe-area-inset-top)] flex min-h-[calc(48px+env(safe-area-inset-top))] items-end justify-between gap-3 bg-[#0B0D10]/95 pb-1.5 pt-[env(safe-area-inset-top)] backdrop-blur-md">
           <div className="flex items-center gap-2.5">
             <h1 className="page-title tracking-tight text-[#F5F7FA]">
               Global

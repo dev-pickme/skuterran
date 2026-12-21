@@ -134,19 +134,19 @@ export default function PeringkatPage() {
                 const dist = formatDistance(item.total_distance_m, settings.distance_unit);
                 const isMe = item.user_id === currentUserId;
                 return (
-                  <div key={item.user_id} className="flex min-h-[72px] items-center gap-3 rounded-xl border border-[#282E38] bg-[#14181E] p-3">
-                    <span className="shrink-0 text-base font-bold text-[#B6FF29]">#{item.rank}</span>
-                    <div className="min-w-0 flex-1 space-y-2">
-                      <div className="flex items-center gap-2">
-                        <p className="truncate text-base font-bold leading-5 text-[#FEFFFF]">{item.username}</p>
+                  <div key={item.user_id} className="flex min-h-[72px] items-center gap-2.5 rounded-xl border border-[#282E38] bg-[#14181E] px-3 py-2.5">
+                    <span className="w-7 shrink-0 text-sm font-bold tabular-nums text-[#B6FF29]">#{item.rank}</span>
+                    <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                      <div className="flex min-w-0 items-center gap-1.5">
+                        <p className="truncate text-xs font-bold leading-4 text-[#FEFFFF]">{item.username}</p>
                         {isMe && <span className="shrink-0 rounded-lg border border-[#B6FF29] bg-[#B6FF29]/20 px-1.5 py-0.5 text-[10px] font-bold leading-3 text-[#B6FF29]">{isEn ? "YOU" : "ANDA"}</span>}
                       </div>
-                      <div className="flex flex-wrap items-center gap-2 text-xs leading-[normal] text-[#FEFFFF]/70">
+                      <div className="flex flex-wrap items-center gap-1.5 text-xs leading-4 text-[#FEFFFF]/70">
                         <span>{item.total_trips} trip</span><span>·</span>
                         <span className="inline-flex items-center gap-0.5"><img src="/figma/latest/7ca53feacc1386f3.svg" alt="" width="12" height="12" />{formatDuration(item.total_duration_seconds)}</span>
                       </div>
                     </div>
-                    <p className="shrink-0 text-base font-bold text-[#FEFFFF]">{dist.value} <span className="text-xs text-[#B6FF29]">{dist.unitLabel}</span></p>
+                    <p className="shrink-0 whitespace-nowrap text-sm font-bold tabular-nums text-[#FEFFFF]">{dist.value} <span className="text-xs text-[#B6FF29]">{dist.unitLabel}</span></p>
                   </div>
                 );
               })}

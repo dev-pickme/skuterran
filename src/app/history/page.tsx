@@ -107,7 +107,7 @@ export default function HistoryPage() {
                 const dateKey = date.toDateString();
                 const today = new Date();
                 const yesterday = new Date(today); yesterday.setDate(today.getDate() - 1);
-                const dateLabel = dateKey === today.toDateString() ? (isEn ? "TODAY" : "HARI INI") : dateKey === yesterday.toDateString() ? (isEn ? "YESTERDAY" : "KEMARIN") : date.toLocaleDateString(isEn ? "en-GB" : "id-ID", { day: "numeric", month: "short", year: "numeric" });
+                const dateLabel = dateKey === today.toDateString() ? (isEn ? "Today" : "Hari Ini") : dateKey === yesterday.toDateString() ? (isEn ? "Yesterday" : "Kemarin") : date.toLocaleDateString(isEn ? "en-GB" : "id-ID", { day: "numeric", month: "short", year: "numeric" });
                 const showDate = index === 0 || new Date(paginatedHistory[index - 1].start_time).toDateString() !== dateKey;
                 return (
                   <React.Fragment key={trip.id}>
