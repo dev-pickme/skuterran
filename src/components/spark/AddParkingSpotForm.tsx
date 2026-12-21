@@ -79,6 +79,8 @@ export function AddParkingSpotForm() {
   const [resolvingAddress, setResolvingAddress] = useState(false);
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [compressingPhoto, setCompressingPhoto] = useState(false);
+  const [photoFeedback, setPhotoFeedback] = useState("");
+  const [photoFeedbackError, setPhotoFeedbackError] = useState(false);
   const [chargerAvailable, setChargerAvailable] = useState(false);
   const [freeParking, setFreeParking] = useState(false);
   const [locationType, setLocationType] = useState<"indoor" | "outdoor">("indoor");
@@ -154,30 +156,57 @@ export function AddParkingSpotForm() {
     const files = Array.from(event.target.files ?? []);
     event.target.value = "";
     if (!files.length) {
-      showToast(isEn ? "No photo selected. Tap the photo tile and allow photo access when prompted." : "Foto belum dipilih. Ketuk kotak foto dan izinkan akses foto jika diminta.", "info");
+      setPhotoFeedback(isEn ? "No photo selected." : "Belum ada foto dipilih.");
+      setPhotoFeedbackError(false);
       return;
     }
     const remaining = 3 - photos.length;
     if (remaining <= 0) {
-      showToast(isEn ? "Maximum 3 photos allowed." : "Maksimal 3 foto.", "info");
+      setPhotoFeedback(isEn ? "Maximum 3 photos allowed." : "Maksimal 3 foto.");
+      setPhotoFeedbackError(true);
       return;
     }
     setCompressingPhoto(true);
+    setPhotoFeedback(isEn ? "Preparing photo…" : "Menyiapkan foto…");
+    setPhotoFeedbackError(false);
     try {
       const processed: Photo[] = [];
+      let processingError = false;
       for (const file of files.slice(0, remaining)) {
         if (!file.type.startsWith("image/")) {
-          showToast(isEn ? "Choose a JPEG, PNG, or WebP image." : "Pilih foto JPEG, PNG, atau WebP.", "error");
+          setPhotoFeedback(isEn ? "Choose a JPEG, PNG, or WebP image." : "Pilih foto JPEG, PNG, atau WebP.");
+          setPhotoFeedbackError(true);
+          processingError = true;
           continue;
         }
         try { processed.push(await compressParkingPhoto(file)); }
-        catch { showToast(isEn ? `Could not process ${file.name}. Choose a JPEG, PNG, or WebP.` : `Gagal memproses ${file.name}. Pilih JPEG, PNG, atau WebP.`, "error"); }
+        catch { setPhotoFeedback(isEn ? `Could not process ${file.name}. Choose a JPEG, PNG, or WebP.` : `Gagal memproses ${file.name}. Pilih JPEG, PNG, atau WebP.`); setPhotoFeedbackError(true); processingError = true; }
       }
-      setPhotos((current) => [...current, ...processed].slice(0, 3));
+      if (processed.length) {
+        setPhotos((current) => [...current, ...processed].slice(0, 3));
+        const total = Math.min(photos.length + processed.length, 3);
+        setPhotoFeedback(isEn ? `${processed.length} photo${processed.length === 1 ? "" : "s"} added. ${total}/3 selected.` : `${processed.length} foto ditambahkan. ${total}/3 dipilih.`);
+        setPhotoFeedbackError(false);
+      } else if (!processingError) {
+        setPhotoFeedback(isEn ? "No supported photos were added." : "Tidak ada foto yang berhasil ditambahkan.");
+        setPhotoFeedbackError(true);
+      }
     } catch {
-      showToast(isEn ? "Failed to process image." : "Gagal memproses foto.", "error");
+      setPhotoFeedback(isEn ? "Failed to process image. Try another photo." : "Gagal memproses foto. Coba foto lain.");
+      setPhotoFeedbackError(true);
     } finally { setCompressingPhoto(false); }
   };
+
+  const handlePhotoPickerCancel = () => {
+    setPhotoFeedback(isEn ? "Photo picker closed. No photo was selected." : "Pemilih foto ditutup. Belum ada foto dipilih.");
+    setPhotoFeedbackError(false);
+  };
+
+  useEffect(() => {
+    const input = photoInputRef.current;
+    input?.addEventListener("cancel", handlePhotoPickerCancel);
+    return () => input?.removeEventListener("cancel", handlePhotoPickerCancel);
+  }, [isEn]);
 
   const requestCurrentLocation = () => {
     if (!navigator.geolocation) {
@@ -244,8 +273,11 @@ export function AddParkingSpotForm() {
       }
       const supabase = createClient();
       const { data: profile } = await supabase.from("profiles").select("username").eq("id", permission.userId).maybeSingle();
+      setPhotoFeedback(isEn ? "Uploading photos…" : "Mengunggah foto…");
       const uploaded = await uploadParkingPhotos(permission.userId, photos.map((photo) => photo.blob));
       uploadedPaths.push(...uploaded.paths);
+      setPhotoFeedback(isEn ? "Photos uploaded. Saving parking spot…" : "Foto terunggah. Menyimpan lokasi parkir…");
+      setPhotoFeedbackError(false);
       insertAttempted = true;
       const { data: inserted, error } = await supabase.from("scooter_parking").insert({
         user_id: permission.userId,
@@ -265,6 +297,8 @@ export function AddParkingSpotForm() {
     } catch (error) {
       if (!insertAttempted && uploadedPaths.length) await createClient().storage.from("parking-photos").remove(uploadedPaths).catch(() => {});
       const message = error instanceof Error ? error.message : "Gagal menyimpan parkiran.";
+      setPhotoFeedback(message);
+      setPhotoFeedbackError(true);
       const normalized = message.toLowerCase();
       if (normalized.includes("api key") || normalized.includes("apikey")) {
         showToast(isEn ? "Supabase API key is missing or invalid. Configure NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY and redeploy." : "API key Supabase belum diatur atau tidak valid. Atur NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY lalu deploy ulang.", "error");
@@ -319,7 +353,7 @@ export function AddParkingSpotForm() {
             <section className="space-y-3">
               <p className="text-xs leading-[normal] text-[#FEFFFF]/70">{isEn ? "Location Photos *" : "Foto Lokasi *"}</p>
               <div className="flex items-center gap-3 overflow-x-auto">
-                <button type="button" onClick={() => photoInputRef.current?.click()} disabled={compressingPhoto || submitting || photos.length >= 3} aria-label={isEn ? "Choose parking photos" : "Pilih foto parkiran"} className={`relative flex h-[113px] w-[113px] shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-xl text-[#929AA5] disabled:cursor-not-allowed ${isEn ? "" : "border-2 border-dashed border-[#282E38]"}`}>
+                <label className={`relative flex h-[113px] w-[113px] shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-xl text-[#929AA5] ${compressingPhoto || submitting || photos.length >= 3 ? "cursor-not-allowed opacity-60" : ""} ${isEn ? "" : "border-2 border-dashed border-[#282E38]"}`}>
                   {isEn ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src="/figma/latest/parking-upload-placeholder.png" alt="" width="113" height="113" className="absolute inset-0 h-full w-full rounded-xl object-cover" />
@@ -329,8 +363,8 @@ export function AddParkingSpotForm() {
                       <span className="text-xs font-bold text-[#FEFFFF]/70">Wajib</span>
                     </span>
                   )}
-                </button>
-                <input ref={photoInputRef} type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={compressingPhoto || submitting || photos.length >= 3} aria-label={isEn ? "Add parking photos" : "Tambah foto parkiran"} onChange={handlePhotoUpload} className="sr-only" />
+                  <input id="parking-photo-input" ref={photoInputRef} type="file" accept="image/*" multiple disabled={compressingPhoto || submitting || photos.length >= 3} aria-label={isEn ? "Add parking photos" : "Tambah foto parkiran"} onClick={() => { setPhotoFeedback(isEn ? "Opening photo picker…" : "Membuka galeri foto…"); setPhotoFeedbackError(false); }} onChange={handlePhotoUpload} className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed" />
+                </label>
 
                 {photos.map((photo, index) => (
                   <div key={`${index}-${photo.dataUrl.slice(-24)}`} className="relative h-[113px] w-[113px] shrink-0 overflow-hidden rounded-xl">
@@ -342,6 +376,9 @@ export function AddParkingSpotForm() {
                   </div>
                 ))}
               </div>
+              <p role="status" aria-live="polite" className={`min-h-4 text-xs ${photoFeedbackError ? "text-[#F06464]" : "text-[#929AA5]"}`}>
+                {compressingPhoto ? (isEn ? "Preparing selected photos…" : "Menyiapkan foto yang dipilih…") : photoFeedback || (isEn ? `${photos.length}/3 photos selected` : `${photos.length}/3 foto dipilih`)}
+              </p>
             </section>
 
             <label className="flex h-8 cursor-pointer items-center justify-between gap-1 px-3 text-base font-bold leading-[normal] text-[#FEFFFF]/70">
@@ -368,7 +405,7 @@ export function AddParkingSpotForm() {
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[850] mx-auto flex w-full max-w-[402px] justify-center bg-gradient-to-b from-[#0B0D1000] to-[#0B0D10] to-[34.135%] px-6 pb-[calc(env(safe-area-inset-bottom)+32px)] pt-8">
         <button type="submit" form="parking-spot-form" disabled={submitting || compressingPhoto || !canAddParking || photos.length === 0 || !addressInput.trim() || !pickedLoc} className="pointer-events-auto flex h-[42px] w-full max-w-[354px] items-center justify-center gap-2 rounded-xl bg-[#B6FF29] px-6 text-base font-bold leading-[normal] text-[#14181E] disabled:opacity-50">
           {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-          <span>{isEn ? "Save" : "Simpan"}</span>
+          <span>{submitting ? (isEn ? "Uploading and saving…" : "Mengunggah dan menyimpan…") : (isEn ? "Save" : "Simpan")}</span>
         </button>
       </div>
     </div>
