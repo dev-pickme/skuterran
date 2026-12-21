@@ -38,7 +38,7 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center bg-[#0B0D10] px-4 pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-[calc(env(safe-area-inset-bottom)+2.5rem)]">
+    <div className="flex min-h-dvh flex-col items-center justify-center bg-[#0B0D10] px-6 pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-[calc(env(safe-area-inset-bottom)+2.5rem)]">
       <div className="w-full max-w-md space-y-6">
         <div>
           <Link

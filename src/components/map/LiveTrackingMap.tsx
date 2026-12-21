@@ -186,13 +186,13 @@ export default function LiveTrackingMap({
   return (
     <div className="tracking-clean-map relative h-full w-full">
       <div ref={containerRef} className="h-full w-full" />
-      {mapError && <div role="status" className="absolute left-3 bottom-64 z-[500] max-w-64 rounded-xl bg-[#15191F]/95 p-3 text-xs text-[#F5F7FA]">
+      {mapError && <div role="status" className="absolute left-6 bottom-64 z-[500] max-w-64 rounded-xl bg-[#15191F]/95 p-3 text-xs text-[#F5F7FA]">
         Map unavailable. GPS recording can continue. Check your connection and WebGL support.
       </div>}
 
       {/* Minimal Map Controls — aligned with GPS pill in Free Drive, shifted cleanly below searchbar & saved strip in Route */}
       <div
-        className={`absolute right-3 z-[500] flex flex-col gap-2 transition-all ${
+        className={`absolute right-6 z-[500] flex flex-col gap-2 transition-all ${
           shiftControlsDown
             ? "bottom-[calc(env(safe-area-inset-bottom)+23rem)] md:top-44 md:bottom-auto"
             : "bottom-[calc(env(safe-area-inset-bottom)+18rem)] md:top-20 md:bottom-auto"

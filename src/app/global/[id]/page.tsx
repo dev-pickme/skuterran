@@ -5,13 +5,14 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
   Activity,
-  Calendar,
+  ArrowLeft,
   Clock,
   Loader2,
   Route as RouteIcon,
   User,
   UserCheck,
   UserPlus,
+  Share2,
   Zap,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
@@ -217,118 +218,66 @@ export default function FriendProfilePage() {
     Number(rider.total_distance_m) || 0,
     settings.distance_unit
   );
+  const avgFmt = formatSpeed(Number(rider.total_duration_seconds) > 0 ? Number(rider.total_distance_m) / Number(rider.total_duration_seconds) * 3.6 : 0, settings.speed_unit);
   const activeScooter = getScooterById(rider.scooter_id);
   const isMe = currentUserId === rider.id;
+
+  const handleShareProfile = async () => {
+    const url = `${window.location.origin}/global/${rider.id}`;
+    try {
+      if (navigator.share) await navigator.share({ title: `@${rider.username}`, url });
+      else {
+        await navigator.clipboard.writeText(url);
+        showToast(isEn ? "Profile link copied." : "Tautan profil disalin.", "success");
+      }
+    } catch (error) {
+      if (error instanceof Error && error.name !== "AbortError") showToast(isEn ? "Could not share profile." : "Gagal membagikan profil.", "error");
+    }
+  };
 
   return (
     <AppShell hideMobileNav>
       <div className="space-y-5">
-        <PageHeader
-          backHref="/global"
-          backLabel={isEn ? "Back to Global" : "Kembali ke Global"}
-          title={`@${rider.username}`}
-          right={
-            !isMe && (
-              <button
-                type="button"
-                disabled={toggling}
-                onClick={() => void handleToggleFollow()}
-                className={`inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-xs font-bold transition-colors disabled:opacity-50 ${
-                  rider.is_following
-                    ? "border border-[#282E38] bg-[#15191F] text-[#F5F7FA] hover:border-[#F06464]/50 hover:text-[#F06464]"
-                    : "bg-[#B8F36B] text-[#0B0D10] hover:bg-[#A6E355]"
-                }`}
-              >
-                {toggling ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : rider.is_following ? (
-                  <UserCheck className="h-3.5 w-3.5" />
-                ) : (
-                  <UserPlus className="h-3.5 w-3.5" />
-                )}
-                <span>
-                  {rider.is_following
-                    ? isEn
-                      ? "Following"
-                      : "Mengikuti"
-                    : isEn
-                      ? "Follow"
-                      : "Ikuti"}
-                </span>
-              </button>
-            )
-          }
-        />
+        <div className="relative flex min-h-12 items-center justify-center px-12">
+          <Link href="/global" aria-label={isEn ? "Back to Global" : "Kembali ke Global"} className="absolute left-0 flex h-11 w-11 items-center justify-center text-[#929AA5] hover:text-[#B8F36B]"><ArrowLeft className="h-5 w-5" /></Link>
+          <h1 className="truncate text-xl font-bold text-[#F5F7FA]">@{rider.username}</h1>
+          <button type="button" onClick={() => void handleShareProfile()} aria-label={isEn ? "Share profile" : "Bagikan profil"} className="absolute right-0 flex h-11 w-11 items-center justify-center text-[#929AA5] hover:text-[#B8F36B]"><Share2 className="h-5 w-5" /></button>
+        </div>
 
-        {/* Hero Card */}
-        <div className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4 sm:p-5 space-y-4">
-          <div className="flex items-center gap-3.5">
+        <div className="flex items-center gap-3 py-5 sm:gap-6">
             {rider.avatar_url ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={rider.avatar_url}
                 alt={rider.username}
-                className="h-16 w-16 shrink-0 rounded-full border border-[#B8F36B]/40 object-cover"
+                className="h-20 w-20 shrink-0 rounded-full border-2 border-[#B8F36B] object-cover sm:h-24 sm:w-24"
               />
             ) : (
-              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-[#B8F36B]/40 bg-[#1C222B] text-[#B8F36B]">
+              <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full border-2 border-[#B8F36B] bg-[#1C222B] text-[#B8F36B] sm:h-24 sm:w-24">
                 <User className="h-7 w-7" />
               </div>
             )}
 
-            <div className="min-w-0 flex-1 space-y-0.5">
-              <h2 className="truncate text-lg font-bold text-[#F5F7FA]">
-                @{rider.username}
+            <div className="min-w-0 flex-1">
+              <h2 className="truncate text-base font-bold text-[#F5F7FA] sm:text-lg">
+                {rider.username}
               </h2>
-              {rider.full_name && (
-                <p className="truncate text-xs text-[#929AA5]">
-                  {rider.full_name}
-                </p>
-              )}
-              <div className="flex items-center gap-1.5 text-[11px] text-[#929AA5]">
-                <Calendar className="h-3 w-3 shrink-0" />
-                <span>
-                  {isEn ? "Joined " : "Bergabung "}
-                  {new Date(rider.created_at).toLocaleDateString(
-                    isEn ? "en-US" : "id-ID",
-                    { month: "short", year: "numeric" }
-                  )}
-                </span>
+              <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-[#929AA5] sm:gap-x-4 sm:text-sm">
+                <span><strong className="font-bold tabular-nums text-[#F5F7FA]">{rider.total_trips}</strong> {isEn ? "Total Trips" : "Total Perjalanan"}</span>
+                <button type="button" onClick={() => setActiveTab("followers")} className="hover:text-[#B8F36B]"><strong className="font-bold tabular-nums text-[#F5F7FA]">{rider.followers_count}</strong> {isEn ? "Followers" : "Pengikut"}</button>
+                <button type="button" onClick={() => setActiveTab("following")} className="hover:text-[#B8F36B]"><strong className="font-bold tabular-nums text-[#F5F7FA]">{rider.following_count}</strong> {isEn ? "Following" : "Mengikuti"}</button>
               </div>
             </div>
-          </div>
-
-          {/* Follower & Following Counters */}
-          <div className="grid grid-cols-2 gap-2 border-t border-[#282E38] pt-3">
-            <button
-              type="button"
-              onClick={() => setActiveTab("followers")}
-              className="rounded-xl border border-[#282E38] bg-[#0B0D10] py-2 text-center transition-colors hover:border-[#B8F36B]/50"
-            >
-              <p className="text-base font-bold tabular-nums text-[#F5F7FA]">
-                {rider.followers_count}
-              </p>
-              <p className="text-[11px] text-[#929AA5]">
-                {isEn ? "Followers" : "Pengikut"}
-              </p>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("following")}
-              className="rounded-xl border border-[#282E38] bg-[#0B0D10] py-2 text-center transition-colors hover:border-[#B8F36B]/50"
-            >
-              <p className="text-base font-bold tabular-nums text-[#F5F7FA]">
-                {rider.following_count}
-              </p>
-              <p className="text-[11px] text-[#929AA5]">
-                {isEn ? "Following" : "Mengikuti"}
-              </p>
-            </button>
-          </div>
         </div>
 
-        {/* Summary Stats */}
-        <div className="grid grid-cols-3 gap-2.5">
+        {!isMe && <button type="button" disabled={toggling} onClick={() => void handleToggleFollow()} className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border text-sm font-semibold disabled:opacity-50 ${rider.is_following ? "border-[#282E38] bg-[#1C222B] text-[#F5F7FA]" : "border-[#B8F36B] bg-[#B8F36B] text-[#0B0D10]"}`}>
+          {toggling ? <Loader2 className="h-4 w-4 animate-spin" /> : rider.is_following ? <UserCheck className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />}
+          {rider.is_following ? (isEn ? "Following" : "Mengikuti") : (isEn ? "Follow" : "Ikuti")}
+        </button>}
+
+        <section className="space-y-2.5">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-[#929AA5]">{isEn ? "Total Stats" : "Statistik Total"}</h2>
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
           <StatCard
             label={isEn ? "Distance" : "Total Jarak"}
             value={distFmt.value}
@@ -345,7 +294,9 @@ export default function FriendProfilePage() {
             value={formatDuration(Number(rider.total_duration_seconds) || 0)}
             icon={<Clock className="h-3.5 w-3.5" />}
           />
+          <StatCard label={isEn ? "Avg Speed" : "Rata-rata"} value={avgFmt.value} unit={avgFmt.unitLabel} icon={<Zap className="h-3.5 w-3.5" />} />
         </div>
+        </section>
 
         {/* Scooter Badge */}
         {activeScooter && (

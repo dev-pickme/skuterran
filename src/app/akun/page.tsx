@@ -7,15 +7,13 @@ import {
   Camera,
   Award,
   Loader2,
-  Settings,
-  Pencil,
+  Menu,
   Zap,
   Gauge,
   Battery,
   Weight,
   ChevronRight,
   Clock,
-  Activity,
   Route as RouteIcon,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
@@ -289,6 +287,19 @@ function AkunContent() {
   const unlockedCount = achievements.filter((a) => a.unlocked).length;
   const previewAchievements = achievements.slice(0, 4);
 
+  const handleShareProfile = async () => {
+    const url = `${window.location.origin}${userId ? `/global/${userId}` : "/akun"}`;
+    try {
+      if (navigator.share) await navigator.share({ title: `@${displayUsername}`, url });
+      else {
+        await navigator.clipboard.writeText(url);
+        showToast(isEn ? "Profile link copied." : "Tautan profil disalin.", "success");
+      }
+    } catch (error) {
+      if (error instanceof Error && error.name !== "AbortError") showToast(isEn ? "Could not share profile." : "Gagal membagikan profil.", "error");
+    }
+  };
+
   return (
     <div className="space-y-5">
       {loading ? (
@@ -299,22 +310,26 @@ function AkunContent() {
         </div>
       ) : (
         <div className="space-y-5">
-          {/* 1. Profile Hero Card (matching Statistik card outline & color) */}
-          <div className="flex flex-wrap items-center gap-3.5 rounded-2xl border border-[#282E38] bg-[#15191F] p-4 sm:flex-nowrap sm:p-5">
-            <div className="relative h-16 w-16 shrink-0">
+          <div className="relative flex min-h-12 items-center justify-center px-12">
+            <h1 className="truncate text-xl font-bold text-[#F5F7FA]">@{displayUsername}</h1>
+            <Link href="/setting" aria-label={isEn ? "Open Settings" : "Buka Pengaturan"} className="absolute right-0 flex h-11 w-11 items-center justify-center text-[#929AA5] hover:text-[#B8F36B]"><Menu className="h-6 w-6" /></Link>
+          </div>
+
+          <div className="flex items-center gap-3 py-5 sm:gap-6">
+            <div className="relative h-20 w-20 shrink-0 sm:h-24 sm:w-24">
               {displayAvatarUrl ? (
                 <img
                   src={displayAvatarUrl}
                   alt="Avatar"
-                  className="h-16 w-16 rounded-full object-cover border border-[#B8F36B]/40"
+                  className="h-20 w-20 rounded-full object-cover border-2 border-[#B8F36B] sm:h-24 sm:w-24"
                 />
               ) : (
-                <div className="flex h-16 w-16 items-center justify-center rounded-full border border-[#B8F36B]/40 bg-[#1C222B] text-[#B8F36B]">
+                <div className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-[#B8F36B] bg-[#1C222B] text-[#B8F36B] sm:h-24 sm:w-24">
                   <User className="h-7 w-7" />
                 </div>
               )}
 
-              <label className="absolute -bottom-0.5 -right-0.5 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-[#B8F36B] text-[#0B0D10] shadow-sm transition-colors hover:bg-[#A6E355]">
+              <label className="absolute -bottom-0.5 -right-0.5 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#B8F36B] text-[#0B0D10] shadow-sm transition-colors hover:bg-[#A6E355]">
                 {uploading ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
@@ -331,9 +346,10 @@ function AkunContent() {
 
             <div className="min-w-0 flex-1">
               <h2 className="truncate text-base sm:text-lg font-bold text-[#F5F7FA]">
-                @{displayUsername}
+                {displayUsername}
               </h2>
-              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+              <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] sm:gap-x-4 sm:text-sm">
+                <span className="text-[#929AA5]"><strong className="font-bold tabular-nums text-[#F5F7FA]">{trips.length}</strong> {isEn ? "Total Trips" : "Total Perjalanan"}</span>
                 <Link
                   href={userId ? `/global/${userId}` : "/global"}
                   className="text-[#929AA5] transition-colors hover:text-[#B8F36B]"
@@ -355,25 +371,11 @@ function AkunContent() {
               </div>
             </div>
 
-            <div className="flex w-full shrink-0 items-center justify-end gap-1.5 sm:w-auto">
-              <Link
-                href="/akun/edit"
-                aria-label={isEn ? "Edit Profile" : "Ubah Data Diri"}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[#282E38] bg-[#1C222B] px-3 text-xs font-semibold text-[#F5F7FA] transition-colors hover:border-[#B8F36B] hover:text-[#B8F36B]"
-              >
-                <Pencil className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">
-                  {isEn ? "Edit Profile" : "Ubah Data Diri"}
-                </span>
-              </Link>
-              <Link
-                href="/setting"
-                aria-label={isEn ? "Open Settings" : "Buka Setting"}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#282E38] bg-[#1C222B] text-[#929AA5] transition-colors hover:border-[#B8F36B] hover:text-[#B8F36B]"
-              >
-                <Settings className="h-4 w-4" />
-              </Link>
-            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <Link href="/akun/edit" className="flex min-h-11 items-center justify-center rounded-xl border border-[#282E38] bg-[#1C222B] text-sm font-medium text-[#929AA5] hover:text-[#F5F7FA]">{isEn ? "Edit Profile" : "Ubah Profil"}</Link>
+            <button type="button" onClick={() => void handleShareProfile()} className="flex min-h-11 items-center justify-center rounded-xl border border-[#282E38] bg-[#1C222B] text-sm font-medium text-[#929AA5] hover:text-[#F5F7FA]">{isEn ? "Share Profile" : "Bagikan Profil"}</button>
           </div>
 
           {/* 2. Statistik Total (matching Skuterran 2x2 / 4-col cards) */}
@@ -389,9 +391,10 @@ function AkunContent() {
                 icon={<RouteIcon className="h-3.5 w-3.5 text-[#B8F36B]" />}
               />
               <StatCard
-                label={isEn ? "Total Trips" : "Total Perjalanan"}
-                value={trips.length}
-                icon={<Activity className="h-3.5 w-3.5" />}
+                label={isEn ? "Max Speed" : "Kecepatan Maks"}
+                value={formatSpeed(maxRecordedSpeedKmh, settings.speed_unit).value}
+                unit={formatSpeed(maxRecordedSpeedKmh, settings.speed_unit).unitLabel}
+                icon={<Zap className="h-3.5 w-3.5 text-[#B8F36B]" />}
               />
               <StatCard
                 label={isEn ? "Total Time" : "Durasi"}

@@ -445,7 +445,7 @@ export default function SparkPage() {
         />
 
         {/* Top search bar */}
-        <div className="pointer-events-none absolute inset-x-0 top-[calc(env(safe-area-inset-top)+1rem)] z-[600] px-3.5 sm:px-6">
+        <div className="pointer-events-none absolute inset-x-0 top-[calc(env(safe-area-inset-top)+1rem)] z-[600] px-6">
           <div className="pointer-events-auto mx-auto max-w-xl space-y-2">
             <div className="flex items-center gap-2">
               <Link
@@ -530,7 +530,7 @@ export default function SparkPage() {
 
         {/* One floating card: add parking by default, location details when selected. */}
         {!addMode && !pickMode && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+1rem)] z-[700] px-3 sm:px-4">
+          <div className="pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+1rem)] z-[700] px-6">
             <div className="pointer-events-auto relative mx-auto w-full max-w-lg"><button type="button" onClick={() => { if (userPosition) setFocusCoords({ ...userPosition }); }} aria-label="Recenter" className="absolute -top-14 right-0 flex h-11 w-11 items-center justify-center rounded-xl border border-[#282E38] bg-[#15191F]/95 text-[#B8F36B] md:hidden"><Crosshair className="h-4 w-4" /></button></div>
             <section aria-label="Spark parking" className="pointer-events-auto mx-auto max-h-[65dvh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#282E38] bg-[#15191F]/95 p-3.5 shadow-xl backdrop-blur-md sm:p-4 space-y-3.5">
               <div className="flex items-center justify-between gap-2">
@@ -662,7 +662,7 @@ export default function SparkPage() {
           <div className="fixed inset-0 z-[800] flex items-end sm:items-center justify-center bg-black/75 p-0 sm:p-4 backdrop-blur-sm">
             <form
               onSubmit={handleSubmitSpot}
-              className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-t-3xl sm:rounded-2xl border border-[#282E38] bg-[#15191F] p-5 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] shadow-2xl space-y-4"
+              className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-t-3xl sm:rounded-2xl border border-[#282E38] bg-[#15191F] p-6 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] shadow-2xl space-y-4"
             >
               <div className="flex items-center justify-between">
                 <h3 className="text-base font-bold text-[#F5F7FA]">

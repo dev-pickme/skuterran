@@ -180,7 +180,7 @@ export default function GlobalPage() {
   return (
     <AppShell>
       <div className="space-y-5">
-        <div className="sticky top-[calc(env(safe-area-inset-top)+0.25rem)] z-30 -mx-3.5 px-3.5 sm:-mx-6 sm:px-6 py-2 bg-[#0B0D10]/90 backdrop-blur-md flex items-center justify-between gap-3">
+        <div className="sticky top-[calc(env(safe-area-inset-top)+0.25rem)] z-30 -mx-6 px-6 py-2 bg-[#0B0D10]/90 backdrop-blur-md flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <h1 className="text-xl font-bold tracking-tight text-[#F5F7FA] sm:text-2xl">
               Global

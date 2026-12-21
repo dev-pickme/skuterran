@@ -476,7 +476,7 @@ export default function PilihSkuterPage() {
         )}
 
         {/* Fixed Save Changes Button at bottom */}
-        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+1.5rem)] z-[550] px-3.5 sm:px-6">
+        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+1.5rem)] z-[550] px-6">
           <div className="pointer-events-auto mx-auto w-full max-w-4xl">
             <button
               type="button"
@@ -497,7 +497,7 @@ export default function PilihSkuterPage() {
 
       {/* Add Custom Scooter Modal */}
       {showCustomModal && (
-        <div className="fixed inset-0 z-[1300] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[1300] flex items-center justify-center bg-black/80 px-6 py-4 backdrop-blur-sm">
           <form
             onSubmit={handleAddCustomSubmit}
             className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-[#282E38] bg-[#15191F] p-5 shadow-2xl space-y-4"

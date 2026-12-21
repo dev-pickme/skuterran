@@ -464,7 +464,7 @@ export function AccountSettingsPanel() {
       </section>
 
       {canDeleteHistory && confirmDeleteHistory && (
-        <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-black/75 p-4">
+        <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-black/75 px-6 py-4">
           <div className="w-full max-w-sm rounded-2xl border border-[#282E38] bg-[#15191F] p-6 space-y-4">
             <h3 className="text-lg font-bold text-[#F5F7FA]">
               Hapus Semua Riwayat?

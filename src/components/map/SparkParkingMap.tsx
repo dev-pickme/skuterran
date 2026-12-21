@@ -201,7 +201,7 @@ export default function SparkParkingMap({
       />
 
       {/* Zoom & Recenter Controls */}
-      <div className="absolute right-3 bottom-[calc(env(safe-area-inset-bottom)+17rem)] md:top-[calc(env(safe-area-inset-top)+5.5rem)] md:bottom-auto z-[500] flex flex-col gap-2">
+      <div className="absolute right-6 bottom-[calc(env(safe-area-inset-bottom)+17rem)] md:top-[calc(env(safe-area-inset-top)+5.5rem)] md:bottom-auto z-[500] flex flex-col gap-2">
         <button
           type="button"
           onClick={() => mapRef.current?.zoomIn()}

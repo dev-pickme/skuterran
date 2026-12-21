@@ -100,7 +100,7 @@ export function AppShell({
         }`}
       >
         {!configured && !fullBleed && (
-          <div className="mx-auto mb-2 w-full max-w-4xl px-3.5 sm:px-6">
+          <div className="mx-auto mb-2 w-full max-w-4xl px-6">
             <div className="rounded-xl border border-[#282E38] bg-[#15191F] px-3.5 py-2 text-xs text-[#929AA5] flex items-center gap-2">
               <AlertCircle className="h-3.5 w-3.5 text-[#B8F36B] shrink-0" />
               <span className="truncate">
@@ -125,7 +125,7 @@ export function AppShell({
           className={
             fullBleed
               ? "flex-1 min-w-0 relative"
-              : "flex-1 min-w-0 mx-auto w-full max-w-4xl px-3.5 py-2 sm:px-6 sm:py-4"
+              : "flex-1 min-w-0 mx-auto w-full max-w-4xl px-6 py-2 sm:py-4"
           }
         >
           {children}
@@ -134,7 +134,7 @@ export function AppShell({
 
       {/* Mobile Rounded Floating Bottom Navbar */}
       {!hideNav && !hideMobileNav && (
-        <nav className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+1.5rem)] z-[1100] flex md:hidden justify-center px-4">
+        <nav className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+1.5rem)] z-[1100] flex md:hidden justify-center px-6">
           <div className="pointer-events-auto grid w-full max-w-xs grid-cols-5 gap-1.5 rounded-full border border-[#282E38]/90 bg-[#15191F]/90 p-2 shadow-[0_12px_32px_rgba(0,0,0,0.55)] backdrop-blur-xl">
             {navItems.map((item) => {
               const active =

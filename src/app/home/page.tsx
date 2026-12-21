@@ -2,25 +2,21 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Navigation,
   Clock,
   Gauge,
   Zap,
-  ChevronRight,
   Route as RouteIcon,
   Activity,
-  Share2,
   CircleParking,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { AppLogo } from "@/components/ui/AppLogo";
 import { StatCard } from "@/components/ui/StatCard";
-import {
-  StatusBadge,
-  getTodayLocalStr,
-  isSameLocalDate,
-} from "@/components/trips/StatusBadge";
+import { getTodayLocalStr, isSameLocalDate } from "@/components/trips/StatusBadge";
+import { TripActivityCard } from "@/components/trips/TripActivityCard";
 import { ShareRouteModal } from "@/components/trips/ShareRouteModal";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { useUserSettings } from "@/hooks/useUserSettings";
@@ -33,6 +29,7 @@ import {
 import type { Trip } from "@/types/database";
 
 export default function HomePage() {
+  const router = useRouter();
   const { settings } = useUserSettings();
   const isEn = settings.language === "en";
   const [trips, setTrips] = useState<Trip[]>([]);
@@ -40,6 +37,15 @@ export default function HomePage() {
   const [fetchError, setFetchError] = useState<string | null>(null);
   const [shareTrip, setShareTrip] = useState<Trip | null>(null);
   const inFlightRef = useRef(false);
+  const preloadSpark = useCallback(() => {
+    router.prefetch("/spark");
+    void import("@/components/map/SparkParkingMap").catch(() => {});
+  }, [router]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(preloadSpark, 1500);
+    return () => window.clearTimeout(timer);
+  }, [preloadSpark]);
 
   const fetchTrips = useCallback(async (silent = false) => {
     if (inFlightRef.current) return;
@@ -147,7 +153,7 @@ export default function HomePage() {
   return (
     <AppShell>
       <div className="space-y-6">
-        <div className="sticky top-[calc(env(safe-area-inset-top)+0.25rem)] z-30 -mx-3.5 px-3.5 sm:-mx-6 sm:px-6 py-2 bg-[#0B0D10]/90 backdrop-blur-md flex items-center justify-between gap-3 md:hidden">
+        <div className="sticky top-[calc(env(safe-area-inset-top)+0.25rem)] z-30 -mx-6 px-6 py-2 bg-[#0B0D10]/90 backdrop-blur-md flex items-center justify-between gap-3 md:hidden">
           <div className="flex items-center gap-2.5">
             <AppLogo className="h-8 w-8 sm:h-9 sm:w-9 object-contain shrink-0" />
             <h1 className="text-xl font-bold tracking-tight text-[#F5F7FA] sm:text-2xl">
@@ -232,30 +238,36 @@ export default function HomePage() {
           )}
         </section>
 
-        {/* Quick Menu 4x1 */}
-        <section className="grid grid-cols-4 gap-2.5">
-          <Link
-            href="/spark"
-            className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#282E38] bg-[#15191F] p-3 text-center transition-colors hover:border-[#B8F36B]/50 active:bg-[#1C222B]"
-          >
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#B8F36B]/15 text-[#B8F36B]">
-              <CircleParking className="h-5 w-5" />
-            </div>
-            <div className="min-w-0">
-              <p className="text-xs font-bold text-[#F5F7FA]">Spark</p>
-            </div>
-          </Link>
-
-          {Array.from({ length: 3 }).map((_, idx) => (
-            <div
-              key={idx}
-              aria-hidden="true"
-              className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#282E38]/60 bg-[#15191F]/35 p-3 opacity-45"
+        <section className="space-y-2.5">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-[#929AA5]">Menu</h2>
+          <div className="grid grid-cols-4 gap-2.5">
+            <Link
+              href="/spark"
+              prefetch
+              onPointerEnter={preloadSpark}
+              onFocus={preloadSpark}
+              onTouchStart={preloadSpark}
+              className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#282E38] bg-[#15191F] p-3 text-center transition-colors hover:border-[#B8F36B]/50 active:bg-[#1C222B]"
             >
-              <div className="h-10 w-10 rounded-xl bg-[#1C222B]/50" />
-              <div className="mt-1.5 h-2.5 w-10 rounded bg-[#1C222B]/60" />
-            </div>
-          ))}
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#B8F36B]/15 text-[#B8F36B]">
+                <CircleParking className="h-5 w-5" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-[#F5F7FA]">Spark</p>
+              </div>
+            </Link>
+
+            {Array.from({ length: 3 }).map((_, idx) => (
+              <div
+                key={idx}
+                aria-hidden="true"
+                className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#282E38]/60 bg-[#15191F]/35 p-3 opacity-45"
+              >
+                <div className="h-10 w-10 rounded-xl bg-[#1C222B]/50" />
+                <div className="mt-1.5 h-2.5 w-10 rounded bg-[#1C222B]/60" />
+              </div>
+            ))}
+          </div>
         </section>
 
         {/* 6. Drive Today */}
@@ -282,11 +294,6 @@ export default function HomePage() {
                   trip.total_distance_m,
                   settings.distance_unit
                 );
-                const avg = formatSpeed(
-                  trip.average_speed_kmh,
-                  settings.speed_unit
-                );
-                const max = formatSpeed(trip.max_speed_kmh, settings.speed_unit);
                 const startTimeStr = new Date(
                   trip.start_time
                 ).toLocaleTimeString([], {
@@ -306,53 +313,16 @@ export default function HomePage() {
                     : "Free Drive";
 
                 return (
-                  <div
+                  <TripActivityCard
                     key={trip.id}
-                    className="flex items-center gap-2 rounded-2xl border border-[#282E38] bg-[#15191F] p-3.5 sm:p-4 transition-colors hover:border-[#B8F36B]/40"
-                  >
-                    <Link
-                      href={`/home/${trip.id}`}
-                      className="flex flex-1 min-w-0 flex-col sm:flex-row sm:items-center justify-between gap-2.5"
-                    >
-                      <div className="min-w-0 space-y-1">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="truncate text-sm font-bold text-[#F5F7FA] max-w-[200px] sm:max-w-xs">
-                            {tripTitle}
-                          </span>
-                          <span className="rounded-md bg-[#1C222B] px-2 py-0.5 text-[10px] font-medium text-[#929AA5]">
-                            {trip.trip_type === "route" ? "Route" : "Free Drive"}
-                          </span>
-                          <StatusBadge status={trip.status} />
-                        </div>
-                        <p className="truncate text-xs text-[#929AA5]">
-                          {startTimeStr} – {endTimeStr}
-                        </p>
-                      </div>
-
-                      <div className="flex items-center justify-between sm:justify-end gap-3 border-t border-[#282E38]/60 pt-2 sm:border-0 sm:pt-0 shrink-0 sm:text-right">
-                        <div className="flex items-baseline gap-2 sm:block">
-                          <p className="text-sm font-bold tabular-nums text-[#B8F36B]">
-                            {d.value} {d.unitLabel}
-                          </p>
-                          <p className="text-[11px] tabular-nums text-[#929AA5]">
-                            {formatDuration(trip.total_duration_seconds)} • Avg{" "}
-                            {avg.value} • Max {max.value}
-                          </p>
-                        </div>
-                        <ChevronRight className="h-4 w-4 text-[#929AA5]" />
-                      </div>
-                    </Link>
-
-                    <button
-                      type="button"
-                      onClick={() => setShareTrip(trip)}
-                      aria-label={isEn ? "Share route PNG" : "Bagikan rute PNG"}
-                      title={isEn ? "Share route PNG" : "Bagikan rute PNG"}
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#282E38] bg-[#0B0D10] text-[#B8F36B] transition-colors hover:border-[#B8F36B]"
-                    >
-                      <Share2 className="h-4 w-4" />
-                    </button>
-                  </div>
+                    trip={trip}
+                    href={`/home/${trip.id}`}
+                    dateLabel={`${startTimeStr} – ${endTimeStr}`}
+                    title={tripTitle}
+                    distance={`${d.value} ${d.unitLabel}`}
+                    shareLabel={isEn ? "Share trip" : "Bagikan perjalanan"}
+                    onShare={() => setShareTrip(trip)}
+                  />
                 );
               })}
             </div>

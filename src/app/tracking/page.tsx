@@ -421,12 +421,12 @@ export default function TrackingPage() {
         />
 
         {!tracker.isOnline && isTracking && (
-          <div role="status" className="absolute inset-x-4 top-28 z-[600] rounded-xl bg-amber-950/95 p-3 text-center text-xs text-amber-100">
+          <div role="status" className="absolute inset-x-6 top-28 z-[600] rounded-xl bg-amber-950/95 p-3 text-center text-xs text-amber-100">
             Offline — titik GPS disimpan di perangkat dan disinkronkan saat online kembali.
           </div>
         )}
         {/* Top Bar: GPS Status + Warnings / Route Search */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-[500] flex flex-col gap-2.5 pt-[calc(env(safe-area-inset-top)+2rem)] px-3 pb-2.5 md:pt-5 sm:px-4">
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-[500] flex flex-col gap-2.5 pt-[calc(env(safe-area-inset-top)+2rem)] px-6 pb-2.5 md:pt-5">
 
           {/* Background Warning */}
           {tracker.isBackgroundWarning && (
@@ -675,7 +675,7 @@ export default function TrackingPage() {
         </div>
 
         {/* Bottom Control Panel */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+1rem)] md:bottom-6 z-[500] px-3 sm:px-4">
+        <div className="pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+1rem)] md:bottom-6 z-[500] px-6">
           <div className="pointer-events-auto relative mx-auto w-full max-w-lg rounded-2xl border border-[#282E38] bg-[#15191F]/95 p-3.5 sm:p-4 backdrop-blur-md shadow-xl">
             <button type="button" onClick={() => { void requestHeadingPermission(); setFollowUser(true); }} aria-label="Pusatkan lokasi" className="absolute -top-14 right-0 flex h-11 w-11 items-center justify-center rounded-xl border border-[#282E38] bg-[#15191F]/95 text-[#B8F36B] md:hidden"><Crosshair className="h-4 w-4" /></button>
             <Link
@@ -919,7 +919,7 @@ export default function TrackingPage() {
 
         {/* Stop Confirmation Modal */}
         {showStopConfirm && (
-          <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-black/75 p-4">
+          <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-black/75 px-6 py-4">
             <div className="w-full max-w-sm rounded-2xl border border-[#282E38] bg-[#15191F] p-6 space-y-4">
               <h3 className="text-lg font-bold text-[#F5F7FA]">
                 {isEn ? "End Trip?" : "Akhiri Perjalanan?"}
@@ -949,7 +949,7 @@ export default function TrackingPage() {
 
         {/* Trip Summary Modal */}
         {completedSummary && (
-          <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-black/80 p-4">
+          <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-black/80 px-6 py-4">
             <div className="w-full max-w-md rounded-2xl border border-[#282E38] bg-[#15191F] p-6 space-y-5">
               <h3 className="text-xl font-bold text-[#F5F7FA]">
                 {isEn ? "Trip Completed" : "Perjalanan Selesai"}

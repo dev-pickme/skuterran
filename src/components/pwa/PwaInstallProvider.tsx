@@ -184,7 +184,7 @@ export function PwaInstallProvider({
 
       {/* iOS Add to Home Screen Instructions Modal */}
       {showIosModal && (
-        <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-black/80 p-4">
+        <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-black/80 px-6 py-4">
           <div className="w-full max-w-sm rounded-2xl border border-[#282E38] bg-[#15191F] p-5 space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-[#F5F7FA]">
