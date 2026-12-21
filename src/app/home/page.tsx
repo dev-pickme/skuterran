@@ -142,7 +142,11 @@ export default function HomePage() {
   return (
     <AppShell fullBleed>
       <div className="min-h-dvh bg-[#0B0D10] pb-[calc(env(safe-area-inset-bottom)+8rem)] md:pb-8">
-        <div className="relative h-[250px] overflow-hidden rounded-b-3xl bg-[linear-gradient(180deg,#0E150B_0%,#4F7D13_55%,#B6FF29_100%)]">
+        <div className="relative h-[250px] overflow-hidden rounded-b-3xl bg-[linear-gradient(180deg,#010101_0%,#24282B_100%)]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/figma/home-glow-left.svg" alt="" width="592" height="592" className="pointer-events-none absolute left-[-365px] top-[38px]" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/figma/home-glow-right.svg" alt="" width="432" height="432" className="pointer-events-none absolute right-[-254px] top-[6px]" />
           <div className="pointer-events-none absolute bottom-[-241px] right-0 h-[382px] w-[214px]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/figma/home-scooter.png" alt="" className="h-full w-full object-cover" />
@@ -152,9 +156,9 @@ export default function HomePage() {
             <img src="/figma/search.svg" alt="" width="24" height="24" />
             <span>{isEn ? "Search by username" : "Cari username"}</span>
           </Link>
-          <div className="absolute left-6 top-[151px] flex items-center gap-2 text-xl font-bold tracking-tight text-white">
+          <div className="absolute left-6 top-[151px] flex items-center gap-[6px] text-[19px] font-bold text-white">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/figma/home-mark.png" alt="" className="h-6 w-6 object-contain" />
+            <img src="/figma/home-mark.png" alt="" className="h-[14px] w-6 object-contain" />
             <span>Skuterran</span>
           </div>
         </div>
@@ -183,15 +187,15 @@ export default function HomePage() {
             </div>
           ) : (
             <div className="space-y-3">
-              <div className="rounded-xl border border-[#282E38] bg-[#14181E] px-4 py-3">
-                <div className="flex items-center gap-1.5 text-[10px] font-medium text-[#929AA5]">
+              <div className="rounded-xl border border-[#282E38] bg-[#14181E] p-3">
+                <div className="flex items-center gap-1.5 text-[10px] text-[#FEFFFF]/70">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/figma/stat-distance.svg" alt="" width="12" height="12" />
                   <span>{isEn ? "Distance" : "Jarak"}</span>
                 </div>
-                <div className="mt-1 flex items-baseline gap-1.5">
-                  <span className="text-[32px] leading-none font-bold tabular-nums text-[#F5F7FA]">{distFormatted.value}</span>
-                  <span className="text-base font-semibold text-[#B6FF29]">{distFormatted.unitLabel}</span>
+                <div className="mt-2.5 flex items-end gap-1.5">
+                  <span className="text-[32px] leading-[38px] font-bold tabular-nums text-[#FEFFFF]">{distFormatted.value}</span>
+                  <span className="text-base font-bold leading-none text-[#B6FF29]/70">{distFormatted.unitLabel}</span>
                 </div>
               </div>
 
@@ -202,13 +206,13 @@ export default function HomePage() {
                   { label: isEn ? "Avg Speed" : "Kecepatan Rata-rata", value: avgFormatted.value, unit: avgFormatted.unitLabel, icon: "stat-avg" },
                   { label: isEn ? "Max Speed" : "Kecepatan Maks", value: maxFormatted.value, unit: maxFormatted.unitLabel, icon: "stat-max" },
                 ].map((stat) => (
-                  <div key={stat.icon} className="min-w-0 rounded-xl border border-[#282E38] bg-[#14181E] px-3 py-2.5">
-                    <div className="flex items-center gap-1.5 text-[10px] font-medium text-[#929AA5]">
+                  <div key={stat.icon} className="min-w-0 rounded-xl border border-[#282E38] bg-[#14181E] p-3">
+                    <div className="flex items-center justify-between gap-1.5 text-[10px] text-[#FEFFFF]/70">
+                      <span className="truncate">{stat.label}</span>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={`/figma/${stat.icon}.svg`} alt="" width="12" height="12" />
-                      <span className="truncate">{stat.label}</span>
                     </div>
-                    <div className="mt-1 flex items-baseline gap-1 whitespace-nowrap"><span className="text-xl font-bold leading-none tabular-nums">{stat.value}</span>{stat.unit && <span className="text-[10px] text-[#929AA5]">{stat.unit}</span>}</div>
+                    <div className="mt-2.5 flex items-baseline gap-0.5 whitespace-nowrap"><span className="text-xl font-bold leading-6 tabular-nums">{stat.value}</span>{stat.unit && <span className="text-[10px] text-[#B6FF29]/70">{stat.unit}</span>}</div>
                   </div>
                 ))}
               </div>
@@ -216,26 +220,26 @@ export default function HomePage() {
           )}
         </section>
 
-        <section className="space-y-4">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-[#929AA5]">MENU</h2>
+        <section className="space-y-6">
+          <h2 className="text-xs font-bold uppercase text-[#8C939E]">MENU</h2>
           <div className="grid grid-cols-3 gap-3">
             {[
               { href: "/spark", label: "Spark", icon: "menu-spark" },
               { href: "/charger", label: "Charger", icon: "menu-charger" },
               { href: "/competition", label: "Competition", icon: "menu-competition" },
             ].map((item) => (
-              <Link key={item.href} href={item.href} prefetch onPointerEnter={item.href === "/spark" ? preloadSpark : undefined} onFocus={item.href === "/spark" ? preloadSpark : undefined} onTouchStart={item.href === "/spark" ? preloadSpark : undefined} className="flex min-h-[76px] flex-col items-center justify-center gap-2 rounded-xl text-center active:bg-[#14181E]">
+              <Link key={item.href} href={item.href} prefetch onPointerEnter={item.href === "/spark" ? preloadSpark : undefined} onFocus={item.href === "/spark" ? preloadSpark : undefined} onTouchStart={item.href === "/spark" ? preloadSpark : undefined} className="flex h-20 flex-col items-center justify-center gap-1.5 rounded-xl text-center active:bg-[#14181E]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={`/figma/${item.icon}.svg`} alt="" width="24" height="24" />
-                <span className="text-xs font-medium text-[#F5F7FA]">{item.label}</span>
+                <span className="text-xs font-bold text-[#FEFFFF]">{item.label}</span>
               </Link>
             ))}
           </div>
         </section>
 
         {/* 6. Drive Today */}
-        <section className="space-y-3">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-[#929AA5]">
+        <section className="space-y-6">
+          <h2 className="text-xs font-bold uppercase text-[#8C939E]">
             {isEn ? "Today" : "Hari Ini"} ({todayTrips.length})
           </h2>
 
@@ -259,12 +263,12 @@ export default function HomePage() {
                 );
                 const startTimeStr = new Date(
                   trip.start_time
-                ).toLocaleTimeString([], {
+                ).toLocaleTimeString("en-GB", {
                   hour: "2-digit",
                   minute: "2-digit",
                 });
                 const endTimeStr = trip.end_time
-                  ? new Date(trip.end_time).toLocaleTimeString([], {
+                  ? new Date(trip.end_time).toLocaleTimeString("en-GB", {
                       hour: "2-digit",
                       minute: "2-digit",
                     })
@@ -280,7 +284,7 @@ export default function HomePage() {
                     key={trip.id}
                     trip={trip}
                     href={`/home/${trip.id}`}
-                    dateLabel={`${startTimeStr} – ${endTimeStr}`}
+                    dateLabel={`${startTimeStr} - ${endTimeStr}`}
                     title={tripTitle}
                     distance={`${d.value} ${d.unitLabel}`}
                     shareLabel={isEn ? "Share trip" : "Bagikan perjalanan"}

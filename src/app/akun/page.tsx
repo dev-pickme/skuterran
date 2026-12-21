@@ -5,19 +5,12 @@ import Link from "next/link";
 import {
   User,
   Camera,
-  Award,
   Loader2,
   Menu,
   Zap,
-  Gauge,
-  Battery,
-  Weight,
   ChevronRight,
-  Clock,
-  Route as RouteIcon,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
-import { StatCard } from "@/components/ui/StatCard";
 import { getScooterById } from "@/data/scooters";
 import { getAchievements } from "@/lib/achievements";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
@@ -301,7 +294,7 @@ function AkunContent() {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="mx-auto w-full max-w-4xl px-6 pt-[calc(env(safe-area-inset-top)+44px)] pb-[calc(env(safe-area-inset-bottom)+8rem)]">
       {loading ? (
         <div className="space-y-4">
           <div className="h-24 animate-pulse rounded-2xl border border-[#282E38] bg-[#15191F]" />
@@ -309,31 +302,31 @@ function AkunContent() {
           <div className="h-44 animate-pulse rounded-2xl border border-[#282E38] bg-[#15191F]" />
         </div>
       ) : (
-        <div className="space-y-5">
-          <div className="relative flex min-h-12 items-center justify-center px-12">
-            <h1 className="truncate text-xl font-bold text-[#F5F7FA]">@{displayUsername}</h1>
+        <div>
+          <div className="relative flex h-[50px] items-center justify-center px-12">
+            <h1 className="truncate text-[19px] font-bold text-[#FEFFFF]">@{displayUsername}</h1>
             <Link href="/setting" aria-label={isEn ? "Open Settings" : "Buka Pengaturan"} className="absolute right-0 flex h-11 w-11 items-center justify-center text-[#929AA5] hover:text-[#B8F36B]"><Menu className="h-6 w-6" /></Link>
           </div>
 
-          <div className="flex items-center gap-3 py-5 sm:gap-6">
-            <div className="relative h-20 w-20 shrink-0 sm:h-24 sm:w-24">
+          <div className="mt-[26px] flex h-[64px] items-center gap-6 px-6">
+            <div className="relative h-[60px] w-[60px] shrink-0">
               {displayAvatarUrl ? (
                 <img
                   src={displayAvatarUrl}
                   alt="Avatar"
-                  className="h-20 w-20 rounded-full object-cover border-2 border-[#B8F36B] sm:h-24 sm:w-24"
+                  className="h-[60px] w-[60px] rounded-full object-cover border border-[#B6FF29]"
                 />
               ) : (
-                <div className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-[#B8F36B] bg-[#1C222B] text-[#B8F36B] sm:h-24 sm:w-24">
+                <div className="flex h-[60px] w-[60px] items-center justify-center rounded-full border border-[#B6FF29] bg-[#1C222B] text-[#B6FF29]">
                   <User className="h-7 w-7" />
                 </div>
               )}
 
-              <label className="absolute -bottom-0.5 -right-0.5 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#B8F36B] text-[#0B0D10] shadow-sm transition-colors hover:bg-[#A6E355]">
+              <label className="absolute -bottom-0.5 -right-0.5 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-[#B6FF29] text-[#0B0D10] shadow-sm transition-colors hover:bg-[#A6E355]">
                 {uploading ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
-                  <Camera className="h-3.5 w-3.5" />
+                  <Camera className="h-3 w-3" />
                 )}
                 <input
                   type="file"
@@ -345,10 +338,10 @@ function AkunContent() {
             </div>
 
             <div className="min-w-0 flex-1">
-              <h2 className="truncate text-base sm:text-lg font-bold text-[#F5F7FA]">
+              <h2 className="truncate text-xs font-bold text-[#FEFFFF]">
                 {displayUsername}
               </h2>
-              <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] sm:gap-x-4 sm:text-sm">
+              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px]">
                 <span className="text-[#929AA5]"><strong className="font-bold tabular-nums text-[#F5F7FA]">{trips.length}</strong> {isEn ? "Total Trips" : "Total Perjalanan"}</span>
                 <Link
                   href={userId ? `/global/${userId}` : "/global"}
@@ -373,48 +366,32 @@ function AkunContent() {
 
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <Link href="/akun/edit" className="flex min-h-11 items-center justify-center rounded-xl border border-[#282E38] bg-[#1C222B] text-sm font-medium text-[#929AA5] hover:text-[#F5F7FA]">{isEn ? "Edit Profile" : "Ubah Profil"}</Link>
-            <button type="button" onClick={() => void handleShareProfile()} className="flex min-h-11 items-center justify-center rounded-xl border border-[#282E38] bg-[#1C222B] text-sm font-medium text-[#929AA5] hover:text-[#F5F7FA]">{isEn ? "Share Profile" : "Bagikan Profil"}</button>
+          <div className="mt-6 grid grid-cols-2 gap-3">
+            <Link href="/akun/edit" className="flex h-8 items-center justify-center rounded-lg border border-[#FEFFFF]/70 text-xs text-[#FEFFFF]/70 hover:text-[#FEFFFF]">{isEn ? "Edit Profile" : "Ubah Profil"}</Link>
+            <button type="button" onClick={() => void handleShareProfile()} className="flex h-8 items-center justify-center rounded-lg border border-[#FEFFFF]/70 text-xs text-[#FEFFFF]/70 hover:text-[#FEFFFF]">{isEn ? "Share Profile" : "Bagikan Profil"}</button>
           </div>
 
-          {/* 2. Statistik Total (matching Skuterran 2x2 / 4-col cards) */}
-          <section className="space-y-2.5">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-[#929AA5]">
-              {isEn ? "Total Stats" : "Statistik Total"}
-            </h2>
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-              <StatCard
-                label={isEn ? "Distance" : "Total Jarak"}
-                value={distFmt.value}
-                unit={distFmt.unitLabel}
-                icon={<RouteIcon className="h-3.5 w-3.5 text-[#B8F36B]" />}
-              />
-              <StatCard
-                label={isEn ? "Max Speed" : "Kecepatan Maks"}
-                value={formatSpeed(maxRecordedSpeedKmh, settings.speed_unit).value}
-                unit={formatSpeed(maxRecordedSpeedKmh, settings.speed_unit).unitLabel}
-                icon={<Zap className="h-3.5 w-3.5 text-[#B8F36B]" />}
-              />
-              <StatCard
-                label={isEn ? "Total Time" : "Durasi"}
-                value={formatDuration(totalDurS)}
-                icon={<Clock className="h-3.5 w-3.5" />}
-              />
-              <StatCard
-                label={isEn ? "Avg Speed" : "Rata-rata"}
-                value={avgFmt.value}
-                unit={avgFmt.unitLabel}
-                icon={<Gauge className="h-3.5 w-3.5" />}
-              />
+          <section className="mt-[30px]">
+            <div className="grid grid-cols-2 gap-3">
+              {[
+                { label: "Distance", value: distFmt.value, unit: distFmt.unitLabel, icon: "stat-distance" },
+                { label: "Avg Speed", value: avgFmt.value, unit: avgFmt.unitLabel, icon: "stat-avg" },
+                { label: "Total Time", value: formatDuration(totalDurS), unit: "", icon: "stat-time" },
+                { label: "Max Speed", value: formatSpeed(maxRecordedSpeedKmh, settings.speed_unit).value, unit: formatSpeed(maxRecordedSpeedKmh, settings.speed_unit).unitLabel, icon: "stat-max" },
+              ].map((stat) => (
+                <div key={stat.icon} className="min-w-0 rounded-xl border border-[#282E38] bg-[#14181E] p-3">
+                  <div className="flex items-center justify-between text-[10px] text-[#FEFFFF]/70"><span>{stat.label}</span><img src={`/figma/${stat.icon}.svg`} alt="" width="12" height="12" /></div>
+                  <div className="mt-2.5 flex items-baseline gap-0.5 whitespace-nowrap"><span className="text-xl font-bold leading-6 text-[#FEFFFF]">{stat.value}</span>{stat.unit && <span className="text-[10px] text-[#B6FF29]/70">{stat.unit}</span>}</div>
+                </div>
+              ))}
             </div>
           </section>
 
           {/* 3. Pencapaian Pribadi (4 default badges + link to /akun/pencapaian) */}
-          <section className="space-y-2">
-            <div className="flex items-center justify-between px-1">
+          <section className="mt-8 space-y-5">
+            <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <h2 className="text-xs font-semibold uppercase tracking-wider text-[#929AA5]">
+                <h2 className="text-xs font-bold uppercase text-[#8C939E]">
                   {isEn ? "Achievements" : "Pencapaian"}
                 </h2>
                 <span className="text-[11px] font-semibold text-[#929AA5]">
@@ -429,25 +406,17 @@ function AkunContent() {
                 <ChevronRight className="h-3.5 w-3.5" />
               </Link>
             </div>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3">
               {previewAchievements.map((ach) => (
                 <div
                   key={ach.id}
-                  className={`flex items-center gap-2 rounded-xl border p-2.5 ${
+                  className={`flex h-[51px] min-w-0 items-center gap-1.5 rounded-xl border p-3 ${
                     ach.unlocked
-                      ? "border-[#B8F36B]/40 bg-[#B8F36B]/10"
-                      : "border-[#282E38] bg-[#15191F] opacity-60"
+                      ? "border-[#B6FF29] bg-[#1D2519]"
+                      : "border-[#282E38] bg-[#14181E] opacity-60"
                   }`}
                 >
-                  <div
-                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
-                      ach.unlocked
-                        ? "bg-[#B8F36B] text-[#0B0D10]"
-                        : "bg-[#1C222B] text-[#929AA5]"
-                    }`}
-                  >
-                    <Award className="h-3.5 w-3.5" />
-                  </div>
+                  <img src={ach.unlocked ? "/figma/achievement.svg" : "/figma/achievement-disabled.svg"} alt="" width="24" height="24" />
                   <div className="min-w-0">
                     <p className="truncate text-xs font-semibold text-[#F5F7FA]">
                       {ach.title}
@@ -462,10 +431,10 @@ function AkunContent() {
           </section>
 
           {/* 4. Skuter yang Digunakan */}
-          <section className="space-y-2">
-            <div className="flex items-center justify-between px-1">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-[#929AA5]">
-                {isEn ? "Active Scooter" : "Skuter yang Digunakan"}
+          <section className="mt-8 space-y-5">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xs font-bold uppercase text-[#8C939E]">
+                {isEn ? "Your Scooter" : "Skuter Anda"}
               </h2>
               <Link
                 href="/akun/skuter"
@@ -485,7 +454,7 @@ function AkunContent() {
             </div>
 
             {activeScooter ? (
-              <div className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4 space-y-3">
+              <div className="rounded-xl border border-[#282E38] bg-[#14181E] p-3 space-y-3">
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -507,47 +476,47 @@ function AkunContent() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2">
-                  <div className="rounded-xl border border-[#282E38] bg-[#0B0D10] p-2">
+                <div className="grid grid-cols-3 gap-3">
+                  <div className="rounded-xl border border-[#282E38] bg-[#14181E] p-3">
                     <p className="flex items-center gap-1 text-[10px] text-[#929AA5]">
-                      <Gauge className="h-3 w-3 text-[#B8F36B]" />
+                      <img src="/figma/stat-avg.svg" alt="" width="12" height="12" />
                       {isEn ? "Speed" : "Kecepatan"}
                     </p>
                     <p className="mt-0.5 text-xs font-bold text-[#F5F7FA]">
                       {activeScooter.maxSpeedKmh} km/h
                     </p>
                   </div>
-                  <div className="rounded-xl border border-[#282E38] bg-[#0B0D10] p-2">
+                  <div className="rounded-xl border border-[#282E38] bg-[#14181E] p-3">
                     <p className="flex items-center gap-1 text-[10px] text-[#929AA5]">
-                      <Zap className="h-3 w-3 text-[#B8F36B]" />
+                      <img src="/figma/scooter-range.svg" alt="" width="12" height="12" />
                       {isEn ? "Range" : "Jarak Tempuh"}
                     </p>
                     <p className="mt-0.5 text-xs font-bold text-[#F5F7FA]">
                       {activeScooter.rangeKm} km
                     </p>
                   </div>
-                  <div className="rounded-xl border border-[#282E38] bg-[#0B0D10] p-2">
+                  <div className="rounded-xl border border-[#282E38] bg-[#14181E] p-3">
                     <p className="flex items-center gap-1 text-[10px] text-[#929AA5]">
-                      <Weight className="h-3 w-3 text-[#B8F36B]" />
+                      <img src="/figma/scooter-weight.svg" alt="" width="12" height="12" />
                       {isEn ? "Weight" : "Berat"}
                     </p>
                     <p className="mt-0.5 text-xs font-bold text-[#F5F7FA]">
                       {activeScooter.weightKg} kg
                     </p>
                   </div>
-                  <div className="col-span-3 grid grid-cols-2 gap-2">
-                    <div className="rounded-xl border border-[#282E38] bg-[#0B0D10] p-2">
+                  <div className="col-span-3 grid grid-cols-2 gap-3">
+                    <div className="rounded-xl border border-[#282E38] bg-[#14181E] p-3">
                       <p className="flex items-center gap-1 text-[10px] text-[#929AA5]">
-                        <Zap className="h-3 w-3 text-[#B8F36B]" />
+                        <img src="/figma/scooter-motor.svg" alt="" width="12" height="12" />
                         Motor
                       </p>
                       <p className="mt-0.5 truncate text-[11px] font-semibold text-[#F5F7FA]">
                         {activeScooter.motorPower}
                       </p>
                     </div>
-                    <div className="rounded-xl border border-[#282E38] bg-[#0B0D10] p-2">
+                    <div className="rounded-xl border border-[#282E38] bg-[#14181E] p-3">
                       <p className="flex items-center gap-1 text-[10px] text-[#929AA5]">
-                        <Battery className="h-3 w-3 text-[#B8F36B]" />
+                        <img src="/figma/scooter-battery.svg" alt="" width="12" height="12" />
                         {isEn ? "Battery" : "Baterai"}
                       </p>
                       <p className="mt-0.5 truncate text-[11px] font-semibold text-[#F5F7FA]">
@@ -600,7 +569,7 @@ function AkunContent() {
 
 export default function AkunPage() {
   return (
-    <AppShell>
+    <AppShell fullBleed>
       <AkunContent />
     </AppShell>
   );

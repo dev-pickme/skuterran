@@ -152,12 +152,12 @@ export function AppShell({
                   {item.href === "/tracking" ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src="/figma/nav-tracking.svg" alt="" width="24" height="24" />
-                  ) : item.href === "/home" && active ? (
+                  ) : item.href === "/home" ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src="/figma/nav-home.svg" alt="" width="18" height="18" />
-                  ) : !active && item.href !== "/home" ? (
+                    <img src={active ? "/figma/nav-home.svg" : "/figma/nav-home-inactive.svg"} alt="" width="18" height="18" />
+                  ) : item.href === "/history" || item.href === "/akun" || !active ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={item.href === "/peringkat" ? "/figma/nav-trophy.svg" : item.href === "/history" ? "/figma/nav-activity.svg" : "/figma/nav-account.svg"} alt="" width="56" height="42" />
+                    <img src={item.href === "/peringkat" ? "/figma/nav-trophy.svg" : item.href === "/history" ? active ? "/figma/nav-activity-active.svg" : "/figma/nav-activity.svg" : active ? "/figma/nav-account-active.svg" : "/figma/nav-account.svg"} alt="" width="56" height="42" />
                   ) : (
                     <Icon className="h-5 w-5" />
                   )}

@@ -50,8 +50,9 @@ export default function GlobalPage() {
   const requestId = useRef(0);
 
   useEffect(() => {
+    if (isSearchPage) return;
     navigator.geolocation?.getCurrentPosition(p => setPosition({ lat: p.coords.latitude, lon: p.coords.longitude }), () => {}, { enableHighAccuracy: false, timeout: 8000 });
-  }, []);
+  }, [isSearchPage]);
 
   const loadRiders = useCallback(async (search: string) => {
     const request = ++requestId.current;
@@ -108,11 +109,18 @@ export default function GlobalPage() {
   }, [isEn, position]);
 
   useEffect(() => {
+    if (isSearchPage && !query.trim()) {
+      requestId.current += 1;
+      setRiders([]);
+      setErrorMsg(null);
+      setLoading(false);
+      return;
+    }
     const timer = setTimeout(() => {
       void loadRiders(query);
     }, 250);
     return () => clearTimeout(timer);
-  }, [query, loadRiders]);
+  }, [query, loadRiders, isSearchPage]);
 
   const handleToggleFollow = async (rider: GlobalRider) => {
     if (!isSupabaseConfigured() || !currentUserId) return;
@@ -179,8 +187,8 @@ export default function GlobalPage() {
   };
 
   return (
-    <AppShell hideMobileNav={isSearchPage}>
-      <div className={isSearchPage ? "space-y-8" : "space-y-5"}>
+    <AppShell fullBleed={isSearchPage} hideMobileNav={isSearchPage}>
+      <div className={isSearchPage ? "mx-auto w-full max-w-4xl space-y-10 px-6 pt-[calc(env(safe-area-inset-top)+44px)] pb-12" : "space-y-5"}>
         {!isSearchPage && <div className="sticky top-[calc(env(safe-area-inset-top)+0.25rem)] z-30 -mx-6 px-6 py-2 bg-[#0B0D10]/90 backdrop-blur-md flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <h1 className="text-xl font-bold tracking-tight text-[#F5F7FA] sm:text-2xl">
@@ -190,22 +198,23 @@ export default function GlobalPage() {
         </div>}
 
         {/* Search by username */}
-        <div className="relative">
+        <div className={isSearchPage ? "flex h-[42px] items-stretch gap-3" : "relative"}>
+          <div className={isSearchPage ? "relative min-w-0 flex-1" : "contents"}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/figma/search.svg" alt="" width="24" height="24" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2" />
+          <img src="/figma/search.svg" alt="" width="24" height="24" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             autoFocus={isSearchPage}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={
-              isEn
+              isSearchPage ? "" : isEn
                 ? "Search by username"
                 : "Cari berdasarkan username"
             }
-            className="h-[50px] w-full rounded-3xl border border-[#282E38] bg-[#14181E]/80 py-3 pl-11 pr-9 text-base text-[#F5F7FA] placeholder-[#929AA5] focus:border-[#B6FF29] focus:outline-none"
+            className={`${isSearchPage ? "h-[42px] pl-[42px] pr-3" : "h-[50px] pl-11 pr-9"} w-full rounded-3xl border border-[#282E38] bg-[#14181E]/50 text-base text-[#FEFFFF] placeholder-[#929AA5] focus:border-[#B6FF29] focus:outline-none`}
           />
-          {query && (
+          {query && !isSearchPage && (
             <button
               type="button"
               onClick={() => setQuery("")}
@@ -215,16 +224,18 @@ export default function GlobalPage() {
               <X className="h-4 w-4" />
             </button>
           )}
+          </div>
+          {isSearchPage && <Link href="/home" className="flex w-[82px] shrink-0 items-center justify-center rounded-full border border-[#FEFFFF]/70 text-xs text-[#FEFFFF]/70">Close</Link>}
         </div>
 
-        {errorMsg && (
+        {errorMsg && (!isSearchPage || query.trim()) && (
           <div className="rounded-2xl border border-[#F06464]/40 bg-[#F06464]/10 p-3.5 text-xs text-[#F06464]">
             {errorMsg}
           </div>
         )}
 
         {/* Riders List */}
-        {loading ? (
+        {isSearchPage && !query.trim() ? null : loading ? (
           <div className="space-y-2.5">
             {Array.from({ length: 5 }).map((_, i) => (
               <div
@@ -279,7 +290,7 @@ export default function GlobalPage() {
                     <div className="min-w-0 flex-1 space-y-0.5">
                       <div className="flex items-center gap-2">
                         <p className="truncate text-base font-bold text-[#F5F7FA]">
-                          {isSearchPage ? rider.username : `@${rider.username}`}
+                          @{rider.username}
                         </p>
                       </div>
                       <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-[#929AA5]">

@@ -5,19 +5,16 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   Navigation,
-  Search,
   Play,
   Pause,
   Square,
   AlertTriangle,
   MapPin,
-  ArrowLeft,
   X,
   Loader2,
   RotateCcw,
   Bookmark,
   Share2,
-  Crosshair,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { ShareRouteModal } from "@/components/trips/ShareRouteModal";
@@ -426,7 +423,7 @@ export default function TrackingPage() {
           </div>
         )}
         {/* Top Bar: GPS Status + Warnings / Route Search */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-[500] flex flex-col gap-2.5 pt-[calc(env(safe-area-inset-top)+2rem)] px-6 pb-2.5 md:pt-5">
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-[500] flex flex-col gap-2.5 pt-[calc(env(safe-area-inset-top)+44px)] px-6 pb-2.5 md:pt-5">
 
           {/* Background Warning */}
           {tracker.isBackgroundWarning && (
@@ -495,10 +492,10 @@ export default function TrackingPage() {
 
           {/* Route Search Bar (Idle + Route Mode) */}
           {!isTracking && mode === "route" && (
-            <div className="pointer-events-auto mx-auto w-full min-w-0 max-w-lg space-y-1.5">
+            <div className="pointer-events-auto mx-auto w-full min-w-0 max-w-lg space-y-3">
               <form onSubmit={handleSearch} className="w-full">
                 <div className="relative w-full">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#929AA5]" />
+                  <img src="/figma/search.svg" alt="" width="24" height="24" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     enterKeyHint="search"
@@ -510,7 +507,7 @@ export default function TrackingPage() {
                     placeholder={
                       isEn ? "Search destination..." : "Cari tujuan..."
                     }
-                    className="w-full rounded-xl border border-[#282E38] bg-[#15191F]/95 py-2.5 pl-9 pr-9 text-base sm:text-sm text-[#F5F7FA] placeholder-[#929AA5] focus:border-[#B8F36B] focus:outline-none"
+                    className="h-[42px] w-full rounded-3xl border border-[#282E38] bg-[#14181E] pl-[42px] pr-9 text-base text-[#FEFFFF] placeholder-[#FEFFFF]/70 focus:border-[#B6FF29] focus:outline-none"
                   />
                   {searching ? (
                     <Loader2 className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-[#B8F36B]" />
@@ -603,7 +600,7 @@ export default function TrackingPage() {
 
               {/* Saved Locations Quick Access — Filter Chips */}
               {searchResults.length === 0 && (
-                <div className="flex w-full max-w-full min-w-0 items-center justify-between gap-1.5 py-0.5">
+                <div className="flex w-full max-w-full min-w-0 items-center justify-between gap-1.5">
                   <div
                     onWheel={(e) => {
                       if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
@@ -631,10 +628,10 @@ export default function TrackingPage() {
                               loc.name
                             );
                           }}
-                          className={`inline-flex h-11 shrink-0 items-center gap-2 rounded-xl border px-3.5 text-xs font-semibold transition-colors max-w-[180px] truncate shadow-sm ${
+                          className={`inline-flex h-[42px] shrink-0 items-center gap-1 rounded-xl px-3 text-xs font-bold transition-colors max-w-[180px] truncate ${
                             isActive
-                              ? "border-[#B8F36B] bg-[#B8F36B] text-[#0B0D10]"
-                              : "border-[#282E38] bg-[#15191F] text-[#F5F7FA] hover:border-[#3A4250]"
+                              ? "bg-[#B6FF29] text-[#0B0D10]"
+                              : "bg-[#14181E] text-[#FEFFFF]/70"
                           }`}
                         >
                           <LocIcon
@@ -652,9 +649,9 @@ export default function TrackingPage() {
                     href="/tracking/addresses"
                     aria-label={isEn ? "Choose an address" : "Pilih Alamat"}
                     title={isEn ? "Choose an address" : "Pilih Alamat"}
-                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#282E38] bg-[#15191F]/95 text-[#B8F36B] shadow-sm transition-colors hover:border-[#B8F36B] hover:bg-[#1C222B] active:bg-[#1C222B]"
+                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#14181E] text-[#B6FF29]"
                   >
-                    <Bookmark className="h-4 w-4 fill-current" />
+                    <img src="/figma/tracking-bookmark.svg" alt="" width="24" height="24" />
                   </Link>
                 </div>
               )}
@@ -675,28 +672,28 @@ export default function TrackingPage() {
         </div>
 
         {/* Bottom Control Panel */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+1rem)] md:bottom-6 z-[500] px-6">
-          <div className="pointer-events-auto relative mx-auto w-full max-w-lg rounded-2xl border border-[#282E38] bg-[#15191F]/95 p-3.5 sm:p-4 backdrop-blur-md shadow-xl">
-            <button type="button" onClick={() => { void requestHeadingPermission(); setFollowUser(true); }} aria-label="Pusatkan lokasi" className="absolute -top-14 right-0 flex h-11 w-11 items-center justify-center rounded-xl border border-[#282E38] bg-[#15191F]/95 text-[#B8F36B] md:hidden"><Crosshair className="h-4 w-4" /></button>
+        <div className="pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+2rem)] z-[500] px-6">
+          <div className="pointer-events-auto relative mx-auto w-full max-w-lg rounded-[18px] bg-[#14181E] p-3 shadow-xl">
+            <button type="button" onClick={() => { void requestHeadingPermission(); setFollowUser(true); }} aria-label="Pusatkan lokasi" className="absolute -top-[68px] right-0 flex h-11 w-11 items-center justify-center rounded-xl bg-[#14181E] md:hidden"><img src="/figma/tracking-recenter.svg" alt="" width="24" height="24" /></button>
             <Link
               href="/home"
               aria-label="Back to Home"
               title="Back to Home"
-              className="absolute -top-14 left-0 flex h-11 w-11 items-center justify-center rounded-full border border-[#282E38] bg-[#15191F]/95 text-[#F5F7FA] shadow-lg backdrop-blur-md transition-colors hover:border-[#B8F36B] hover:text-[#B8F36B]"
+              className="absolute -top-[68px] left-0 flex h-11 w-11 items-center justify-center rounded-xl bg-[#14181E] text-[#929AA5] transition-colors hover:text-[#B6FF29]"
             >
-              <ArrowLeft className="h-5 w-5" />
+              <img src="/figma/tracking-back.svg" alt="" width="44" height="44" />
             </Link>
             {!isTracking ? (
-              <div className="space-y-3">
+              <div className="space-y-[18px]">
                 {/* Thumb-accessible Mode Switcher */}
-                <div className="grid grid-cols-2 gap-1 rounded-xl border border-[#282E38] bg-[#0B0D10] p-1">
+                <div className="grid grid-cols-2 gap-[9px] rounded-xl bg-[#1C222B] p-1">
                   <button
                     type="button"
                     onClick={() => setMode("free_drive")}
-                    className={`min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    className={`h-[42px] rounded-xl px-3 text-xs font-bold transition-colors ${
                       mode === "free_drive"
-                        ? "bg-[#B8F36B] text-[#0B0D10]"
-                        : "text-[#929AA5] hover:text-[#F5F7FA]"
+                        ? "bg-[#B6FF29] text-[#14181E]"
+                        : "text-[#FEFFFF]/70 hover:text-[#FEFFFF]"
                     }`}
                   >
                     {isEn ? "Free Drive" : "Bebas"}
@@ -704,10 +701,10 @@ export default function TrackingPage() {
                   <button
                     type="button"
                     onClick={() => setMode("route")}
-                    className={`min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    className={`h-[42px] rounded-xl px-3 text-xs font-bold transition-colors ${
                       mode === "route"
-                        ? "bg-[#B8F36B] text-[#0B0D10]"
-                        : "text-[#929AA5] hover:text-[#F5F7FA]"
+                        ? "bg-[#B6FF29] text-[#14181E]"
+                        : "text-[#FEFFFF]/70 hover:text-[#FEFFFF]"
                     }`}
                   >
                     {isEn ? "Route" : "Rute"}
@@ -788,7 +785,7 @@ export default function TrackingPage() {
                   </div>
                   </div>
                 ) : (
-                  <p className="text-center text-[11px] text-[#929AA5]">
+                  <p className="text-center text-[10px] font-bold text-[#FEFFFF]/70">
                     {routingLoading || (pendingRouteTarget && !tracker.currentPosition)
                       ? isEn ? "Preparing your route..." : "Menyiapkan rute Anda..."
                       : mode === "free_drive"
@@ -804,9 +801,9 @@ export default function TrackingPage() {
                 <button
                   onClick={handleStart}
                   disabled={mode === "route" && (!confirmedDest || !plannedRoute || routingLoading)}
-                  className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-[#B8F36B] px-5 py-3 text-sm font-bold text-[#0B0D10] transition-colors active:bg-[#A6E355] hover:bg-[#A6E355] disabled:opacity-40"
+                  className="flex h-[42px] w-full items-center justify-center gap-1 rounded-xl bg-[#B6FF29] px-6 text-xs font-bold text-[#14181E] transition-colors active:bg-[#A6E355] hover:bg-[#A6E355] disabled:opacity-50"
                 >
-                  <Play className="h-4 w-4 fill-current" />
+                  <img src="/figma/tracking-start.svg" alt="" width="24" height="24" />
                   <span>{isEn ? "Start" : "Mulai"}</span>
                 </button>
               </div>

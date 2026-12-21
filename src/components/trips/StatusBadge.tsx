@@ -20,7 +20,7 @@ export function getTodayLocalStr(): string {
 
 export function StatusBadge({ status }: { status: Trip["status"] }) {
   const styles: Record<Trip["status"], string> = {
-    completed: "bg-[#B8F36B]/15 text-[#B8F36B] border-[#B8F36B]/30",
+    completed: "bg-[#B6FF29]/20 text-[#B6FF29] border-[#B6FF29]",
     paused: "bg-amber-400/15 text-amber-300 border-amber-400/30",
     interrupted: "bg-[#F06464]/15 text-[#F06464] border-[#F06464]/30",
     active: "bg-sky-400/15 text-sky-300 border-sky-400/30",
@@ -33,7 +33,7 @@ export function StatusBadge({ status }: { status: Trip["status"] }) {
   };
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${styles[status]}`}
+      className={`inline-flex items-center rounded-xl border px-2 py-1 text-[10px] font-bold leading-none ${styles[status]}`}
     >
       {labels[status]}
     </span>

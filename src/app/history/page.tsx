@@ -83,13 +83,12 @@ export default function HistoryPage() {
   );
 
   return (
-    <AppShell>
-      <div className="space-y-6">
-        <div className="sticky top-[calc(env(safe-area-inset-top)+0.25rem)] md:top-0 z-30 -mx-6 px-6 py-2 bg-[#0B0D10]/90 backdrop-blur-md flex items-center justify-between gap-3">
-          <h1 className="text-xl font-bold tracking-tight text-[#F5F7FA] sm:text-2xl">
+    <AppShell fullBleed>
+      <div className="mx-auto w-full max-w-4xl px-6 pt-[calc(env(safe-area-inset-top)+44px)] pb-[calc(env(safe-area-inset-bottom)+8rem)]">
+        <div className="flex h-[50px] items-center">
+          <h1 className="text-[19px] font-bold text-[#FEFFFF]">
             Activity
           </h1>
-
         </div>
 
         {fetchError && (
@@ -98,17 +97,18 @@ export default function HistoryPage() {
           </div>
         )}
 
-        <section className="space-y-3">
-          <div className="flex gap-2 pb-1">
-            {(["history", "ongoing"] as const).map(value => <button key={value} onClick={() => { setTab(value); setPage(1); }} className={`rounded-xl px-4 py-2 text-sm font-semibold ${tab === value ? "bg-[#B8F36B] text-[#0B0D10]" : "bg-[#15191F] text-[#929AA5]"}`}>{value === "history" ? "History" : "Ongoing"}</button>)}
+        <section>
+          <div className="flex h-10 gap-3">
+            {(["history", "ongoing"] as const).map(value => <button key={value} onClick={() => { setTab(value); setPage(1); }} className={`border-b py-2.5 text-xs ${tab === value ? "border-[#B6FF29] text-[#FEFFFF]" : "border-transparent text-[#FEFFFF]/70"}`}>{value === "history" ? "History" : "Ongoing"}</button>)}
           </div>
 
+          <div className="mt-7">
           {loading ? (
-            <div className="space-y-2">
+            <div className="space-y-3">
               {Array.from({ length: 4 }).map((_, i) => (
                 <div
                   key={i}
-                  className="h-20 animate-pulse rounded-2xl border border-[#282E38] bg-[#15191F]"
+                  className="h-[113px] animate-pulse rounded-xl border border-[#282E38] bg-[#14181E]"
                 />
               ))}
             </div>
@@ -119,38 +119,21 @@ export default function HistoryPage() {
                 : "Belum ada perjalanan."}
             </div>
           ) : (
-            <div className="space-y-2">
+            <div className="space-y-3">
               {paginatedHistory.map((trip) => {
                 const d = formatDistance(
                   trip.total_distance_m,
                   settings.distance_unit
                 );
-                const dateLabel = new Date(trip.start_time).toLocaleDateString(
-                  "id-ID",
-                  {
-                    day: "numeric",
-                    month: "short",
-                    year: "numeric",
-                  }
-                );
-                const yesterday = new Date();
-                yesterday.setDate(yesterday.getDate() - 1);
-                const displayDate = new Date(trip.start_time).toDateString() === yesterday.toDateString()
-                  ? (isEn ? "Yesterday" : "Kemarin") : dateLabel;
-                const timeLabel = new Date(trip.start_time).toLocaleTimeString(
-                  isEn ? "en-US" : "id-ID",
-                  {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  }
-                );
+                const timeLabel = new Date(trip.start_time).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+                const endTimeLabel = trip.end_time ? new Date(trip.end_time).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "—";
 
                 return (
                   <TripActivityCard
                     key={trip.id}
                     trip={trip}
                     href={`/home/${trip.id}?from=activity`}
-                    dateLabel={`${displayDate}, ${timeLabel}`}
+                    dateLabel={`${timeLabel} - ${endTimeLabel}`}
                     title={trip.trip_type === "route" && trip.destination_name ? trip.destination_name : "Free Drive"}
                     distance={`${d.value} ${d.unitLabel}`}
                     shareLabel={isEn ? "Share trip" : "Bagikan perjalanan"}
@@ -182,6 +165,7 @@ export default function HistoryPage() {
               )}
             </div>
           )}
+          </div>
         </section>
       </div>
 
