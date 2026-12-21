@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Map, Marker, Popup, LngLatBounds, AttributionControl, getVersion, setWorkerUrl, type GeoJSONSource } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { Plus, Minus, Crosshair } from "lucide-react";
+import { NAVIGATION_MAP_STYLE, applyNavigationMapStyle } from "@/lib/map-style";
 
 setWorkerUrl(`/maplibre/${getVersion()}/maplibre-gl-worker.mjs`);
 
@@ -13,6 +14,7 @@ interface LiveTrackingMapProps {
   plannedRouteCoords: [number, number][];
   recordedPoints: Array<{ latitude: number; longitude: number }>;
   followUser: boolean;
+  recenterRequest?: number;
   heading: number | null;
   isDriving: boolean;
   shiftControlsDown?: boolean;
@@ -38,7 +40,7 @@ function accuracyData(lat: number, lon: number, radiusM: number): GeoJSON.Featur
 }
 
 export default function LiveTrackingMap({
-  currentPosition, destination, plannedRouteCoords, recordedPoints, followUser,
+  currentPosition, destination, plannedRouteCoords, recordedPoints, followUser, recenterRequest = 0,
   heading, isDriving, shiftControlsDown = false, onUserPan, onRecenter,
 }: LiveTrackingMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -50,6 +52,7 @@ export default function LiveTrackingMap({
   const initialPosition = useRef(currentPosition);
   const [ready, setReady] = useState(false);
   const [mapError, setMapError] = useState(false);
+  const handledRecenterRequest = useRef(0);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -58,7 +61,7 @@ export default function LiveTrackingMap({
       const position = initialPosition.current;
       map = new Map({
         container: containerRef.current,
-        style: "https://tiles.openfreemap.org/styles/positron",
+        style: NAVIGATION_MAP_STYLE,
         center: position ? [position.lon, position.lat] : [106.8456, -6.2088],
         zoom: 16, maxZoom: 19, pitch: 0, maxPitch: 0,
         attributionControl: false,
@@ -73,16 +76,7 @@ export default function LiveTrackingMap({
     map.on("dragstart", () => panRef.current?.());
     map.on("error", () => { if (!map.isStyleLoaded()) setMapError(true); });
     map.on("load", () => {
-      // Keep street names at navigation zoom levels; remove POIs, shields,
-      // neighbourhood labels and other symbols that compete with the route.
-      for (const layer of map.getStyle().layers) {
-        if (layer.type !== "symbol") continue;
-        if (layer["source-layer"] !== "transportation_name" || layer.layout?.["icon-image"]) {
-          map.setLayoutProperty(layer.id, "visibility", "none");
-        } else {
-          map.setLayerZoomRange(layer.id, Math.max(layer.minzoom ?? 0, 15), layer.maxzoom ?? 24);
-        }
-      }
+      applyNavigationMapStyle(map);
       for (const id of ["accuracy", "planned", "recorded"]) {
         map.addSource(id, { type: "geojson", data: EMPTY });
       }
@@ -133,6 +127,18 @@ export default function LiveTrackingMap({
     if (ready) (map.getSource("accuracy") as GeoJSONSource)?.setData(
       accuracyData(currentPosition.lat, currentPosition.lon, currentPosition.accuracyM));
   }, [currentPosition, followUser, isDriving, ready]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready || !currentPosition || recenterRequest === handledRecenterRequest.current) return;
+    handledRecenterRequest.current = recenterRequest;
+    map.easeTo({
+      center: [currentPosition.lon, currentPosition.lat],
+      zoom: 17,
+      bearing: isDriving && heading !== null ? heading : 0,
+      duration: 300,
+    });
+  }, [recenterRequest, currentPosition, ready, isDriving, heading]);
 
   useEffect(() => {
     const map = mapRef.current;

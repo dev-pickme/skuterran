@@ -220,10 +220,10 @@ export default function LegalPage() {
           <div className="space-y-4">
             {activeSections.map((section) => (
               <section key={section.title} className="space-y-1.5">
-                <h3 className="text-xs font-bold tracking-wide text-[#B6FF29]">
+                <h3 className="text-sm font-semibold tracking-wide text-[#B6FF29]">
                   {section.title}
                 </h3>
-                <ul className="space-y-1.5 text-xs leading-relaxed text-[#929AA5]">
+                <ul className="space-y-1.5 text-sm leading-relaxed text-[#929AA5]">
                   {section.body.map((paragraph, idx) => (
                     <li key={idx}>{paragraph}</li>
                   ))}

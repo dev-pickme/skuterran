@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { queueCompletedTrip, uploadCompletedTrip, flushTripOutbox } from "@/lib/trip-outbox";
+import { queueCompletedTrip, uploadCompletedTrip, flushTripOutbox, notifyTripsChanged } from "@/lib/trip-outbox";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import {
   calculateAverageSpeedKmh,
@@ -148,6 +148,7 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
           lastSample: override && "lastSample" in override ? override.lastSample! : lastSampleRef.current,
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        notifyTripsChanged();
       } catch {
         setGpsError("Penyimpanan log lokal penuh atau tidak tersedia. Jangan tutup halaman perjalanan.");
       }
@@ -239,6 +240,7 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
       syncLockRef.current = new Promise<void>((resolve) => { release = resolve; });
       await previous;
       try {
+      if (statusRef.current !== "active" && statusRef.current !== "paused") return;
       const supabase = createClient();
 
       const allPts = pointsRef.current;
@@ -622,6 +624,7 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
       // Durable handoff before clearing the active log or making network requests.
       queueCompletedTrip(entry);
       localStorage.removeItem(STORAGE_KEY);
+      notifyTripsChanged();
     } catch {
       errorMessage = "Log lokal tidak dapat disimpan. Penyimpanan perangkat penuh atau tidak tersedia.";
     }
@@ -671,6 +674,7 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
     }
     try {
       localStorage.removeItem(STORAGE_KEY);
+      notifyTripsChanged();
     } catch {
       // Ignore
     }

@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="14" height="18" viewBox="0 0 14 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Group 4">
+<g id="Ellipse 3">
+<path d="M14 6.70588C14 12.1741 7 18 7 18C7 18 0 12.1741 0 6.70588C0 3.00233 3.13401 0 7 0C10.866 0 14 3.00233 14 6.70588Z" fill="#FF6962"/>
+<mask id="stroke0_0_18" fill="white">
+<path d="M14 6.70588C14 12.1741 7 18 7 18C7 18 0 12.1741 0 6.70588C0 3.00233 3.13401 0 7 0C10.866 0 14 3.00233 14 6.70588Z"/>
+</mask>
+<path d="M14 6.70588C14 12.1741 7 18 7 18C7 18 0 12.1741 0 6.70588C0 3.00233 3.13401 0 7 0C10.866 0 14 3.00233 14 6.70588Z" stroke-width="2" stroke="#14181E" mask="url(#stroke0_0_18)"/>
+</g>
+<circle id="Ellipse 4" cx="7" cy="7" r="3" fill="#FEFFFF"/>
+</g>
+</svg>

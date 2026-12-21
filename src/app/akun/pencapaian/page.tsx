@@ -133,12 +133,12 @@ export default function PencapaianPage() {
                   </div>
 
                   {ach.unlocked ? (
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#B6FF29] px-2.5 py-0.5 text-[10px] font-bold text-[#0B0D10]">
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#B6FF29] px-2.5 py-0.5 text-xs font-bold text-[#0B0D10]">
                       <CheckCircle2 className="h-3 w-3" />
                       <span>{isEn ? "Unlocked" : "Terbuka"}</span>
                     </span>
                   ) : (
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#282E38] bg-[#0B0D10] px-2.5 py-0.5 text-[10px] font-medium text-[#929AA5]">
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#282E38] bg-[#0B0D10] px-2.5 py-0.5 text-xs font-medium text-[#929AA5]">
                       <Lock className="h-3 w-3" />
                       <span>{isEn ? "Locked" : "Terkunci"}</span>
                     </span>
@@ -146,7 +146,7 @@ export default function PencapaianPage() {
                 </div>
 
                 <div className="space-y-1">
-                  <div className="flex items-center justify-between text-[11px] text-[#929AA5]">
+                  <div className="flex items-center justify-between text-xs text-[#929AA5]">
                     <span>{ach.progressText}</span>
                     <span className="tabular-nums font-semibold">
                       {ach.progressPct}%

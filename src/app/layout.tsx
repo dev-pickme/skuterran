@@ -1,14 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { ToastProvider } from "@/components/ui/Toast";
 import { PwaInstallProvider } from "@/components/pwa/PwaInstallProvider";
 import { TrackingProvider } from "@/components/tracking/TrackingProvider";
 import { SplashScreen } from "@/components/ui/SplashScreen";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
+const montserrat = localFont({
+  src: [
+    { path: "./fonts/montserrat-400.ttf", weight: "400", style: "normal" },
+    { path: "./fonts/montserrat-600.ttf", weight: "600", style: "normal" },
+    { path: "./fonts/montserrat-700.ttf", weight: "700", style: "normal" },
+  ],
+  variable: "--font-montserrat",
   display: "swap",
 });
 
@@ -53,7 +57,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} dark`}>
+    <html lang="en" className={`${montserrat.variable} dark`}>
       <body className="min-h-screen bg-[#0B0D10] text-[#F5F7FA] antialiased selection:bg-[#B6FF29]/30 selection:text-[#B6FF29]">
         <div className="portrait-only-overlay" role="status" aria-live="polite">
           <span className="portrait-only-overlay__icon" aria-hidden="true">↻</span>

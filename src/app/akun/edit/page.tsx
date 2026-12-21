@@ -376,7 +376,7 @@ export default function EditDataDiriPage() {
             {/* Data Diri Card */}
             <form
               onSubmit={handleSaveProfile}
-              className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4 p-5 space-y-4"
+              className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4 space-y-4"
             >
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#B6FF29]">
                 <User className="h-3.5 w-3.5" />
@@ -397,7 +397,7 @@ export default function EditDataDiriPage() {
                   className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3.5 py-2.5 text-base text-sm text-[#F5F7FA] focus:border-[#B6FF29] focus:outline-none"
                 />
                 {usernameStatus === "checking" && (
-                  <p className="flex items-center gap-1.5 text-[11px] text-[#929AA5]">
+                  <p className="flex items-center gap-1.5 text-xs text-[#929AA5]">
                     <Loader2 className="h-3 w-3 animate-spin" />
                     <span>
                       {isEn
@@ -407,7 +407,7 @@ export default function EditDataDiriPage() {
                   </p>
                 )}
                 {usernameStatus === "available" && (
-                  <p className="flex items-center gap-1.5 text-[11px] text-[#B6FF29]">
+                  <p className="flex items-center gap-1.5 text-xs text-[#B6FF29]">
                     <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                     <span>
                       {isEn
@@ -417,7 +417,7 @@ export default function EditDataDiriPage() {
                   </p>
                 )}
                 {usernameStatus === "taken" && (
-                  <p className="flex items-center gap-1.5 text-[11px] text-[#F06464]">
+                  <p className="flex items-center gap-1.5 text-xs text-[#F06464]">
                     <AlertCircle className="h-3.5 w-3.5 shrink-0" />
                     <span>
                       {isEn
@@ -427,14 +427,14 @@ export default function EditDataDiriPage() {
                   </p>
                 )}
                 {usernameStatus === "too_short" && (
-                  <p className="text-[11px] text-[#929AA5]">
+                  <p className="text-xs text-[#929AA5]">
                     {isEn
                       ? "Minimum 3 characters."
                       : "Minimal 3 karakter."}
                   </p>
                 )}
                 {usernameStatus === "current" && (
-                  <p className="text-[11px] text-[#929AA5]">
+                  <p className="text-xs text-[#929AA5]">
                     {isEn
                       ? "Your current username."
                       : "Username Anda saat ini."}
@@ -496,7 +496,7 @@ export default function EditDataDiriPage() {
             {/* Password Card */}
             <form
               onSubmit={handleChangePassword}
-              className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4 p-5 space-y-4"
+              className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4 space-y-4"
             >
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#B6FF29]">
                 <KeyRound className="h-3.5 w-3.5" />

@@ -34,12 +34,12 @@ export default function TripRouteMap({ points, startLat, startLon, endLat, endLo
       }
     });
     const startPin = document.createElement("img");
-    startPin.src = "/figma/trip-summary-pin-start.svg";
+    startPin.src = "/figma/latest/16168b25b1ec13ed.svg";
     startPin.alt = "";
     new Marker({ element: startPin, anchor: "bottom" }).setLngLat(first).addTo(map);
     if (first[0] !== last[0] || first[1] !== last[1]) {
       const endPin = document.createElement("img");
-      endPin.src = "/figma/trip-summary-pin-end.svg";
+      endPin.src = "/figma/latest/92f2e4fa1c3e8d11.svg";
       endPin.alt = "";
       new Marker({ element: endPin, anchor: "bottom" }).setLngLat(last).addTo(map);
     }

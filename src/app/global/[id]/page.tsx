@@ -213,15 +213,15 @@ export default function FriendProfilePage() {
 
   return (
     <AppShell fullBleed hideMobileNav>
-      <main className="mx-auto w-full max-w-[402px] px-6 pb-12 pt-[calc(env(safe-area-inset-top)+44px)]">
+      <main className="mx-auto w-full max-w-[402px] px-5 pb-12 pt-[calc(env(safe-area-inset-top)+24px)]">
         <header className="relative flex h-[50px] items-center justify-center">
           <Link href={backHref} aria-label={isEn ? "Back" : "Kembali"} className="absolute left-0 flex h-11 w-11 items-center justify-center"><img src="/figma/user-profile-back.svg" alt="" width="44" height="44" /></Link>
-          <h1 className="truncate px-12 text-[19px] font-bold text-[#FEFFFF]">@{rider.username}</h1>
+          <h1 className="truncate px-12 text-xl font-bold text-[#FEFFFF]">@{rider.username}</h1>
           <button type="button" onClick={() => void handleShareProfile()} aria-label={isEn ? "Share profile" : "Bagikan profil"} className="absolute right-0 flex h-10 w-10 items-center justify-center"><img src="/figma/user-profile-share.svg" alt="" width="20" height="20" /></button>
         </header>
 
         <section className="mt-8 space-y-[23px]">
-          <div className="flex items-center gap-6 px-6">
+          <div className="flex items-center gap-4">
             {rider.avatar_url ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={rider.avatar_url} alt={rider.username} className="h-[65px] w-[65px] shrink-0 rounded-full border border-[#B6FF29] object-cover" />
@@ -230,7 +230,7 @@ export default function FriendProfilePage() {
             )}
             <div className="min-w-0 flex-1">
               <h2 className="truncate text-xs font-bold text-white">{rider.username}</h2>
-              <div className="mt-2 flex items-center gap-[21px] whitespace-nowrap text-[10px] text-white/80">
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-white/80">
                 <span className="flex items-center gap-1"><strong className="text-xs text-white">{rider.total_trips}</strong>{isEn ? "Total Trips" : "Total Perjalanan"}</span>
                 <span className="flex items-center gap-1"><strong className="text-xs text-white">{rider.followers_count}</strong>{isEn ? "Followers" : "Pengikut"}</span>
                 <span className="flex items-center gap-1"><strong className="text-xs text-white">{rider.following_count}</strong>{isEn ? "Following" : "Mengikuti"}</span>
@@ -244,7 +244,7 @@ export default function FriendProfilePage() {
           </button>}
         </section>
 
-        <section className="mt-[34px] space-y-6">
+        <section className="mt-6 space-y-6">
           <h2 className="text-xs font-bold uppercase text-[#8C939E]">{isEn ? "Total Stats" : "Statistik Total"}</h2>
           <div className="grid grid-cols-2 gap-3">
             {[
@@ -254,14 +254,14 @@ export default function FriendProfilePage() {
               { label: isEn ? "Max Speed" : "Kecepatan Maks", value: maxFmt.value, unit: maxFmt.unitLabel, icon: "stat-max" },
             ].map((stat) => (
               <div key={stat.icon} className="flex min-h-[72px] flex-col gap-[10px] rounded-xl border border-[#282E38] bg-[#14181E] p-3">
-                <div className="flex items-center justify-between text-[10px] text-[#FEFFFF]/70"><span>{stat.label}</span><img src={`/figma/${stat.icon}.svg`} alt="" width="12" height="12" /></div>
-                <div className="flex items-center gap-0.5 whitespace-nowrap leading-none"><span className="text-xl font-bold text-[#FEFFFF]">{stat.value}</span>{stat.unit && <span className="text-[10px] text-[#B6FF29]/70">{stat.unit}</span>}</div>
+                <div className="flex items-center justify-between text-xs text-[#FEFFFF]/70"><span>{stat.label}</span><img src={`/figma/${stat.icon}.svg`} alt="" width="12" height="12" /></div>
+                <div className="flex items-center flex-wrap gap-x-1 gap-y-1 leading-none"><span className="text-xl font-bold text-[#FEFFFF]">{stat.value}</span>{stat.unit && <span className="text-xs text-[#B6FF29]/70">{stat.unit}</span>}</div>
               </div>
             ))}
           </div>
         </section>
 
-        <section className="mt-9 space-y-6">
+        <section className="mt-6 space-y-4">
           <h2 className="text-xs font-bold uppercase text-[#8C939E]">Activity</h2>
           {detailsLoading ? (
             <div className="h-20 animate-pulse rounded-xl border border-[#282E38] bg-[#14181E]" />

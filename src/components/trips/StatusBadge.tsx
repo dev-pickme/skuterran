@@ -33,7 +33,7 @@ export function StatusBadge({ status }: { status: Trip["status"] }) {
   };
   return (
     <span
-      className={`inline-flex items-center rounded-xl border px-2 py-1 text-[10px] font-bold leading-none ${styles[status]}`}
+      className={`inline-flex items-center rounded-xl border px-2 py-1 text-xs font-bold leading-none ${styles[status]}`}
     >
       {labels[status]}
     </span>

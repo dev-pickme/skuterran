@@ -100,13 +100,13 @@ export function AccountSettingsPanel() {
   return (
     <div className="space-y-5">
       {/* General */}
-      <section className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4 p-5 space-y-4">
+      <section className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4 space-y-4">
         <div className="flex items-center gap-2 text-sm font-semibold text-[#F5F7FA]">
           <Sliders className="h-4 w-4 text-[#B6FF29]" />
           <span>{isEn ? "General" : "Umum"}</span>
         </div>
 
-        <div className="grid gap-3.5 grid-cols-2">
+        <div className="grid grid-cols-1 gap-4">
           <div className="space-y-1.5">
             <label className="text-xs text-[#929AA5]">
               {isEn ? "Language" : "Bahasa"}
@@ -210,7 +210,7 @@ export function AccountSettingsPanel() {
       </section>
 
       {/* Tracking */}
-      <section className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4 p-5 space-y-4">
+      <section className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4 space-y-4">
         <div className="flex items-center gap-2 text-sm font-semibold text-[#F5F7FA]">
           <Navigation className="h-4 w-4 text-[#B6FF29]" />
           <span>{isEn ? "Tracking" : "Pelacakan"}</span>
@@ -314,7 +314,7 @@ export function AccountSettingsPanel() {
       </section>
 
       {/* Install App (PWA iOS & Android) */}
-      <section className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4 p-5 space-y-3">
+      <section className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4 space-y-3">
         <div className="flex items-center gap-2 text-sm font-semibold text-[#F5F7FA]">
           <Smartphone className="h-4 w-4 text-[#B6FF29]" />
           <span>
@@ -374,7 +374,7 @@ export function AccountSettingsPanel() {
 
       {/* Privacy & Delete All History (restricted to ghffrnyrms@gmail.com) */}
       {canDeleteHistory && (
-        <section className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4 p-5 space-y-3.5">
+        <section className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4 space-y-3.5">
           <div className="flex items-center gap-2 text-sm font-semibold text-[#F5F7FA]">
             <Shield className="h-4 w-4 text-[#B6FF29]" />
             <span>
@@ -400,7 +400,7 @@ export function AccountSettingsPanel() {
         </section>
       )}
 
-      <section id="contributor" className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4 p-5 space-y-3">
+      <section id="contributor" className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4 space-y-3">
         <button
           type="button"
           role="switch"
@@ -435,7 +435,7 @@ export function AccountSettingsPanel() {
       </section>
 
       {/* Legal */}
-      <section className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4 p-5">
+      <section className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4">
         <Link
           href="/legal"
           className="flex items-center justify-between gap-3 text-left transition hover:opacity-85"
@@ -453,7 +453,7 @@ export function AccountSettingsPanel() {
       </section>
 
       {/* Logout */}
-      <section className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4 p-5">
+      <section className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4">
         <button
           onClick={handleLogout}
           className="inline-flex items-center gap-2 rounded-xl border border-[#282E38] bg-[#0B0D10] px-4 py-2.5 text-xs font-semibold text-[#F06464] hover:border-[#F06464]/40"
@@ -464,7 +464,7 @@ export function AccountSettingsPanel() {
       </section>
 
       {canDeleteHistory && confirmDeleteHistory && (
-        <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-black/75 px-6 py-4">
+        <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-black/75 px-5 py-4">
           <div className="w-full max-w-sm rounded-2xl border border-[#282E38] bg-[#15191F] p-6 space-y-4">
             <h3 className="text-lg font-bold text-[#F5F7FA]">
               Hapus Semua Riwayat?

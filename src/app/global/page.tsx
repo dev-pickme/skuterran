@@ -188,20 +188,20 @@ export default function GlobalPage() {
 
   return (
     <AppShell fullBleed={isSearchPage} hideMobileNav={isSearchPage}>
-      <div className={isSearchPage ? "mx-auto w-full max-w-4xl space-y-10 px-6 pt-[calc(env(safe-area-inset-top)+44px)] pb-12" : "space-y-5"}>
-        {!isSearchPage && <div className="sticky top-[calc(env(safe-area-inset-top)+0.25rem)] z-30 -mx-6 px-6 py-2 bg-[#0B0D10]/90 backdrop-blur-md flex items-center justify-between gap-3">
+      <div className={isSearchPage ? "mx-auto min-h-dvh w-full max-w-[402px] px-6 pb-12 pt-[calc(env(safe-area-inset-top)+44px)]" : "space-y-5"}>
+        {!isSearchPage && <div className="sticky top-[env(safe-area-inset-top)] z-30 -mx-5 px-5 py-2 bg-[#0B0D10]/90 backdrop-blur-md flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <h1 className="text-xl font-bold tracking-tight text-[#F5F7FA] text-2xl">
+            <h1 className="text-xl font-bold tracking-tight text-[#F5F7FA]">
               Global
             </h1>
           </div>
         </div>}
 
         {/* Search by username */}
-        <div className={isSearchPage ? "flex h-[42px] items-stretch gap-3" : "relative"}>
-          <div className={isSearchPage ? "relative min-w-0 flex-1" : "contents"}>
+        <div className={isSearchPage ? "flex h-[42px] w-full items-stretch gap-3" : "relative"}>
+          <div className={isSearchPage ? "relative min-w-0 flex-1 rounded-3xl" : "contents"}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/figma/search.svg" alt="" width="24" height="24" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" />
+          <img src={isSearchPage ? "/figma/latest/search-control-icon.svg" : "/figma/search.svg"} alt="" width="24" height="24" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             autoFocus={isSearchPage}
@@ -212,7 +212,7 @@ export default function GlobalPage() {
                 ? "Search by username"
                 : "Cari berdasarkan username"
             }
-            className={`${isSearchPage ? "h-[42px] pl-[42px] pr-3" : "h-[50px] pl-11 pr-9"} w-full rounded-3xl border border-[#282E38] bg-[#14181E]/50 text-base text-[#FEFFFF] placeholder-[#929AA5] focus:border-[#B6FF29] focus:outline-none`}
+            className={`${isSearchPage ? `h-[42px] pl-[42px] pr-3 ${query ? "border-[#282E38]" : "border-[#B6FF29]"}` : "h-[50px] pl-11 pr-9 border-[#282E38]"} w-full rounded-3xl border bg-[#14181E]/50 text-base text-[#FEFFFF] placeholder-[#FEFFFF]/70 focus:border-[#B6FF29] focus:outline-none`}
           />
           {query && !isSearchPage && (
             <button
@@ -225,7 +225,7 @@ export default function GlobalPage() {
             </button>
           )}
           </div>
-          {isSearchPage && <Link href="/home" className="flex w-[82px] shrink-0 items-center justify-center rounded-full border border-[#FEFFFF]/70 text-xs text-[#FEFFFF]/70">Close</Link>}
+          {isSearchPage && <Link href="/home" className="flex shrink-0 items-center justify-center self-stretch rounded-full border border-[#FEFFFF]/70 px-6 py-2 text-xs font-normal leading-[normal] text-[#FEFFFF]/70">Close</Link>}
         </div>
 
         {errorMsg && (!isSearchPage || query.trim()) && (
@@ -236,11 +236,11 @@ export default function GlobalPage() {
 
         {/* Riders List */}
         {isSearchPage && !query.trim() ? null : loading ? (
-          <div className="space-y-2.5">
+          <div className={`${isSearchPage ? "mt-10 space-y-3" : "space-y-2.5"}`}>
             {Array.from({ length: 5 }).map((_, i) => (
               <div
                 key={i}
-                className="h-20 animate-pulse rounded-2xl border border-[#282E38] bg-[#15191F]"
+                className={`${isSearchPage ? "h-[70px] rounded-xl" : "h-20 rounded-2xl"} animate-pulse border border-[#282E38] bg-[#15191F]`}
               />
             ))}
           </div>
@@ -257,7 +257,7 @@ export default function GlobalPage() {
             </p>
           </div>
         ) : (
-          <div className="space-y-2.5">
+          <div className={isSearchPage ? "mt-10 space-y-3" : "space-y-2.5"}>
             {riders.map((rider) => {
               const dist = formatDistance(
                 Number(isSearchPage ? rider.total_distance_m : rider.monthly_distance_m) || 0,
@@ -281,6 +281,8 @@ export default function GlobalPage() {
                         alt={rider.username}
                         className="h-11 w-11 shrink-0 rounded-full border border-[#282E38] object-cover"
                       />
+                    ) : isSearchPage ? (
+                      <img src="/figma/latest/search-result-avatar.svg" alt="" width="44" height="44" className="h-11 w-11 shrink-0" />
                     ) : (
                       <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#282E38] bg-[#1C222B] text-[#B6FF29]">
                         <User className="h-5 w-5" />
@@ -293,8 +295,8 @@ export default function GlobalPage() {
                           @{rider.username}
                         </p>
                       </div>
-                      <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-[#929AA5]">
-                        <span className="inline-flex items-center gap-1">
+                      <div className={`flex flex-wrap items-center text-[#FEFFFF]/70 ${isSearchPage ? "gap-1.5 text-[10px]" : "gap-1.5 text-xs text-[#929AA5]"}`}>
+                        <span className="inline-flex items-center gap-1.5">
                           {!isSearchPage && <RouteIcon className="h-3 w-3" />}
                           {isSearchPage ? "Total Distance" : ""} {dist.value} {dist.unitLabel}
                         </span>
@@ -306,9 +308,9 @@ export default function GlobalPage() {
                     type="button"
                     disabled={isBusy}
                     onClick={() => void handleToggleFollow(rider)}
-                    className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-xs font-medium transition-colors disabled:opacity-50 ${
+                    className={`inline-flex ${isSearchPage ? "h-[30px]" : "h-8"} shrink-0 items-center gap-1.5 rounded-xl border px-3 text-xs font-normal transition-colors disabled:opacity-50 ${
                       rider.is_following
-                        ? "border-[#929AA5] text-[#929AA5] hover:border-[#F06464]/50 hover:text-[#F06464]"
+                        ? isSearchPage ? "border-[#FEFFFF]/70 text-[#FEFFFF]/70 hover:border-[#F06464]/50 hover:text-[#F06464]" : "border-[#929AA5] text-[#929AA5] hover:border-[#F06464]/50 hover:text-[#F06464]"
                         : "border-[#B6FF29] text-[#B6FF29] hover:bg-[#B6FF29]/10"
                     }`}
                   >

@@ -8,7 +8,7 @@ export default function HomeLoading() {
           <img src="/figma/home-glow-left.svg" alt="" width="592" height="592" className="absolute left-[-365px] top-[38px]" />
           <img src="/figma/home-glow-right.svg" alt="" width="432" height="432" className="absolute right-[-254px] top-[6px]" />
         </div>
-        <div className="relative mx-auto -mt-9 w-full max-w-4xl space-y-8 px-6">
+        <div className="relative mx-auto -mt-9 w-full max-w-4xl space-y-6 px-5">
           <div className="space-y-3">
             <div className="h-[87px] animate-pulse rounded-xl border border-[#282E38] bg-[#14181E]" />
             <div className="grid grid-cols-2 gap-3">

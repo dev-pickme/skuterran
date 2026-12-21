@@ -60,7 +60,7 @@ function trackerHarness() {
   const hook = load('src/hooks/useGpsTracker.ts', name => {
     if (name === 'react') return react;
     if (name.endsWith('/geo')) return geo;
-    if (name.endsWith('/trip-outbox')) return { flushTripOutbox: async () => {}, queueCompletedTrip() {}, uploadCompletedTrip: async () => false };
+    if (name.endsWith('/trip-outbox')) return { notifyTripsChanged() {}, flushTripOutbox: async () => {}, queueCompletedTrip() {}, uploadCompletedTrip: async () => false };
     return { createClient: () => client, isSupabaseConfigured: () => true };
   }).useGpsTracker;
   function render() {

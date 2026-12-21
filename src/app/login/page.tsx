@@ -57,11 +57,11 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center bg-[#0B0D10] px-6 pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-[calc(env(safe-area-inset-bottom)+2.5rem)]">
-      <div className="w-full max-w-md space-y-8">
+    <div className="flex min-h-dvh flex-col items-center justify-center bg-[#0B0D10] px-5 pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-[calc(env(safe-area-inset-bottom)+2.5rem)]">
+      <div className="w-full max-w-md space-y-6">
         <div className="flex flex-col items-center text-center">
           <AppLogo className="mb-3 h-14 w-14 object-contain" />
-          <h1 className="text-2xl font-bold tracking-tight text-[#F5F7FA]">
+          <h1 className="text-xl font-bold tracking-tight text-[#F5F7FA]">
             SKUTERRAN
           </h1>
           <p className="mt-1 text-sm text-[#929AA5]">
@@ -71,7 +71,7 @@ export default function LoginPage() {
 
         <form
           onSubmit={handleSubmit}
-          className="space-y-5 rounded-2xl border border-[#282E38] bg-[#15191F] p-6 p-8"
+          className="space-y-5 rounded-2xl border border-[#282E38] bg-[#15191F] p-5"
         >
           <div className="space-y-1.5">
             <label className="text-xs font-medium uppercase tracking-wider text-[#929AA5]">
@@ -142,7 +142,7 @@ export default function LoginPage() {
 
           <div className="relative flex items-center py-1">
             <div className="flex-1 border-t border-[#282E38]" />
-            <span className="px-3 text-[11px] uppercase tracking-wider text-[#929AA5]">
+            <span className="px-3 text-xs uppercase tracking-wider text-[#929AA5]">
               atau
             </span>
             <div className="flex-1 border-t border-[#282E38]" />

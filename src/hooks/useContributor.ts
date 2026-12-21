@@ -33,7 +33,7 @@ export function useContributor() {
     window.addEventListener("focus", refresh);
     window.addEventListener(CHANGED, refresh);
     const subscription = isSupabaseConfigured()
-      ? createClient().auth.onAuthStateChange(() => { void reload(); }).data.subscription : null;
+      ? createClient().auth.onAuthStateChange(() => { setTimeout(() => { void reload(); }, 0); }).data.subscription : null;
     return () => {
       request.current += 1;
       window.removeEventListener("focus", refresh);

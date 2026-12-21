@@ -1,13 +1,11 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
-import L from "leaflet";
-import { Plus, Minus, Crosshair } from "lucide-react";
-import { MAP_TILE_ATTRIBUTION } from "@/lib/map-providers";
+import React, { useEffect, useRef, useState } from "react";
+import { Map, Marker, AttributionControl, getVersion, setWorkerUrl } from "maplibre-gl";
+import "maplibre-gl/dist/maplibre-gl.css";
+import { NAVIGATION_MAP_STYLE, applyNavigationMapStyle } from "@/lib/map-style";
 
-// Carto Positron is the raster counterpart of the OpenFreeMap Positron style
-// used by LiveTrackingMap, keeping the parking map visually consistent.
-const TRACKING_TILE_URL = "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
+setWorkerUrl(`/maplibre/${getVersion()}/maplibre-gl-worker.mjs`);
 
 export interface ScooterParkingSpot {
   id: string;
@@ -32,7 +30,6 @@ interface SparkParkingMapProps {
   pickedLocation?: { lat: number; lon: number } | null;
   onSelectSpot: (spot: ScooterParkingSpot) => void;
   onPickLocation?: (lat: number, lon: number) => void;
-  onRecenter: () => void;
 }
 
 const SCOOTER_ICON_HTML = `
@@ -56,171 +53,128 @@ const SELECTED_SCOOTER_ICON_HTML = `
 `;
 
 export default function SparkParkingMap({
-  spots,
-  selectedSpotId,
-  userPosition,
-  focusCoords,
-  pickMode = false,
-  pickedLocation = null,
-  onSelectSpot,
-  onPickLocation,
-  onRecenter,
+  spots, selectedSpotId, userPosition, focusCoords, pickMode = false,
+  pickedLocation = null, onSelectSpot, onPickLocation,
 }: SparkParkingMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const mapRef = useRef<L.Map | null>(null);
-  const spotMarkersRef = useRef<L.Marker[]>([]);
-  const userMarkerRef = useRef<L.Marker | null>(null);
-  const pickMarkerRef = useRef<L.CircleMarker | null>(null);
+  const mapRef = useRef<Map | null>(null);
+  const spotMarkersRef = useRef<Marker[]>([]);
+  const userMarkerRef = useRef<Marker | null>(null);
+  const pickMarkerRef = useRef<Marker | null>(null);
+  const initialPosition = useRef(userPosition);
   const pickModeRef = useRef(pickMode);
   const onPickRef = useRef(onPickLocation);
-
+  const [mapError, setMapError] = useState(false);
   pickModeRef.current = pickMode;
   onPickRef.current = onPickLocation;
 
   useEffect(() => {
-    if (!containerRef.current || mapRef.current) return;
-
-    const map = L.map(containerRef.current, {
-      center: userPosition
-        ? [userPosition.lat, userPosition.lon]
-        : [-6.2088, 106.8456],
-      zoom: 15,
-      zoomControl: false,
-    });
-
-    L.tileLayer(TRACKING_TILE_URL, {
-      attribution: `${MAP_TILE_ATTRIBUTION} | © CARTO`,
-      maxZoom: 19,
-      subdomains: "abcd",
-    }).addTo(map);
-
-    map.on("click", (e: L.LeafletMouseEvent) => {
-      if (pickModeRef.current && onPickRef.current) {
-        onPickRef.current(e.latlng.lat, e.latlng.lng);
-      }
-    });
-
+    if (!containerRef.current) return;
+    let map: Map;
+    try {
+      const position = initialPosition.current;
+      map = new Map({
+        container: containerRef.current,
+        style: NAVIGATION_MAP_STYLE,
+        center: position ? [position.lon, position.lat] : [106.8456, -6.2088],
+        zoom: 16, maxZoom: 19, pitch: 0, maxPitch: 0,
+        attributionControl: false,
+      });
+    } catch {
+      setMapError(true);
+      return;
+    }
     mapRef.current = map;
-
+    map.addControl(new AttributionControl({ compact: true }), "top-left");
+    map.on("load", () => {
+      applyNavigationMapStyle(map);
+      setMapError(false);
+    });
+    map.on("error", () => { if (!map.isStyleLoaded()) setMapError(true); });
+    map.on("click", (event) => {
+      if (pickModeRef.current) onPickRef.current?.(event.lngLat.lat, event.lngLat.lng);
+    });
+    const observer = new ResizeObserver(() => map.resize());
+    observer.observe(containerRef.current);
     return () => {
+      observer.disconnect();
+      spotMarkersRef.current.forEach(marker => marker.remove());
+      userMarkerRef.current?.remove();
+      pickMarkerRef.current?.remove();
       map.remove();
       mapRef.current = null;
       spotMarkersRef.current = [];
       userMarkerRef.current = null;
       pickMarkerRef.current = null;
     };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
 
-  // User location dot
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !userPosition) return;
-
     if (!userMarkerRef.current) {
-      const icon = L.divIcon({
-        className: "tracking-user-marker",
-        html: '<div class="tracking-heading"><span class="tracking-view-cone"></span><img src="/user-marker.png" alt="" width="48" height="64" /></div>',
-        iconSize: [48, 64],
-        iconAnchor: [24, 32],
-      });
-      userMarkerRef.current = L.marker([userPosition.lat, userPosition.lon], { icon }).addTo(map);
+      const element = document.createElement("div");
+      element.className = "tracking-user-marker";
+      element.style.width = "48px";
+      element.style.height = "64px";
+      element.innerHTML = '<div class="tracking-heading"><img src="/user-marker.png" alt="Your location" width="48" height="64" /></div>';
+      userMarkerRef.current = new Marker({ element, rotationAlignment: "map" })
+        .setLngLat([userPosition.lon, userPosition.lat]).addTo(map);
     } else {
-      userMarkerRef.current.setLatLng([userPosition.lat, userPosition.lon]);
+      userMarkerRef.current.setLngLat([userPosition.lon, userPosition.lat]);
     }
   }, [userPosition]);
 
-  // Focus coords
   useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !focusCoords) return;
-    map.setView([focusCoords.lat, focusCoords.lon], 16, { animate: true });
+    if (!focusCoords) return;
+    mapRef.current?.easeTo({ center: [focusCoords.lon, focusCoords.lat], zoom: 16, duration: 300 });
   }, [focusCoords]);
 
-  // Picked location marker
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
-
-    if (pickMarkerRef.current) {
-      pickMarkerRef.current.remove();
-      pickMarkerRef.current = null;
-    }
-
+    pickMarkerRef.current?.remove();
+    pickMarkerRef.current = null;
     if (pickedLocation) {
-      pickMarkerRef.current = L.circleMarker(
-        [pickedLocation.lat, pickedLocation.lon],
-        {
-          radius: 10,
-          color: "#0B0D10",
-          weight: 3,
-          fillColor: "#B6FF29",
-          fillOpacity: 1,
-        }
-      ).addTo(map);
+      const element = document.createElement("div");
+      element.className = "h-5 w-5 rounded-full border-[3px] border-[#0B0D10] bg-[#B6FF29]";
+      pickMarkerRef.current = new Marker({ element })
+        .setLngLat([pickedLocation.lon, pickedLocation.lat]).addTo(map);
     }
   }, [pickedLocation]);
 
-  // Render parking spot markers
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
-
-    spotMarkersRef.current.forEach((m) => m.remove());
-    spotMarkersRef.current = [];
-
-    spots.forEach((spot) => {
-      const isSelected = spot.id === selectedSpotId;
-      const icon = L.divIcon({
-        className: "",
-        html: isSelected ? SELECTED_SCOOTER_ICON_HTML : SCOOTER_ICON_HTML,
-        iconSize: [38, 51],
-        iconAnchor: [19, 49],
-      });
-
-      const marker = L.marker([spot.latitude, spot.longitude], { icon }).addTo(
-        map
-      );
-      marker.on("click", () => {
+    spotMarkersRef.current.forEach(marker => marker.remove());
+    spotMarkersRef.current = spots.map(spot => {
+      const element = document.createElement("button");
+      element.type = "button";
+      element.setAttribute("aria-label", spot.address);
+      element.setAttribute("aria-pressed", String(spot.id === selectedSpotId));
+      element.className = "h-[51px] w-[38px] cursor-pointer border-0 bg-transparent p-0";
+      element.innerHTML = spot.id === selectedSpotId ? SELECTED_SCOOTER_ICON_HTML : SCOOTER_ICON_HTML;
+      element.addEventListener("click", event => {
+        event.stopPropagation();
         onSelectSpot(spot);
       });
-      spotMarkersRef.current.push(marker);
+      return new Marker({ element, anchor: "bottom", offset: [0, 2] })
+        .setLngLat([spot.longitude, spot.latitude]).addTo(map);
     });
+    return () => {
+      spotMarkersRef.current.forEach(marker => marker.remove());
+      spotMarkersRef.current = [];
+    };
   }, [spots, selectedSpotId, onSelectSpot]);
 
   return (
-    <div className="relative h-full w-full">
-      <div
-        ref={containerRef}
-        className="h-full w-full"
-      />
-
-      {/* Zoom & Recenter Controls */}
-      <div className="absolute right-6 bottom-[calc(env(safe-area-inset-bottom)+17rem)] top-[calc(env(safe-area-inset-top)+5.5rem)] bottom-auto z-[500] flex flex-col gap-2">
-        <button
-          type="button"
-          onClick={() => mapRef.current?.zoomIn()}
-          className="hidden flex h-11 w-11 items-center justify-center rounded-xl border border-[#282E38] bg-[#15191F]/95 text-[#F5F7FA] hover:bg-[#1C222B]"
-          aria-label="Zoom In"
-        >
-          <Plus className="h-4 w-4" />
-        </button>
-        <button
-          type="button"
-          onClick={() => mapRef.current?.zoomOut()}
-          className="hidden flex h-11 w-11 items-center justify-center rounded-xl border border-[#282E38] bg-[#15191F]/95 text-[#F5F7FA] hover:bg-[#1C222B]"
-          aria-label="Zoom Out"
-        >
-          <Minus className="h-4 w-4" />
-        </button>
-        <button
-          type="button"
-          onClick={onRecenter}
-          className="hidden flex h-11 w-11 items-center justify-center rounded-xl border border-[#282E38] bg-[#15191F]/95 text-[#B6FF29] hover:bg-[#1C222B]"
-          aria-label="Recenter"
-        >
-          <Crosshair className="h-4 w-4" />
-        </button>
-      </div>
+    <div className="tracking-clean-map relative h-full w-full">
+      <div ref={containerRef} className="h-full w-full" />
+      {mapError && (
+        <div role="status" className="absolute inset-x-5 top-24 z-[500] rounded-xl bg-[#15191F]/95 p-3 text-sm text-[#F5F7FA]">
+          Map unavailable. Check your connection and WebGL support.
+        </div>
+      )}
     </div>
   );
 }

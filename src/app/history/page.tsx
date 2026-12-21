@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/layout/AppShell";
 import { TripActivityCard } from "@/components/trips/TripActivityCard";
 import { ShareRouteModal } from "@/components/trips/ShareRouteModal";
-import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import { useTripFeed } from "@/hooks/useTripFeed";
 import { useUserSettings } from "@/hooks/useUserSettings";
 import { formatDistance } from "@/lib/geo";
 import type { Trip } from "@/types/database";
@@ -14,69 +14,16 @@ const PAGE_SIZE = 10;
 export default function HistoryPage() {
   const { settings } = useUserSettings();
   const isEn = settings.language === "en";
-  const [trips, setTrips] = useState<Trip[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [fetchError, setFetchError] = useState<string | null>(null);
+  const { trips, loading, fetchError } = useTripFeed(isEn);
   const [tab, setTab] = useState<"history" | "ongoing">("history");
   const [page, setPage] = useState(1);
   const [shareTrip, setShareTrip] = useState<Trip | null>(null);
-  const latestRequest = useRef(0);
-
-  const fetchTrips = useCallback(async (silent = false) => {
-    const request = ++latestRequest.current;
-    if (!isSupabaseConfigured()) {
-      setFetchError("Supabase belum dikonfigurasi pada environment variables.");
-      setLoading(false);
-      return;
-    }
-    if (!silent) setLoading(true);
-    try {
-      const supabase = createClient();
-      const {
-        data: { session },
-        error: authErr,
-      } = await supabase.auth.getSession();
-      if (authErr || !session?.user) {
-        if (request === latestRequest.current) setFetchError(
-          authErr?.message || "Anda belum login. Silakan login terlebih dahulu."
-        );
-        return;
-      }
-      const { data, error } = await supabase
-        .from("trips")
-        .select("*")
-        .eq("user_id", session.user.id)
-        .order("start_time", { ascending: false })
-        .limit(200);
-
-      if (request !== latestRequest.current) return;
-      if (error) {
-        setFetchError(`Gagal memuat data dari database: ${error.message}`);
-      } else if (data) {
-        setTrips(data as Trip[]);
-        setFetchError(null);
-      }
-    } catch (error) {
-      if (request === latestRequest.current) setFetchError(error instanceof Error ? error.message : "Gagal memuat perjalanan.");
-    } finally {
-      if (request === latestRequest.current) setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void fetchTrips();
-    const supabase = isSupabaseConfigured() ? createClient() : null;
-    const channel = supabase?.channel("activity-trips").on("postgres_changes", { event: "*", schema: "public", table: "trips" }, () => { void fetchTrips(true); }).subscribe();
-    const refresh = () => { void fetchTrips(true); };
-    window.addEventListener("focus", refresh);
-    return () => { window.removeEventListener("focus", refresh); if (channel && supabase) void supabase.removeChannel(channel); };
-  }, [fetchTrips]);
-
   const filteredHistory = useMemo(() => {
-    return trips.filter((t) => tab === "history" ? t.status === "completed" : t.status !== "completed");
+    return trips.filter((t) => tab === "history" ? t.status === "completed" && !t.isDraft : t.status !== "completed" || t.isDraft);
   }, [trips, tab]);
 
   const totalPages = Math.max(1, Math.ceil(filteredHistory.length / PAGE_SIZE));
+  useEffect(() => { setPage((current) => Math.min(current, totalPages)); }, [totalPages]);
   const paginatedHistory = filteredHistory.slice(
     (page - 1) * PAGE_SIZE,
     page * PAGE_SIZE
@@ -84,61 +31,80 @@ export default function HistoryPage() {
 
   return (
     <AppShell fullBleed>
-      <div className="mx-auto w-full max-w-4xl px-6 pt-[calc(env(safe-area-inset-top)+44px)] pb-[calc(env(safe-area-inset-bottom)+8rem)]">
-        <div className="flex h-[50px] items-center">
+      <div className="mx-auto w-full max-w-[402px] px-6 pt-[calc(env(safe-area-inset-top)+44px)] pb-[calc(env(safe-area-inset-bottom)+8rem)]">
+        <div className="mb-3 flex h-[50px] items-center">
           <h1 className="text-[19px] font-bold text-[#FEFFFF]">
             Activity
           </h1>
         </div>
 
         {fetchError && (
-          <div className="rounded-2xl border border-[#F06464]/40 bg-[#F06464]/10 p-3.5 text-xs text-[#F06464]">
+          <div className="mb-4 rounded-2xl border border-[#F06464]/40 bg-[#F06464]/10 p-3.5 text-xs text-[#F06464]">
             {fetchError}
           </div>
         )}
 
         <section>
-          <div className="flex h-10 gap-3">
-            {(["history", "ongoing"] as const).map(value => <button key={value} onClick={() => { setTab(value); setPage(1); }} className={`border-b py-2.5 text-xs ${tab === value ? "border-[#B6FF29] text-[#FEFFFF]" : "border-transparent text-[#FEFFFF]/70"}`}>{value === "history" ? "History" : "Ongoing"}</button>)}
+          <div className="grid w-full grid-cols-2 rounded-xl bg-[#14181E] p-1.5">
+            {(["history", "ongoing"] as const).map((value) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => { setTab(value); setPage(1); }}
+                aria-pressed={tab === value}
+                className={`h-8 rounded-lg px-4 text-xs font-bold transition-colors ${
+                  tab === value
+                    ? "bg-[#B6FF29] text-[#0B0D10]"
+                    : "text-[#929AA5] hover:text-[#F5F7FA]"
+                }`}
+              >
+                {value === "history" ? "History" : "Ongoing"}
+              </button>
+            ))}
           </div>
 
-          <div className="mt-7">
+          <div className="mt-6">
           {loading ? (
             <div className="space-y-3">
               {Array.from({ length: 4 }).map((_, i) => (
                 <div
                   key={i}
-                  className="h-[113px] animate-pulse rounded-xl border border-[#282E38] bg-[#14181E]"
+                  className="h-[70px] animate-pulse rounded-xl border border-[#282E38] bg-[#14181E]"
                 />
               ))}
             </div>
           ) : paginatedHistory.length === 0 ? (
-            <div className="rounded-2xl border border-[#282E38] bg-[#15191F] p-6 text-center text-xs text-sm text-[#929AA5]">
+            <div className="rounded-2xl border border-[#282E38] bg-[#15191F] p-6 text-center text-sm text-[#929AA5]">
               {isEn
                 ? "No trips yet."
                 : "Belum ada perjalanan."}
             </div>
           ) : (
             <div className="space-y-3">
-              {paginatedHistory.map((trip) => {
+              {paginatedHistory.map((trip, index) => {
                 const d = formatDistance(
                   trip.total_distance_m,
                   settings.distance_unit
                 );
-                const timeLabel = new Date(trip.start_time).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-                const endTimeLabel = trip.end_time ? new Date(trip.end_time).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "—";
-
+                const date = new Date(trip.start_time);
+                const dateKey = date.toDateString();
+                const today = new Date();
+                const yesterday = new Date(today); yesterday.setDate(today.getDate() - 1);
+                const dateLabel = dateKey === today.toDateString() ? (isEn ? "TODAY" : "HARI INI") : dateKey === yesterday.toDateString() ? (isEn ? "YESTERDAY" : "KEMARIN") : date.toLocaleDateString(isEn ? "en-GB" : "id-ID", { day: "numeric", month: "short", year: "numeric" });
+                const showDate = index === 0 || new Date(paginatedHistory[index - 1].start_time).toDateString() !== dateKey;
                 return (
+                  <React.Fragment key={trip.id}>
+                  {showDate && <h2 className={`${index ? "pt-1" : ""} pb-0 text-xs font-bold text-[#8C939E]`}>{dateLabel}</h2>}
                   <TripActivityCard
                     key={trip.id}
-                    trip={trip}
                     href={`/home/${trip.id}?from=activity`}
-                    dateLabel={`${timeLabel} - ${endTimeLabel}`}
-                    title={trip.trip_type === "route" && trip.destination_name ? trip.destination_name : "Free Drive"}
+                    title={trip.trip_type === "route" ? "Route" : "Free Drive"}
+                    isDraft={trip.isDraft}
                     distance={`${d.value} ${d.unitLabel}`}
                     shareLabel={isEn ? "Share trip" : "Bagikan perjalanan"}
                     onShare={() => setShareTrip(trip)}
                   />
+                  </React.Fragment>
                 );
               })}
 

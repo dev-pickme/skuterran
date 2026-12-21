@@ -158,7 +158,7 @@ export function PwaInstallProvider({
           <div className="flex items-center justify-between gap-2 px-3 py-2.5">
             <div className="min-w-0">
               <p className="text-xs font-bold text-[#F5F7FA]">Install SKUTERRAN</p>
-              <p className="truncate text-[10px] text-[#929AA5]">
+              <p className="truncate text-xs text-[#929AA5]">
                 {deferredPrompt ? "Pasang ke layar utama." : "Tambahkan ke Home Screen."}
               </p>
             </div>
@@ -184,7 +184,7 @@ export function PwaInstallProvider({
 
       {/* iOS Add to Home Screen Instructions Modal */}
       {showIosModal && (
-        <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-black/80 px-6 py-4">
+        <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-black/80 px-5 py-4">
           <div className="w-full max-w-sm rounded-2xl border border-[#282E38] bg-[#15191F] p-5 space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-[#F5F7FA]">

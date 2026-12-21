@@ -55,12 +55,12 @@ export function AppShell({
           fullBleed
             ? ""
             : hideNav
-              ? "pt-[calc(env(safe-area-inset-top)+2rem)] pb-[calc(env(safe-area-inset-bottom)+5.5rem)]"
-              : "pt-[calc(env(safe-area-inset-top)+2rem)] pb-[calc(env(safe-area-inset-bottom)+8rem)]"
+              ? "pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-[calc(env(safe-area-inset-bottom)+5.5rem)]"
+              : "pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-[calc(env(safe-area-inset-bottom)+8rem)]"
         }`}
       >
         {!configured && !fullBleed && (
-          <div className="mx-auto mb-2 w-full max-w-[402px] px-6">
+          <div className="mx-auto mb-2 w-full max-w-[402px] px-5">
             <div className="rounded-xl border border-[#282E38] bg-[#15191F] px-3.5 py-2 text-xs text-[#929AA5] flex items-center gap-2">
               <AlertCircle className="h-3.5 w-3.5 text-[#B6FF29] shrink-0" />
               <span className="truncate">
@@ -85,42 +85,36 @@ export function AppShell({
           className={
             fullBleed
               ? "flex-1 min-w-0 relative"
-              : "flex-1 min-w-0 mx-auto w-full max-w-[402px] px-6 py-2"
+              : "flex-1 min-w-0 mx-auto w-full max-w-[402px] px-5"
           }
         >
           {children}
         </main>
       </div>
 
-      {/* Mobile Rounded Floating Bottom Navbar */}
+      {/* Figma navigation with a raised tracking action. */}
       {!hideNav && !hideMobileNav && (
-        <nav className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+2rem)] z-[1100] flex justify-center px-6">
-          <div className="pointer-events-auto grid w-full max-w-[354px] grid-cols-5 gap-3 rounded-[60px] border border-[#282E38] bg-[#14181E] p-[6px] shadow-[0_12px_32px_rgba(0,0,0,0.45)]">
+        <nav aria-label={isEn ? "Main navigation" : "Navigasi utama"} className="pointer-events-none fixed inset-x-0 bottom-0 z-[1100] mx-auto flex w-full max-w-[402px] justify-center bg-gradient-to-b from-transparent to-[#0B0D10] to-[34.135%] px-[10px] pb-[calc(env(safe-area-inset-bottom)+32px)] pt-8">
+          <div className="pointer-events-auto flex h-[66px] w-full max-w-[354px] items-center gap-2 rounded-[60px] border border-[#282E38] bg-[#14181E] p-[6px]">
             {navItems.map((item) => {
-              const active =
-                pathname.startsWith(item.href) ||
-                (item.href === "/akun" && pathname.startsWith("/setting"));
-              const Icon = item.icon;
+              const active = pathname.startsWith(item.href) || (item.href === "/akun" && pathname.startsWith("/setting"));
+              if (item.href === "/tracking") return (
+                <div key={item.href} className="relative h-[54px] w-[60px] shrink-0">
+                  <Link href={item.href} aria-label={item.label} aria-current={active ? "page" : undefined} className="absolute -top-6 left-0 flex h-[60px] w-[60px] items-center justify-center rounded-[50px] bg-[#B6FF29] focus-visible:outline-2 focus-visible:outline-white">
+                    <img src="/figma/latest/e0dfc15a1b89de04.svg" alt="" width="24" height="24" />
+                  </Link>
+                </div>
+              );
+              const icons: Record<string, [string, string]> = {
+                "/home": ["f51337204afcbd9f.svg", "336622612acbc0fb.svg"],
+                "/peringkat": ["346973b9d85f7bd0.svg", "e6768dc702b1f0ec.svg"],
+                "/history": ["a77f5d64bf275e35.svg", "dc8cbc69ed08e1f5.svg"],
+                "/akun": ["cf6f5135e3598cce.svg", "cf6f5135e3598cce.svg"],
+              };
               return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-label={item.label}
-                  title={item.label}
-                  className={`flex h-[42px] min-w-0 items-center justify-center rounded-full transition-colors ${item.href === "/tracking" ? "bg-[#B6FF29] text-[#0B0D10]" : active ? "bg-[#0C0E12] text-[#B6FF29]" : "text-[#929AA5] active:bg-[#1C222B]"}`}
-                >
-                  {item.href === "/tracking" ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src="/figma/nav-tracking.svg" alt="" width="24" height="24" />
-                  ) : item.href === "/home" ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={active ? "/figma/nav-home.svg" : "/figma/nav-home-inactive.svg"} alt="" width="18" height="18" />
-                  ) : item.href === "/history" || item.href === "/akun" || !active ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={item.href === "/peringkat" ? "/figma/nav-trophy.svg" : item.href === "/history" ? active ? "/figma/nav-activity-active.svg" : "/figma/nav-activity.svg" : active ? "/figma/nav-account-active.svg" : "/figma/nav-account.svg"} alt="" width="56" height="42" />
-                  ) : (
-                    <Icon className="h-5 w-5" />
-                  )}
+                <Link key={item.href} href={item.href} aria-label={item.label} aria-current={active ? "page" : undefined}
+                  className={`flex h-[54px] min-w-0 flex-1 items-center justify-center overflow-hidden rounded-[50px] transition-colors focus-visible:outline-2 focus-visible:outline-[#B6FF29] ${active ? "bg-[#0C0E12]" : ""}`}>
+                  <img src={`/figma/latest/${icons[item.href][active ? 1 : 0]}`} alt="" width="18" height="18" />
                 </Link>
               );
             })}

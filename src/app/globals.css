@@ -11,7 +11,7 @@
   --color-text-secondary: #929aa5;
   --color-border: #282e38;
   --color-danger: #f06464;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
@@ -46,7 +46,17 @@ body {
   width: min(100%, 402px);
   min-height: 100dvh;
   margin-inline: auto;
+  font-size: 0.875rem;
+  line-height: 1.5;
   overflow-x: hidden;
+}
+
+/* Keep editable text legible and prevent focus zoom on mobile browsers. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+textarea,
+select {
+  font-size: 1rem;
+  line-height: 1.5;
 }
 
 .portrait-only-overlay {

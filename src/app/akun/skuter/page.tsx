@@ -414,16 +414,16 @@ export default function PilihSkuterPage() {
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="rounded-md bg-[#1C222B] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#B6FF29]">
+                        <span className="rounded-md bg-[#1C222B] px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-[#B6FF29]">
                           {scooter.brand}
                         </span>
                         {scooter.isCustom &&
                           scooter.brand.trim().toLowerCase() !== "custom" && (
-                            <span className="rounded-md bg-[#B6FF29] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#0B0D10]">
+                            <span className="rounded-md bg-[#B6FF29] px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-[#0B0D10]">
                               Custom
                             </span>
                           )}
-                        <span className="text-[11px] text-[#929AA5]">
+                        <span className="text-xs text-[#929AA5]">
                           {scooter.category}
                         </span>
                       </div>
@@ -451,7 +451,7 @@ export default function PilihSkuterPage() {
                     </div>
                   </div>
 
-                  <div className="mt-2.5 grid grid-cols-2 gap-1.5 text-[11px] text-[#929AA5] grid-cols-4">
+                  <div className="mt-2.5 grid grid-cols-2 gap-3 text-xs text-[#929AA5]">
                     <span className="inline-flex items-center gap-1">
                       <Gauge className="h-3 w-3 text-[#B6FF29]" />
                       {scooter.maxSpeedKmh} km/h
@@ -476,7 +476,7 @@ export default function PilihSkuterPage() {
         )}
 
         {/* Fixed Save Changes Button at bottom */}
-        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+1.5rem)] z-[550] px-6">
+        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+1.5rem)] z-[550] px-5">
           <div className="pointer-events-auto mx-auto w-full max-w-4xl">
             <button
               type="button"
@@ -497,7 +497,7 @@ export default function PilihSkuterPage() {
 
       {/* Add Custom Scooter Modal */}
       {showCustomModal && (
-        <div className="fixed inset-0 z-[1300] flex items-center justify-center bg-black/80 px-6 py-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[1300] flex items-center justify-center bg-black/80 px-5 py-4 backdrop-blur-sm">
           <form
             onSubmit={handleAddCustomSubmit}
             className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-[#282E38] bg-[#15191F] p-5 shadow-2xl space-y-4"
@@ -516,7 +516,7 @@ export default function PilihSkuterPage() {
               </button>
             </div>
 
-            <div className="grid grid-cols-1 gap-3 grid-cols-2">
+            <div className="grid grid-cols-1 gap-4">
               <label className="block space-y-1">
                 <span className="text-xs font-medium text-[#929AA5]">
                   {isEn ? "Brand *" : "Merk *"}

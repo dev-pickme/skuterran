@@ -17,10 +17,10 @@ export function PageSkeleton({
       <AppShell fullBleed hideNav={hideNav} hideMobileNav={hideMobileNav}>
         <div className="relative h-dvh w-full overflow-hidden bg-[#0B0D10]">
           <div className="h-full w-full animate-pulse bg-[#15191F]/60" />
-          <div className="absolute inset-x-0 top-0 pt-[calc(env(safe-area-inset-top)+2rem)] px-6">
+          <div className="absolute inset-x-0 top-0 pt-[calc(env(safe-area-inset-top)+2rem)] px-5">
             <div className="h-7 w-28 animate-pulse rounded-full bg-[#1C222B]" />
           </div>
-          <div className="absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+6.75rem)] bottom-6 px-6">
+          <div className="absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+6.75rem)] px-5">
             <div className="mx-auto h-36 w-full max-w-lg animate-pulse rounded-2xl border border-[#282E38] bg-[#15191F]" />
           </div>
         </div>

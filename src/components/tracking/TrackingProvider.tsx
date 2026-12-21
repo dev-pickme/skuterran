@@ -137,7 +137,7 @@ export function TrackingProvider({
                       ? "Sedang Berkendara"
                       : "Pelacakan Dijeda"}
                 </p>
-                <p className="truncate text-[11px] tabular-nums text-[#929AA5]">
+                <p className="truncate text-xs tabular-nums text-[#929AA5]">
                   <span className="font-semibold text-[#B6FF29]">
                     {distFmt.value} {distFmt.unitLabel}
                   </span>{" "}
@@ -147,7 +147,7 @@ export function TrackingProvider({
               </div>
             </div>
 
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-[#B6FF29] px-2.5 py-1.5 text-[11px] font-bold text-[#0B0D10]">
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-[#B6FF29] px-2.5 py-1.5 text-xs font-bold text-[#0B0D10]">
               <Navigation className="h-3 w-3" />
               <span>{settings.language === "en" ? "Open" : "Buka"}</span>
               <ChevronRight className="h-3 w-3" />

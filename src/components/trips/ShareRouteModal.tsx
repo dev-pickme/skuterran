@@ -1,5 +1,6 @@
 "use client";
 
+import { readLocalTrip } from "@/lib/trip-outbox";
 import React, { useEffect, useState } from "react";
 import { Download, Loader2, Share2, X } from "lucide-react";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
@@ -267,7 +268,13 @@ export function ShareRouteModal({
       setLoadingPoints(false);
       return;
     }
-    if (!isSupabaseConfigured()) {
+    const local = readLocalTrip(trip.user_id, trip.id);
+    if (local) {
+      setPoints(local.points);
+      setLoadingPoints(false);
+      return;
+    }
+    if (!isSupabaseConfigured() || !navigator.onLine) {
       setLoadingPoints(false);
       return;
     }
@@ -287,7 +294,7 @@ export function ShareRouteModal({
     return () => {
       cancelled = true;
     };
-  }, [trip.id, initialPoints]);
+  }, [trip.id, trip.user_id, initialPoints]);
 
   useEffect(() => {
     if (loadingPoints) return;
@@ -362,7 +369,7 @@ export function ShareRouteModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[1300] flex items-center justify-center bg-black/80 px-6 py-4 backdrop-blur-sm">
+    <div className="fixed inset-0 z-[1300] flex items-center justify-center bg-black/80 px-5 py-4 backdrop-blur-sm">
       <div className="w-full max-w-sm rounded-2xl border border-[#282E38] bg-[#15191F] p-5 shadow-2xl space-y-4">
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
@@ -394,7 +401,7 @@ export function ShareRouteModal({
               key={item.key}
               type="button"
               onClick={() => setLayoutMode(item.key)}
-              className={`rounded-lg py-1.5 text-[11px] font-bold transition-colors ${
+              className={`rounded-lg py-1.5 text-xs font-bold transition-colors ${
                 layoutMode === item.key
                   ? "bg-[#B6FF29] text-[#0B0D10]"
                   : "text-[#929AA5] hover:text-[#F5F7FA]"

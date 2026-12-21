@@ -371,7 +371,7 @@ export default function ChooseAddressPage() {
                       <div className="min-w-0 flex-1">
                         <p className="line-clamp-2">{place.display_name}</p>
                         {distFmt && (
-                          <p className="mt-0.5 text-[10px] font-semibold text-[#B6FF29]">
+                          <p className="mt-0.5 text-xs font-semibold text-[#B6FF29]">
                             {distFmt.value} {distFmt.unitLabel}{" "}
                             {isEn ? "from your location" : "dari lokasi Anda"}
                           </p>
@@ -450,7 +450,7 @@ export default function ChooseAddressPage() {
                 return (
                   <div
                     key={loc.id}
-                    className="rounded-2xl border border-[#282E38] bg-[#15191F] p-3.5 p-4"
+                    className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4"
                   >
                     {isEditing ? (
                       <form
