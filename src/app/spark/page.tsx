@@ -445,25 +445,25 @@ export default function SparkPage() {
         />
 
         {/* Top search bar */}
-        <div className="pointer-events-none absolute inset-x-0 top-[calc(env(safe-area-inset-top)+1rem)] z-[600] px-6">
+        <div className="pointer-events-none absolute inset-x-0 top-[calc(env(safe-area-inset-top)+44px)] z-[600] px-6">
           <div className="pointer-events-auto mx-auto max-w-xl space-y-2">
             <div className="flex items-center gap-2">
               <Link
                 href="/home"
                 aria-label={isEn ? "Back to Home" : "Kembali ke Home"}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#282E38] bg-[#15191F]/95 text-[#F5F7FA] shadow-lg backdrop-blur-md hover:border-[#B8F36B]"
+                className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#14181E] text-[#929AA5] md:flex"
               >
                 <ArrowLeft className="h-5 w-5" />
               </Link>
 
               <div className="relative flex-1 min-w-0">
-                <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#B8F36B]" />
+                <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-6 w-6 -translate-y-1/2 text-[#FEFFFF]" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search Scooter Parking"
-                  className="h-11 w-full rounded-xl border border-[#282E38] bg-[#15191F]/95 pl-9 pr-9 text-sm text-[#F5F7FA] placeholder-[#929AA5] shadow-lg backdrop-blur-md focus:border-[#B8F36B] focus:outline-none"
+                  placeholder="Search Parking Spot"
+                  className="h-[42px] w-full rounded-3xl border border-[#282E38] bg-[#14181E] pl-[42px] pr-9 text-base text-[#FEFFFF] placeholder-[#FEFFFF]/70 focus:border-[#B6FF29] focus:outline-none"
                 />
                 {searching ? (
                   <Loader2 className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-[#B8F36B]" />
@@ -531,13 +531,10 @@ export default function SparkPage() {
         {/* One floating card: add parking by default, location details when selected. */}
         {!addMode && !pickMode && (
           <div className="pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+1rem)] z-[700] px-6">
-            <div className="pointer-events-auto relative mx-auto w-full max-w-lg"><button type="button" onClick={() => { if (userPosition) setFocusCoords({ ...userPosition }); }} aria-label="Recenter" className="absolute -top-14 right-0 flex h-11 w-11 items-center justify-center rounded-xl border border-[#282E38] bg-[#15191F]/95 text-[#B8F36B] md:hidden"><Crosshair className="h-4 w-4" /></button></div>
-            <section aria-label="Spark parking" className="pointer-events-auto mx-auto max-h-[65dvh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#282E38] bg-[#15191F]/95 p-3.5 shadow-xl backdrop-blur-md sm:p-4 space-y-3.5">
+            <div className="pointer-events-auto relative mx-auto w-full max-w-lg"><button type="button" onClick={() => { if (userPosition) setFocusCoords({ ...userPosition }); }} aria-label="Recenter" className="absolute -top-[68px] right-0 flex h-11 w-11 items-center justify-center rounded-xl bg-[#14181E] text-[#929AA5] md:hidden"><Crosshair className="h-6 w-6" /></button></div>
+            <section aria-label="Spark parking" className={`pointer-events-auto mx-auto max-h-[65dvh] w-full max-w-lg overflow-y-auto rounded-[18px] bg-[#14181E] p-3 shadow-xl ${selectedSpot ? "space-y-4" : "space-y-5"}`}>
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-sm font-bold text-[#F5F7FA]">
-                  <CircleParking className="h-5 w-5 text-[#B8F36B]" />
-                  Spark
-                </div>
+                <span />
                 {selectedSpot && (
                   <button type="button" onClick={() => setSelectedSpot(null)} aria-label="Close parking details"
                     className="flex h-9 w-9 items-center justify-center rounded-xl text-[#929AA5] hover:bg-[#1C222B] hover:text-[#F5F7FA]">
@@ -554,7 +551,7 @@ export default function SparkPage() {
                       <img
                         src={selectedSpot.photos[slideIdx] || selectedSpot.photos[0]}
                         alt="Scooter parking"
-                        className="h-44 sm:h-52 w-full object-cover"
+                        className="h-[200px] w-full rounded-2xl object-cover"
                       />
                       {selectedSpot.photos.length > 1 && (
                         <>
@@ -603,9 +600,9 @@ export default function SparkPage() {
                   )}
 
                   {/* Address by maps */}
-                  <div className="flex items-start gap-2 text-xs text-[#F5F7FA]">
-                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#B8F36B]" />
-                    <p className="leading-relaxed">{selectedSpot.address}</p>
+                  <div className="space-y-3 text-[#FEFFFF]">
+                    <h2 className="text-2xl font-bold">{selectedSpot.address.split(",")[0]} Parking Spot</h2>
+                    <p className="text-xl text-[#FEFFFF]/70">{selectedSpot.address}</p>
                   </div>
 
                   {/* Badges */}
@@ -621,13 +618,13 @@ export default function SparkPage() {
                         Free Parking
                       </span>
                     )}
-                    <span className="inline-flex items-center rounded-lg border border-[#282E38] bg-[#0B0D10] px-2.5 py-1 text-[11px] font-semibold text-[#F5F7FA]">
+                    <span className="inline-flex items-center rounded-full border border-[#B6FF29] bg-[#B6FF29]/15 px-4 py-2 text-xl font-bold text-[#B6FF29]">
                       {selectedSpot.location_type === "indoor" ? "Indoor" : "Outdoor"}
                     </span>
                   </div>
 
                   {/* Uploader note */}
-                  <p className="text-[11px] text-[#929AA5]">
+                  <p className="hidden text-[11px] text-[#929AA5]">
                     {isEn ? "Uploaded by " : "Diunggah oleh "}
                     <span className="font-semibold text-[#B8F36B]">
                       @{selectedSpot.username}
@@ -635,14 +632,14 @@ export default function SparkPage() {
                   </p>
                 </>
               ) : (
-                <p className="text-xs text-[#929AA5]">
+                <p className="text-center text-xl font-bold text-[#FEFFFF]/70">
                   {isEn ? "Tap a scooter on the map to view parking details." : "Ketuk skuter di peta untuk melihat detail parkiran."}
                 </p>
               )}
-              <button type="button" onClick={() => void handleStartAddSpot()}
+              <button type="button" onClick={() => selectedSpot ? window.location.assign(`/tracking?destination=${encodeURIComponent(selectedSpot.address)}&lat=${selectedSpot.latitude}&lon=${selectedSpot.longitude}`) : void handleStartAddSpot()}
                 disabled={!canAddParking}
-                className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-[#B8F36B] px-4 py-3 text-sm font-bold text-[#0B0D10] transition-colors hover:bg-[#A6E355] disabled:cursor-not-allowed disabled:opacity-40">
-                <Plus className="h-4 w-4" /> Add New Parking
+                className="flex h-[84px] w-full items-center justify-center gap-3 rounded-2xl bg-[#B6FF29] px-4 text-2xl font-bold text-[#0B0D10] transition-colors hover:bg-[#A6E355] disabled:cursor-not-allowed disabled:opacity-40">
+                {selectedSpot ? <><img src="/figma/tracking-start.svg" alt="" width="24" height="24" />Route Here</> : <><Plus className="h-8 w-8" />Add Parking Spot</>}
               </button>
               {!canAddParking && (
                 <p className="text-center text-xs text-[#929AA5]">

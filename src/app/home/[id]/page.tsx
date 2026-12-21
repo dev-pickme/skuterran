@@ -90,21 +90,18 @@ export default function TripDetailPage() {
   const avg = formatSpeed(trip.average_speed_kmh, settings.speed_unit);
   const max = formatSpeed(trip.max_speed_kmh, settings.speed_unit);
   return (
-    <AppShell hideMobileNav>
-      <div className="space-y-5">
+    <AppShell fullBleed hideMobileNav>
+      <div className="mx-auto w-full max-w-4xl space-y-6 px-6 pt-[calc(env(safe-area-inset-top)+44px)] pb-12">
         <PageHeader
           backHref={backHref}
           backLabel={isEn ? "Back" : "Kembali"}
           title="Trip Summary"
           right={
             <div className="flex items-center gap-2 shrink-0">
-              <span className="rounded-full border border-[#282E38] bg-[#15191F] px-3 py-1 text-xs font-medium text-[#B8F36B]">
-                {trip.trip_type === "route" ? "Route" : "Free Drive"}
-              </span>
               <button
                 type="button"
                 onClick={() => setShowShare(true)}
-                className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#282E38] bg-[#15191F] text-[#B8F36B] transition-colors hover:border-[#B8F36B]"
+                className="flex h-10 w-10 items-center justify-center text-[#B6FF29]"
                 aria-label={isEn ? "Share route PNG" : "Bagikan rute PNG"}
                 title={isEn ? "Share route PNG" : "Bagikan rute PNG"}
               >
@@ -114,8 +111,8 @@ export default function TripDetailPage() {
           }
         />
 
-        <div className="text-sm font-semibold text-[#F5F7FA]">{trip.trip_type === "route" ? `Route${trip.destination_name ? ` (${trip.destination_name})` : ""}` : "Free"}</div>
-        <p className="text-xs text-[#929AA5]">{isEn ? "Trip completed" : "Perjalanan selesai"} {new Date(trip.end_time || trip.start_time).toLocaleString(isEn ? "en-US" : "id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</p>
+        <h2 className="text-[32px] font-bold text-[#FEFFFF]">{trip.trip_type === "route" ? (trip.destination_name || "Route") : "Free Drive"}</h2>
+        <p className="-mt-4 text-xl text-[#FEFFFF]/70">{isEn ? "Trip completed " : "Perjalanan selesai "}{new Date(trip.end_time || trip.start_time).toLocaleString(isEn ? "en-US" : "id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</p>
 
         <TripRouteMap
           points={locations}
@@ -126,7 +123,7 @@ export default function TripDetailPage() {
         />
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4">
+          <div className="rounded-3xl border-2 border-[#282E38] bg-[#14181E] p-6">
             <div className="flex items-center gap-2 text-xs text-[#929AA5]">
               <Route className="h-4 w-4 text-[#B8F36B]" />
               <span>{isEn ? "Distance" : "Total Jarak"}</span>
@@ -136,7 +133,7 @@ export default function TripDetailPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4">
+          <div className="rounded-3xl border-2 border-[#282E38] bg-[#14181E] p-6">
             <div className="flex items-center gap-2 text-xs text-[#929AA5]">
               <Clock className="h-4 w-4 text-[#929AA5]" />
               <span>{isEn ? "Time" : "Waktu Tempuh"}</span>
@@ -146,7 +143,7 @@ export default function TripDetailPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4">
+          <div className="rounded-3xl border-2 border-[#282E38] bg-[#14181E] p-6">
             <div className="flex items-center gap-2 text-xs text-[#929AA5]">
               <Gauge className="h-4 w-4 text-[#929AA5]" />
               <span>{isEn ? "Avg Speed" : "Kecepatan Rata-rata"}</span>
@@ -157,7 +154,7 @@ export default function TripDetailPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4">
+          <div className="rounded-3xl border-2 border-[#282E38] bg-[#14181E] p-6">
             <div className="flex items-center gap-2 text-xs text-[#929AA5]">
               <Zap className="h-4 w-4 text-[#B8F36B]" />
               <span>{isEn ? "Max Speed" : "Kecepatan Maks"}</span>
