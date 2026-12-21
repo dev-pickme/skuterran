@@ -530,18 +530,22 @@ export default function SparkPage() {
 
         {/* One floating card: add parking by default, location details when selected. */}
         {!addMode && !pickMode && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+1rem)] z-[700] px-6">
-            <div className="pointer-events-auto relative mx-auto w-full max-w-lg"><button type="button" onClick={() => { if (userPosition) setFocusCoords({ ...userPosition }); }} aria-label="Recenter" className="absolute -top-[68px] right-0 flex h-11 w-11 items-center justify-center rounded-xl bg-[#14181E] text-[#929AA5] md:hidden"><Crosshair className="h-6 w-6" /></button></div>
-            <section aria-label="Spark parking" className={`pointer-events-auto mx-auto max-h-[65dvh] w-full max-w-lg overflow-y-auto rounded-[18px] bg-[#14181E] p-3 shadow-xl ${selectedSpot ? "space-y-4" : "space-y-5"}`}>
-              <div className="flex items-center justify-between gap-2">
-                <span />
+          <div className="pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+32px)] z-[700] px-6">
+            <div className="pointer-events-auto relative mx-auto w-full max-w-lg">
+              <Link href="/home" aria-label={isEn ? "Back to Home" : "Kembali ke Home"} className="absolute -top-[56px] left-0 flex h-11 w-11 items-center justify-center rounded-xl bg-[#14181E] text-[#929AA5] md:hidden">
+                <ArrowLeft className="h-6 w-6" />
+              </Link>
+              <button type="button" onClick={() => { if (userPosition) setFocusCoords({ ...userPosition }); }} aria-label="Recenter" className="absolute -top-[56px] right-0 flex h-11 w-11 items-center justify-center rounded-xl bg-[#14181E] text-[#929AA5] md:hidden"><Crosshair className="h-6 w-6" /></button>
+            </div>
+            <section aria-label="Spark parking" className={`pointer-events-auto mx-auto max-h-[65dvh] w-full max-w-lg overflow-y-auto rounded-[18px] bg-[#14181E] p-3 shadow-xl ${selectedSpot ? "space-y-4" : "space-y-[18px]"}`}>
+              {selectedSpot && <div className="flex items-center justify-end gap-2">
                 {selectedSpot && (
                   <button type="button" onClick={() => setSelectedSpot(null)} aria-label="Close parking details"
                     className="flex h-9 w-9 items-center justify-center rounded-xl text-[#929AA5] hover:bg-[#1C222B] hover:text-[#F5F7FA]">
                     <X className="h-4 w-4" />
                   </button>
                 )}
-              </div>
+              </div>}
               {selectedSpot ? (
                 <>
                   {/* Photo Slider (max 3 photos) */}
@@ -632,14 +636,14 @@ export default function SparkPage() {
                   </p>
                 </>
               ) : (
-                <p className="text-center text-xl font-bold text-[#FEFFFF]/70">
+                <p className="text-center text-[10px] font-bold leading-[normal] text-[#FEFFFF]/70">
                   {isEn ? "Tap a scooter on the map to view parking details." : "Ketuk skuter di peta untuk melihat detail parkiran."}
                 </p>
               )}
               <button type="button" onClick={() => selectedSpot ? window.location.assign(`/tracking?destination=${encodeURIComponent(selectedSpot.address)}&lat=${selectedSpot.latitude}&lon=${selectedSpot.longitude}`) : void handleStartAddSpot()}
                 disabled={!canAddParking}
-                className="flex h-[84px] w-full items-center justify-center gap-3 rounded-2xl bg-[#B6FF29] px-4 text-2xl font-bold text-[#0B0D10] transition-colors hover:bg-[#A6E355] disabled:cursor-not-allowed disabled:opacity-40">
-                {selectedSpot ? <><img src="/figma/tracking-start.svg" alt="" width="24" height="24" />Route Here</> : <><Plus className="h-8 w-8" />Add Parking Spot</>}
+                className={`flex h-[42px] w-full items-center justify-center gap-1 rounded-xl bg-[#B6FF29] px-6 text-xs font-bold text-[#14181E] transition-colors hover:bg-[#A6E355] disabled:cursor-not-allowed disabled:opacity-40 ${selectedSpot ? "" : ""}`}>
+                {selectedSpot ? <><img src="/figma/tracking-start.svg" alt="" width="24" height="24" />Route Here</> : <><Plus className="h-6 w-6" />Add Parking Spot</>}
               </button>
               {!canAddParking && (
                 <p className="text-center text-xs text-[#929AA5]">

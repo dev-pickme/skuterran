@@ -3,11 +3,11 @@
 import React, { useEffect, useRef } from "react";
 import L from "leaflet";
 import { Plus, Minus, Crosshair } from "lucide-react";
-import {
-  IS_STANDARD_OSM_TILES,
-  MAP_TILE_ATTRIBUTION,
-  MAP_TILE_URL,
-} from "@/lib/map-providers";
+import { MAP_TILE_ATTRIBUTION } from "@/lib/map-providers";
+
+// Carto Positron is the raster counterpart of the OpenFreeMap Positron style
+// used by LiveTrackingMap, keeping the parking map visually consistent.
+const TRACKING_TILE_URL = "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
 
 export interface ScooterParkingSpot {
   id: string;
@@ -36,27 +36,23 @@ interface SparkParkingMapProps {
 }
 
 const SCOOTER_ICON_HTML = `
-  <div style="width:36px;height:36px;border-radius:12px;background:#15191F;border:2px solid #B6FF29;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,0.45);">
-    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B6FF29" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="6" cy="17" r="3"/>
-      <circle cx="18" cy="17" r="3"/>
-      <path d="M9 17h6l2-9h-3"/>
-      <path d="M13 8h3"/>
-      <path d="M6 14v-3l2-2"/>
-    </svg>
-  </div>
+  <svg xmlns="http://www.w3.org/2000/svg" width="38" height="51" viewBox="0 0 38 51" fill="none">
+    <path d="M19 49.5 4.1 29.9C-5 17.8 3.7 1.5 19 1.5s28.1 16.3 19 28.4L19 49.5Z" fill="#14181E" stroke="#B6FF29" stroke-width="2"/>
+    <g stroke="#B6FF29" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12.5" cy="24.7" r="2.6"/><circle cx="25.5" cy="24.7" r="2.6"/>
+      <path d="M15.1 24.7h7.1l2-9h-3.3m-2.6 0h3.8M12.5 22v-3l2-2"/>
+    </g>
+  </svg>
 `;
 
 const SELECTED_SCOOTER_ICON_HTML = `
-  <div style="width:42px;height:42px;border-radius:14px;background:#B6FF29;border:2.5px solid #0B0D10;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(182,255,41,0.45);">
-    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B0D10" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="6" cy="17" r="3"/>
-      <circle cx="18" cy="17" r="3"/>
-      <path d="M9 17h6l2-9h-3"/>
-      <path d="M13 8h3"/>
-      <path d="M6 14v-3l2-2"/>
-    </svg>
-  </div>
+  <svg xmlns="http://www.w3.org/2000/svg" width="38" height="51" viewBox="0 0 38 51" fill="none">
+    <path d="M19 49.5 4.1 29.9C-5 17.8 3.7 1.5 19 1.5s28.1 16.3 19 28.4L19 49.5Z" fill="#B6FF29" stroke="#14181E" stroke-width="2"/>
+    <g stroke="#14181E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12.5" cy="24.7" r="2.6"/><circle cx="25.5" cy="24.7" r="2.6"/>
+      <path d="M15.1 24.7h7.1l2-9h-3.3m-2.6 0h3.8M12.5 22v-3l2-2"/>
+    </g>
+  </svg>
 `;
 
 export default function SparkParkingMap({
@@ -73,7 +69,7 @@ export default function SparkParkingMap({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const spotMarkersRef = useRef<L.Marker[]>([]);
-  const userMarkerRef = useRef<L.CircleMarker | null>(null);
+  const userMarkerRef = useRef<L.Marker | null>(null);
   const pickMarkerRef = useRef<L.CircleMarker | null>(null);
   const pickModeRef = useRef(pickMode);
   const onPickRef = useRef(onPickLocation);
@@ -92,9 +88,10 @@ export default function SparkParkingMap({
       zoomControl: false,
     });
 
-    L.tileLayer(MAP_TILE_URL, {
-      attribution: MAP_TILE_ATTRIBUTION,
+    L.tileLayer(TRACKING_TILE_URL, {
+      attribution: `${MAP_TILE_ATTRIBUTION} | © CARTO`,
       maxZoom: 19,
+      subdomains: "abcd",
     }).addTo(map);
 
     map.on("click", (e: L.LeafletMouseEvent) => {
@@ -120,16 +117,13 @@ export default function SparkParkingMap({
     if (!map || !userPosition) return;
 
     if (!userMarkerRef.current) {
-      userMarkerRef.current = L.circleMarker(
-        [userPosition.lat, userPosition.lon],
-        {
-          radius: 7,
-          color: "#0B0D10",
-          weight: 2.5,
-          fillColor: "#38BDF8",
-          fillOpacity: 1,
-        }
-      ).addTo(map);
+      const icon = L.divIcon({
+        className: "tracking-user-marker",
+        html: '<div class="tracking-heading"><span class="tracking-view-cone"></span><img src="/user-marker.png" alt="" width="48" height="64" /></div>',
+        iconSize: [48, 64],
+        iconAnchor: [24, 32],
+      });
+      userMarkerRef.current = L.marker([userPosition.lat, userPosition.lon], { icon }).addTo(map);
     } else {
       userMarkerRef.current.setLatLng([userPosition.lat, userPosition.lon]);
     }
@@ -179,8 +173,8 @@ export default function SparkParkingMap({
       const icon = L.divIcon({
         className: "",
         html: isSelected ? SELECTED_SCOOTER_ICON_HTML : SCOOTER_ICON_HTML,
-        iconSize: isSelected ? [42, 42] : [36, 36],
-        iconAnchor: isSelected ? [21, 21] : [18, 18],
+        iconSize: [38, 51],
+        iconAnchor: [19, 49],
       });
 
       const marker = L.marker([spot.latitude, spot.longitude], { icon }).addTo(
@@ -197,7 +191,7 @@ export default function SparkParkingMap({
     <div className="relative h-full w-full">
       <div
         ref={containerRef}
-        className={`h-full w-full ${IS_STANDARD_OSM_TILES ? "osm-dark-map" : ""}`}
+        className="h-full w-full"
       />
 
       {/* Zoom & Recenter Controls */}
