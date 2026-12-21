@@ -3,7 +3,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  Globe,
   Search,
   User,
   UserCheck,
@@ -18,7 +17,6 @@ import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { useUserSettings } from "@/hooks/useUserSettings";
 import { useToast } from "@/components/ui/Toast";
 import { formatDistance } from "@/lib/geo";
-import { getScooterById } from "@/data/scooters";
 
 interface GlobalRider {
   id: string;
@@ -30,6 +28,8 @@ interface GlobalRider {
   following_count: number;
   total_trips: number;
   total_distance_m: number;
+  monthly_distance_m: number;
+  proximity_m: number | null;
   is_following: boolean;
 }
 
@@ -44,6 +44,11 @@ export default function GlobalPage() {
   const [togglingId, setTogglingId] = useState<string | null>(null);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [position, setPosition] = useState<{ lat: number; lon: number } | null>(null);
+
+  useEffect(() => {
+    navigator.geolocation?.getCurrentPosition(p => setPosition({ lat: p.coords.latitude, lon: p.coords.longitude }), () => {}, { enableHighAccuracy: false, timeout: 8000 });
+  }, []);
 
   const loadRiders = useCallback(async (search: string) => {
     if (!isSupabaseConfigured()) {
@@ -76,6 +81,8 @@ export default function GlobalPage() {
 
       const { data, error } = await supabase.rpc("search_riders", {
         search_query: search.trim(),
+        viewer_lat: position?.lat ?? null,
+        viewer_lon: position?.lon ?? null,
       });
 
       if (error) {
@@ -87,7 +94,7 @@ export default function GlobalPage() {
     } finally {
       setLoading(false);
     }
-  }, [isEn]);
+  }, [isEn, position]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -165,7 +172,6 @@ export default function GlobalPage() {
       <div className="space-y-5">
         <div className="sticky top-[calc(env(safe-area-inset-top)+0.25rem)] z-30 -mx-3.5 px-3.5 sm:-mx-6 sm:px-6 py-2 bg-[#0B0D10]/90 backdrop-blur-md flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <Globe className="h-5 w-5 text-[#B8F36B]" />
             <h1 className="text-xl font-bold tracking-tight text-[#F5F7FA] sm:text-2xl">
               Global
             </h1>
@@ -230,10 +236,9 @@ export default function GlobalPage() {
           <div className="space-y-2.5">
             {riders.map((rider) => {
               const dist = formatDistance(
-                Number(rider.total_distance_m) || 0,
-                settings.distance_unit
+                Number(rider.monthly_distance_m) || 0,
+                "km"
               );
-              const scooter = getScooterById(rider.scooter_id);
               const isBusy = togglingId === rider.id;
 
               return (
@@ -263,30 +268,8 @@ export default function GlobalPage() {
                         <p className="truncate text-sm font-bold text-[#F5F7FA]">
                           @{rider.username}
                         </p>
-                        {scooter && (
-                          <span className="hidden sm:inline-block truncate max-w-[140px] rounded-md bg-[#1C222B] px-1.5 py-0.5 text-[10px] font-semibold text-[#B8F36B]">
-                            {scooter.brand}
-                          </span>
-                        )}
                       </div>
-                      {rider.full_name && (
-                        <p className="truncate text-xs text-[#929AA5]">
-                          {rider.full_name}
-                        </p>
-                      )}
                       <div className="flex flex-wrap items-center gap-2.5 text-[11px] text-[#929AA5]">
-                        <span>
-                          <strong className="text-[#F5F7FA]">
-                            {rider.followers_count}
-                          </strong>{" "}
-                          {isEn ? "Followers" : "Pengikut"}
-                        </span>
-                        <span>
-                          <strong className="text-[#F5F7FA]">
-                            {rider.following_count}
-                          </strong>{" "}
-                          {isEn ? "Following" : "Mengikuti"}
-                        </span>
                         <span className="inline-flex items-center gap-1 text-[#B8F36B]">
                           <RouteIcon className="h-3 w-3" />
                           {dist.value} {dist.unitLabel}

@@ -201,11 +201,11 @@ export default function SparkParkingMap({
       />
 
       {/* Zoom & Recenter Controls */}
-      <div className="absolute right-3 top-[calc(env(safe-area-inset-top)+5.5rem)] z-[500] flex flex-col gap-2">
+      <div className="absolute right-3 bottom-[calc(env(safe-area-inset-bottom)+17rem)] md:top-[calc(env(safe-area-inset-top)+5.5rem)] md:bottom-auto z-[500] flex flex-col gap-2">
         <button
           type="button"
           onClick={() => mapRef.current?.zoomIn()}
-          className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#282E38] bg-[#15191F]/95 text-[#F5F7FA] hover:bg-[#1C222B]"
+          className="hidden md:flex h-11 w-11 items-center justify-center rounded-xl border border-[#282E38] bg-[#15191F]/95 text-[#F5F7FA] hover:bg-[#1C222B]"
           aria-label="Zoom In"
         >
           <Plus className="h-4 w-4" />
@@ -213,7 +213,7 @@ export default function SparkParkingMap({
         <button
           type="button"
           onClick={() => mapRef.current?.zoomOut()}
-          className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#282E38] bg-[#15191F]/95 text-[#F5F7FA] hover:bg-[#1C222B]"
+          className="hidden md:flex h-11 w-11 items-center justify-center rounded-xl border border-[#282E38] bg-[#15191F]/95 text-[#F5F7FA] hover:bg-[#1C222B]"
           aria-label="Zoom Out"
         >
           <Minus className="h-4 w-4" />
@@ -221,7 +221,7 @@ export default function SparkParkingMap({
         <button
           type="button"
           onClick={onRecenter}
-          className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#282E38] bg-[#15191F]/95 text-[#B6FF29] hover:bg-[#1C222B]"
+          className="hidden md:flex h-11 w-11 items-center justify-center rounded-xl border border-[#282E38] bg-[#15191F]/95 text-[#B6FF29] hover:bg-[#1C222B]"
           aria-label="Recenter"
         >
           <Crosshair className="h-4 w-4" />

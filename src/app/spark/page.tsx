@@ -10,6 +10,7 @@ import {
   ChevronLeft,
   ChevronRight,
   CircleParking,
+  Crosshair,
   Loader2,
   MapPin,
   Plus,
@@ -270,8 +271,11 @@ export default function SparkPage() {
       const compressedList: { blob: Blob; dataUrl: string }[] = [];
       for (const f of toProcess) {
         if (!f.type.startsWith("image/")) continue;
-        const c = await compressParkingPhoto(f);
-        compressedList.push(c);
+        try {
+          compressedList.push(await compressParkingPhoto(f));
+        } catch {
+          showToast(isEn ? `Could not process ${f.name}. Choose a JPEG or PNG.` : `Gagal memproses ${f.name}. Pilih JPEG atau PNG.`, "error");
+        }
       }
       setPhotos((prev) => [...prev, ...compressedList].slice(0, 3));
     } catch {
@@ -443,7 +447,7 @@ export default function SparkPage() {
               </Link>
 
               <div className="relative flex-1 min-w-0">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#929AA5]" />
+                <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#B8F36B]" />
                 <input
                   type="text"
                   value={searchQuery}
@@ -517,6 +521,7 @@ export default function SparkPage() {
         {/* One floating card: add parking by default, location details when selected. */}
         {!addMode && !pickMode && (
           <div className="pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+1rem)] z-[700] px-3 sm:px-4">
+            <div className="pointer-events-auto relative mx-auto w-full max-w-lg"><button type="button" onClick={() => { if (userPosition) setFocusCoords({ ...userPosition }); }} aria-label="Recenter" className="absolute -top-14 right-0 flex h-11 w-11 items-center justify-center rounded-xl border border-[#282E38] bg-[#15191F]/95 text-[#B8F36B] md:hidden"><Crosshair className="h-4 w-4" /></button></div>
             <section aria-label="Spark parking" className="pointer-events-auto mx-auto max-h-[65dvh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#282E38] bg-[#15191F]/95 p-3.5 shadow-xl backdrop-blur-md sm:p-4 space-y-3.5">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-sm font-bold text-[#F5F7FA]">
@@ -728,7 +733,7 @@ export default function SparkPage() {
                     </div>
                   ))}
                   {photos.length < 3 && (
-                    <label className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-[#282E38] bg-[#0B0D10] text-[#929AA5] hover:border-[#B8F36B] hover:text-[#B8F36B]">
+                    <label className="relative flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-[#282E38] bg-[#0B0D10] text-[#929AA5] hover:border-[#B8F36B] hover:text-[#B8F36B]">
                       {compressingPhoto ? (
                         <Loader2 className="h-5 w-5 animate-spin" />
                       ) : (
@@ -745,10 +750,10 @@ export default function SparkPage() {
                       </span>
                       <input
                         type="file"
-                        accept="image/*"
+                        accept="image/jpeg,image/png,image/webp"
                         multiple
                         onChange={handlePhotoUpload}
-                        className="hidden"
+                        className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                       />
                     </label>
                   )}

@@ -1,12 +1,10 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-import L from "leaflet";
-import {
-  IS_STANDARD_OSM_TILES,
-  MAP_TILE_ATTRIBUTION,
-  MAP_TILE_URL,
-} from "@/lib/map-providers";
+import { Map, Marker, LngLatBounds, AttributionControl, getVersion, setWorkerUrl } from "maplibre-gl";
+import "maplibre-gl/dist/maplibre-gl.css";
+
+setWorkerUrl(`/maplibre/${getVersion()}/maplibre-gl-worker.mjs`);
 
 interface TripRouteMapProps {
   points: Array<{ latitude: number; longitude: number }>;
@@ -17,94 +15,28 @@ interface TripRouteMapProps {
   heightClass?: string;
 }
 
-export default function TripRouteMap({
-  points,
-  startLat,
-  startLon,
-  endLat,
-  endLon,
-  heightClass = "h-72 sm:h-96",
-}: TripRouteMapProps) {
+export default function TripRouteMap({ points, startLat, startLon, endLat, endLon, heightClass = "h-72 sm:h-96" }: TripRouteMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const mapRef = useRef<L.Map | null>(null);
-
   useEffect(() => {
-    if (!containerRef.current || mapRef.current) return;
-
-    const fallbackCenter: [number, number] =
-      points.length > 0
-        ? [points[0].latitude, points[0].longitude]
-        : startLat && startLon
-          ? [startLat, startLon]
-          : [-6.2088, 106.8456];
-
-    const map = L.map(containerRef.current, {
-      center: fallbackCenter,
-      zoom: 15,
-      zoomControl: true,
+    if (!containerRef.current) return;
+    const coords: [number, number][] = points.map(p => [p.longitude, p.latitude]);
+    const first: [number, number] = coords[0] ?? (startLat != null && startLon != null ? [startLon, startLat] : [106.8456, -6.2088]);
+    const last: [number, number] = coords[coords.length - 1] ?? (endLat != null && endLon != null ? [endLon, endLat] : first);
+    const map = new Map({ container: containerRef.current, style: "https://tiles.openfreemap.org/styles/positron", center: first, zoom: 15, attributionControl: false });
+    map.addControl(new AttributionControl({ compact: true }), "top-left");
+    map.on("load", () => {
+      if (coords.length > 1) {
+        map.addSource("trip", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: coords } } });
+        map.addLayer({ id: "trip-border", type: "line", source: "trip", paint: { "line-color": "#416b14", "line-width": 7 } });
+        map.addLayer({ id: "trip-line", type: "line", source: "trip", paint: { "line-color": "#B8F36B", "line-width": 4 } });
+        const bounds = new LngLatBounds(); coords.forEach(c => bounds.extend(c));
+        map.fitBounds(bounds, { padding: 40, maxZoom: 17 });
+      }
     });
-
-    L.tileLayer(MAP_TILE_URL, {
-      attribution: MAP_TILE_ATTRIBUTION,
-      maxZoom: 19,
-    }).addTo(map);
-
-    const coords: [number, number][] = points.map((p) => [
-      p.latitude,
-      p.longitude,
-    ]);
-
-    if (coords.length > 1) {
-      const polyline = L.polyline(coords, {
-        color: "#B8F36B",
-        weight: 4,
-        opacity: 0.9,
-      }).addTo(map);
-      map.fitBounds(polyline.getBounds(), { padding: [32, 32] });
-    }
-
-    const sLat = coords[0]?.[0] ?? startLat;
-    const sLon = coords[0]?.[1] ?? startLon;
-    if (sLat != null && sLon != null) {
-      L.circleMarker([sLat, sLon], {
-        radius: 7,
-        color: "#0B0D10",
-        weight: 2,
-        fillColor: "#B8F36B",
-        fillOpacity: 1,
-      })
-        .bindPopup("Titik Awal")
-        .addTo(map);
-    }
-
-    const eLat = coords[coords.length - 1]?.[0] ?? endLat;
-    const eLon = coords[coords.length - 1]?.[1] ?? endLon;
-    if (eLat != null && eLon != null) {
-      L.circleMarker([eLat, eLon], {
-        radius: 7,
-        color: "#0B0D10",
-        weight: 2,
-        fillColor: "#F06464",
-        fillOpacity: 1,
-      })
-        .bindPopup("Titik Akhir")
-        .addTo(map);
-    }
-
-    mapRef.current = map;
-
-    return () => {
-      map.remove();
-      mapRef.current = null;
-    };
+    new Marker({ color: "#B8F36B" }).setLngLat(first).addTo(map);
+    if (first[0] !== last[0] || first[1] !== last[1]) new Marker({ color: "#F06464" }).setLngLat(last).addTo(map);
+    const observer = new ResizeObserver(() => map.resize()); observer.observe(containerRef.current);
+    return () => { observer.disconnect(); map.remove(); };
   }, [points, startLat, startLon, endLat, endLon]);
-
-  return (
-    <div
-      ref={containerRef}
-      className={`w-full rounded-2xl border border-[#282E38] overflow-hidden ${heightClass} ${
-        IS_STANDARD_OSM_TILES ? "osm-dark-map" : ""
-      }`}
-    />
-  );
+  return <div ref={containerRef} className={`w-full overflow-hidden rounded-2xl border border-[#282E38] ${heightClass}`} />;
 }

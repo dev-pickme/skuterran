@@ -2,8 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import { useParams } from "next/navigation";
-import { MapPin, Clock, Gauge, Zap, Route, Share2 } from "lucide-react";
+import { useParams, useSearchParams } from "next/navigation";
+import { Clock, Gauge, Zap, Route, Share2 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ShareRouteModal } from "@/components/trips/ShareRouteModal";
@@ -24,6 +24,8 @@ const TripRouteMap = dynamic(
 
 export default function TripDetailPage() {
   const params = useParams<{ id: string }>();
+  const searchParams = useSearchParams();
+  const backHref = searchParams.get("from") === "activity" ? "/history" : "/home";
   const { settings } = useUserSettings();
   const isEn = settings.language === "en";
   const [trip, setTrip] = useState<Trip | null>(null);
@@ -58,7 +60,7 @@ export default function TripDetailPage() {
 
   if (loading) {
     return (
-      <AppShell>
+      <AppShell hideMobileNav>
         <div className="space-y-4">
           <div className="h-8 w-40 animate-pulse rounded-xl bg-[#15191F]" />
           <div className="h-80 animate-pulse rounded-2xl bg-[#15191F]" />
@@ -69,12 +71,12 @@ export default function TripDetailPage() {
 
   if (!trip) {
     return (
-      <AppShell>
+      <AppShell hideMobileNav>
         <div className="space-y-4">
           <PageHeader
-            backHref="/home"
+            backHref={backHref}
             backLabel={isEn ? "Back" : "Kembali"}
-            title={isEn ? "Trip Details" : "Detail Perjalanan"}
+            title="Trip Summary"
           />
           <div className="rounded-2xl border border-[#282E38] bg-[#15191F] p-8 text-center text-sm text-[#929AA5]">
             {isEn ? "Trip data not found." : "Data perjalanan tidak ditemukan."}
@@ -87,19 +89,13 @@ export default function TripDetailPage() {
   const d = formatDistance(trip.total_distance_m, settings.distance_unit);
   const avg = formatSpeed(trip.average_speed_kmh, settings.speed_unit);
   const max = formatSpeed(trip.max_speed_kmh, settings.speed_unit);
-  const tripTitle =
-    trip.trip_type === "route" && trip.destination_name
-      ? trip.destination_name
-      : "Free Drive";
-
   return (
-    <AppShell>
+    <AppShell hideMobileNav>
       <div className="space-y-5">
         <PageHeader
-          backHref="/home"
+          backHref={backHref}
           backLabel={isEn ? "Back" : "Kembali"}
-          title={tripTitle}
-          subtitle={isEn ? "Trip Details" : "Detail Perjalanan"}
+          title="Trip Summary"
           right={
             <div className="flex items-center gap-2 shrink-0">
               <span className="rounded-full border border-[#282E38] bg-[#15191F] px-3 py-1 text-xs font-medium text-[#B8F36B]">
@@ -118,15 +114,8 @@ export default function TripDetailPage() {
           }
         />
 
-        <p className="text-xs text-[#929AA5]">
-          {new Date(trip.start_time).toLocaleString(isEn ? "en-US" : "id-ID")}
-          {trip.end_time
-            ? ` — ${new Date(trip.end_time).toLocaleTimeString([], {
-                hour: "2-digit",
-                minute: "2-digit",
-              })}`
-            : ""}
-        </p>
+        <div className="text-sm font-semibold text-[#F5F7FA]">{trip.trip_type === "route" ? `Route${trip.destination_name ? ` (${trip.destination_name})` : ""}` : "Free"}</div>
+        <p className="text-xs text-[#929AA5]">{isEn ? "Trip completed" : "Perjalanan selesai"} {new Date(trip.end_time || trip.start_time).toLocaleString(isEn ? "en-US" : "id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</p>
 
         <TripRouteMap
           points={locations}
@@ -180,41 +169,6 @@ export default function TripDetailPage() {
           </div>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 rounded-2xl border border-[#282E38] bg-[#15191F] p-4 text-xs">
-          <div className="flex items-start gap-2.5">
-            <MapPin className="h-4 w-4 shrink-0 text-[#B8F36B] mt-0.5" />
-            <div>
-              <p className="font-medium text-[#929AA5]">
-                {isEn ? "Start Location" : "Lokasi Awal"}
-              </p>
-              <p className="mt-0.5 text-[#F5F7FA] tabular-nums">
-                {trip.start_latitude != null && trip.start_longitude != null
-                  ? `${trip.start_latitude.toFixed(5)}, ${trip.start_longitude.toFixed(5)}`
-                  : isEn
-                    ? "Not recorded"
-                    : "Tidak tercatat"}
-              </p>
-            </div>
-          </div>
-          <div className="flex items-start gap-2.5">
-            <MapPin className="h-4 w-4 shrink-0 text-[#F06464] mt-0.5" />
-            <div>
-              <p className="font-medium text-[#929AA5]">
-                {isEn ? "End Location / Destination" : "Lokasi Akhir / Tujuan"}
-              </p>
-              <p className="mt-0.5 text-[#F5F7FA] tabular-nums">
-                {trip.destination_name ? `${trip.destination_name} ` : ""}
-                {trip.end_latitude != null && trip.end_longitude != null
-                  ? `(${trip.end_latitude.toFixed(5)}, ${trip.end_longitude.toFixed(5)})`
-                  : trip.destination_name
-                    ? ""
-                    : isEn
-                      ? "Not recorded"
-                      : "Tidak tercatat"}
-              </p>
-            </div>
-          </div>
-        </div>
       </div>
 
       {showShare && (

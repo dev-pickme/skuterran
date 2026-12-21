@@ -19,7 +19,7 @@ const NAV_ITEMS_ID = [
   { href: "/home", label: "Home", icon: Home },
   { href: "/global", label: "Global", icon: Globe },
   { href: "/peringkat", label: "Peringkat", icon: Trophy },
-  { href: "/history", label: "Riwayat", icon: History },
+  { href: "/history", label: "Activity", icon: History },
   { href: "/akun", label: "Akun", icon: User },
 ];
 
@@ -27,7 +27,7 @@ const NAV_ITEMS_EN = [
   { href: "/home", label: "Home", icon: Home },
   { href: "/global", label: "Global", icon: Globe },
   { href: "/peringkat", label: "Leaderboard", icon: Trophy },
-  { href: "/history", label: "History", icon: History },
+  { href: "/history", label: "Activity", icon: History },
   { href: "/akun", label: "Account", icon: User },
 ];
 

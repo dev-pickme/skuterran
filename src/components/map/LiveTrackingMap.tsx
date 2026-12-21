@@ -69,8 +69,7 @@ export default function LiveTrackingMap({
     }
     map.addControl(new AttributionControl({ compact: true }), "top-left");
     mapRef.current = map;
-    map.dragRotate.disable();
-    map.touchZoomRotate.disableRotation();
+    map.touchZoomRotate.enableRotation();
     map.on("dragstart", () => panRef.current?.());
     map.on("error", () => { if (!map.isStyleLoaded()) setMapError(true); });
     map.on("load", () => {
@@ -129,16 +128,16 @@ export default function LiveTrackingMap({
       map.jumpTo({ center: coordinates });
     } else {
       userMarkerRef.current.setLngLat(coordinates);
-      if (followUser) map.easeTo({ center: coordinates, duration: 300 });
+      if (followUser || isDriving) map.easeTo({ center: coordinates, duration: 300 });
     }
     if (ready) (map.getSource("accuracy") as GeoJSONSource)?.setData(
       accuracyData(currentPosition.lat, currentPosition.lon, currentPosition.accuracyM));
-  }, [currentPosition, followUser, ready]);
+  }, [currentPosition, followUser, isDriving, ready]);
 
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
-    map.setBearing(isDriving && followUser && heading !== null ? heading : 0);
+    if (isDriving && followUser && heading !== null) map.setBearing(heading);
     userMarkerRef.current?.setRotation(heading ?? 0);
     userMarkerRef.current?.getElement().querySelector(".tracking-heading")
       ?.classList.toggle("has-heading", heading !== null);
@@ -161,12 +160,12 @@ export default function LiveTrackingMap({
     if (!map || !ready) return;
     const coordinates = plannedRouteCoords.map(([lat, lon]) => [lon, lat]);
     (map.getSource("planned") as GeoJSONSource).setData(lineData(coordinates));
-    if (!followUser && coordinates.length > 1) {
+    if (!followUser && !isDriving && coordinates.length > 1) {
       const bounds = new LngLatBounds();
       coordinates.forEach(([lon, lat]) => bounds.extend([lon, lat]));
       map.fitBounds(bounds, { padding: 60, duration: 400, maxZoom: 17 });
     }
-  }, [plannedRouteCoords, followUser, ready]);
+  }, [plannedRouteCoords, followUser, isDriving, ready]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -195,27 +194,27 @@ export default function LiveTrackingMap({
       <div
         className={`absolute right-3 z-[500] flex flex-col gap-2 transition-all ${
           shiftControlsDown
-            ? "top-[calc(env(safe-area-inset-top)+12rem)] md:top-44"
-            : "top-[calc(env(safe-area-inset-top)+2rem)] md:top-20"
+            ? "bottom-[calc(env(safe-area-inset-bottom)+23rem)] md:top-44 md:bottom-auto"
+            : "bottom-[calc(env(safe-area-inset-bottom)+18rem)] md:top-20 md:bottom-auto"
         }`}
       >
         <button
           onClick={handleZoomIn}
-          className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#282E38] bg-[#15191F]/95 text-[#F5F7FA] active:bg-[#1C222B] hover:bg-[#1C222B]"
+          className="hidden md:flex h-11 w-11 items-center justify-center rounded-xl border border-[#282E38] bg-[#15191F]/95 text-[#F5F7FA] active:bg-[#1C222B] hover:bg-[#1C222B]"
           aria-label="Zoom In"
         >
           <Plus className="h-4 w-4" />
         </button>
         <button
           onClick={handleZoomOut}
-          className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#282E38] bg-[#15191F]/95 text-[#F5F7FA] active:bg-[#1C222B] hover:bg-[#1C222B]"
+          className="hidden md:flex h-11 w-11 items-center justify-center rounded-xl border border-[#282E38] bg-[#15191F]/95 text-[#F5F7FA] active:bg-[#1C222B] hover:bg-[#1C222B]"
           aria-label="Zoom Out"
         >
           <Minus className="h-4 w-4" />
         </button>
         <button
           onClick={handleRecenter}
-          className={`flex h-11 w-11 items-center justify-center rounded-xl border transition-colors ${
+          className={`hidden md:flex h-11 w-11 items-center justify-center rounded-xl border transition-colors ${
             followUser
               ? "border-[#B8F36B]/50 bg-[#15191F] text-[#B8F36B]"
               : "border-[#282E38] bg-[#15191F]/95 text-[#F5F7FA] hover:bg-[#1C222B]"

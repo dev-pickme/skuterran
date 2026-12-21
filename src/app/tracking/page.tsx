@@ -10,7 +10,6 @@ import {
   Pause,
   Square,
   AlertTriangle,
-  Wifi,
   MapPin,
   ArrowLeft,
   X,
@@ -18,10 +17,10 @@ import {
   RotateCcw,
   Bookmark,
   Share2,
+  Crosshair,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { ShareRouteModal } from "@/components/trips/ShareRouteModal";
-import { type GpsSignalStatus } from "@/hooks/useGpsTracker";
 import { useTracking } from "@/components/tracking/TrackingProvider";
 import { useUserSettings } from "@/hooks/useUserSettings";
 import { useSelectedScooter } from "@/hooks/useSelectedScooter";
@@ -54,54 +53,6 @@ const LiveTrackingMap = dynamic(
     ),
   }
 );
-
-function GpsStatusPill({
-  status,
-  accuracyM,
-}: {
-  status: GpsSignalStatus;
-  accuracyM?: number;
-}) {
-  const map: Record<GpsSignalStatus, { label: string; cls: string }> = {
-    idle: {
-      label: "GPS Siap",
-      cls: "border-slate-700 bg-slate-900/95 text-slate-200",
-    },
-    acquiring: {
-      label: "Mencari GPS...",
-      cls: "border-amber-500/60 bg-slate-900/95 text-amber-400",
-    },
-    active: {
-      label: `GPS Aktif${accuracyM ? ` (±${Math.round(accuracyM)}m)` : ""}`,
-      cls: "border-lime-500/60 bg-slate-900/95 text-lime-400",
-    },
-    weak: {
-      label: `Sinyal Lemah${accuracyM ? ` (±${Math.round(accuracyM)}m)` : ""}`,
-      cls: "border-amber-500/60 bg-slate-900/95 text-amber-400",
-    },
-    lost: {
-      label: "Sinyal GPS Hilang",
-      cls: "border-red-500/60 bg-slate-900/95 text-red-400",
-    },
-    denied: {
-      label: "Izin GPS Ditolak",
-      cls: "border-red-500/60 bg-slate-900/95 text-red-400",
-    },
-    unsupported: {
-      label: "GPS Tidak Didukung",
-      cls: "border-red-500/60 bg-slate-900/95 text-red-400",
-    },
-  };
-  const info = map[status];
-  return (
-    <div
-      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-semibold shadow-md backdrop-blur-md ${info.cls}`}
-    >
-      <Wifi className="h-3 w-3" />
-      <span>{info.label}</span>
-    </div>
-  );
-}
 
 export default function TrackingPage() {
   const { settings } = useUserSettings();
@@ -153,6 +104,18 @@ export default function TrackingPage() {
   useEffect(() => {
     if (tracker.status === "idle") tracker.startLocationPreview();
   }, [tracker.status, tracker.startLocationPreview]);
+
+  useEffect(() => {
+    if (tracker.gpsError) showToast(tracker.gpsError, "error");
+  }, [tracker.gpsError, showToast]);
+
+  const lastGpsStatus = useRef(tracker.gpsStatus);
+  useEffect(() => {
+    if (lastGpsStatus.current !== tracker.gpsStatus && ["lost", "denied", "unsupported"].includes(tracker.gpsStatus) && !tracker.gpsError) {
+      showToast(tracker.gpsStatus === "denied" ? "Izin GPS ditolak." : tracker.gpsStatus === "unsupported" ? "GPS tidak didukung perangkat ini." : "Sinyal GPS hilang.", "error");
+    }
+    lastGpsStatus.current = tracker.gpsStatus;
+  }, [tracker.gpsStatus, tracker.gpsError, showToast]);
 
   // Live debounced autocomplete preview as user types destination
   useEffect(() => {
@@ -464,14 +427,6 @@ export default function TrackingPage() {
         )}
         {/* Top Bar: GPS Status + Warnings / Route Search */}
         <div className="pointer-events-none absolute inset-x-0 top-0 z-[500] flex flex-col gap-2.5 pt-[calc(env(safe-area-inset-top)+2rem)] px-3 pb-2.5 md:pt-5 sm:px-4">
-          <div className="flex items-center justify-between gap-2">
-            <div className="pointer-events-auto">
-              <GpsStatusPill
-                status={tracker.gpsStatus}
-                accuracyM={tracker.currentPosition?.accuracyM}
-              />
-            </div>
-          </div>
 
           {/* Background Warning */}
           {tracker.isBackgroundWarning && (
@@ -493,12 +448,6 @@ export default function TrackingPage() {
           )}
 
           {/* GPS Error */}
-          {tracker.gpsError && (
-            <div className="pointer-events-auto flex items-center gap-2 rounded-xl border border-[#F06464]/40 bg-[#15191F]/95 px-3 py-2 text-[11px] text-[#F06464]">
-              <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-              <span>{tracker.gpsError}</span>
-            </div>
-          )}
 
           {/* Recoverable Interrupted Session */}
           {!isTracking && tracker.recoverableTrip && (
@@ -728,6 +677,7 @@ export default function TrackingPage() {
         {/* Bottom Control Panel */}
         <div className="pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+1rem)] md:bottom-6 z-[500] px-3 sm:px-4">
           <div className="pointer-events-auto relative mx-auto w-full max-w-lg rounded-2xl border border-[#282E38] bg-[#15191F]/95 p-3.5 sm:p-4 backdrop-blur-md shadow-xl">
+            <button type="button" onClick={() => { void requestHeadingPermission(); setFollowUser(true); }} aria-label="Pusatkan lokasi" className="absolute -top-14 right-0 flex h-11 w-11 items-center justify-center rounded-xl border border-[#282E38] bg-[#15191F]/95 text-[#B8F36B] md:hidden"><Crosshair className="h-4 w-4" /></button>
             <Link
               href="/home"
               aria-label="Back to Home"
