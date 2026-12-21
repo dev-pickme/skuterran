@@ -15,7 +15,7 @@ export function StatCard({ label, value, unit, icon }: StatCardProps) {
         {icon}
       </div>
       <div className="mt-1.5 flex items-baseline gap-1">
-        <span className="text-lg sm:text-xl font-bold tabular-nums text-[#F5F7FA]">
+        <span className="text-lg text-xl font-bold tabular-nums text-[#F5F7FA]">
           {value}
         </span>
         {unit && <span className="text-[10px] text-[#929AA5]">{unit}</span>}

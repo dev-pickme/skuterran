@@ -15,7 +15,7 @@ interface TripRouteMapProps {
   heightClass?: string;
 }
 
-export default function TripRouteMap({ points, startLat, startLon, endLat, endLon, heightClass = "h-72 sm:h-96" }: TripRouteMapProps) {
+export default function TripRouteMap({ points, startLat, startLon, endLat, endLon, heightClass = "h-72 h-96" }: TripRouteMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     if (!containerRef.current) return;

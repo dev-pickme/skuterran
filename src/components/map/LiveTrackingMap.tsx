@@ -194,27 +194,27 @@ export default function LiveTrackingMap({
       <div
         className={`absolute right-6 z-[500] flex flex-col gap-2 transition-all ${
           shiftControlsDown
-            ? "bottom-[calc(env(safe-area-inset-bottom)+23rem)] md:top-44 md:bottom-auto"
-            : "bottom-[calc(env(safe-area-inset-bottom)+18rem)] md:top-20 md:bottom-auto"
+            ? "bottom-[calc(env(safe-area-inset-bottom)+23rem)] top-44 bottom-auto"
+            : "bottom-[calc(env(safe-area-inset-bottom)+18rem)] top-20 bottom-auto"
         }`}
       >
         <button
           onClick={handleZoomIn}
-          className="hidden md:flex h-11 w-11 items-center justify-center rounded-xl border border-[#282E38] bg-[#15191F]/95 text-[#F5F7FA] active:bg-[#1C222B] hover:bg-[#1C222B]"
+          className="hidden flex h-11 w-11 items-center justify-center rounded-xl border border-[#282E38] bg-[#15191F]/95 text-[#F5F7FA] active:bg-[#1C222B] hover:bg-[#1C222B]"
           aria-label="Zoom In"
         >
           <Plus className="h-4 w-4" />
         </button>
         <button
           onClick={handleZoomOut}
-          className="hidden md:flex h-11 w-11 items-center justify-center rounded-xl border border-[#282E38] bg-[#15191F]/95 text-[#F5F7FA] active:bg-[#1C222B] hover:bg-[#1C222B]"
+          className="hidden flex h-11 w-11 items-center justify-center rounded-xl border border-[#282E38] bg-[#15191F]/95 text-[#F5F7FA] active:bg-[#1C222B] hover:bg-[#1C222B]"
           aria-label="Zoom Out"
         >
           <Minus className="h-4 w-4" />
         </button>
         <button
           onClick={handleRecenter}
-          className={`hidden md:flex h-11 w-11 items-center justify-center rounded-xl border transition-colors ${
+          className={`hidden flex h-11 w-11 items-center justify-center rounded-xl border transition-colors ${
             followUser
               ? "border-[#B6FF29]/50 bg-[#15191F] text-[#B6FF29]"
               : "border-[#282E38] bg-[#15191F]/95 text-[#F5F7FA] hover:bg-[#1C222B]"

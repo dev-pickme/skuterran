@@ -191,7 +191,7 @@ export default function GlobalPage() {
       <div className={isSearchPage ? "mx-auto w-full max-w-4xl space-y-10 px-6 pt-[calc(env(safe-area-inset-top)+44px)] pb-12" : "space-y-5"}>
         {!isSearchPage && <div className="sticky top-[calc(env(safe-area-inset-top)+0.25rem)] z-30 -mx-6 px-6 py-2 bg-[#0B0D10]/90 backdrop-blur-md flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <h1 className="text-xl font-bold tracking-tight text-[#F5F7FA] sm:text-2xl">
+            <h1 className="text-xl font-bold tracking-tight text-[#F5F7FA] text-2xl">
               Global
             </h1>
           </div>

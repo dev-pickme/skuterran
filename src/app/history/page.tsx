@@ -113,7 +113,7 @@ export default function HistoryPage() {
               ))}
             </div>
           ) : paginatedHistory.length === 0 ? (
-            <div className="rounded-2xl border border-[#282E38] bg-[#15191F] p-6 text-center text-xs sm:text-sm text-[#929AA5]">
+            <div className="rounded-2xl border border-[#282E38] bg-[#15191F] p-6 text-center text-xs text-sm text-[#929AA5]">
               {isEn
                 ? "No trips yet."
                 : "Belum ada perjalanan."}

@@ -96,7 +96,7 @@ export default function SignUpPage() {
 
         <form
           onSubmit={handleSubmit}
-          className="space-y-4 rounded-2xl border border-[#282E38] bg-[#15191F] p-6 sm:p-8"
+          className="space-y-4 rounded-2xl border border-[#282E38] bg-[#15191F] p-6 p-8"
         >
           <div className="space-y-1.5">
             <label className="text-xs font-medium uppercase tracking-wider text-[#929AA5]">
@@ -110,7 +110,7 @@ export default function SignUpPage() {
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="rider_skuterran"
-                className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] py-2.5 pl-10 pr-4 text-base sm:text-sm text-[#F5F7FA] placeholder-[#929AA5]/60 focus:border-[#B6FF29] focus:outline-none"
+                className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] py-2.5 pl-10 pr-4 text-base text-sm text-[#F5F7FA] placeholder-[#929AA5]/60 focus:border-[#B6FF29] focus:outline-none"
               />
             </div>
           </div>
@@ -127,7 +127,7 @@ export default function SignUpPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="nama@email.com"
-                className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] py-2.5 pl-10 pr-4 text-base sm:text-sm text-[#F5F7FA] placeholder-[#929AA5]/60 focus:border-[#B6FF29] focus:outline-none"
+                className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] py-2.5 pl-10 pr-4 text-base text-sm text-[#F5F7FA] placeholder-[#929AA5]/60 focus:border-[#B6FF29] focus:outline-none"
               />
             </div>
           </div>
@@ -144,7 +144,7 @@ export default function SignUpPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Minimal 6 karakter"
-                className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] py-2.5 pl-10 pr-4 text-base sm:text-sm text-[#F5F7FA] placeholder-[#929AA5]/60 focus:border-[#B6FF29] focus:outline-none"
+                className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] py-2.5 pl-10 pr-4 text-base text-sm text-[#F5F7FA] placeholder-[#929AA5]/60 focus:border-[#B6FF29] focus:outline-none"
               />
             </div>
           </div>
@@ -161,7 +161,7 @@ export default function SignUpPage() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Ulangi password"
-                className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] py-2.5 pl-10 pr-4 text-base sm:text-sm text-[#F5F7FA] placeholder-[#929AA5]/60 focus:border-[#B6FF29] focus:outline-none"
+                className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] py-2.5 pl-10 pr-4 text-base text-sm text-[#F5F7FA] placeholder-[#929AA5]/60 focus:border-[#B6FF29] focus:outline-none"
               />
             </div>
           </div>

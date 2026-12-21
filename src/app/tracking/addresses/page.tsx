@@ -309,7 +309,7 @@ export default function ChooseAddressPage() {
                 placeholder={
                   isEn ? "Home / Office / Cafe" : "Rumah / Kantor / Kafe"
                 }
-                className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3.5 py-2.5 text-base sm:text-sm text-[#F5F7FA] focus:border-[#B6FF29] focus:outline-none"
+                className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3.5 py-2.5 text-base text-sm text-[#F5F7FA] focus:border-[#B6FF29] focus:outline-none"
               />
             </div>
 
@@ -332,7 +332,7 @@ export default function ChooseAddressPage() {
                       ? "Type address or place name..."
                       : "Ketik nama jalan atau lokasi..."
                   }
-                  className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] py-2.5 pl-9 pr-9 text-base sm:text-sm text-[#F5F7FA] focus:border-[#B6FF29] focus:outline-none"
+                  className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] py-2.5 pl-9 pr-9 text-base text-sm text-[#F5F7FA] focus:border-[#B6FF29] focus:outline-none"
                 />
                 {searching && (
                   <Loader2 className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-[#B6FF29]" />
@@ -450,7 +450,7 @@ export default function ChooseAddressPage() {
                 return (
                   <div
                     key={loc.id}
-                    className="rounded-2xl border border-[#282E38] bg-[#15191F] p-3.5 sm:p-4"
+                    className="rounded-2xl border border-[#282E38] bg-[#15191F] p-3.5 p-4"
                   >
                     {isEditing ? (
                       <form
@@ -493,7 +493,7 @@ export default function ChooseAddressPage() {
                             value={editingName}
                             onChange={(e) => setEditingName(e.target.value)}
                             placeholder={isEn ? "Address name" : "Nama alamat"}
-                            className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3 py-2 text-base sm:text-sm text-[#F5F7FA] focus:border-[#B6FF29] focus:outline-none"
+                            className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3 py-2 text-base text-sm text-[#F5F7FA] focus:border-[#B6FF29] focus:outline-none"
                           />
                         </div>
 
@@ -516,7 +516,7 @@ export default function ChooseAddressPage() {
                                   ? "Search new address..."
                                   : "Cari alamat baru..."
                               }
-                              className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] py-2 pl-9 pr-9 text-base sm:text-sm text-[#F5F7FA] focus:border-[#B6FF29] focus:outline-none"
+                              className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] py-2 pl-9 pr-9 text-base text-sm text-[#F5F7FA] focus:border-[#B6FF29] focus:outline-none"
                             />
                             {editingSearching && (
                               <Loader2 className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-[#B6FF29]" />

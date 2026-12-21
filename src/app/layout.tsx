@@ -55,6 +55,11 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} dark`}>
       <body className="min-h-screen bg-[#0B0D10] text-[#F5F7FA] antialiased selection:bg-[#B6FF29]/30 selection:text-[#B6FF29]">
+        <div className="portrait-only-overlay" role="status" aria-live="polite">
+          <span className="portrait-only-overlay__icon" aria-hidden="true">↻</span>
+          <p className="portrait-only-overlay__title">Gunakan mode portrait</p>
+          <p className="portrait-only-overlay__body">SKUTERRAN dirancang untuk tampilan mobile vertikal. Putar kembali perangkat Anda untuk melanjutkan.</p>
+        </div>
         <ToastProvider>
           <SplashScreen />
           <PwaInstallProvider>

@@ -20,7 +20,7 @@ export function PageSkeleton({
           <div className="absolute inset-x-0 top-0 pt-[calc(env(safe-area-inset-top)+2rem)] px-6">
             <div className="h-7 w-28 animate-pulse rounded-full bg-[#1C222B]" />
           </div>
-          <div className="absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+6.75rem)] md:bottom-6 px-6">
+          <div className="absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+6.75rem)] bottom-6 px-6">
             <div className="mx-auto h-36 w-full max-w-lg animate-pulse rounded-2xl border border-[#282E38] bg-[#15191F]" />
           </div>
         </div>
@@ -40,7 +40,7 @@ export function PageSkeleton({
         {variant === "dashboard" && (
           <>
             <div className="h-24 animate-pulse rounded-2xl border border-[#282E38] bg-[#15191F]" />
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-2.5 grid-cols-4">
               {Array.from({ length: 4 }).map((_, i) => (
                 <div
                   key={i}

@@ -148,7 +148,7 @@ export function PwaInstallProvider({
 
       {/* Lightweight non-intrusive install banner on mobile web */}
       {showBanner && !isStandalone && (deferredPrompt || isIosSafari) && (
-        <div className="fixed bottom-[calc(env(safe-area-inset-bottom)+6.75rem)] inset-x-3.5 z-[1120] mx-auto max-w-md md:hidden">
+        <div className="fixed bottom-[calc(env(safe-area-inset-bottom)+6.75rem)] inset-x-3.5 z-[1120] mx-auto max-w-md hidden">
           <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#B6FF29]/40 bg-[#15191F] px-3.5 py-2.5 shadow-lg">
             <div className="min-w-0">
               <p className="text-xs font-bold text-[#F5F7FA]">

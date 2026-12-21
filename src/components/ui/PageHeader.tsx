@@ -18,7 +18,7 @@ export function PageHeader({
   right,
 }: PageHeaderProps) {
   return (
-    <div className="sticky top-[calc(env(safe-area-inset-top)+0.25rem)] md:top-0 z-30 -mx-6 px-6 py-2 bg-[#0B0D10]/90 backdrop-blur-md flex items-center justify-between gap-3">
+    <div className="sticky top-[calc(env(safe-area-inset-top)+0.25rem)] top-0 z-30 -mx-6 px-6 py-2 bg-[#0B0D10]/90 backdrop-blur-md flex items-center justify-between gap-3">
       <div className="flex items-center gap-3 min-w-0">
         <Link
           href={backHref}
@@ -28,7 +28,7 @@ export function PageHeader({
           <ArrowLeft className="h-5 w-5" />
         </Link>
         <div className="min-w-0">
-          <h1 className="truncate text-xl font-bold tracking-tight text-[#F5F7FA] sm:text-2xl">
+          <h1 className="truncate text-xl font-bold tracking-tight text-[#F5F7FA] text-2xl">
             {title}
           </h1>
           {subtitle && (

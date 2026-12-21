@@ -155,8 +155,8 @@ export default function PeringkatPage() {
     <AppShell>
       <div className="space-y-5">
         {/* Header */}
-        <div className="sticky top-[calc(env(safe-area-inset-top)+0.25rem)] md:top-0 z-30 -mx-6 px-6 py-2 bg-[#0B0D10]/90 backdrop-blur-md flex items-center justify-between gap-3">
-          <h1 className="text-xl font-bold tracking-tight text-[#F5F7FA] sm:text-2xl">
+        <div className="sticky top-[calc(env(safe-area-inset-top)+0.25rem)] top-0 z-30 -mx-6 px-6 py-2 bg-[#0B0D10]/90 backdrop-blur-md flex items-center justify-between gap-3">
+          <h1 className="text-xl font-bold tracking-tight text-[#F5F7FA] text-2xl">
             {isEn ? "Leaderboard" : "Peringkat"}
           </h1>
 
@@ -171,8 +171,8 @@ export default function PeringkatPage() {
         </div>
 
         {/* Month Switcher + Reset Notice */}
-        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="grid grid-cols-2 rounded-xl border border-[#282E38] bg-[#15191F] p-1 sm:w-auto">
+        <div className="flex flex-col gap-2.5 flex-row items-center justify-between">
+          <div className="grid grid-cols-2 rounded-xl border border-[#282E38] bg-[#15191F] p-1 w-auto">
             <button
               type="button"
               onClick={() => setScope("current")}
@@ -301,7 +301,7 @@ export default function PeringkatPage() {
           <div className="space-y-4">
             {/* Top 3 Podium */}
             {topThree.length > 0 && (
-              <div className="grid gap-2.5 sm:grid-cols-3">
+              <div className="grid gap-2.5 grid-cols-3">
                 {topThree.map((item) => {
                   const dist = formatDistance(
                     item.total_distance_m,
@@ -318,7 +318,7 @@ export default function PeringkatPage() {
                   return (
                     <div
                       key={item.user_id}
-                      className={`flex sm:flex-col items-center sm:items-start justify-between gap-3 rounded-2xl border bg-[#15191F] p-3.5 sm:p-4 ${medalColor}`}
+                      className={`flex flex-col items-center items-start justify-between gap-3 rounded-2xl border bg-[#15191F] p-3.5 p-4 ${medalColor}`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <div className="relative">
@@ -347,9 +347,9 @@ export default function PeringkatPage() {
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-1.5 shrink-0 sm:w-full sm:justify-between sm:border-t sm:border-[#282E38] sm:pt-2.5">
+                      <div className="flex items-center gap-1.5 shrink-0 w-full justify-between border-t border-[#282E38] pt-2.5">
                         <Medal className="h-4 w-4 shrink-0" />
-                        <span className="text-sm sm:text-base font-bold tabular-nums text-[#F5F7FA]">
+                        <span className="text-sm text-base font-bold tabular-nums text-[#F5F7FA]">
                           {dist.value}{" "}
                           <span className="text-[11px] text-[#B6FF29]">
                             {dist.unitLabel}
@@ -414,7 +414,7 @@ export default function PeringkatPage() {
                     </div>
 
                     <div className="flex items-center gap-1.5 shrink-0 text-right">
-                      <RouteIcon className="hidden sm:block h-3.5 w-3.5 text-[#B6FF29]" />
+                      <RouteIcon className="hidden block h-3.5 w-3.5 text-[#B6FF29]" />
                       <span className="text-sm font-bold tabular-nums text-[#F5F7FA]">
                         {dist.value}{" "}
                         <span className="text-[11px] text-[#B6FF29]">

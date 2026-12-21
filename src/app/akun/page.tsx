@@ -470,7 +470,7 @@ function AkunContent() {
                         {activeScooter.category}
                       </span>
                     </div>
-                    <h3 className="mt-1 text-sm sm:text-base font-bold text-[#F5F7FA]">
+                    <h3 className="mt-1 text-sm text-base font-bold text-[#F5F7FA]">
                       {activeScooter.model}
                     </h3>
                   </div>

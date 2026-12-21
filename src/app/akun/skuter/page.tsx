@@ -332,7 +332,7 @@ export default function PilihSkuterPage() {
                   ? "Search scooter brand or model..."
                   : "Cari merk atau model skuter..."
               }
-              className="w-full rounded-xl border border-[#282E38] bg-[#15191F] py-2.5 pl-9 pr-3 text-base sm:text-sm text-[#F5F7FA] placeholder-[#929AA5] focus:border-[#B6FF29] focus:outline-none"
+              className="w-full rounded-xl border border-[#282E38] bg-[#15191F] py-2.5 pl-9 pr-3 text-base text-sm text-[#F5F7FA] placeholder-[#929AA5] focus:border-[#B6FF29] focus:outline-none"
             />
           </div>
 
@@ -427,7 +427,7 @@ export default function PilihSkuterPage() {
                           {scooter.category}
                         </span>
                       </div>
-                      <p className="mt-1 text-sm sm:text-base font-bold text-[#F5F7FA]">
+                      <p className="mt-1 text-sm text-base font-bold text-[#F5F7FA]">
                         {scooter.model}
                       </p>
                     </div>
@@ -451,7 +451,7 @@ export default function PilihSkuterPage() {
                     </div>
                   </div>
 
-                  <div className="mt-2.5 grid grid-cols-2 gap-1.5 text-[11px] text-[#929AA5] sm:grid-cols-4">
+                  <div className="mt-2.5 grid grid-cols-2 gap-1.5 text-[11px] text-[#929AA5] grid-cols-4">
                     <span className="inline-flex items-center gap-1">
                       <Gauge className="h-3 w-3 text-[#B6FF29]" />
                       {scooter.maxSpeedKmh} km/h
@@ -516,7 +516,7 @@ export default function PilihSkuterPage() {
               </button>
             </div>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 grid-cols-2">
               <label className="block space-y-1">
                 <span className="text-xs font-medium text-[#929AA5]">
                   {isEn ? "Brand *" : "Merk *"}
@@ -545,7 +545,7 @@ export default function PilihSkuterPage() {
                 />
               </label>
 
-              <label className="block space-y-1 sm:col-span-2">
+              <label className="block space-y-1 col-span-2">
                 <span className="text-xs font-medium text-[#929AA5]">
                   {isEn ? "Category" : "Kategori"}
                 </span>

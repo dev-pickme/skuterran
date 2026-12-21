@@ -465,7 +465,7 @@ export default function SparkPage() {
               <Link
                 href="/home"
                 aria-label={isEn ? "Back to Home" : "Kembali ke Home"}
-                className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#14181E] text-[#929AA5] md:flex"
+                className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#14181E] text-[#929AA5] flex"
               >
                 <ArrowLeft className="h-5 w-5" />
               </Link>
@@ -546,10 +546,10 @@ export default function SparkPage() {
         {!addMode && !pickMode && (
           <div className="pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+32px)] z-[700] px-6">
             <div className="pointer-events-auto relative mx-auto w-full max-w-lg">
-              <Link href="/home" aria-label={isEn ? "Back to Home" : "Kembali ke Home"} className="absolute -top-[56px] left-0 flex h-11 w-11 items-center justify-center rounded-xl bg-[#14181E] text-[#929AA5] md:hidden">
+              <Link href="/home" aria-label={isEn ? "Back to Home" : "Kembali ke Home"} className="absolute -top-[56px] left-0 flex h-11 w-11 items-center justify-center rounded-xl bg-[#14181E] text-[#929AA5] hidden">
                 <ArrowLeft className="h-6 w-6" />
               </Link>
-              <button type="button" onClick={() => { if (userPosition) setFocusCoords({ ...userPosition }); }} aria-label="Recenter" className="absolute -top-[56px] right-0 flex h-11 w-11 items-center justify-center rounded-xl bg-[#14181E] text-[#929AA5] md:hidden"><Crosshair className="h-6 w-6" /></button>
+              <button type="button" onClick={() => { if (userPosition) setFocusCoords({ ...userPosition }); }} aria-label="Recenter" className="absolute -top-[56px] right-0 flex h-11 w-11 items-center justify-center rounded-xl bg-[#14181E] text-[#929AA5] hidden"><Crosshair className="h-6 w-6" /></button>
             </div>
             <section aria-label="Spark parking" className={`pointer-events-auto mx-auto max-h-[65dvh] w-full max-w-lg overflow-y-auto rounded-[18px] bg-[#14181E] p-3 shadow-xl ${selectedSpot ? "space-y-4" : "space-y-[18px]"}`}>
               {selectedSpot && <div className="flex items-center justify-end gap-2">
@@ -678,10 +678,10 @@ export default function SparkPage() {
 
         {/* Add Parking Spot Modal */}
         {addMode && canAddParking && (
-          <div className="fixed inset-0 z-[800] flex items-end sm:items-center justify-center bg-black/75 p-0 sm:p-4 backdrop-blur-sm">
+          <div className="fixed inset-0 z-[800] flex items-end items-center justify-center bg-black/75 p-0 p-4 backdrop-blur-sm">
             <form
               onSubmit={handleSubmitSpot}
-              className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-t-3xl sm:rounded-2xl border border-[#282E38] bg-[#15191F] p-6 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] shadow-2xl space-y-4"
+              className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-t-3xl rounded-2xl border border-[#282E38] bg-[#15191F] p-6 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] shadow-2xl space-y-4"
             >
               <div className="flex items-center justify-between">
                 <h3 className="text-base font-bold text-[#F5F7FA]">

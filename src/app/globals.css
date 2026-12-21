@@ -37,6 +37,58 @@ body {
   overscroll-behavior-y: contain;
 }
 
+html {
+  min-height: 100%;
+  background: var(--bg-base);
+}
+
+body {
+  width: min(100%, 402px);
+  min-height: 100dvh;
+  margin-inline: auto;
+  overflow-x: hidden;
+}
+
+.portrait-only-overlay {
+  display: none;
+}
+
+@media (orientation: landscape) and (max-height: 600px) {
+  .portrait-only-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 24px;
+    background: #0b0d10;
+    color: #feffff;
+    text-align: center;
+  }
+
+  .portrait-only-overlay__icon {
+    color: #b6ff29;
+    font-size: 44px;
+    line-height: 1;
+    transform: rotate(90deg);
+  }
+
+  .portrait-only-overlay__title {
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .portrait-only-overlay__body {
+    max-width: 280px;
+    color: #929aa5;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

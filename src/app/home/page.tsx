@@ -141,7 +141,7 @@ export default function HomePage() {
 
   return (
     <AppShell fullBleed>
-      <div className="min-h-dvh bg-[#0B0D10] pb-[calc(env(safe-area-inset-bottom)+8rem)] md:pb-8">
+      <div className="min-h-dvh bg-[#0B0D10] pb-[calc(env(safe-area-inset-bottom)+8rem)] pb-8">
         <div className="relative h-[250px] overflow-hidden rounded-b-[24px] bg-[#B6FF29]">
           {/* Banner artwork supplied by the user, matching the linked Home frame. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}

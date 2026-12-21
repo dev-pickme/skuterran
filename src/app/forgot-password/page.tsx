@@ -50,7 +50,7 @@ export default function ForgotPasswordPage() {
           </Link>
         </div>
 
-        <div className="rounded-2xl border border-[#282E38] bg-[#15191F] p-6 sm:p-8 space-y-5">
+        <div className="rounded-2xl border border-[#282E38] bg-[#15191F] p-6 p-8 space-y-5">
           <div>
             <h1 className="text-xl font-bold text-[#F5F7FA]">Reset Password</h1>
             <p className="mt-1 text-sm text-[#929AA5]">

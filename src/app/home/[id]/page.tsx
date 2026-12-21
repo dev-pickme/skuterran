@@ -18,7 +18,7 @@ const TripRouteMap = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="h-72 sm:h-96 w-full animate-pulse rounded-2xl border border-[#282E38] bg-[#15191F]" />
+      <div className="h-72 h-96 w-full animate-pulse rounded-2xl border border-[#282E38] bg-[#15191F]" />
     ),
   }
 );
