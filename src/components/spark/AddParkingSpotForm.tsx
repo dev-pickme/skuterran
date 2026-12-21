@@ -353,7 +353,7 @@ export function AddParkingSpotForm() {
             <section className="space-y-3">
               <p className="text-xs leading-[normal] text-[#FEFFFF]/70">{isEn ? "Location Photos *" : "Foto Lokasi *"}</p>
               <div className="flex items-center gap-3 overflow-x-auto">
-                <label className={`relative flex h-[113px] w-[113px] shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-xl text-[#929AA5] ${compressingPhoto || submitting || photos.length >= 3 ? "cursor-not-allowed opacity-60" : ""} ${isEn ? "" : "border-2 border-dashed border-[#282E38]"}`}>
+                <div className={`relative flex h-[113px] w-[113px] shrink-0 items-center justify-center overflow-hidden rounded-xl text-[#929AA5] ${compressingPhoto || submitting || photos.length >= 3 ? "cursor-not-allowed opacity-60" : "cursor-pointer"} ${isEn ? "" : "border-2 border-dashed border-[#282E38]"}`}>
                   {isEn ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src="/figma/latest/parking-upload-placeholder.png" alt="" width="113" height="113" className="absolute inset-0 h-full w-full rounded-xl object-cover" />
@@ -363,8 +363,14 @@ export function AddParkingSpotForm() {
                       <span className="text-xs font-bold text-[#FEFFFF]/70">Wajib</span>
                     </span>
                   )}
-                  <input id="parking-photo-input" ref={photoInputRef} type="file" accept="image/*" multiple disabled={compressingPhoto || submitting || photos.length >= 3} aria-label={isEn ? "Add parking photos" : "Tambah foto parkiran"} onClick={() => { setPhotoFeedback(isEn ? "Opening photo picker…" : "Membuka galeri foto…"); setPhotoFeedbackError(false); }} onChange={handlePhotoUpload} className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed" />
-                </label>
+                  <input id="parking-photo-input" ref={photoInputRef} type="file" accept="image/*" multiple disabled={compressingPhoto || submitting || photos.length >= 3} aria-label={isEn ? "Add parking photos" : "Tambah foto parkiran"} onChange={handlePhotoUpload} className="sr-only" />
+                  <button type="button" disabled={compressingPhoto || submitting || photos.length >= 3} aria-label={isEn ? "Choose parking photos" : "Pilih foto parkiran"} onClick={() => {
+                    // Open the native picker directly from the user's gesture before updating React state.
+                    photoInputRef.current?.click();
+                    setPhotoFeedback(isEn ? "Opening photo picker…" : "Membuka galeri foto…");
+                    setPhotoFeedbackError(false);
+                  }} className="absolute inset-0 z-10 cursor-pointer disabled:cursor-not-allowed" />
+                </div>
 
                 {photos.map((photo, index) => (
                   <div key={`${index}-${photo.dataUrl.slice(-24)}`} className="relative h-[113px] w-[113px] shrink-0 overflow-hidden rounded-xl">
