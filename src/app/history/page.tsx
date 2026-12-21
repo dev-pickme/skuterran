@@ -6,7 +6,10 @@ import { TripActivityCard } from "@/components/trips/TripActivityCard";
 import { ShareRouteModal } from "@/components/trips/ShareRouteModal";
 import { useTripFeed } from "@/hooks/useTripFeed";
 import { useUserSettings } from "@/hooks/useUserSettings";
+import { useSkuterranAdmin } from "@/hooks/useSkuterranAdmin";
+import { useToast } from "@/components/ui/Toast";
 import { formatDistance } from "@/lib/geo";
+import { deleteTripAsAdmin } from "@/lib/admin";
 import type { Trip } from "@/types/database";
 
 const PAGE_SIZE = 10;
@@ -15,12 +18,26 @@ export default function HistoryPage() {
   const { settings } = useUserSettings();
   const isEn = settings.language === "en";
   const { trips, loading, fetchError } = useTripFeed(isEn);
+  const { isAdmin } = useSkuterranAdmin();
+  const { showToast } = useToast();
+  const [deletedTripIds, setDeletedTripIds] = useState<Set<string>>(() => new Set());
   const [tab, setTab] = useState<"history" | "ongoing">("history");
   const [page, setPage] = useState(1);
   const [shareTrip, setShareTrip] = useState<Trip | null>(null);
   const filteredHistory = useMemo(() => {
-    return trips.filter((t) => tab === "history" ? t.status === "completed" && !t.isDraft : t.status !== "completed" || t.isDraft);
-  }, [trips, tab]);
+    return trips.filter((t) => !deletedTripIds.has(t.id) && (tab === "history" ? t.status === "completed" && !t.isDraft : t.status !== "completed" || t.isDraft));
+  }, [deletedTripIds, trips, tab]);
+
+  const deleteTrip = async (tripId: string) => {
+    if (!window.confirm(isEn ? "Delete this trip? This cannot be undone." : "Hapus perjalanan ini? Tindakan ini tidak dapat dibatalkan.")) return;
+    try {
+      await deleteTripAsAdmin(tripId);
+      setDeletedTripIds((current) => new Set(current).add(tripId));
+      showToast(isEn ? "Trip deleted." : "Perjalanan dihapus.", "success");
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : "Could not delete trip.", "error");
+    }
+  };
 
   const totalPages = Math.max(1, Math.ceil(filteredHistory.length / PAGE_SIZE));
   useEffect(() => { setPage((current) => Math.min(current, totalPages)); }, [totalPages]);
@@ -103,6 +120,8 @@ export default function HistoryPage() {
                     distance={`${d.value} ${d.unitLabel}`}
                     shareLabel={isEn ? "Share trip" : "Bagikan perjalanan"}
                     onShare={() => setShareTrip(trip)}
+                    onDelete={isAdmin && !trip.isDraft ? () => void deleteTrip(trip.id) : undefined}
+                    deleteLabel={isEn ? "Delete trip" : "Hapus perjalanan"}
                   />
                   </React.Fragment>
                 );

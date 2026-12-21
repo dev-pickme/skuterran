@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-import { Map, Marker, LngLatBounds, AttributionControl, getVersion, setWorkerUrl } from "maplibre-gl";
+import { Map, Marker, LngLatBounds, getVersion, setWorkerUrl } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 
 setWorkerUrl(`/maplibre/${getVersion()}/maplibre-gl-worker.mjs`);
@@ -23,7 +23,6 @@ export default function TripRouteMap({ points, startLat, startLon, endLat, endLo
     const first: [number, number] = coords[0] ?? (startLat != null && startLon != null ? [startLon, startLat] : [106.8456, -6.2088]);
     const last: [number, number] = coords[coords.length - 1] ?? (endLat != null && endLon != null ? [endLon, endLat] : first);
     const map = new Map({ container: containerRef.current, style: "https://tiles.openfreemap.org/styles/positron", center: first, zoom: 15, attributionControl: false });
-    map.addControl(new AttributionControl({ compact: true }), "top-left");
     map.on("load", () => {
       if (coords.length > 1) {
         map.addSource("trip", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: coords } } });

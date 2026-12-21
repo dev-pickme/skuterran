@@ -234,3 +234,4 @@ html:not(.light) .logo-for-light {
 .has-heading .tracking-view-cone { display: block; }
 
 .tracking-clean-map .maplibregl-ctrl-top-left { top: env(safe-area-inset-top, 0px); }
+.maplibregl-ctrl-attrib-button { display: none !important; }

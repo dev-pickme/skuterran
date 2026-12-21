@@ -9,15 +9,17 @@ import {
   BatteryCharging,
   ChevronLeft,
   ChevronRight,
-  Crosshair,
   Loader2,
   MapPin,
   Plus,
+  Trash2,
   X,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { useContributor } from "@/hooks/useContributor";
+import { useSkuterranAdmin } from "@/hooks/useSkuterranAdmin";
 import { useUserSettings } from "@/hooks/useUserSettings";
+import { useToast } from "@/components/ui/Toast";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { searchDestination } from "@/lib/map-providers";
 import type { NominatimPlace } from "@/types/database";
@@ -56,7 +58,9 @@ export function SparkExperience() {
   const router = useRouter();
   const { settings } = useUserSettings();
   const contributor = useContributor();
-  const canAddParking = contributor.enabled && !contributor.loading && Boolean(contributor.userId);
+  const { isAdmin } = useSkuterranAdmin();
+  const { showToast } = useToast();
+  const canAddParking = (contributor.enabled || isAdmin) && Boolean(contributor.userId);
   const isEn = settings.language === "en";
 
   const [spots, setSpots] = useState<ScooterParkingSpot[]>([]);
@@ -64,6 +68,7 @@ export function SparkExperience() {
     null
   );
   const [slideIdx, setSlideIdx] = useState(0);
+  const [recenterActive, setRecenterActive] = useState(false);
 
   const [userPosition, setUserPosition] = useState<{
     lat: number;
@@ -166,6 +171,26 @@ export function SparkExperience() {
     if (canAddParking) router.push("/spark/add");
   };
 
+  const handleDeleteSpot = async () => {
+    if (!selectedSpot || !isAdmin) return;
+    if (!window.confirm(isEn ? "Delete this parking spot?" : "Hapus lokasi parkir ini?")) return;
+    const spot = selectedSpot;
+    const { error } = await createClient().from("scooter_parking").delete().eq("id", spot.id);
+    if (error) { showToast(error.message, "error"); return; }
+    setSpots((current) => current.filter((item) => item.id !== spot.id));
+    setSelectedSpot(null);
+    const paths = spot.photos.map((url) => {
+      const marker = "/storage/v1/object/public/parking-photos/";
+      const index = url.indexOf(marker);
+      return index >= 0 ? decodeURIComponent(url.slice(index + marker.length)) : null;
+    }).filter((path): path is string => Boolean(path));
+    if (paths.length) {
+      const { error: photoError } = await createClient().storage.from("parking-photos").remove(paths);
+      if (photoError) showToast(photoError.message, "error");
+    }
+    showToast(isEn ? "Parking spot deleted." : "Lokasi parkir dihapus.", "success");
+  };
+
   return (
     <AppShell fullBleed hideNav>
       <div className="relative h-dvh w-full overflow-hidden bg-[#0B0D10]">
@@ -178,6 +203,7 @@ export function SparkExperience() {
           pickedLocation={null}
           onSelectSpot={handleOpenSpot}
           onPickLocation={(lat, lon) => void handlePickMapPoint(lat, lon)}
+          onUserPan={() => setRecenterActive(false)}
 
         />
 
@@ -267,10 +293,13 @@ export function SparkExperience() {
               <Link href="/home" aria-label={isEn ? "Back to Home" : "Kembali ke Home"} className="absolute -top-[56px] left-0 flex h-11 w-11 items-center justify-center rounded-xl bg-[#14181E] text-[#929AA5]">
                 <ArrowLeft className="h-6 w-6" />
               </Link>
-              <button type="button" onClick={() => { if (userPosition) setFocusCoords({ ...userPosition }); }} disabled={!userPosition} title={!userPosition ? (isEn ? "Waiting for GPS location" : "Menunggu lokasi GPS") : (isEn ? "Recenter map" : "Pusatkan lokasi")} aria-label={isEn ? "Recenter map" : "Pusatkan lokasi"} className="absolute -top-[56px] right-0 flex h-11 w-11 items-center justify-center rounded-xl border border-[#282E38] bg-[#14181E] text-[#929AA5] disabled:opacity-50"><Crosshair className="h-6 w-6" /></button>
+              <button type="button" onClick={() => { if (userPosition) { setFocusCoords({ ...userPosition }); setRecenterActive(true); } }} disabled={!userPosition} aria-pressed={recenterActive} title={!userPosition ? (isEn ? "Waiting for GPS location" : "Menunggu lokasi GPS") : (isEn ? "Recenter map" : "Pusatkan lokasi")} aria-label={isEn ? "Recenter map" : "Pusatkan lokasi"} className={`absolute -top-[56px] right-0 flex h-11 w-11 items-center justify-center rounded-xl border shadow-lg transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B6FF29] disabled:cursor-wait disabled:opacity-50 ${recenterActive ? "border-[#B6FF29]/50 bg-[#15191F] text-[#B6FF29]" : "border-[#282E38] bg-[#15191F]/95 text-[#FEFFFF] hover:bg-[#1C222B]"}`}>
+                <img src={recenterActive ? "/figma/tracking-recenter-active.svg" : "/figma/tracking-recenter.svg"} alt="" width="24" height="24" />
+              </button>
             </div>
             <section aria-label="Spark parking" className={`pointer-events-auto mx-auto max-h-[65dvh] w-full max-w-lg overflow-y-auto rounded-[18px] bg-[#14181E] p-4 shadow-xl space-y-4`}>
               {selectedSpot && <div className="flex items-center justify-end gap-2">
+                {isAdmin && <button type="button" onClick={() => void handleDeleteSpot()} aria-label={isEn ? "Delete parking spot" : "Hapus lokasi parkir"} className="flex h-9 w-9 items-center justify-center rounded-xl text-[#FF6962] hover:bg-[#1C222B]"><Trash2 className="h-4 w-4" /></button>}
                 {selectedSpot && (
                   <button type="button" onClick={() => setSelectedSpot(null)} aria-label="Close parking details"
                     className="flex h-9 w-9 items-center justify-center rounded-xl text-[#929AA5] hover:bg-[#1C222B] hover:text-[#F5F7FA]">
@@ -369,7 +398,7 @@ export function SparkExperience() {
                 </>
               ) : (
                 <p className="text-center text-sm leading-5 text-[#FEFFFF]/70">
-                  {isEn ? "Tap a scooter on the map to view parking details." : "Ketuk skuter di peta untuk melihat detail parkiran."}
+                <span className="text-xs">{isEn ? "Tap a scooter on the map to view parking details." : "Ketuk skuter di peta untuk melihat detail parkiran."}</span>
                 </p>
               )}
               <button type="button" onClick={() => selectedSpot ? window.location.assign(`/tracking?destination=${encodeURIComponent(selectedSpot.address)}&lat=${selectedSpot.latitude}&lon=${selectedSpot.longitude}`) : void handleStartAddSpot()}

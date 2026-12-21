@@ -2,16 +2,18 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Camera, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useContributor } from "@/hooks/useContributor";
+import { useSkuterranAdmin } from "@/hooks/useSkuterranAdmin";
 import { useUserSettings } from "@/hooks/useUserSettings";
 import { useToast } from "@/components/ui/Toast";
 import { getContributorStatus } from "@/lib/contributor";
+import { getSkuterranAdminStatus } from "@/lib/admin";
 import { uploadParkingPhotos } from "@/lib/parking-photos";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import type { ScooterParkingSpot } from "@/components/map/SparkParkingMap";
 
-type Photo = { blob: Blob; dataUrl: string };
+type Photo = { file: File; previewUrl: string };
 type Coordinates = { lat: number; lon: number };
 type ParkingDraft = {
   pickedLoc: Coordinates | null;
@@ -23,8 +25,13 @@ type ParkingDraft = {
 };
 
 const PARKING_DRAFT_KEY = "skuterran_spark_add_draft_v1";
+const IMAGE_FILE_EXTENSION = /\.(avif|bmp|gif|heic|heif|jpe?g|png|webp)$/i;
 
-async function compressParkingPhoto(file: File): Promise<Photo> {
+function isImageFile(file: File) {
+  return file.type.startsWith("image/") || IMAGE_FILE_EXTENSION.test(file.name);
+}
+
+async function compressParkingPhoto(file: File): Promise<Blob> {
   return new Promise((resolve, reject) => {
     const objectUrl = URL.createObjectURL(file);
     const image = new Image();
@@ -42,7 +49,7 @@ async function compressParkingPhoto(file: File): Promise<Photo> {
         for (const quality of [0.82, 0.7, 0.55, 0.4, 0.35]) {
           const blob = await encode(quality);
           if (blob && blob.size <= 900 * 1024) {
-            resolve({ blob, dataUrl: canvas.toDataURL("image/jpeg", quality) });
+            resolve(blob);
             return;
           }
         }
@@ -51,6 +58,15 @@ async function compressParkingPhoto(file: File): Promise<Photo> {
     };
     image.onerror = () => { URL.revokeObjectURL(objectUrl); reject(new Error("Unsupported image format")); };
     image.src = objectUrl;
+  });
+}
+
+function fileToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("Could not read photo"));
+    reader.onerror = () => reject(reader.error ?? new Error("Could not read photo"));
+    reader.readAsDataURL(file);
   });
 }
 
@@ -70,7 +86,11 @@ export function AddParkingSpotForm() {
   const { settings } = useUserSettings();
   const isEn = settings.language === "en";
   const contributor = useContributor();
-  const canAddParking = contributor.enabled && !contributor.loading && Boolean(contributor.userId);
+  const { isAdmin, loading: adminLoading } = useSkuterranAdmin();
+  // Keep the form mounted during the focus refresh that follows the native file dialog.
+  // useContributor preserves the last known status while loading, so the file input and
+  // the user's selected File objects survive the browser regaining focus.
+  const canAddParking = (contributor.enabled || isAdmin) && Boolean(contributor.userId);
   const { showToast } = useToast();
 
   const [pickedLoc, setPickedLoc] = useState<Coordinates | null>(null);
@@ -116,7 +136,11 @@ export function AddParkingSpotForm() {
       if (draft?.photos?.length) {
         const restored: Photo[] = [];
         for (const dataUrl of draft.photos.slice(0, 3)) {
-          try { restored.push({ dataUrl, blob: await (await fetch(dataUrl)).blob() }); }
+          try {
+            const blob = await (await fetch(dataUrl)).blob();
+            const file = new File([blob], `parking-photo-${restored.length + 1}.jpg`, { type: blob.type || "image/jpeg" });
+            restored.push({ file, previewUrl: URL.createObjectURL(file) });
+          }
           catch { /* Keep the other photo previews if one draft image is damaged. */ }
         }
         if (!cancelled) setPhotos(restored);
@@ -148,13 +172,14 @@ export function AddParkingSpotForm() {
   }, []);
 
   useEffect(() => {
-    if (contributor.loading) return;
-    if (!contributor.enabled || !contributor.userId) router.replace("/spark");
-  }, [contributor.enabled, contributor.loading, contributor.userId, router]);
+    if (contributor.loading || adminLoading) return;
+    if ((!contributor.enabled && !isAdmin) || !contributor.userId) router.replace("/spark");
+  }, [adminLoading, contributor.enabled, contributor.loading, contributor.userId, isAdmin, router]);
 
-  const handlePhotoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(event.target.files ?? []);
-    event.target.value = "";
+  const handlePhotoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const input = event.currentTarget;
+    const files = Array.from(input.files ?? []);
+    input.value = "";
     if (!files.length) {
       setPhotoFeedback(isEn ? "No photo selected." : "Belum ada foto dipilih.");
       setPhotoFeedbackError(false);
@@ -166,35 +191,16 @@ export function AddParkingSpotForm() {
       setPhotoFeedbackError(true);
       return;
     }
-    setCompressingPhoto(true);
-    setPhotoFeedback(isEn ? "Preparing photo…" : "Menyiapkan foto…");
-    setPhotoFeedbackError(false);
-    try {
-      const processed: Photo[] = [];
-      let processingError = false;
-      for (const file of files.slice(0, remaining)) {
-        if (!file.type.startsWith("image/")) {
-          setPhotoFeedback(isEn ? "Choose a JPEG, PNG, or WebP image." : "Pilih foto JPEG, PNG, atau WebP.");
-          setPhotoFeedbackError(true);
-          processingError = true;
-          continue;
-        }
-        try { processed.push(await compressParkingPhoto(file)); }
-        catch { setPhotoFeedback(isEn ? `Could not process ${file.name}. Choose a JPEG, PNG, or WebP.` : `Gagal memproses ${file.name}. Pilih JPEG, PNG, atau WebP.`); setPhotoFeedbackError(true); processingError = true; }
-      }
-      if (processed.length) {
-        setPhotos((current) => [...current, ...processed].slice(0, 3));
-        const total = Math.min(photos.length + processed.length, 3);
-        setPhotoFeedback(isEn ? `${processed.length} photo${processed.length === 1 ? "" : "s"} added. ${total}/3 selected.` : `${processed.length} foto ditambahkan. ${total}/3 dipilih.`);
-        setPhotoFeedbackError(false);
-      } else if (!processingError) {
-        setPhotoFeedback(isEn ? "No supported photos were added." : "Tidak ada foto yang berhasil ditambahkan.");
-        setPhotoFeedbackError(true);
-      }
-    } catch {
-      setPhotoFeedback(isEn ? "Failed to process image. Try another photo." : "Gagal memproses foto. Coba foto lain.");
+    const selected = files.slice(0, remaining).filter(isImageFile);
+    if (!selected.length) {
+      setPhotoFeedback(isEn ? "Choose an image file." : "Pilih file gambar.");
       setPhotoFeedbackError(true);
-    } finally { setCompressingPhoto(false); }
+      return;
+    }
+    setPhotos((current) => [...current, ...selected.map((file) => ({ file, previewUrl: URL.createObjectURL(file) }))].slice(0, 3));
+    const total = Math.min(photos.length + selected.length, 3);
+    setPhotoFeedback(isEn ? `${total}/3 photos selected. Photos are compressed when you save.` : `${total}/3 foto dipilih. Foto dikompres saat disimpan.`);
+    setPhotoFeedbackError(false);
   };
 
   const handlePhotoPickerCancel = () => {
@@ -229,12 +235,12 @@ export function AddParkingSpotForm() {
     }, { enableHighAccuracy: true, timeout: 12000 });
   };
 
-  const pickOnMap = () => {
+  const pickOnMap = async () => {
     try {
       const draft: ParkingDraft = {
         pickedLoc,
         addressInput,
-        photos: photos.map((photo) => photo.dataUrl),
+        photos: await Promise.all(photos.map((photo) => fileToDataUrl(photo.file))),
         chargerAvailable,
         freeParking,
         locationType,
@@ -267,14 +273,19 @@ export function AddParkingSpotForm() {
     let insertAttempted = false;
     try {
       const permission = await getContributorStatus();
-      if (!permission.userId || !permission.enabled) {
+      const admin = await getSkuterranAdminStatus();
+      if (!permission.userId || (!permission.enabled && !admin.isAdmin)) {
         void contributor.reload();
         throw new Error(isEn ? "Only contributors can add parking. Enable Contributor in Settings." : "Hanya contributor yang bisa menambah parkiran. Aktifkan Contributor di Pengaturan.");
       }
       const supabase = createClient();
       const { data: profile } = await supabase.from("profiles").select("username").eq("id", permission.userId).maybeSingle();
+      setCompressingPhoto(true);
+      setPhotoFeedback(isEn ? "Compressing photos…" : "Mengompres foto…");
+      setPhotoFeedbackError(false);
+      const compressedPhotos = await Promise.all(photos.map((photo) => compressParkingPhoto(photo.file)));
       setPhotoFeedback(isEn ? "Uploading photos…" : "Mengunggah foto…");
-      const uploaded = await uploadParkingPhotos(permission.userId, photos.map((photo) => photo.blob));
+      const uploaded = await uploadParkingPhotos(permission.userId, compressedPhotos);
       uploadedPaths.push(...uploaded.paths);
       setPhotoFeedback(isEn ? "Photos uploaded. Saving parking spot…" : "Foto terunggah. Menyimpan lokasi parkir…");
       setPhotoFeedbackError(false);
@@ -307,7 +318,7 @@ export function AddParkingSpotForm() {
       } else if (normalized.includes("row-level security") || normalized.includes("permission denied")) {
         showToast(isEn ? "Photo upload was blocked. Confirm Contributor is enabled and apply the latest Spark storage migration." : "Upload foto ditolak. Pastikan Contributor aktif dan terapkan migration Spark terbaru.", "error");
       } else showToast(message, "error");
-    } finally { setSubmitting(false); }
+    } finally { setCompressingPhoto(false); setSubmitting(false); }
   };
 
   if (!canAddParking) return <div className="min-h-dvh bg-[#0B0D10]" />;
@@ -353,36 +364,26 @@ export function AddParkingSpotForm() {
             <section className="space-y-3">
               <p className="text-xs leading-[normal] text-[#FEFFFF]/70">{isEn ? "Location Photos *" : "Foto Lokasi *"}</p>
               <div className="flex items-center gap-3 overflow-x-auto">
-                <div className={`relative flex h-[113px] w-[113px] shrink-0 items-center justify-center overflow-hidden rounded-xl text-[#929AA5] ${compressingPhoto || submitting || photos.length >= 3 ? "cursor-not-allowed opacity-60" : "cursor-pointer"} ${isEn ? "" : "border-2 border-dashed border-[#282E38]"}`}>
-                  {isEn ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src="/figma/latest/parking-upload-placeholder.png" alt="" width="113" height="113" className="absolute inset-0 h-full w-full rounded-xl object-cover" />
-                  ) : (
-                    <span className="flex flex-col items-center gap-1.5">
-                      {compressingPhoto ? <Loader2 className="h-6 w-6 animate-spin" /> : <Camera className="h-6 w-6" />}
-                      <span className="text-xs font-bold text-[#FEFFFF]/70">Wajib</span>
-                    </span>
+                <div className="flex min-w-0 items-center gap-3">
+                  {photos.length < 3 && (
+                    <div className="relative flex h-[113px] w-[113px] shrink-0 flex-col items-center justify-center gap-1.5 overflow-hidden rounded-xl border-2 border-dashed border-[#282E38]">
+                      <img src="/figma/latest/add-parking-icon-1.svg" alt="" width="24" height="24" />
+                      <span className="text-xs font-bold leading-[normal] text-[#FEFFFF]/70">{isEn ? "Required" : "Wajib"}</span>
+                      <input id="parking-photo-input" ref={photoInputRef} type="file" accept="image/*" multiple disabled={compressingPhoto || submitting} aria-label={isEn ? "Add parking photos" : "Tambah foto parkiran"} onChange={handlePhotoUpload} className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed" />
+                    </div>
                   )}
-                  <input id="parking-photo-input" ref={photoInputRef} type="file" accept="image/*" multiple disabled={compressingPhoto || submitting || photos.length >= 3} aria-label={isEn ? "Add parking photos" : "Tambah foto parkiran"} onChange={handlePhotoUpload} className="sr-only" />
-                  <button type="button" disabled={compressingPhoto || submitting || photos.length >= 3} aria-label={isEn ? "Choose parking photos" : "Pilih foto parkiran"} onClick={() => {
-                    // Open the native picker directly from the user's gesture before updating React state.
-                    photoInputRef.current?.click();
-                    setPhotoFeedback(isEn ? "Opening photo picker…" : "Membuka galeri foto…");
-                    setPhotoFeedbackError(false);
-                  }} className="absolute inset-0 z-10 cursor-pointer disabled:cursor-not-allowed" />
+                  {photos.map((photo, index) => (
+                    <div key={`${photo.file.name}-${photo.file.lastModified}-${index}`} className="relative h-[113px] w-[113px] shrink-0 overflow-hidden rounded-xl">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={photo.previewUrl} alt={isEn ? `Parking photo ${index + 1}` : `Foto parkiran ${index + 1}`} className="h-full w-full object-cover" />
+                      <button type="button" onClick={() => setPhotos((current) => current.filter((_, photoIndex) => photoIndex !== index))} aria-label={isEn ? `Remove photo ${index + 1}` : `Hapus foto ${index + 1}`} className="absolute right-[6px] top-[6px] h-6 w-6">
+                        <img src="/figma/latest/add-parking-icon-2.svg" alt="" width="24" height="24" />
+                      </button>
+                    </div>
+                  ))}
                 </div>
-
-                {photos.map((photo, index) => (
-                  <div key={`${index}-${photo.dataUrl.slice(-24)}`} className="relative h-[113px] w-[113px] shrink-0 overflow-hidden rounded-xl">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={photo.dataUrl} alt={isEn ? `Parking photo ${index + 1}` : `Foto parkiran ${index + 1}`} className="h-full w-full object-cover" />
-                    <button type="button" onClick={() => setPhotos((current) => current.filter((_, photoIndex) => photoIndex !== index))} aria-label={isEn ? `Remove photo ${index + 1}` : `Hapus foto ${index + 1}`} className="absolute right-[6px] top-[6px] h-6 w-6">
-                      <img src="/figma/latest/add-parking-icon-2.svg" alt="" width="24" height="24" />
-                    </button>
-                  </div>
-                ))}
               </div>
-              <p role="status" aria-live="polite" className={`min-h-4 text-xs ${photoFeedbackError ? "text-[#F06464]" : "text-[#929AA5]"}`}>
+              <p role="status" aria-live="polite" className={`sr-only ${photoFeedbackError ? "text-[#F06464]" : "text-[#929AA5]"}`}>
                 {compressingPhoto ? (isEn ? "Preparing selected photos…" : "Menyiapkan foto yang dipilih…") : photoFeedback || (isEn ? `${photos.length}/3 photos selected` : `${photos.length}/3 foto dipilih`)}
               </p>
             </section>

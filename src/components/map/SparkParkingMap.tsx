@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { Map, Marker, AttributionControl, getVersion, setWorkerUrl } from "maplibre-gl";
+import { Map, Marker, getVersion, setWorkerUrl } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { NAVIGATION_MAP_STYLE, applyNavigationMapStyle } from "@/lib/map-style";
 
@@ -30,31 +30,13 @@ interface SparkParkingMapProps {
   pickedLocation?: { lat: number; lon: number } | null;
   onSelectSpot: (spot: ScooterParkingSpot) => void;
   onPickLocation?: (lat: number, lon: number) => void;
+  onUserPan?: () => void;
 }
-
-const SCOOTER_ICON_HTML = `
-  <svg xmlns="http://www.w3.org/2000/svg" width="38" height="51" viewBox="0 0 38 51" fill="none">
-    <path d="M19 49.5 4.1 29.9C-5 17.8 3.7 1.5 19 1.5s28.1 16.3 19 28.4L19 49.5Z" fill="#14181E" stroke="#B6FF29" stroke-width="2"/>
-    <g stroke="#B6FF29" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="12.5" cy="24.7" r="2.6"/><circle cx="25.5" cy="24.7" r="2.6"/>
-      <path d="M15.1 24.7h7.1l2-9h-3.3m-2.6 0h3.8M12.5 22v-3l2-2"/>
-    </g>
-  </svg>
-`;
-
-const SELECTED_SCOOTER_ICON_HTML = `
-  <svg xmlns="http://www.w3.org/2000/svg" width="38" height="51" viewBox="0 0 38 51" fill="none">
-    <path d="M19 49.5 4.1 29.9C-5 17.8 3.7 1.5 19 1.5s28.1 16.3 19 28.4L19 49.5Z" fill="#B6FF29" stroke="#14181E" stroke-width="2"/>
-    <g stroke="#14181E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="12.5" cy="24.7" r="2.6"/><circle cx="25.5" cy="24.7" r="2.6"/>
-      <path d="M15.1 24.7h7.1l2-9h-3.3m-2.6 0h3.8M12.5 22v-3l2-2"/>
-    </g>
-  </svg>
-`;
 
 export default function SparkParkingMap({
   spots, selectedSpotId, userPosition, focusCoords, pickMode = false,
   pickedLocation = null, onSelectSpot, onPickLocation,
+  onUserPan,
 }: SparkParkingMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<Map | null>(null);
@@ -64,9 +46,11 @@ export default function SparkParkingMap({
   const initialPosition = useRef(userPosition);
   const pickModeRef = useRef(pickMode);
   const onPickRef = useRef(onPickLocation);
+  const onUserPanRef = useRef(onUserPan);
   const [mapError, setMapError] = useState(false);
   pickModeRef.current = pickMode;
   onPickRef.current = onPickLocation;
+  onUserPanRef.current = onUserPan;
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -85,7 +69,6 @@ export default function SparkParkingMap({
       return;
     }
     mapRef.current = map;
-    map.addControl(new AttributionControl({ compact: true }), "top-left");
     map.on("load", () => {
       applyNavigationMapStyle(map);
       setMapError(false);
@@ -94,6 +77,7 @@ export default function SparkParkingMap({
     map.on("click", (event) => {
       if (pickModeRef.current) onPickRef.current?.(event.lngLat.lat, event.lngLat.lng);
     });
+    map.on("dragstart", () => { if (!pickModeRef.current) onUserPanRef.current?.(); });
     const observer = new ResizeObserver(() => map.resize());
     observer.observe(containerRef.current);
     return () => {
@@ -117,6 +101,8 @@ export default function SparkParkingMap({
       element.className = "tracking-user-marker";
       element.style.width = "48px";
       element.style.height = "64px";
+      element.style.pointerEvents = "none";
+      element.setAttribute("aria-hidden", "true");
       element.innerHTML = '<div class="tracking-heading"><img src="/user-marker.png" alt="Your location" width="48" height="64" /></div>';
       userMarkerRef.current = new Marker({ element, rotationAlignment: "map" })
         .setLngLat([userPosition.lon, userPosition.lat]).addTo(map);
@@ -153,7 +139,8 @@ export default function SparkParkingMap({
       element.setAttribute("aria-label", spot.address);
       element.setAttribute("aria-pressed", String(spot.id === selectedSpotId));
       element.className = "h-[51px] w-[38px] cursor-pointer border-0 bg-transparent p-0";
-      element.innerHTML = spot.id === selectedSpotId ? SELECTED_SCOOTER_ICON_HTML : SCOOTER_ICON_HTML;
+      const markerImage = spot.id === selectedSpotId ? "/parking-marker-selected.png" : "/parking-marker-unselected.png";
+      element.innerHTML = `<img src="${markerImage}" alt="" width="38" height="51" draggable="false" />`;
       element.addEventListener("click", event => {
         event.stopPropagation();
         onSelectSpot(spot);

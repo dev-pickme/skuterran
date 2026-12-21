@@ -11,7 +11,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { useUserSettings } from "@/hooks/useUserSettings";
 import { useToast } from "@/components/ui/Toast";
-import { formatDistance, formatDuration, formatSpeed } from "@/lib/geo";
+import { calculateAverageSpeedKmh, formatDistance, formatDuration, formatSpeed } from "@/lib/geo";
 
 interface RiderProfile {
   id: string;
@@ -190,11 +190,15 @@ export default function FriendProfilePage() {
     Number(rider.total_distance_m) || 0,
     settings.distance_unit
   );
-  const avgFmt = formatSpeed(Number(rider.total_duration_seconds) > 0 ? Number(rider.total_distance_m) / Number(rider.total_duration_seconds) * 3.6 : 0, settings.speed_unit);
   const maxSpeedKmh = trips.reduce(
     (max, trip) => Math.max(max, Number(trip.max_speed_kmh) || 0),
     0
   );
+  const calculatedAverageKmh = calculateAverageSpeedKmh(
+    Number(rider.total_distance_m) || 0,
+    Number(rider.total_duration_seconds) || 0
+  );
+  const avgFmt = formatSpeed(maxSpeedKmh > 0 ? Math.min(calculatedAverageKmh, maxSpeedKmh) : calculatedAverageKmh, settings.speed_unit);
   const maxFmt = formatSpeed(maxSpeedKmh, settings.speed_unit);
   const isMe = currentUserId === rider.id;
 
@@ -213,7 +217,7 @@ export default function FriendProfilePage() {
 
   return (
     <AppShell fullBleed hideMobileNav>
-      <main className="mx-auto w-full max-w-[402px] px-5 pb-12 pt-[calc(env(safe-area-inset-top)+24px)]">
+      <main className="mx-auto w-full max-w-[402px] px-4 pb-12 pt-[calc(env(safe-area-inset-top)+24px)]">
         <header className="relative flex h-[50px] items-center justify-center">
           <Link href={backHref} aria-label={isEn ? "Back" : "Kembali"} className="absolute left-0 flex h-11 w-11 items-center justify-center"><img src="/figma/user-profile-back.svg" alt="" width="44" height="44" /></Link>
           <h1 className="truncate px-12 text-xl font-bold text-[#FEFFFF]">@{rider.username}</h1>
@@ -271,22 +275,24 @@ export default function FriendProfilePage() {
             <div className="space-y-3">
               {trips.map((trip) => {
                 const distance = formatDistance(trip.total_distance_m, settings.distance_unit);
-                const avg = formatSpeed(trip.average_speed_kmh, settings.speed_unit);
-                const max = formatSpeed(trip.max_speed_kmh, settings.speed_unit);
+                const tripMaxKmh = Number(trip.max_speed_kmh) || 0;
+                const tripAvgKmh = Number(trip.average_speed_kmh) || 0;
+                const avg = formatSpeed(tripMaxKmh > 0 ? Math.min(tripAvgKmh, tripMaxKmh) : tripAvgKmh, settings.speed_unit);
+                const max = formatSpeed(tripMaxKmh, settings.speed_unit);
                 const date = new Date(trip.start_time);
                 const title = trip.trip_type === "route" && trip.destination_name ? trip.destination_name : "Free Drive";
                 return (
                   <article key={trip.id} className="rounded-xl border border-[#282E38] bg-[#14181E] p-3">
-                    <div className="flex items-end justify-between gap-2">
+                    <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0 space-y-2">
                         <p className="text-xs text-[#FEFFFF]/70">{date.toLocaleString(isEn ? "en-US" : "id-ID", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: true })}</p>
                         <p className="truncate text-base font-bold text-[#FEFFFF]">{title}</p>
                       </div>
-                      <div className="min-w-0 text-right">
+                      <div className="shrink-0 text-right">
                         <p className="whitespace-nowrap text-base font-bold text-[#FEFFFF]">{distance.value} <span className="text-xs text-[#B6FF29]">{distance.unitLabel}</span></p>
-                        <p className="whitespace-nowrap text-xs text-[#FEFFFF]/70">Avg {avg.value} {avg.unitLabel} - Max {max.value} {max.unitLabel}</p>
                       </div>
                     </div>
+                    <p className="mt-1 flex flex-wrap gap-x-1 text-xs leading-4 text-[#FEFFFF]/70"><span>Avg {avg.value} {avg.unitLabel}</span><span>- Max {max.value} {max.unitLabel}</span></p>
                   </article>
                 );
               })}

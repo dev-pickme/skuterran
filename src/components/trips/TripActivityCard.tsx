@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Trash2 } from "lucide-react";
 
 interface TripActivityCardProps {
   href: string;
@@ -9,9 +10,11 @@ interface TripActivityCardProps {
   isDraft?: boolean;
   shareLabel: string;
   onShare: () => void;
+  onDelete?: () => void;
+  deleteLabel?: string;
 }
 
-export function TripActivityCard({ href, title, distance, isDraft, shareLabel, onShare }: TripActivityCardProps) {
+export function TripActivityCard({ href, title, distance, isDraft, shareLabel, onShare, onDelete, deleteLabel }: TripActivityCardProps) {
   const unitStart = distance.lastIndexOf(" ");
   return (
     <article className="relative flex items-center gap-3 rounded-xl border border-[#282E38] bg-[#14181E] p-3">
@@ -28,6 +31,7 @@ export function TripActivityCard({ href, title, distance, isDraft, shareLabel, o
       <button type="button" onClick={onShare} aria-label={shareLabel} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl hover:bg-[#1C222B] focus-visible:outline-2 focus-visible:outline-[#B6FF29]">
         <img src="/figma/latest/191666e0d365b199.svg" alt="" width="20" height="20" />
       </button>
+      {onDelete && <button type="button" onClick={onDelete} aria-label={deleteLabel ?? "Delete trip"} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#FF6962] hover:bg-[#1C222B] focus-visible:outline-2 focus-visible:outline-[#B6FF29]"><Trash2 className="h-4 w-4" /></button>}
     </article>
   );
 }

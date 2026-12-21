@@ -94,6 +94,26 @@ export default function TrackingPage() {
   const lastRerouteAtRef = useRef<number>(0);
   const skipNextAutoSearchRef = useRef(false);
 
+  // Spark's Route Here link carries exact parking coordinates. Enter route mode
+  // and wait for the live GPS fix; the pending-route effect below calculates it.
+  const parkingRouteAppliedRef = useRef(false);
+  useEffect(() => {
+    if (parkingRouteAppliedRef.current) return;
+    const params = new URLSearchParams(window.location.search);
+    const name = params.get("destination")?.trim();
+    const lat = Number(params.get("lat"));
+    const lon = Number(params.get("lon"));
+    if (!name || !params.has("lat") || !params.has("lon") || !Number.isFinite(lat) || !Number.isFinite(lon)) return;
+    parkingRouteAppliedRef.current = true;
+    const target = { lat, lon, name };
+    skipNextAutoSearchRef.current = true;
+    setMode("route");
+    setSearchQuery(name);
+    setConfirmedDest(target);
+    setPlannedRoute(null);
+    setPendingRouteTarget(target);
+  }, [setConfirmedDest, setMode, setPendingRouteTarget, setPlannedRoute]);
+
   // Modals
   const [showStopConfirm, setShowStopConfirm] = useState(false);
   const [completedSummary, setCompletedSummary] = useState<Trip | null>(null);
@@ -685,12 +705,13 @@ export default function TrackingPage() {
               }}
               disabled={!tracker.currentPosition}
               aria-label={isEn ? "Recenter map" : "Pusatkan lokasi"}
+              aria-pressed={followUser}
               title={!tracker.currentPosition
                 ? (isEn ? "Waiting for GPS location" : "Menunggu lokasi GPS")
                 : (isEn ? "Recenter map" : "Pusatkan lokasi")}
               className="absolute -top-[68px] right-0 flex h-11 w-11 items-center justify-center rounded-xl border border-[#282E38] bg-[#14181E] shadow-lg transition-colors hover:border-[#B6FF29] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B6FF29] disabled:cursor-wait disabled:opacity-50"
             >
-              <img src="/figma/tracking-recenter.svg" alt="" width="24" height="24" />
+              <img src={followUser ? "/figma/tracking-recenter-active.svg" : "/figma/tracking-recenter.svg"} alt="" width="24" height="24" />
             </button>
             <Link
               href="/home"

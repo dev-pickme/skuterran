@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { Map, Marker, Popup, LngLatBounds, AttributionControl, getVersion, setWorkerUrl, type GeoJSONSource } from "maplibre-gl";
+import { Map, Marker, Popup, LngLatBounds, getVersion, setWorkerUrl, type GeoJSONSource } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { Plus, Minus, Crosshair } from "lucide-react";
 import { NAVIGATION_MAP_STYLE, applyNavigationMapStyle } from "@/lib/map-style";
@@ -70,7 +70,6 @@ export default function LiveTrackingMap({
       setMapError(true);
       return;
     }
-    map.addControl(new AttributionControl({ compact: true }), "top-left");
     mapRef.current = map;
     map.touchZoomRotate.enableRotation();
     map.on("dragstart", () => panRef.current?.());

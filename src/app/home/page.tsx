@@ -9,6 +9,8 @@ import { TripActivityCard } from "@/components/trips/TripActivityCard";
 import { ShareRouteModal } from "@/components/trips/ShareRouteModal";
 import { useTripFeed } from "@/hooks/useTripFeed";
 import { useUserSettings } from "@/hooks/useUserSettings";
+import { useSkuterranAdmin } from "@/hooks/useSkuterranAdmin";
+import { useToast } from "@/components/ui/Toast";
 import {
   calculateAverageSpeedKmh,
   formatDistance,
@@ -16,12 +18,16 @@ import {
   formatSpeed,
 } from "@/lib/geo";
 import type { Trip } from "@/types/database";
+import { deleteTripAsAdmin } from "@/lib/admin";
 
 export default function HomePage() {
   const router = useRouter();
   const { settings } = useUserSettings();
   const isEn = settings.language === "en";
   const { trips, loading, fetchError } = useTripFeed(isEn);
+  const { isAdmin } = useSkuterranAdmin();
+  const { showToast } = useToast();
+  const [deletedTripIds, setDeletedTripIds] = useState<Set<string>>(() => new Set());
   const [shareTrip, setShareTrip] = useState<Trip | null>(null);
   const preloadSpark = useCallback(() => {
     router.prefetch("/spark");
@@ -37,12 +43,23 @@ export default function HomePage() {
 
   const todayTrips = useMemo(() => {
     return trips
-      .filter((t) => isSameLocalDate(t.start_time, todayStr))
+      .filter((t) => isSameLocalDate(t.start_time, todayStr) && !deletedTripIds.has(t.id))
       .sort(
         (a, b) =>
           new Date(a.start_time).getTime() - new Date(b.start_time).getTime()
       );
-  }, [trips, todayStr]);
+  }, [deletedTripIds, trips, todayStr]);
+
+  const deleteTrip = async (tripId: string) => {
+    if (!window.confirm(isEn ? "Delete this trip? This cannot be undone." : "Hapus perjalanan ini? Tindakan ini tidak dapat dibatalkan.")) return;
+    try {
+      await deleteTripAsAdmin(tripId);
+      setDeletedTripIds((current) => new Set(current).add(tripId));
+      showToast(isEn ? "Trip deleted." : "Perjalanan dihapus.", "success");
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : "Could not delete trip.", "error");
+    }
+  };
 
   const dailySummary = useMemo(() => {
     const completedToday = todayTrips.filter((t) => t.status === "completed" && !t.isDraft);
@@ -196,6 +213,8 @@ export default function HomePage() {
                     distance={`${d.value} ${d.unitLabel}`}
                     shareLabel={isEn ? "Share trip" : "Bagikan perjalanan"}
                     onShare={() => setShareTrip(trip)}
+                    onDelete={isAdmin && !trip.isDraft ? () => void deleteTrip(trip.id) : undefined}
+                    deleteLabel={isEn ? "Delete trip" : "Hapus perjalanan"}
                   />
                 );
               })}
