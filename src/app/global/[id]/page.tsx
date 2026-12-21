@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import {
   Activity,
   ArrowLeft,
@@ -63,6 +63,8 @@ type ProfileTab = "trips" | "followers" | "following";
 
 export default function FriendProfilePage() {
   const params = useParams<{ id: string }>();
+  const searchParams = useSearchParams();
+  const backHref = searchParams.get("from") === "search" ? "/search" : "/global";
   const { settings } = useUserSettings();
   const { showToast } = useToast();
   const isEn = settings.language === "en";
@@ -202,7 +204,7 @@ export default function FriendProfilePage() {
       <AppShell hideMobileNav>
         <div className="space-y-4">
           <PageHeader
-            backHref="/global"
+            backHref={backHref}
             backLabel={isEn ? "Back" : "Kembali"}
             title={isEn ? "Rider Profile" : "Profil Rider"}
           />
@@ -239,7 +241,7 @@ export default function FriendProfilePage() {
     <AppShell hideMobileNav>
       <div className="space-y-5">
         <div className="relative flex min-h-12 items-center justify-center px-12">
-          <Link href="/global" aria-label={isEn ? "Back to Global" : "Kembali ke Global"} className="absolute left-0 flex h-11 w-11 items-center justify-center text-[#929AA5] hover:text-[#B8F36B]"><ArrowLeft className="h-5 w-5" /></Link>
+          <Link href={backHref} aria-label={isEn ? "Back" : "Kembali"} className="absolute left-0 flex h-11 w-11 items-center justify-center text-[#929AA5] hover:text-[#B8F36B]"><ArrowLeft className="h-5 w-5" /></Link>
           <h1 className="truncate text-xl font-bold text-[#F5F7FA]">@{rider.username}</h1>
           <button type="button" onClick={() => void handleShareProfile()} aria-label={isEn ? "Share profile" : "Bagikan profil"} className="absolute right-0 flex h-11 w-11 items-center justify-center text-[#929AA5] hover:text-[#B8F36B]"><Share2 className="h-5 w-5" /></button>
         </div>

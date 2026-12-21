@@ -2,8 +2,8 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
-  Search,
   User,
   UserCheck,
   UserPlus,
@@ -34,6 +34,7 @@ interface GlobalRider {
 }
 
 export default function GlobalPage() {
+  const isSearchPage = usePathname() === "/search";
   const { settings } = useUserSettings();
   const { showToast } = useToast();
   const isEn = settings.language === "en";
@@ -178,29 +179,31 @@ export default function GlobalPage() {
   };
 
   return (
-    <AppShell>
-      <div className="space-y-5">
-        <div className="sticky top-[calc(env(safe-area-inset-top)+0.25rem)] z-30 -mx-6 px-6 py-2 bg-[#0B0D10]/90 backdrop-blur-md flex items-center justify-between gap-3">
+    <AppShell hideMobileNav={isSearchPage}>
+      <div className={isSearchPage ? "space-y-8" : "space-y-5"}>
+        {!isSearchPage && <div className="sticky top-[calc(env(safe-area-inset-top)+0.25rem)] z-30 -mx-6 px-6 py-2 bg-[#0B0D10]/90 backdrop-blur-md flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <h1 className="text-xl font-bold tracking-tight text-[#F5F7FA] sm:text-2xl">
               Global
             </h1>
           </div>
-        </div>
+        </div>}
 
         {/* Search by username */}
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#929AA5]" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/figma/search.svg" alt="" width="24" height="24" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2" />
           <input
             type="text"
+            autoFocus={isSearchPage}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={
               isEn
-                ? "Search friend by username..."
-                : "Cari teman berdasarkan username..."
+                ? "Search by username"
+                : "Cari berdasarkan username"
             }
-            className="w-full rounded-xl border border-[#282E38] bg-[#15191F] py-3 pl-10 pr-9 text-base sm:text-sm text-[#F5F7FA] placeholder-[#929AA5] focus:border-[#B8F36B] focus:outline-none"
+            className="h-[50px] w-full rounded-3xl border border-[#282E38] bg-[#14181E]/80 py-3 pl-11 pr-9 text-base text-[#F5F7FA] placeholder-[#929AA5] focus:border-[#B6FF29] focus:outline-none"
           />
           {query && (
             <button
@@ -246,7 +249,7 @@ export default function GlobalPage() {
           <div className="space-y-2.5">
             {riders.map((rider) => {
               const dist = formatDistance(
-                Number(rider.monthly_distance_m) || 0,
+                Number(isSearchPage ? rider.total_distance_m : rider.monthly_distance_m) || 0,
                 "km"
               );
               const isBusy = togglingId === rider.id;
@@ -254,10 +257,10 @@ export default function GlobalPage() {
               return (
                 <div
                   key={rider.id}
-                  className="flex items-center gap-3 rounded-2xl border border-[#282E38] bg-[#15191F] p-3.5 sm:p-4 transition-colors hover:border-[#3A4250]"
+                  className="flex items-center gap-3 rounded-xl border border-[#282E38] bg-[#14181E] p-3 transition-colors hover:border-[#3A4250]"
                 >
                   <Link
-                    href={`/global/${rider.id}`}
+                    href={`/global/${rider.id}${isSearchPage ? "?from=search" : ""}`}
                     className="flex flex-1 min-w-0 items-center gap-3"
                   >
                     {rider.avatar_url ? (
@@ -265,24 +268,24 @@ export default function GlobalPage() {
                       <img
                         src={rider.avatar_url}
                         alt={rider.username}
-                        className="h-12 w-12 shrink-0 rounded-full border border-[#B8F36B]/40 object-cover"
+                        className="h-11 w-11 shrink-0 rounded-full border border-[#282E38] object-cover"
                       />
                     ) : (
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#282E38] bg-[#1C222B] text-[#B8F36B]">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#282E38] bg-[#1C222B] text-[#B6FF29]">
                         <User className="h-5 w-5" />
                       </div>
                     )}
 
                     <div className="min-w-0 flex-1 space-y-0.5">
                       <div className="flex items-center gap-2">
-                        <p className="truncate text-sm font-bold text-[#F5F7FA]">
-                          @{rider.username}
+                        <p className="truncate text-base font-bold text-[#F5F7FA]">
+                          {isSearchPage ? rider.username : `@${rider.username}`}
                         </p>
                       </div>
-                      <div className="flex flex-wrap items-center gap-2.5 text-[11px] text-[#929AA5]">
-                        <span className="inline-flex items-center gap-1 text-[#B8F36B]">
-                          <RouteIcon className="h-3 w-3" />
-                          {dist.value} {dist.unitLabel}
+                      <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-[#929AA5]">
+                        <span className="inline-flex items-center gap-1">
+                          {!isSearchPage && <RouteIcon className="h-3 w-3" />}
+                          {isSearchPage ? "Total Distance" : ""} {dist.value} {dist.unitLabel}
                         </span>
                       </div>
                     </div>
@@ -292,19 +295,19 @@ export default function GlobalPage() {
                     type="button"
                     disabled={isBusy}
                     onClick={() => void handleToggleFollow(rider)}
-                    className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl px-3 text-xs font-bold transition-colors disabled:opacity-50 ${
+                    className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-xs font-medium transition-colors disabled:opacity-50 ${
                       rider.is_following
-                        ? "border border-[#282E38] bg-[#0B0D10] text-[#F5F7FA] hover:border-[#F06464]/50 hover:text-[#F06464]"
-                        : "bg-[#B8F36B] text-[#0B0D10] hover:bg-[#A6E355]"
+                        ? "border-[#929AA5] text-[#929AA5] hover:border-[#F06464]/50 hover:text-[#F06464]"
+                        : "border-[#B6FF29] text-[#B6FF29] hover:bg-[#B6FF29]/10"
                     }`}
                   >
                     {isBusy ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    ) : rider.is_following ? (
+                    ) : !isSearchPage && rider.is_following ? (
                       <UserCheck className="h-3.5 w-3.5" />
-                    ) : (
+                    ) : !isSearchPage ? (
                       <UserPlus className="h-3.5 w-3.5" />
-                    )}
+                    ) : null}
                     <span>
                       {rider.is_following
                         ? isEn

@@ -3,18 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  Navigation,
-  Clock,
-  Gauge,
-  Zap,
-  Route as RouteIcon,
-  Activity,
-  CircleParking,
-} from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
-import { AppLogo } from "@/components/ui/AppLogo";
-import { StatCard } from "@/components/ui/StatCard";
 import { getTodayLocalStr, isSameLocalDate } from "@/components/trips/StatusBadge";
 import { TripActivityCard } from "@/components/trips/TripActivityCard";
 import { ShareRouteModal } from "@/components/trips/ShareRouteModal";
@@ -151,16 +140,26 @@ export default function HomePage() {
   const maxFormatted = formatSpeed(dailySummary.maxKmh, settings.speed_unit);
 
   return (
-    <AppShell>
-      <div className="space-y-6">
-        <div className="sticky top-[calc(env(safe-area-inset-top)+0.25rem)] z-30 -mx-6 px-6 py-2 bg-[#0B0D10]/90 backdrop-blur-md flex items-center justify-between gap-3 md:hidden">
-          <div className="flex items-center gap-2.5">
-            <AppLogo className="h-8 w-8 sm:h-9 sm:w-9 object-contain shrink-0" />
-            <h1 className="text-xl font-bold tracking-tight text-[#F5F7FA] sm:text-2xl">
-              Skuterran
-            </h1>
+    <AppShell fullBleed>
+      <div className="min-h-dvh bg-[#0B0D10] pb-[calc(env(safe-area-inset-bottom)+8rem)] md:pb-8">
+        <div className="relative h-[250px] overflow-hidden rounded-b-3xl bg-[linear-gradient(180deg,#0E150B_0%,#4F7D13_55%,#B6FF29_100%)]">
+          <div className="pointer-events-none absolute bottom-[-241px] right-0 h-[382px] w-[214px]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/figma/home-scooter.png" alt="" className="h-full w-full object-cover" />
+          </div>
+          <Link href="/search" className="absolute inset-x-6 top-[calc(env(safe-area-inset-top)+2.75rem)] flex h-[50px] items-center gap-3 rounded-full border border-[#282E38] bg-[#14181E]/80 px-4 text-sm text-[#929AA5] backdrop-blur-sm">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/figma/search.svg" alt="" width="24" height="24" />
+            <span>{isEn ? "Search by username" : "Cari username"}</span>
+          </Link>
+          <div className="absolute left-6 top-[151px] flex items-center gap-2 text-xl font-bold tracking-tight text-white">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/figma/home-mark.png" alt="" className="h-6 w-6 object-contain" />
+            <span>Skuterran</span>
           </div>
         </div>
+
+        <div className="relative z-10 mx-auto -mt-9 w-full max-w-4xl space-y-8 px-6">
 
         {fetchError && (
           <div className="rounded-2xl border border-[#F06464]/40 bg-[#F06464]/10 p-3.5 text-xs text-[#F06464]">
@@ -169,111 +168,75 @@ export default function HomePage() {
         )}
 
         {/* 1-5: Distance, Time, Total Trips, Avg Speed, Max Speed */}
-        <section className="space-y-2.5">
+        <section className="space-y-3">
           {loading ? (
-            <div className="space-y-2.5">
-              <div className="h-24 animate-pulse rounded-2xl border border-[#282E38] bg-[#15191F]" />
-              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            <div className="space-y-3">
+              <div className="h-[87px] animate-pulse rounded-xl border border-[#282E38] bg-[#14181E]" />
+              <div className="grid grid-cols-2 gap-3">
                 {Array.from({ length: 4 }).map((_, i) => (
                   <div
                     key={i}
-                    className="h-20 animate-pulse rounded-2xl border border-[#282E38] bg-[#15191F]"
+                    className="h-[71px] animate-pulse rounded-xl border border-[#282E38] bg-[#14181E]"
                   />
                 ))}
               </div>
             </div>
           ) : (
-            <div className="space-y-2.5">
-              {/* 1. Distance */}
-              <div className="flex items-center justify-between gap-4 rounded-2xl border border-[#B8F36B]/30 bg-[#15191F] p-4 sm:p-5">
-                <div>
-                  <div className="flex items-center gap-1.5 text-xs font-medium text-[#929AA5]">
-                    <RouteIcon className="h-3.5 w-3.5 text-[#B8F36B]" />
-                    <span>{isEn ? "Distance" : "Jarak"}</span>
-                  </div>
-                  <div className="mt-1 flex items-baseline gap-1.5">
-                    <span className="text-3xl font-bold tabular-nums text-[#F5F7FA]">
-                      {distFormatted.value}
-                    </span>
-                    <span className="text-xs font-semibold text-[#B8F36B]">
-                      {distFormatted.unitLabel}
-                    </span>
-                  </div>
+            <div className="space-y-3">
+              <div className="rounded-xl border border-[#282E38] bg-[#14181E] px-4 py-3">
+                <div className="flex items-center gap-1.5 text-[10px] font-medium text-[#929AA5]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/figma/stat-distance.svg" alt="" width="12" height="12" />
+                  <span>{isEn ? "Distance" : "Jarak"}</span>
                 </div>
-
-                <Link
-                  href="/tracking"
-                  className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-[#B8F36B] px-4 py-2 text-xs font-bold text-[#0B0D10] active:bg-[#A6E355] hover:bg-[#A6E355]"
-                >
-                  <Navigation className="h-3.5 w-3.5" />
-                  <span>{isEn ? "Start" : "Mulai"}</span>
-                </Link>
+                <div className="mt-1 flex items-baseline gap-1.5">
+                  <span className="text-[32px] leading-none font-bold tabular-nums text-[#F5F7FA]">{distFormatted.value}</span>
+                  <span className="text-base font-semibold text-[#B6FF29]">{distFormatted.unitLabel}</span>
+                </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                <StatCard
-                  label={isEn ? "Time" : "Waktu"}
-                  value={formatDuration(dailySummary.totalDurS)}
-                  icon={<Clock className="h-3.5 w-3.5" />}
-                />
-                <StatCard
-                  label={isEn ? "Total Trips" : "Total Perjalanan"}
-                  value={dailySummary.tripCount}
-                  icon={<Activity className="h-3.5 w-3.5" />}
-                />
-                <StatCard
-                  label={isEn ? "Avg Speed" : "Kecepatan Rata-rata"}
-                  value={avgFormatted.value}
-                  unit={avgFormatted.unitLabel}
-                  icon={<Gauge className="h-3.5 w-3.5" />}
-                />
-                <StatCard
-                  label={isEn ? "Max Speed" : "Kecepatan Maks"}
-                  value={maxFormatted.value}
-                  unit={maxFormatted.unitLabel}
-                  icon={<Zap className="h-3.5 w-3.5 text-[#B8F36B]" />}
-                />
+              <div className="grid grid-cols-2 gap-3">
+                {[
+                  { label: isEn ? "Time" : "Waktu", value: formatDuration(dailySummary.totalDurS), unit: "", icon: "stat-time" },
+                  { label: isEn ? "Total Trips" : "Total Perjalanan", value: String(dailySummary.tripCount), unit: "", icon: "stat-trips" },
+                  { label: isEn ? "Avg Speed" : "Kecepatan Rata-rata", value: avgFormatted.value, unit: avgFormatted.unitLabel, icon: "stat-avg" },
+                  { label: isEn ? "Max Speed" : "Kecepatan Maks", value: maxFormatted.value, unit: maxFormatted.unitLabel, icon: "stat-max" },
+                ].map((stat) => (
+                  <div key={stat.icon} className="min-w-0 rounded-xl border border-[#282E38] bg-[#14181E] px-3 py-2.5">
+                    <div className="flex items-center gap-1.5 text-[10px] font-medium text-[#929AA5]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={`/figma/${stat.icon}.svg`} alt="" width="12" height="12" />
+                      <span className="truncate">{stat.label}</span>
+                    </div>
+                    <div className="mt-1 flex items-baseline gap-1 whitespace-nowrap"><span className="text-xl font-bold leading-none tabular-nums">{stat.value}</span>{stat.unit && <span className="text-[10px] text-[#929AA5]">{stat.unit}</span>}</div>
+                  </div>
+                ))}
               </div>
             </div>
           )}
         </section>
 
-        <section className="space-y-2.5">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-[#929AA5]">Menu</h2>
-          <div className="grid grid-cols-4 gap-2.5">
-            <Link
-              href="/spark"
-              prefetch
-              onPointerEnter={preloadSpark}
-              onFocus={preloadSpark}
-              onTouchStart={preloadSpark}
-              className="flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-[#282E38] bg-[#15191F] p-3 text-center transition-colors hover:border-[#B8F36B]/50 active:bg-[#1C222B]"
-            >
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#B8F36B]/15 text-[#B8F36B]">
-                <CircleParking className="h-5 w-5" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-xs font-bold text-[#F5F7FA]">Spark</p>
-              </div>
-            </Link>
-
-            {Array.from({ length: 3 }).map((_, idx) => (
-              <div
-                key={idx}
-                aria-hidden="true"
-                className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#282E38]/60 bg-[#15191F]/35 p-3 opacity-45"
-              >
-                <div className="h-10 w-10 rounded-xl bg-[#1C222B]/50" />
-                <div className="mt-1.5 h-2.5 w-10 rounded bg-[#1C222B]/60" />
-              </div>
+        <section className="space-y-4">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-[#929AA5]">MENU</h2>
+          <div className="grid grid-cols-3 gap-3">
+            {[
+              { href: "/spark", label: "Spark", icon: "menu-spark" },
+              { href: "/charger", label: "Charger", icon: "menu-charger" },
+              { href: "/competition", label: "Competition", icon: "menu-competition" },
+            ].map((item) => (
+              <Link key={item.href} href={item.href} prefetch onPointerEnter={item.href === "/spark" ? preloadSpark : undefined} onFocus={item.href === "/spark" ? preloadSpark : undefined} onTouchStart={item.href === "/spark" ? preloadSpark : undefined} className="flex min-h-[76px] flex-col items-center justify-center gap-2 rounded-xl text-center active:bg-[#14181E]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/figma/${item.icon}.svg`} alt="" width="24" height="24" />
+                <span className="text-xs font-medium text-[#F5F7FA]">{item.label}</span>
+              </Link>
             ))}
           </div>
         </section>
 
         {/* 6. Drive Today */}
-        <section className="space-y-2.5">
+        <section className="space-y-3">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-[#929AA5]">
-            {isEn ? "Drive Today" : "Perjalanan Hari Ini"} ({todayTrips.length})
+            {isEn ? "Today" : "Hari Ini"} ({todayTrips.length})
           </h2>
 
           {todayTrips.length === 0 ? (
@@ -283,8 +246,8 @@ export default function HomePage() {
               </p>
               <p className="mt-1 text-xs text-[#929AA5]">
                 {isEn
-                  ? "Tap Start to record your first trip."
-                  : "Tekan Mulai untuk merekam perjalanan pertama Anda."}
+                  ? "Start tracking to record your first trip."
+                  : "Mulai tracking untuk merekam perjalanan pertama Anda."}
               </p>
             </div>
           ) : (
@@ -328,6 +291,7 @@ export default function HomePage() {
             </div>
           )}
         </section>
+      </div>
       </div>
 
       {shareTrip && (

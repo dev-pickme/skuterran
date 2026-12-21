@@ -5,10 +5,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Home,
-  Globe,
   History,
   Trophy,
   User,
+  Navigation,
   AlertCircle,
 } from "lucide-react";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
@@ -17,16 +17,16 @@ import { useUserSettings } from "@/hooks/useUserSettings";
 
 const NAV_ITEMS_ID = [
   { href: "/home", label: "Home", icon: Home },
-  { href: "/global", label: "Global", icon: Globe },
   { href: "/peringkat", label: "Peringkat", icon: Trophy },
+  { href: "/tracking", label: "Tracking", icon: Navigation },
   { href: "/history", label: "Activity", icon: History },
   { href: "/akun", label: "Akun", icon: User },
 ];
 
 const NAV_ITEMS_EN = [
   { href: "/home", label: "Home", icon: Home },
-  { href: "/global", label: "Global", icon: Globe },
   { href: "/peringkat", label: "Leaderboard", icon: Trophy },
+  { href: "/tracking", label: "Tracking", icon: Navigation },
   { href: "/history", label: "Activity", icon: History },
   { href: "/akun", label: "Account", icon: User },
 ];
@@ -134,8 +134,8 @@ export function AppShell({
 
       {/* Mobile Rounded Floating Bottom Navbar */}
       {!hideNav && !hideMobileNav && (
-        <nav className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+1.5rem)] z-[1100] flex md:hidden justify-center px-6">
-          <div className="pointer-events-auto grid w-full max-w-xs grid-cols-5 gap-1.5 rounded-full border border-[#282E38]/90 bg-[#15191F]/90 p-2 shadow-[0_12px_32px_rgba(0,0,0,0.55)] backdrop-blur-xl">
+        <nav className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+2rem)] z-[1100] flex justify-center px-6 md:hidden">
+          <div className="pointer-events-auto grid w-full max-w-[354px] grid-cols-5 gap-3 rounded-[60px] border border-[#282E38] bg-[#14181E] p-[6px] shadow-[0_12px_32px_rgba(0,0,0,0.45)]">
             {navItems.map((item) => {
               const active =
                 pathname.startsWith(item.href) ||
@@ -147,13 +147,20 @@ export function AppShell({
                   href={item.href}
                   aria-label={item.label}
                   title={item.label}
-                  className={`flex items-center justify-center rounded-full p-2.5 transition-colors ${
-                    active
-                      ? "bg-[#0B0D10]/85 text-[#B8F36B]"
-                      : "text-[#929AA5] active:bg-[#1C222B] active:text-[#F5F7FA]"
-                  }`}
+                  className={`flex h-[42px] min-w-0 items-center justify-center rounded-full transition-colors ${item.href === "/tracking" ? "bg-[#B6FF29] text-[#0B0D10]" : active ? "bg-[#0C0E12] text-[#B6FF29]" : "text-[#929AA5] active:bg-[#1C222B]"}`}
                 >
-                  <Icon className="h-5 w-5" />
+                  {item.href === "/tracking" ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src="/figma/nav-tracking.svg" alt="" width="24" height="24" />
+                  ) : item.href === "/home" && active ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src="/figma/nav-home.svg" alt="" width="18" height="18" />
+                  ) : !active && item.href !== "/home" ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={item.href === "/peringkat" ? "/figma/nav-trophy.svg" : item.href === "/history" ? "/figma/nav-activity.svg" : "/figma/nav-account.svg"} alt="" width="56" height="42" />
+                  ) : (
+                    <Icon className="h-5 w-5" />
+                  )}
                 </Link>
               );
             })}
