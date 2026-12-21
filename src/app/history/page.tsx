@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronRight, Share2 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
@@ -24,23 +24,24 @@ export default function HistoryPage() {
   const [tab, setTab] = useState<"history" | "ongoing">("history");
   const [page, setPage] = useState(1);
   const [shareTrip, setShareTrip] = useState<Trip | null>(null);
+  const latestRequest = useRef(0);
 
-  const fetchTrips = useCallback(async () => {
+  const fetchTrips = useCallback(async (silent = false) => {
+    const request = ++latestRequest.current;
     if (!isSupabaseConfigured()) {
       setFetchError("Supabase belum dikonfigurasi pada environment variables.");
       setLoading(false);
       return;
     }
-    setLoading(true);
-    setFetchError(null);
+    if (!silent) setLoading(true);
     try {
       const supabase = createClient();
       const {
-        data: { user },
+        data: { session },
         error: authErr,
-      } = await supabase.auth.getUser();
-      if (authErr || !user) {
-        setFetchError(
+      } = await supabase.auth.getSession();
+      if (authErr || !session?.user) {
+        if (request === latestRequest.current) setFetchError(
           authErr?.message || "Anda belum login. Silakan login terlebih dahulu."
         );
         return;
@@ -48,25 +49,29 @@ export default function HistoryPage() {
       const { data, error } = await supabase
         .from("trips")
         .select("*")
-        .eq("user_id", user.id)
+        .eq("user_id", session.user.id)
         .order("start_time", { ascending: false })
         .limit(200);
 
+      if (request !== latestRequest.current) return;
       if (error) {
         setFetchError(`Gagal memuat data dari database: ${error.message}`);
       } else if (data) {
         setTrips(data as Trip[]);
+        setFetchError(null);
       }
+    } catch (error) {
+      if (request === latestRequest.current) setFetchError(error instanceof Error ? error.message : "Gagal memuat perjalanan.");
     } finally {
-      setLoading(false);
+      if (request === latestRequest.current) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     void fetchTrips();
     const supabase = isSupabaseConfigured() ? createClient() : null;
-    const channel = supabase?.channel("activity-trips").on("postgres_changes", { event: "*", schema: "public", table: "trips" }, () => { void fetchTrips(); }).subscribe();
-    const refresh = () => { void fetchTrips(); };
+    const channel = supabase?.channel("activity-trips").on("postgres_changes", { event: "*", schema: "public", table: "trips" }, () => { void fetchTrips(true); }).subscribe();
+    const refresh = () => { void fetchTrips(true); };
     window.addEventListener("focus", refresh);
     return () => { window.removeEventListener("focus", refresh); if (channel && supabase) void supabase.removeChannel(channel); };
   }, [fetchTrips]);
@@ -137,7 +142,7 @@ export default function HistoryPage() {
                 const displayDate = new Date(trip.start_time).toDateString() === yesterday.toDateString()
                   ? (isEn ? "Yesterday" : "Kemarin") : dateLabel;
                 const timeLabel = new Date(trip.start_time).toLocaleTimeString(
-                  [],
+                  isEn ? "en-US" : "id-ID",
                   {
                     hour: "2-digit",
                     minute: "2-digit",
@@ -147,33 +152,36 @@ export default function HistoryPage() {
                 return (
                   <div
                     key={trip.id}
-                    className="flex items-center gap-2 rounded-2xl border border-[#282E38] bg-[#15191F] p-3.5 sm:p-4 transition-colors hover:border-[#B8F36B]/40"
+                    className="relative rounded-[28px] border border-[#282E38] bg-[#15191F] p-4 transition-colors hover:border-[#B8F36B]/40 sm:p-5"
                   >
                     <Link
                       href={`/home/${trip.id}?from=activity`}
-                      className="flex flex-1 min-w-0 flex-col sm:flex-row sm:items-center justify-between gap-2.5"
-                    >
-                      <div className="min-w-0 space-y-1">
-                        <p className="text-xs text-[#929AA5]">{displayDate}, {timeLabel}</p>
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="truncate text-sm font-semibold text-[#F5F7FA]">
-                            {trip.trip_type === "route" ? `Route${trip.destination_name ? ` (${trip.destination_name})` : ""}` : "Free"}
-                          </span>
-                        </div>
+                      aria-label={`${trip.trip_type === "route" ? "Route" : "Free"}, ${d.value} ${d.unitLabel}`}
+                      className="absolute inset-0 z-0 rounded-[28px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B8F36B]"
+                    />
+                    <div className="pointer-events-none relative z-10 flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-xs text-[#929AA5] sm:text-sm">{displayDate}, {timeLabel}</p>
+                        <p className="mt-1 truncate text-base font-semibold text-[#F5F7FA] sm:text-lg">
+                          {trip.trip_type === "route" ? `Route${trip.destination_name ? ` (${trip.destination_name})` : ""}` : "Free"}
+                        </p>
                       </div>
-
-                      <div className="flex items-center justify-between sm:justify-end gap-3 border-t border-[#282E38]/60 pt-2 sm:border-0 sm:pt-0 shrink-0 sm:text-right">
-                        <div className="flex items-baseline gap-2 sm:block">
-                          <p className="text-sm font-bold tabular-nums text-[#F5F7FA]">
-                            {d.value} {d.unitLabel}
-                          </p>
-                        </div>
-                        <ChevronRight className="h-4 w-4 text-[#929AA5]" />
+                      <div className="pointer-events-auto flex shrink-0 items-center gap-2">
+                        <StatusBadge status={trip.status} />
+                        <button
+                          type="button"
+                          onClick={() => setShareTrip(trip)}
+                          aria-label={isEn ? "Share trip" : "Bagikan perjalanan"}
+                          className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#282E38] bg-[#0B0D10] text-[#B8F36B] sm:h-11 sm:w-11"
+                        >
+                          <Share2 className="h-4 w-4" />
+                        </button>
                       </div>
-                    </Link>
-
-                    <div className="flex shrink-0 items-center gap-2 self-start"><StatusBadge status={trip.status} /><button type="button" onClick={() => setShareTrip(trip)} aria-label={isEn ? "Share trip" : "Bagikan perjalanan"} className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#282E38] bg-[#0B0D10] text-[#B8F36B]"><Share2 className="h-4 w-4" /></button></div>
-
+                    </div>
+                    <div className="pointer-events-none relative z-10 mt-4 flex items-center justify-between border-t border-[#282E38] pt-3.5">
+                      <p className="text-lg font-bold tabular-nums text-[#F5F7FA] sm:text-xl">{d.value} {d.unitLabel}</p>
+                      <ChevronRight className="h-5 w-5 text-[#929AA5]" />
+                    </div>
                   </div>
                 );
               })}

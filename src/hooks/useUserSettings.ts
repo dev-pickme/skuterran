@@ -5,6 +5,7 @@ import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import type { ThemePreference, UserSettings } from "@/types/database";
 
 const LOCAL_SETTINGS_KEY = "skuterran_user_settings";
+let sharedSettingsRequest: Promise<typeof DEFAULT_SETTINGS | null> | null = null;
 
 export const DEFAULT_SETTINGS: Omit<
   UserSettings,
@@ -79,31 +80,28 @@ export function useUserSettings() {
       return;
     }
     try {
-      const supabase = createClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (!user) {
-        setLoading(false);
-        return;
+      if (!sharedSettingsRequest) {
+        sharedSettingsRequest = (async () => {
+          const supabase = createClient();
+          const { data: { session } } = await supabase.auth.getSession();
+          if (!session?.user) return null;
+          const { data } = await supabase.from("user_settings").select("*").eq("user_id", session.user.id).single();
+          if (!data) return null;
+          return {
+            theme: data.theme,
+            distance_unit: data.distance_unit,
+            speed_unit: data.speed_unit,
+            language: data.language,
+            gps_accuracy_preference: data.gps_accuracy_preference,
+            auto_save_trip: data.auto_save_trip,
+            keep_screen_active: data.keep_screen_active,
+            voice_navigation: data.voice_navigation,
+          } as typeof DEFAULT_SETTINGS;
+        })();
+        void sharedSettingsRequest.then(() => {}, () => {}).finally(() => { sharedSettingsRequest = null; });
       }
-      const { data } = await supabase
-        .from("user_settings")
-        .select("*")
-        .eq("user_id", user.id)
-        .single();
-
-      if (data) {
-        const merged: typeof DEFAULT_SETTINGS = {
-          theme: data.theme,
-          distance_unit: data.distance_unit,
-          speed_unit: data.speed_unit,
-          language: data.language,
-          gps_accuracy_preference: data.gps_accuracy_preference,
-          auto_save_trip: data.auto_save_trip,
-          keep_screen_active: data.keep_screen_active,
-          voice_navigation: data.voice_navigation,
-        };
+      const merged = await sharedSettingsRequest;
+      if (merged) {
         setSettings(merged);
         writeCachedSettings(merged);
         applyThemePreference(merged.theme);

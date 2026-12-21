@@ -58,10 +58,10 @@ export default function HomePage() {
     try {
       const supabase = createClient();
       const {
-        data: { user },
+        data: { session },
         error: authErr,
-      } = await supabase.auth.getUser();
-      if (authErr || !user) {
+      } = await supabase.auth.getSession();
+      if (authErr || !session?.user) {
         setFetchError(
           authErr?.message || "You are not signed in. Please log in first."
         );
@@ -71,7 +71,7 @@ export default function HomePage() {
       const { data, error } = await supabase
         .from("trips")
         .select("*")
-        .eq("user_id", user.id)
+        .eq("user_id", session.user.id)
         .order("start_time", { ascending: false })
         .limit(100);
 
@@ -81,6 +81,8 @@ export default function HomePage() {
         setFetchError(null);
         setTrips(data as Trip[]);
       }
+    } catch (error) {
+      setFetchError(error instanceof Error ? error.message : "Failed to load trips.");
     } finally {
       inFlightRef.current = false;
       if (!silent) setLoading(false);
@@ -89,10 +91,14 @@ export default function HomePage() {
 
   useEffect(() => {
     void fetchTrips(false);
+    const supabase = isSupabaseConfigured() ? createClient() : null;
+    const channel = supabase?.channel("home-trips").on("postgres_changes", { event: "*", schema: "public", table: "trips" }, () => { void fetchTrips(true); }).subscribe();
+    const refresh = () => { void fetchTrips(true); };
+    window.addEventListener("focus", refresh);
     const interval = setInterval(() => {
       void fetchTrips(true);
-    }, 1000);
-    return () => clearInterval(interval);
+    }, 30000);
+    return () => { clearInterval(interval); window.removeEventListener("focus", refresh); if (channel && supabase) void supabase.removeChannel(channel); };
   }, [fetchTrips]);
 
   const todayStr = getTodayLocalStr();

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Search,
@@ -45,12 +45,15 @@ export default function GlobalPage() {
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [position, setPosition] = useState<{ lat: number; lon: number } | null>(null);
+  const hasLoaded = useRef(false);
+  const requestId = useRef(0);
 
   useEffect(() => {
     navigator.geolocation?.getCurrentPosition(p => setPosition({ lat: p.coords.latitude, lon: p.coords.longitude }), () => {}, { enableHighAccuracy: false, timeout: 8000 });
   }, []);
 
   const loadRiders = useCallback(async (search: string) => {
+    const request = ++requestId.current;
     if (!isSupabaseConfigured()) {
       setErrorMsg(
         isEn
@@ -61,23 +64,23 @@ export default function GlobalPage() {
       return;
     }
 
-    setLoading(true);
-    setErrorMsg(null);
+    if (!hasLoaded.current) setLoading(true);
     try {
       const supabase = createClient();
       const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (!user) {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (!session?.user) {
+        if (request !== requestId.current) return;
         setErrorMsg(
           isEn
             ? "Please sign in to search and follow riders."
             : "Silakan login untuk mencari dan mengikuti rider."
         );
-        setLoading(false);
         return;
       }
-      setCurrentUserId(user.id);
+      if (request !== requestId.current) return;
+      setCurrentUserId(session.user.id);
 
       const { data, error } = await supabase.rpc("search_riders", {
         search_query: search.trim(),
@@ -85,14 +88,21 @@ export default function GlobalPage() {
         viewer_lon: position?.lon ?? null,
       });
 
+      if (request !== requestId.current) return;
       if (error) {
         setErrorMsg(error.message);
         setRiders([]);
       } else {
         setRiders((data as GlobalRider[]) ?? []);
+        setErrorMsg(null);
       }
+    } catch (error) {
+      if (request === requestId.current) setErrorMsg(error instanceof Error ? error.message : "Gagal memuat rider.");
     } finally {
-      setLoading(false);
+      if (request === requestId.current) {
+        hasLoaded.current = true;
+        setLoading(false);
+      }
     }
   }, [isEn, position]);
 

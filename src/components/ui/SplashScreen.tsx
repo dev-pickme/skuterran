@@ -19,8 +19,8 @@ export function SplashScreen() {
     }
 
     setVisible(true);
-    const fadeTimer = window.setTimeout(() => setFading(true), 950);
-    const hideTimer = window.setTimeout(() => setVisible(false), 1350);
+    const fadeTimer = window.setTimeout(() => setFading(true), 350);
+    const hideTimer = window.setTimeout(() => setVisible(false), 700);
 
     return () => {
       window.clearTimeout(fadeTimer);
@@ -34,7 +34,7 @@ export function SplashScreen() {
     <div
       aria-hidden="true"
       style={{ backgroundColor: "#0B0D10" }}
-      className={`fixed inset-0 z-[9999] flex flex-col items-center justify-center transition-opacity duration-400 ${
+      className={`fixed inset-0 z-[9999] flex flex-col items-center justify-center transition-opacity duration-300 ${
         fading ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >

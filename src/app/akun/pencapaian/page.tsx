@@ -25,8 +25,9 @@ export default function PencapaianPage() {
       try {
         const supabase = createClient();
         const {
-          data: { user },
-        } = await supabase.auth.getUser();
+          data: { session },
+        } = await supabase.auth.getSession();
+        const user = session?.user;
         if (!user) return;
 
         const { data } = await supabase

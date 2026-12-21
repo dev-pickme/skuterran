@@ -73,6 +73,8 @@ export default function FriendProfilePage() {
   const [following, setFollowing] = useState<FollowUser[]>([]);
   const [activeTab, setActiveTab] = useState<ProfileTab>("trips");
   const [loading, setLoading] = useState(true);
+  const [detailsLoading, setDetailsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [toggling, setToggling] = useState(false);
 
   const loadProfileData = useCallback(async () => {
@@ -84,33 +86,30 @@ export default function FriendProfilePage() {
     setLoading(true);
     try {
       const supabase = createClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (user) setCurrentUserId(user.id);
-
-      const [profRes, tripsRes, followersRes, followingRes] = await Promise.all([
+      const [{ data: { session } }, profRes] = await Promise.all([
+        supabase.auth.getSession(),
         supabase.rpc("get_rider_profile", { target_user_id: params.id }),
-        supabase.rpc("get_rider_trips", { target_user_id: params.id }),
-        supabase.rpc("get_rider_follows", {
-          target_user_id: params.id,
-          kind: "followers",
-        }),
-        supabase.rpc("get_rider_follows", {
-          target_user_id: params.id,
-          kind: "following",
-        }),
       ]);
-
+      setCurrentUserId(session?.user.id ?? null);
+      if (profRes.error) setLoadError(profRes.error.message);
       const profRows = profRes.data as RiderProfile[] | null;
       if (profRows && profRows.length > 0) {
         setRider(profRows[0]);
       }
+      setLoading(false);
+      const [tripsRes, followersRes, followingRes] = await Promise.all([
+        supabase.rpc("get_rider_trips", { target_user_id: params.id }),
+        supabase.rpc("get_rider_follows", { target_user_id: params.id, kind: "followers" }),
+        supabase.rpc("get_rider_follows", { target_user_id: params.id, kind: "following" }),
+      ]);
       if (tripsRes.data) setTrips(tripsRes.data as RiderTrip[]);
       if (followersRes.data) setFollowers(followersRes.data as FollowUser[]);
       if (followingRes.data) setFollowing(followingRes.data as FollowUser[]);
+    } catch (error) {
+      setLoadError(error instanceof Error ? error.message : "Gagal memuat profil rider.");
     } finally {
       setLoading(false);
+      setDetailsLoading(false);
     }
   }, [params?.id]);
 
@@ -180,7 +179,7 @@ export default function FriendProfilePage() {
 
   if (loading) {
     return (
-      <AppShell>
+      <AppShell hideMobileNav>
         <div className="space-y-4">
           <div className="h-24 animate-pulse rounded-2xl bg-[#15191F]" />
           <div className="grid grid-cols-3 gap-2.5">
@@ -199,7 +198,7 @@ export default function FriendProfilePage() {
 
   if (!rider) {
     return (
-      <AppShell>
+      <AppShell hideMobileNav>
         <div className="space-y-4">
           <PageHeader
             backHref="/global"
@@ -207,7 +206,7 @@ export default function FriendProfilePage() {
             title={isEn ? "Rider Profile" : "Profil Rider"}
           />
           <div className="rounded-2xl border border-[#282E38] bg-[#15191F] p-8 text-center text-sm text-[#929AA5]">
-            {isEn ? "Rider profile not found." : "Profil rider tidak ditemukan."}
+            {loadError || (isEn ? "Rider profile not found." : "Profil rider tidak ditemukan.")}
           </div>
         </div>
       </AppShell>
@@ -222,7 +221,7 @@ export default function FriendProfilePage() {
   const isMe = currentUserId === rider.id;
 
   return (
-    <AppShell>
+    <AppShell hideMobileNav>
       <div className="space-y-5">
         <PageHeader
           backHref="/global"
@@ -410,6 +409,10 @@ export default function FriendProfilePage() {
         </div>
 
         {/* Tab Content */}
+        {detailsLoading ? (
+          <div className="h-20 animate-pulse rounded-2xl border border-[#282E38] bg-[#15191F]" />
+        ) : (
+        <>
         {activeTab === "trips" && (
           <div className="space-y-2">
             {trips.length === 0 ? (
@@ -515,6 +518,8 @@ export default function FriendProfilePage() {
               ))
             )}
           </div>
+        )}
+        </>
         )}
       </div>
     </AppShell>

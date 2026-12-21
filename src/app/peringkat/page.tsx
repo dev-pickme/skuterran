@@ -117,15 +117,11 @@ export default function PeringkatPage() {
     setErrorMsg(null);
     try {
       const supabase = createClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      setCurrentUserId(user?.id ?? null);
-
-      const { data, error } = await supabase.rpc("get_monthly_leaderboard", {
-        p_start: range.startIso,
-        p_end: range.endIso,
-      });
+      const [{ data: { session } }, { data, error }] = await Promise.all([
+        supabase.auth.getSession(),
+        supabase.rpc("get_monthly_leaderboard", { p_start: range.startIso, p_end: range.endIso }),
+      ]);
+      setCurrentUserId(session?.user.id ?? null);
 
       if (error) {
         setErrorMsg(
@@ -137,6 +133,8 @@ export default function PeringkatPage() {
       } else {
         setEntries((data as LeaderboardEntry[]) || []);
       }
+    } catch (error) {
+      setErrorMsg(error instanceof Error ? error.message : "Gagal memuat peringkat.");
     } finally {
       setLoading(false);
     }

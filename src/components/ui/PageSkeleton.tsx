@@ -5,8 +5,10 @@ export type SkeletonVariant = "dashboard" | "list" | "form" | "map";
 
 export function PageSkeleton({
   variant = "dashboard",
+  hideMobileNav = false,
 }: {
   variant?: SkeletonVariant;
+  hideMobileNav?: boolean;
 }) {
   if (variant === "map") {
     return (
@@ -25,7 +27,7 @@ export function PageSkeleton({
   }
 
   return (
-    <AppShell>
+    <AppShell hideMobileNav={hideMobileNav}>
       <div className="space-y-5">
         {/* Header skeleton */}
         <div className="flex items-center justify-between gap-3">
