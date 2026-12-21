@@ -372,6 +372,7 @@ function AkunContent() {
           </div>
 
           <section className="mt-16">
+            <h2 className="mb-6 text-xs font-bold uppercase text-[#8C939E]">TOTAL STATS</h2>
             <div className="grid grid-cols-2 gap-3">
               {[
                 { label: "Distance", value: distFmt.value, unit: distFmt.unitLabel, icon: "stat-distance" },
@@ -379,7 +380,7 @@ function AkunContent() {
                 { label: "Total Time", value: formatDuration(totalDurS), unit: "", icon: "stat-time" },
                 { label: "Max Speed", value: formatSpeed(maxRecordedSpeedKmh, settings.speed_unit).value, unit: formatSpeed(maxRecordedSpeedKmh, settings.speed_unit).unitLabel, icon: "stat-max" },
               ].map((stat) => (
-                <div key={stat.icon} className="min-h-[144px] min-w-0 rounded-3xl border-2 border-[#282E38] bg-[#14181E] p-6">
+                <div key={stat.icon} className="min-h-[78px] min-w-0 rounded-xl border border-[#282E38] bg-[#14181E] p-3">
                   <div className="flex items-center justify-between text-[10px] text-[#FEFFFF]/70"><span>{stat.label}</span><img src={`/figma/${stat.icon}.svg`} alt="" width="12" height="12" /></div>
                   <div className="mt-2.5 flex items-baseline gap-0.5 whitespace-nowrap"><span className="text-xl font-bold leading-6 text-[#FEFFFF]">{stat.value}</span>{stat.unit && <span className="text-[10px] text-[#B6FF29]/70">{stat.unit}</span>}</div>
                 </div>
@@ -388,10 +389,10 @@ function AkunContent() {
           </section>
 
           {/* 3. Pencapaian Pribadi (4 default badges + link to /akun/pencapaian) */}
-          <section className="mt-16 space-y-12">
+          <section className="mt-8 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <h2 className="text-2xl font-bold uppercase text-[#8C939E]">
+                <h2 className="text-xs font-bold uppercase text-[#8C939E]">
                   {isEn ? "Achievements" : "Pencapaian"}
                 </h2>
                 <span className="text-[11px] font-semibold text-[#929AA5]">
@@ -400,7 +401,7 @@ function AkunContent() {
               </div>
               <Link
                 href="/akun/pencapaian"
-                className="inline-flex items-center gap-0.5 text-2xl font-semibold text-[#B6FF29] hover:underline"
+                className="inline-flex items-center gap-0.5 text-xs font-semibold text-[#B6FF29] hover:underline"
               >
                 <span>{isEn ? "View All" : "Lihat Semua"}</span>
                 <ChevronRight className="h-3.5 w-3.5" />
@@ -410,7 +411,7 @@ function AkunContent() {
               {previewAchievements.map((ach) => (
                 <div
                   key={ach.id}
-                  className={`flex h-[106px] min-w-0 items-center gap-3 rounded-3xl border-2 p-5 ${
+                  className={`flex h-[54px] min-w-0 items-center gap-2 rounded-xl border p-2.5 ${
                     ach.unlocked
                       ? "border-[#B6FF29] bg-[#1D2519]"
                       : "border-[#282E38] bg-[#14181E] opacity-60"
@@ -431,14 +432,14 @@ function AkunContent() {
           </section>
 
           {/* 4. Skuter yang Digunakan */}
-          <section className="mt-16 space-y-12">
+          <section className="mt-8 space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-2xl font-bold uppercase text-[#8C939E]">
+              <h2 className="text-xs font-bold uppercase text-[#8C939E]">
                 {isEn ? "Your Scooter" : "Skuter Anda"}
               </h2>
               <Link
                 href="/akun/skuter"
-                className="inline-flex items-center gap-0.5 text-2xl font-semibold text-[#B6FF29] hover:underline"
+                className="inline-flex items-center gap-0.5 text-xs font-semibold text-[#B6FF29] hover:underline"
               >
                 <span>
                   {activeScooter
@@ -454,7 +455,7 @@ function AkunContent() {
             </div>
 
             {activeScooter ? (
-              <div className="rounded-3xl border-2 border-[#282E38] bg-[#14181E] p-6 space-y-8">
+              <div className="rounded-xl border border-[#282E38] bg-[#14181E] p-4 space-y-4">
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <div className="flex flex-wrap items-center gap-1.5">
