@@ -198,7 +198,7 @@ export default function GlobalPage() {
         </div>}
 
         {/* Search by username */}
-        <div className={isSearchPage ? "flex h-[42px] w-full items-stretch gap-3" : "relative"}>
+        <div className={isSearchPage ? "flex h-[42px] w-full items-stretch gap-3" : "relative mx-1"}>
           <div className={isSearchPage ? "relative min-w-0 flex-1 rounded-3xl" : "contents"}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={isSearchPage ? "/figma/latest/search-control-icon.svg" : "/figma/search.svg"} alt="" width="24" height="24" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" />

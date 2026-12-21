@@ -182,7 +182,7 @@ export function SparkExperience() {
         />
 
         {/* Top search bar */}
-        <div className="pointer-events-none absolute inset-x-0 top-[calc(env(safe-area-inset-top)+44px)] z-[600] px-5">
+        <div className="pointer-events-none absolute inset-x-0 top-[calc(env(safe-area-inset-top)+44px)] z-[600] px-6">
           <div className="pointer-events-auto mx-auto max-w-xl space-y-2">
             <div className="flex items-center gap-2">
               <div className="relative flex-1 min-w-0">

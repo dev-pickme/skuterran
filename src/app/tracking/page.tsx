@@ -425,7 +425,7 @@ export default function TrackingPage() {
           </div>
         )}
         {/* Top Bar: GPS Status + Warnings / Route Search */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-[500] flex flex-col gap-2.5 pt-[calc(env(safe-area-inset-top)+44px)] px-5 pb-2.5">
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-[500] flex flex-col gap-2.5 pt-[calc(env(safe-area-inset-top)+44px)] px-6 pb-2.5">
 
           {/* Background Warning */}
           {tracker.isBackgroundWarning && (
