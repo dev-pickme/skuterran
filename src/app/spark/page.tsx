@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
@@ -45,28 +45,25 @@ async function compressParkingPhoto(file: File): Promise<{
   return new Promise((resolve, reject) => {
     const objectUrl = URL.createObjectURL(file);
     const img = new Image();
-    img.onload = () => {
+    img.onload = async () => {
       URL.revokeObjectURL(objectUrl);
-      const maxSide = 1080;
-      const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-      const width = Math.max(1, Math.round(img.width * scale));
-      const height = Math.max(1, Math.round(img.height * scale));
-      const canvas = document.createElement("canvas");
-      canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) {
-        reject(new Error("Canvas unavailable"));
-        return;
-      }
-      ctx.drawImage(img, 0, 0, width, height);
+      try {
+        const maxSide = 1080;
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const width = Math.max(1, Math.round(img.width * scale));
+        const height = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) throw new Error("Canvas unavailable");
+        ctx.drawImage(img, 0, 0, width, height);
 
-      const encode = (quality: number) =>
-        new Promise<Blob | null>((res) =>
-          canvas.toBlob((b) => res(b), "image/jpeg", quality)
-        );
+        const encode = (quality: number) =>
+          new Promise<Blob | null>((res) =>
+            canvas.toBlob((b) => res(b), "image/jpeg", quality)
+          );
 
-      void (async () => {
         for (const q of [0.82, 0.7, 0.55, 0.4]) {
           const blob = await encode(q);
           if (blob && blob.size <= 900 * 1024) {
@@ -75,15 +72,14 @@ async function compressParkingPhoto(file: File): Promise<{
           }
         }
         const fallbackBlob = await encode(0.35);
-        if (!fallbackBlob) {
-          reject(new Error("Failed to compress photo"));
-          return;
-        }
+        if (!fallbackBlob) throw new Error("Failed to compress photo");
         resolve({
           blob: fallbackBlob,
           dataUrl: canvas.toDataURL("image/jpeg", 0.35),
         });
-      })();
+      } catch (error) {
+        reject(error);
+      }
     };
     img.onerror = () => {
       URL.revokeObjectURL(objectUrl);
@@ -146,6 +142,7 @@ export default function SparkPage() {
   } | null>(null);
   const [addressInput, setAddressInput] = useState("");
   const [resolvingAddress, setResolvingAddress] = useState(false);
+  const addressRequestRef = useRef(0);
   const [photos, setPhotos] = useState<{ blob: Blob; dataUrl: string }[]>([]);
   const [compressingPhoto, setCompressingPhoto] = useState(false);
   const [chargerAvailable, setChargerAvailable] = useState(false);
@@ -222,13 +219,16 @@ export default function SparkPage() {
   }, []);
 
   const handlePickMapPoint = useCallback(async (lat: number, lon: number) => {
+    const request = ++addressRequestRef.current;
     setPickedLoc({ lat, lon });
     setPickMode(false);
     setAddMode(true);
     setResolvingAddress(true);
     const addr = await reverseGeocodeAddress(lat, lon);
-    setAddressInput(addr);
-    setResolvingAddress(false);
+    if (request === addressRequestRef.current) {
+      setAddressInput(addr);
+      setResolvingAddress(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -237,17 +237,27 @@ export default function SparkPage() {
 
   const handleStartAddSpot = async () => {
     if (!canAddParking) return;
+    const request = ++addressRequestRef.current;
     setSelectedSpot(null);
+    setPickedLoc(null);
+    setAddressInput("");
+    setResolvingAddress(false);
+    setPhotos([]);
+    setChargerAvailable(false);
+    setFreeParking(true);
+    setLocationType("outdoor");
     setAddMode(true);
-    if (userPosition && !pickedLoc) {
+    if (userPosition) {
       setPickedLoc(userPosition);
       setResolvingAddress(true);
       const addr = await reverseGeocodeAddress(
         userPosition.lat,
         userPosition.lon
       );
-      setAddressInput(addr);
-      setResolvingAddress(false);
+      if (request === addressRequestRef.current) {
+        setAddressInput(addr);
+        setResolvingAddress(false);
+      }
     }
   };
 
@@ -274,7 +284,7 @@ export default function SparkPage() {
         try {
           compressedList.push(await compressParkingPhoto(f));
         } catch {
-          showToast(isEn ? `Could not process ${f.name}. Choose a JPEG or PNG.` : `Gagal memproses ${f.name}. Pilih JPEG atau PNG.`, "error");
+          showToast(isEn ? `Could not process ${f.name}. Choose a JPEG, PNG, or WebP.` : `Gagal memproses ${f.name}. Pilih JPEG, PNG, atau WebP.`, "error");
         }
       }
       setPhotos((prev) => [...prev, ...compressedList].slice(0, 3));
@@ -752,6 +762,8 @@ export default function SparkPage() {
                         type="file"
                         accept="image/jpeg,image/png,image/webp"
                         multiple
+                        disabled={compressingPhoto}
+                        aria-label={isEn ? "Add parking photos" : "Tambah foto parkiran"}
                         onChange={handlePhotoUpload}
                         className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                       />

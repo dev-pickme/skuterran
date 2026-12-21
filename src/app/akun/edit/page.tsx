@@ -33,6 +33,7 @@ export default function EditDataDiriPage() {
   const [initialUsername, setInitialUsername] = useState("");
   const [initialFullName, setInitialFullName] = useState("");
   const [email, setEmail] = useState("");
+  const [joinedAt, setJoinedAt] = useState<string | null>(null);
   const [username, setUsername] = useState("Rider Lokal");
   const [usernameStatus, setUsernameStatus] = useState<UsernameStatus>("idle");
   const [fullName, setFullName] = useState("");
@@ -66,6 +67,7 @@ export default function EditDataDiriPage() {
         if (!user) return;
         setUserId(user.id);
         setEmail(user.email ?? "");
+        setJoinedAt(user.created_at ?? null);
 
         const metaUsername =
           typeof user.user_metadata?.username === "string"
@@ -75,7 +77,7 @@ export default function EditDataDiriPage() {
 
         const { data: prof, error: profErr } = await supabase
           .from("profiles")
-          .select("id, username, full_name")
+          .select("id, username, full_name, created_at")
           .eq("id", user.id)
           .maybeSingle();
 
@@ -94,6 +96,7 @@ export default function EditDataDiriPage() {
         }
 
         if (resolvedProf) {
+          if ("created_at" in resolvedProf && typeof resolvedProf.created_at === "string") setJoinedAt(resolvedProf.created_at);
           const resolvedUsername =
             resolvedProf.username?.trim() || metaUsername || fallbackName;
           const resolvedFullName = resolvedProf.full_name ?? "";
@@ -459,6 +462,11 @@ export default function EditDataDiriPage() {
                   disabled
                   className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10]/60 px-3.5 py-2.5 text-base sm:text-sm text-[#929AA5] opacity-75"
                 />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs text-[#929AA5]">{isEn ? "Joined" : "Bergabung"}</label>
+                <p className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10]/60 px-3.5 py-2.5 text-sm text-[#929AA5]">{joinedAt ? new Date(joinedAt).toLocaleDateString(isEn ? "en-US" : "id-ID", { day: "numeric", month: "long", year: "numeric" }) : "—"}</p>
               </div>
 
               <button

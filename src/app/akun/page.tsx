@@ -4,8 +4,6 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   User,
-  Mail,
-  Calendar,
   Camera,
   Award,
   Loader2,
@@ -19,8 +17,6 @@ import {
   Clock,
   Activity,
   Route as RouteIcon,
-  Eye,
-  EyeOff,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { StatCard } from "@/components/ui/StatCard";
@@ -46,7 +42,6 @@ function AkunContent() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [email, setEmail] = useState<string>("");
   const [localUsername, setLocalUsername] = useState<string>("Rider Lokal");
-  const [localFullName, setLocalFullName] = useState<string>("");
   const [localScooterId, setLocalScooterId] = useState<string | null>(null);
   const [localAvatarUrl, setLocalAvatarUrl] = useState<string | null>(null);
   const [authMetaUsername, setAuthMetaUsername] = useState<string>("");
@@ -55,18 +50,10 @@ function AkunContent() {
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [pendingAvatarFile, setPendingAvatarFile] = useState<File | null>(null);
-  const [showEmail, setShowEmail] = useState(false);
   const [followCounts, setFollowCounts] = useState<{
     followers: number;
     following: number;
   }>({ followers: 0, following: 0 });
-
-  const maskEmail = (raw: string) => {
-    const [local, domain] = raw.split("@");
-    if (!domain) return raw;
-    const prefix = local.slice(0, Math.min(2, local.length));
-    return `${prefix}••••@${domain}`;
-  };
 
   useEffect(() => {
     try {
@@ -74,8 +61,6 @@ function AkunContent() {
       if (savedScooter) setLocalScooterId(savedScooter);
       const savedName = localStorage.getItem("skuterran_local_username");
       if (savedName) setLocalUsername(savedName);
-      const savedFullName = localStorage.getItem("skuterran_local_fullname");
-      if (savedFullName) setLocalFullName(savedFullName);
       const savedAvatar = localStorage.getItem("skuterran_local_avatar");
       if (savedAvatar) setLocalAvatarUrl(savedAvatar);
     } catch {
@@ -284,7 +269,6 @@ function AkunContent() {
     authMetaUsername ||
     (email ? email.split("@")[0] : localUsername) ||
     "Rider";
-  const displayFullName = profile?.full_name || localFullName || "";
   const displayAvatarUrl = profile?.avatar_url || localAvatarUrl || null;
   const activeScooter = getScooterById(profile?.scooter_id ?? localScooterId);
 
@@ -315,7 +299,7 @@ function AkunContent() {
       ) : (
         <div className="space-y-5">
           {/* 1. Profile Hero Card (matching Statistik card outline & color) */}
-          <div className="flex items-center gap-3.5 rounded-2xl border border-[#282E38] bg-[#15191F] p-4 sm:p-5">
+          <div className="flex flex-wrap items-center gap-3.5 rounded-2xl border border-[#282E38] bg-[#15191F] p-4 sm:flex-nowrap sm:p-5">
             <div className="relative h-16 w-16 shrink-0">
               {displayAvatarUrl ? (
                 <img
@@ -348,55 +332,7 @@ function AkunContent() {
               <h2 className="truncate text-base sm:text-lg font-bold text-[#F5F7FA]">
                 @{displayUsername}
               </h2>
-              <div className="flex items-center gap-1.5 text-xs text-[#929AA5]">
-                <Mail className="h-3 w-3 shrink-0" />
-                <span className="truncate">
-                  {email
-                    ? showEmail
-                      ? email
-                      : maskEmail(email)
-                    : isEn
-                      ? "Local Mode"
-                      : "Mode Lokal"}
-                </span>
-                {email && (
-                  <button
-                    type="button"
-                    onClick={() => setShowEmail((prev) => !prev)}
-                    aria-label={
-                      showEmail
-                        ? isEn
-                          ? "Hide email"
-                          : "Sembunyikan email"
-                        : isEn
-                          ? "Show email"
-                          : "Tampilkan email"
-                    }
-                    className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-[#929AA5] transition-colors hover:text-[#B8F36B]"
-                  >
-                    {showEmail ? (
-                      <EyeOff className="h-3.5 w-3.5" />
-                    ) : (
-                      <Eye className="h-3.5 w-3.5" />
-                    )}
-                  </button>
-                )}
-              </div>
-              {(displayFullName || profile?.created_at) && (
-                <p className="mt-0.5 truncate text-[11px] text-[#929AA5]">
-                  {displayFullName ? displayFullName : ""}
-                  {displayFullName && profile?.created_at ? " • " : ""}
-                  {profile?.created_at
-                    ? `${isEn ? "Joined" : "Bergabung"} ${new Date(
-                        profile.created_at
-                      ).toLocaleDateString(isEn ? "en-US" : "id-ID", {
-                        month: "short",
-                        year: "numeric",
-                      })}`
-                    : ""}
-                </p>
-              )}
-              <div className="mt-1.5 flex items-center gap-3 text-xs">
+              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
                 <Link
                   href={userId ? `/global/${userId}` : "/global"}
                   className="text-[#929AA5] transition-colors hover:text-[#B8F36B]"
@@ -418,7 +354,7 @@ function AkunContent() {
               </div>
             </div>
 
-            <div className="flex shrink-0 items-center gap-1.5">
+            <div className="flex w-full shrink-0 items-center justify-end gap-1.5 sm:w-auto">
               <Link
                 href="/akun/edit"
                 aria-label={isEn ? "Edit Profile" : "Ubah Data Diri"}
