@@ -142,28 +142,18 @@ export default function HomePage() {
   return (
     <AppShell fullBleed>
       <div className="min-h-dvh bg-[#0B0D10] pb-[calc(env(safe-area-inset-bottom)+8rem)] md:pb-8">
-        <div className="relative h-[500px] overflow-hidden rounded-b-[24px] bg-[linear-gradient(180deg,#B6FF29_0%,#B6FF29_55%,#D4FF8D_100%)]">
+        <div className="relative h-[250px] overflow-hidden rounded-b-[24px] bg-[#B6FF29]">
+          {/* Banner artwork supplied by the user, matching the linked Home frame. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/figma/home-glow-left.svg" alt="" width="592" height="592" className="pointer-events-none absolute left-[-365px] top-[38px] opacity-0" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/figma/home-glow-right.svg" alt="" width="432" height="432" className="pointer-events-none absolute right-[-254px] top-[6px] opacity-0" />
-          <div className="pointer-events-none absolute bottom-[-241px] right-0 h-[382px] w-[214px]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/figma/home-scooter.png" alt="" className="h-full w-full object-cover" />
-          </div>
-          <Link href="/search" className="absolute inset-x-6 top-[calc(env(safe-area-inset-top)+2.75rem)] flex h-[50px] items-center gap-3 rounded-full border border-[#282E38] bg-[#14181E]/80 px-4 text-sm text-[#929AA5] backdrop-blur-sm">
+          <img src="/figma/home-banner.png" alt="Skuterran scooter banner" className="pointer-events-none absolute inset-0 h-full w-full object-cover" />
+          <Link href="/search" className="absolute inset-x-6 top-[calc(env(safe-area-inset-top)+44px)] flex h-[40px] items-center gap-2 rounded-full border border-[#282E38] bg-[#14181E] px-3 text-base text-[#FEFFFF]/70">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/figma/search.svg" alt="" width="24" height="24" />
             <span>{isEn ? "Search by username" : "Cari username"}</span>
           </Link>
-          <div className="absolute left-6 top-[151px] flex items-center gap-[6px] text-[19px] font-bold text-white">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/figma/home-mark.png" alt="" className="h-[24px] w-11 object-contain brightness-0" />
-            <span>Skuterran</span>
-          </div>
         </div>
 
-        <div className="relative z-10 mx-auto -mt-[72px] w-full max-w-4xl space-y-8 px-6">
+        <div className="relative z-10 mx-auto -mt-9 w-full max-w-4xl space-y-8 px-6">
 
         {fetchError && (
           <div className="rounded-2xl border border-[#F06464]/40 bg-[#F06464]/10 p-3.5 text-xs text-[#F06464]">
