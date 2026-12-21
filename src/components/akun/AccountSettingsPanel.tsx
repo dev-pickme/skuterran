@@ -98,7 +98,7 @@ export function AccountSettingsPanel() {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="page-section-stack">
       {/* General */}
       <section className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4 space-y-4">
         <div className="flex items-center gap-2 text-sm font-semibold text-[#F5F7FA]">
@@ -126,36 +126,6 @@ export function AccountSettingsPanel() {
             >
               <option value="id">Bahasa Indonesia</option>
               <option value="en">English</option>
-            </select>
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-xs text-[#929AA5]">
-              {isEn ? "Theme" : "Tema"}
-            </label>
-            <select
-              value={settings.theme}
-              onChange={(e) => {
-                const theme = e.target.value as "dark" | "light" | "system";
-                const labels = {
-                  dark: isEn ? "Dark (Default)" : "Gelap (Default)",
-                  light: isEn ? "Light" : "Terang",
-                  system: isEn ? "System" : "Sistem",
-                };
-                void handleSettingChange(
-                  { theme },
-                  isEn
-                    ? `Theme changed to ${labels[theme]}.`
-                    : `Tema diubah ke ${labels[theme]}.`
-                );
-              }}
-              className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3 py-2.5 text-base text-sm text-[#F5F7FA]"
-            >
-              <option value="dark">
-                {isEn ? "Dark (Default)" : "Gelap (Default)"}
-              </option>
-              <option value="light">{isEn ? "Light" : "Terang"}</option>
-              <option value="system">{isEn ? "System" : "Sistem"}</option>
             </select>
           </div>
 
@@ -464,7 +434,7 @@ export function AccountSettingsPanel() {
       </section>
 
       {canDeleteHistory && confirmDeleteHistory && (
-        <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-black/75 px-5 py-4">
+        <div className="page-gutter fixed inset-0 z-[1200] flex items-center justify-center bg-black/75 py-4">
           <div className="w-full max-w-sm rounded-2xl border border-[#282E38] bg-[#15191F] p-6 space-y-4">
             <h3 className="text-lg font-bold text-[#F5F7FA]">
               Hapus Semua Riwayat?

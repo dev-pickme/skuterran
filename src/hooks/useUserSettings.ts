@@ -23,15 +23,11 @@ export const DEFAULT_SETTINGS: Omit<
 
 export function applyThemePreference(theme: ThemePreference) {
   if (typeof window === "undefined") return;
-  const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-  const resolved: "dark" | "light" =
-    theme === "system" ? (prefersDark ? "dark" : "light") : theme;
-
   const root = document.documentElement;
   root.classList.remove("dark", "light");
-  root.classList.add(resolved);
-  root.dataset.theme = resolved;
-  root.style.colorScheme = resolved;
+  root.classList.add("dark");
+  root.dataset.theme = "dark";
+  root.style.colorScheme = "dark";
 }
 
 export function readCachedSettings(): typeof DEFAULT_SETTINGS {

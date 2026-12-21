@@ -104,9 +104,9 @@ export default function PeringkatPage() {
 
   return (
     <AppShell fullBleed>
-      <div className="mx-auto w-full max-w-[402px] px-6 pb-[calc(env(safe-area-inset-bottom)+9rem)] pt-[calc(env(safe-area-inset-top)+44px)]">
-        <header className="mb-3 flex h-[50px] items-center">
-          <h1 className="text-[19px] font-bold text-[#FEFFFF]">{isEn ? "Leaderboard" : "Peringkat"}</h1>
+      <div className="page-container pb-[calc(env(safe-area-inset-bottom)+8rem)] pt-[calc(env(safe-area-inset-top)+24px)]">
+        <header className="mb-6 flex h-12 items-center">
+          <h1 className="page-title text-[#FEFFFF]">{isEn ? "Leaderboard" : "Peringkat"}</h1>
         </header>
         <div className="grid grid-cols-2 rounded-xl bg-[#14181E] p-1.5">
           {(["current", "previous"] as const).map(value => (
@@ -139,7 +139,7 @@ export default function PeringkatPage() {
                     <div className="min-w-0 flex-1 space-y-2">
                       <div className="flex items-center gap-2">
                         <p className="truncate text-base font-bold leading-5 text-[#FEFFFF]">{item.username}</p>
-                        {isMe && <span className="shrink-0 rounded-xl border border-[#B6FF29] bg-[#B6FF29]/20 px-2 py-0.5 text-[10px] font-bold leading-[normal] text-[#B6FF29]">{isEn ? "YOU" : "ANDA"}</span>}
+                        {isMe && <span className="shrink-0 rounded-lg border border-[#B6FF29] bg-[#B6FF29]/20 px-1.5 py-0.5 text-[10px] font-bold leading-3 text-[#B6FF29]">{isEn ? "YOU" : "ANDA"}</span>}
                       </div>
                       <div className="flex flex-wrap items-center gap-2 text-xs leading-[normal] text-[#FEFFFF]/70">
                         <span>{item.total_trips} trip</span><span>·</span>

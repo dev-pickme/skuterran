@@ -303,7 +303,7 @@ export default function PilihSkuterPage() {
 
   return (
     <AppShell hideNav>
-      <div className="min-w-0 space-y-4 pb-20">
+      <div className="page-section-stack min-w-0 pb-20">
         <PageHeader
           backHref="/akun"
           backLabel={isEn ? "Back to Account" : "Kembali ke Akun"}
@@ -320,7 +320,7 @@ export default function PilihSkuterPage() {
         />
 
         {/* Search & Brand Filter */}
-        <div className="mx-1 min-w-0 space-y-2.5">
+        <div className="page-search-container min-w-0 space-y-2.5">
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#929AA5]" />
             <input
@@ -332,7 +332,7 @@ export default function PilihSkuterPage() {
                   ? "Search scooter brand or model..."
                   : "Cari merk atau model skuter..."
               }
-              className="w-full rounded-xl border border-[#282E38] bg-[#15191F] py-2.5 pl-9 pr-3 text-base text-sm text-[#F5F7FA] placeholder-[#929AA5] focus:border-[#B6FF29] focus:outline-none"
+              className="w-full rounded-xl border border-[#282E38] bg-[#15191F] py-2.5 pl-9 pr-3 text-xs text-[#F5F7FA] placeholder-[#929AA5] focus:border-[#B6FF29] focus:outline-none"
             />
           </div>
 
@@ -476,13 +476,13 @@ export default function PilihSkuterPage() {
         )}
 
         {/* Fixed Save Changes Button at bottom */}
-        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+1.5rem)] z-[550] px-5">
+        <div className="page-gutter pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+1.5rem)] z-[550]">
           <div className="pointer-events-auto mx-auto w-full max-w-4xl">
             <button
               type="button"
               disabled={!selectedScooter || selectedId === initialSelectedId || saving}
               onClick={() => void handleConfirmSave()}
-              className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-[#B6FF29] px-5 py-3 text-sm font-bold text-[#0B0D10] shadow-xl transition-colors hover:bg-[#B6FF29] disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-[#B6FF29] px-5 py-3 text-sm font-bold text-[#0B0D10] shadow-xl transition-colors hover:bg-[#B6FF29] disabled:cursor-not-allowed disabled:bg-[#658B23] disabled:text-[#0B0D10] disabled:opacity-100"
             >
               {saving ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -497,26 +497,26 @@ export default function PilihSkuterPage() {
 
       {/* Add Custom Scooter Modal */}
       {showCustomModal && (
-        <div className="fixed inset-0 z-[1300] flex items-center justify-center bg-black/80 px-5 py-4 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[1300] flex items-end justify-center bg-black/80 backdrop-blur-sm sm:items-center sm:px-4 sm:py-4">
           <form
             onSubmit={handleAddCustomSubmit}
-            className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-[#282E38] bg-[#15191F] p-5 shadow-2xl space-y-4"
+            className="max-h-[min(92dvh,760px)] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-2xl border border-b-0 border-[#282E38] bg-[#15191F] px-4 pb-[calc(env(safe-area-inset-bottom)+16px)] pt-4 shadow-2xl space-y-4 sm:rounded-2xl sm:border-b sm:p-5"
           >
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="text-base font-bold text-[#F5F7FA]">
+            <div className="sticky top-0 z-10 -mx-4 mb-4 flex items-center justify-between gap-3 border-b border-[#282E38] bg-[#15191F] px-4 pb-3 pt-1 sm:static sm:mx-0 sm:mb-0 sm:border-0 sm:bg-transparent sm:p-0">
+              <h3 className="min-w-0 text-lg font-bold leading-6 text-[#F5F7FA]">
                 {isEn ? "Add Custom Scooter" : "Tambah Skuter Custom"}
               </h3>
               <button
                 type="button"
                 onClick={() => setShowCustomModal(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-xl text-[#929AA5] hover:bg-[#1C222B] hover:text-[#F5F7FA]"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#929AA5] hover:bg-[#1C222B] hover:text-[#F5F7FA]"
                 aria-label={isEn ? "Close" : "Tutup"}
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="grid grid-cols-1 gap-4">
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
               <label className="block space-y-1">
                 <span className="text-xs font-medium text-[#929AA5]">
                   {isEn ? "Brand *" : "Merk *"}
@@ -527,7 +527,7 @@ export default function PilihSkuterPage() {
                   value={customBrand}
                   onChange={(e) => setCustomBrand(e.target.value)}
                   placeholder="e.g. Kaabo, Xiaomi"
-                  className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3 py-2 text-sm text-[#F5F7FA] placeholder-[#929AA5]/60 focus:border-[#B6FF29] focus:outline-none"
+                  className="min-h-11 w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3 py-2.5 text-sm text-[#F5F7FA] placeholder-[#929AA5]/60 focus:border-[#B6FF29] focus:outline-none"
                 />
               </label>
 
@@ -541,11 +541,11 @@ export default function PilihSkuterPage() {
                   value={customModel}
                   onChange={(e) => setCustomModel(e.target.value)}
                   placeholder="e.g. Mantis King GT"
-                  className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3 py-2 text-sm text-[#F5F7FA] placeholder-[#929AA5]/60 focus:border-[#B6FF29] focus:outline-none"
+                  className="min-h-11 w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3 py-2.5 text-sm text-[#F5F7FA] placeholder-[#929AA5]/60 focus:border-[#B6FF29] focus:outline-none"
                 />
               </label>
 
-              <label className="block space-y-1 col-span-2">
+              <label className="block space-y-1 sm:col-span-2">
                 <span className="text-xs font-medium text-[#929AA5]">
                   {isEn ? "Category" : "Kategori"}
                 </span>
@@ -556,7 +556,7 @@ export default function PilihSkuterPage() {
                       e.target.value as ElectricScooter["category"]
                     )
                   }
-                  className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3 py-2 text-sm text-[#F5F7FA] focus:border-[#B6FF29] focus:outline-none"
+                  className="min-h-11 w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3 py-2.5 text-sm text-[#F5F7FA] focus:border-[#B6FF29] focus:outline-none"
                 >
                   {SCOOTER_CATEGORIES.map((cat) => (
                     <option key={cat} value={cat}>
@@ -577,7 +577,7 @@ export default function PilihSkuterPage() {
                   required
                   value={customMaxSpeed}
                   onChange={(e) => setCustomMaxSpeed(e.target.value)}
-                  className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3 py-2 text-sm text-[#F5F7FA] focus:border-[#B6FF29] focus:outline-none"
+                  className="min-h-11 w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3 py-2.5 text-sm text-[#F5F7FA] focus:border-[#B6FF29] focus:outline-none"
                 />
               </label>
 
@@ -592,7 +592,7 @@ export default function PilihSkuterPage() {
                   required
                   value={customRange}
                   onChange={(e) => setCustomRange(e.target.value)}
-                  className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3 py-2 text-sm text-[#F5F7FA] focus:border-[#B6FF29] focus:outline-none"
+                  className="min-h-11 w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3 py-2.5 text-sm text-[#F5F7FA] focus:border-[#B6FF29] focus:outline-none"
                 />
               </label>
 
@@ -605,7 +605,7 @@ export default function PilihSkuterPage() {
                   value={customMotorPower}
                   onChange={(e) => setCustomMotorPower(e.target.value)}
                   placeholder="e.g. 500W (Peak 940W)"
-                  className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3 py-2 text-sm text-[#F5F7FA] placeholder-[#929AA5]/60 focus:border-[#B6FF29] focus:outline-none"
+                  className="min-h-11 w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3 py-2.5 text-sm text-[#F5F7FA] placeholder-[#929AA5]/60 focus:border-[#B6FF29] focus:outline-none"
                 />
               </label>
 
@@ -618,7 +618,7 @@ export default function PilihSkuterPage() {
                   value={customBattery}
                   onChange={(e) => setCustomBattery(e.target.value)}
                   placeholder="e.g. 48V 15Ah"
-                  className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3 py-2 text-sm text-[#F5F7FA] placeholder-[#929AA5]/60 focus:border-[#B6FF29] focus:outline-none"
+                  className="min-h-11 w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3 py-2.5 text-sm text-[#F5F7FA] placeholder-[#929AA5]/60 focus:border-[#B6FF29] focus:outline-none"
                 />
               </label>
 
@@ -633,7 +633,7 @@ export default function PilihSkuterPage() {
                   required
                   value={customWeight}
                   onChange={(e) => setCustomWeight(e.target.value)}
-                  className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3 py-2 text-sm text-[#F5F7FA] focus:border-[#B6FF29] focus:outline-none"
+                  className="min-h-11 w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3 py-2.5 text-sm text-[#F5F7FA] focus:border-[#B6FF29] focus:outline-none"
                 />
               </label>
 
@@ -646,22 +646,22 @@ export default function PilihSkuterPage() {
                   value={customTire}
                   onChange={(e) => setCustomTire(e.target.value)}
                   placeholder='e.g. 10" Tubeless'
-                  className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3 py-2 text-sm text-[#F5F7FA] placeholder-[#929AA5]/60 focus:border-[#B6FF29] focus:outline-none"
+                  className="min-h-11 w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3 py-2.5 text-sm text-[#F5F7FA] placeholder-[#929AA5]/60 focus:border-[#B6FF29] focus:outline-none"
                 />
               </label>
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5 pt-2">
+            <div className="sticky bottom-0 -mx-4 mt-4 grid grid-cols-2 gap-2.5 border-t border-[#282E38] bg-[#15191F] px-4 pb-1 pt-3 sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
               <button
                 type="button"
                 onClick={() => setShowCustomModal(false)}
-                className="min-h-[42px] rounded-xl border border-[#282E38] bg-[#1C222B] text-xs font-semibold text-[#F5F7FA] hover:bg-[#232A35]"
+                className="min-h-11 rounded-xl border border-[#282E38] bg-[#1C222B] text-sm font-semibold text-[#F5F7FA] hover:bg-[#232A35]"
               >
                 {isEn ? "Cancel" : "Batal"}
               </button>
               <button
                 type="submit"
-                className="flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-[#B6FF29] text-xs font-bold text-[#0B0D10] hover:bg-[#B6FF29]"
+                className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-[#B6FF29] text-sm font-bold text-[#0B0D10] hover:bg-[#B6FF29]"
               >
                 <Plus className="h-4 w-4" />
                 <span>{isEn ? "Add Scooter" : "Tambah Skuter"}</span>

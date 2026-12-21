@@ -362,7 +362,7 @@ export default function EditDataDiriPage() {
 
   return (
     <AppShell>
-      <div className="space-y-5">
+      <div className="page-section-stack">
         <PageHeader
           backHref="/akun"
           backLabel="Kembali ke Akun"

@@ -158,7 +158,7 @@ export default function SparkParkingMap({
     <div className="tracking-clean-map relative h-full w-full">
       <div ref={containerRef} className="h-full w-full" />
       {mapError && (
-        <div role="status" className="absolute inset-x-5 top-24 z-[500] rounded-xl bg-[#15191F]/95 p-3 text-sm text-[#F5F7FA]">
+        <div role="status" className="page-inset-x absolute top-24 z-[500] rounded-xl bg-[#15191F]/95 p-3 text-sm text-[#F5F7FA]">
           Map unavailable. Check your connection and WebGL support.
         </div>
       )}

@@ -106,16 +106,16 @@ export default function TripDetailPage() {
   const max = formatSpeed(trip.max_speed_kmh, settings.speed_unit);
   return (
     <AppShell fullBleed hideMobileNav>
-      <main className="mx-auto w-full max-w-[402px] px-6 pb-12 pt-[calc(env(safe-area-inset-top)+44px)]">
+      <main className="page-container pb-12 pt-[calc(env(safe-area-inset-top)+24px)]">
         <header className="flex h-[50px] items-center gap-[10px]">
           <Link href={backHref} aria-label={isEn ? "Back" : "Kembali"} className="flex h-11 w-11 shrink-0 items-center justify-center"><img src="/figma/latest/00d0d0ec710ad4fb.svg" alt="" width="44" height="44" /></Link>
-          <h1 className="min-w-0 flex-1 truncate text-[19px] font-bold text-[#FEFFFF]">Trip Summary</h1>
+          <h1 className="page-title min-w-0 flex-1 truncate text-[#FEFFFF]">Trip Summary</h1>
           <button type="button" onClick={() => setShowShare(true)} className="flex h-10 w-10 shrink-0 items-center justify-center text-[#B6FF29]" aria-label={isEn ? "Share route PNG" : "Bagikan rute PNG"} title={isEn ? "Share route PNG" : "Bagikan rute PNG"}>
             <img src="/figma/latest/191666e0d365b199.svg" alt="" width="20" height="20" />
           </button>
         </header>
 
-        <section className="mt-8 space-y-6">
+        <section className="mt-6 space-y-6">
           <div className="space-y-2">
             <h2 className="text-base font-bold text-[#FEFFFF]">{trip.trip_type === "route" ? (trip.destination_name || "Route") : "Free Drive"}</h2>
             <p className="text-xs text-[#FEFFFF]/70">{isDraft ? (isEn ? "Draft · waiting to sync · " : "Draft · menunggu sinkronisasi · ") : trip.status === "completed" ? (isEn ? "Trip completed " : "Perjalanan selesai ") : (isEn ? "Ride in progress " : "Perjalanan berlangsung ")}{new Date(trip.end_time || trip.start_time).toLocaleString(isEn ? "en-US" : "id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</p>
@@ -132,7 +132,7 @@ export default function TripDetailPage() {
             ].map((stat) => (
               <div key={stat.icon} className="flex min-h-[72px] flex-col gap-[10px] rounded-xl border border-[#282E38] bg-[#14181E] p-3">
                 <div className="flex items-center justify-between text-xs text-[#FEFFFF]/70"><span>{stat.label}</span><img src={`/figma/latest/${stat.icon}.svg`} alt="" width="12" height="12" /></div>
-                <div className="flex items-center flex-wrap gap-x-1 gap-y-1 leading-none"><span className="text-xl font-bold text-[#FEFFFF]">{stat.value}</span>{stat.unit && <span className="text-xs text-[#B6FF29]/70">{stat.unit}</span>}</div>
+                <div className="flex items-center flex-wrap gap-x-1 gap-y-1 leading-none"><span className="text-lg font-bold text-[#FEFFFF]">{stat.value}</span>{stat.unit && <span className="text-xs text-[#B6FF29]/70">{stat.unit}</span>}</div>
               </div>
             ))}
           </div>

@@ -66,7 +66,7 @@ export default function PencapaianPage() {
 
   return (
     <AppShell>
-      <div className="space-y-5">
+      <div className="page-section-stack">
         <PageHeader
           backHref="/akun"
           backLabel={isEn ? "Back to Account" : "Kembali ke Akun"}

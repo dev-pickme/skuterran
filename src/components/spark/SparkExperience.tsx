@@ -208,7 +208,7 @@ export function SparkExperience() {
         />
 
         {/* Top search bar */}
-        <div className="pointer-events-none absolute inset-x-0 top-[calc(env(safe-area-inset-top)+44px)] z-[600] px-6">
+        <div className="page-search-gutter pointer-events-none absolute inset-x-0 top-[calc(env(safe-area-inset-top)+44px)] z-[600]">
           <div className="pointer-events-auto mx-auto max-w-xl space-y-2">
             <div className="flex items-center gap-2">
               <div className="relative flex-1 min-w-0">
@@ -219,7 +219,7 @@ export function SparkExperience() {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   aria-label={isEn ? "Search parking spot" : "Cari lokasi parkir"}
                   placeholder={isEn ? "Search Parking Spot" : "Cari lokasi parkir"}
-                  className="h-[42px] w-full rounded-3xl border border-[#282E38] bg-[#14181E] pl-[42px] pr-9 text-base text-[#FEFFFF] placeholder-[#FEFFFF]/70 focus:border-[#B6FF29] focus:outline-none"
+                  className="h-[42px] w-full rounded-3xl border border-[#282E38] bg-[#14181E] pl-[42px] pr-9 text-xs text-[#FEFFFF] placeholder-[#FEFFFF]/70 focus:border-[#B6FF29] focus:outline-none"
                 />
                 {searching ? (
                   <Loader2 className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-[#B6FF29]" />
@@ -288,7 +288,7 @@ export function SparkExperience() {
 
         {/* One floating card: add parking by default, location details when selected. */}
         {!pickMode && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+32px)] z-[700] px-5">
+          <div className="page-gutter pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+32px)] z-[700]">
             <div className="pointer-events-auto relative mx-auto w-full max-w-lg">
               <Link href="/home" aria-label={isEn ? "Back to Home" : "Kembali ke Home"} className="absolute -top-[56px] left-0 flex h-11 w-11 items-center justify-center rounded-xl bg-[#14181E] text-[#929AA5]">
                 <ArrowLeft className="h-6 w-6" />

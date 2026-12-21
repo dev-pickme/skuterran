@@ -440,12 +440,12 @@ export default function TrackingPage() {
         />
 
         {!tracker.isOnline && isTracking && (
-          <div role="status" className="absolute inset-x-5 top-28 z-[600] rounded-xl bg-amber-950/95 p-3 text-center text-xs text-amber-100">
+          <div role="status" className="page-inset-x absolute top-28 z-[600] rounded-xl bg-amber-950/95 p-3 text-center text-xs text-amber-100">
             Offline — titik GPS disimpan di perangkat dan disinkronkan saat online kembali.
           </div>
         )}
         {/* Top Bar: GPS Status + Warnings / Route Search */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-[500] flex flex-col gap-2.5 pt-[calc(env(safe-area-inset-top)+44px)] px-6 pb-2.5">
+        <div className="page-gutter pointer-events-none absolute inset-x-0 top-0 z-[500] flex flex-col gap-2.5 pb-2.5 pt-[calc(env(safe-area-inset-top)+44px)]">
 
           {/* Background Warning */}
           {tracker.isBackgroundWarning && (
@@ -514,7 +514,7 @@ export default function TrackingPage() {
 
           {/* Route Search Bar (Idle + Route Mode) */}
           {!isTracking && mode === "route" && (
-            <div className="pointer-events-auto mx-auto w-full min-w-0 max-w-lg space-y-3">
+            <div className="page-search-container pointer-events-auto min-w-0 max-w-lg space-y-3">
               <form onSubmit={handleSearch} className="w-full">
                 <div className="relative w-full">
                   <img src="/figma/search.svg" alt="" width="24" height="24" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" />
@@ -529,7 +529,7 @@ export default function TrackingPage() {
                     placeholder={
                       isEn ? "Search destination..." : "Cari tujuan..."
                     }
-                    className="h-[42px] w-full rounded-3xl border border-[#282E38] bg-[#14181E] pl-[42px] pr-9 text-base text-[#FEFFFF] placeholder-[#FEFFFF]/70 focus:border-[#B6FF29] focus:outline-none"
+                    className="h-[42px] w-full rounded-3xl border border-[#282E38] bg-[#14181E] pl-[42px] pr-9 text-xs font-normal text-[#FEFFFF] placeholder:text-xs placeholder:font-normal placeholder:text-[#FEFFFF]/70 focus:border-[#B6FF29] focus:outline-none"
                   />
                   {searching ? (
                     <Loader2 className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-[#B6FF29]" />
@@ -650,16 +650,14 @@ export default function TrackingPage() {
                               loc.name
                             );
                           }}
-                          className={`inline-flex h-[42px] shrink-0 items-center gap-1 rounded-xl px-3 text-xs font-bold transition-colors max-w-[180px] truncate ${
+                          className={`inline-flex h-[42px] shrink-0 items-center gap-1 rounded-xl px-3 text-xs font-normal transition-colors max-w-[180px] truncate ${
                             isActive
                               ? "bg-[#B6FF29] text-[#0B0D10]"
                               : "bg-[#14181E] text-[#FEFFFF]/70"
                           }`}
                         >
                           <LocIcon
-                            className={`h-4 w-4 shrink-0 ${
-                              isActive ? "text-[#0B0D10]" : "text-[#B6FF29]"
-                            }`}
+                            className="h-4 w-4 shrink-0 text-current"
                           />
                           <span className="truncate">{loc.name}</span>
                         </button>
@@ -694,7 +692,7 @@ export default function TrackingPage() {
         </div>
 
         {/* Bottom Control Panel */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+2rem)] z-[500] px-5">
+        <div className="page-gutter pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+2rem)] z-[500]">
           <div className="pointer-events-auto relative mx-auto w-full max-w-lg rounded-[18px] bg-[#14181E] p-3 shadow-xl">
             <button
               type="button"
@@ -954,7 +952,7 @@ export default function TrackingPage() {
 
         {/* Stop Confirmation Modal */}
         {showStopConfirm && (
-          <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-black/75 px-5 py-4">
+          <div className="page-gutter fixed inset-0 z-[1200] flex items-center justify-center bg-black/75 py-4">
             <div className="w-full max-w-sm rounded-2xl border border-[#282E38] bg-[#15191F] p-6 space-y-4">
               <h3 className="text-lg font-bold text-[#F5F7FA]">
                 {isEn ? "End Trip?" : "Akhiri Perjalanan?"}
@@ -984,7 +982,7 @@ export default function TrackingPage() {
 
         {/* Trip Summary Modal */}
         {completedSummary && (
-          <div className="fixed inset-0 z-[1200] flex items-center justify-center bg-black/80 px-5 py-4">
+          <div className="page-gutter fixed inset-0 z-[1200] flex items-center justify-center bg-black/80 py-4">
             <div className="w-full max-w-md rounded-2xl border border-[#282E38] bg-[#15191F] p-6 space-y-5">
               <h3 className="text-xl font-bold text-[#F5F7FA]">
                 {isEn ? "Trip Completed" : "Perjalanan Selesai"}

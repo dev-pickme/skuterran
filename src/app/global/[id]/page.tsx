@@ -217,15 +217,15 @@ export default function FriendProfilePage() {
 
   return (
     <AppShell fullBleed hideMobileNav>
-      <main className="mx-auto w-full max-w-[402px] px-4 pb-12 pt-[calc(env(safe-area-inset-top)+24px)]">
-        <header className="relative flex h-[50px] items-center justify-center">
+      <main className="page-container pb-12 pt-[calc(env(safe-area-inset-top)+24px)]">
+        <header className="relative flex h-12 items-center justify-center">
           <Link href={backHref} aria-label={isEn ? "Back" : "Kembali"} className="absolute left-0 flex h-11 w-11 items-center justify-center"><img src="/figma/user-profile-back.svg" alt="" width="44" height="44" /></Link>
-          <h1 className="truncate px-12 text-xl font-bold text-[#FEFFFF]">@{rider.username}</h1>
+          <h1 className="page-title truncate px-12 text-[#FEFFFF]">@{rider.username}</h1>
           <button type="button" onClick={() => void handleShareProfile()} aria-label={isEn ? "Share profile" : "Bagikan profil"} className="absolute right-0 flex h-10 w-10 items-center justify-center"><img src="/figma/user-profile-share.svg" alt="" width="20" height="20" /></button>
         </header>
 
-        <section className="mt-8 space-y-[23px]">
-          <div className="flex items-center gap-4">
+        <section className="mt-6 space-y-4">
+          <div className="flex items-center gap-3.5">
             {rider.avatar_url ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={rider.avatar_url} alt={rider.username} className="h-[65px] w-[65px] shrink-0 rounded-full border border-[#B6FF29] object-cover" />
@@ -233,8 +233,8 @@ export default function FriendProfilePage() {
               <img src="/figma/user-profile-avatar.svg" alt="" width="65" height="65" className="shrink-0" />
             )}
             <div className="min-w-0 flex-1">
-              <h2 className="truncate text-xs font-bold text-white">{rider.username}</h2>
-              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-white/80">
+              <h2 className="truncate text-sm font-bold leading-5 text-white">{rider.username}</h2>
+              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs leading-4 text-white/80">
                 <span className="flex items-center gap-1"><strong className="text-xs text-white">{rider.total_trips}</strong>{isEn ? "Total Trips" : "Total Perjalanan"}</span>
                 <span className="flex items-center gap-1"><strong className="text-xs text-white">{rider.followers_count}</strong>{isEn ? "Followers" : "Pengikut"}</span>
                 <span className="flex items-center gap-1"><strong className="text-xs text-white">{rider.following_count}</strong>{isEn ? "Following" : "Mengikuti"}</span>
@@ -242,14 +242,14 @@ export default function FriendProfilePage() {
             </div>
           </div>
 
-          {!isMe && <button type="button" disabled={toggling} onClick={() => void handleToggleFollow()} className={`flex h-[42px] w-full items-center justify-center gap-1 rounded-lg border px-3 text-xs text-[#FEFFFF] disabled:opacity-50 ${rider.is_following ? "border-[#1C222B] bg-[#282E38]" : "border-[#B6FF29] bg-[#B6FF29] font-semibold text-[#14181E]"}`}>
+          {!isMe && <button type="button" disabled={toggling} onClick={() => void handleToggleFollow()} className={`flex h-11 w-full items-center justify-center gap-1 rounded-lg border px-3 text-sm font-medium text-[#FEFFFF] disabled:opacity-50 ${rider.is_following ? "border-[#1C222B] bg-[#282E38]" : "border-[#B6FF29] bg-[#B6FF29] font-semibold text-[#14181E]"}`}>
             {toggling ? <Loader2 className="h-[18px] w-[18px] animate-spin" /> : <img src="/figma/user-profile-following.svg" alt="" width="18" height="18" />}
             {rider.is_following ? (isEn ? "Following" : "Mengikuti") : (isEn ? "Follow" : "Ikuti")}
           </button>}
         </section>
 
-        <section className="mt-6 space-y-6">
-          <h2 className="text-xs font-bold uppercase text-[#8C939E]">{isEn ? "Total Stats" : "Statistik Total"}</h2>
+        <section className="mt-6">
+          <h2 className="section-title mb-3 text-[#8C939E]">{isEn ? "Total Stats" : "Statistik Total"}</h2>
           <div className="grid grid-cols-2 gap-3">
             {[
               { label: isEn ? "Distance" : "Jarak", value: distFmt.value, unit: distFmt.unitLabel, icon: "stat-distance" },
@@ -257,22 +257,22 @@ export default function FriendProfilePage() {
               { label: isEn ? "Total Time" : "Total Waktu", value: formatDuration(Number(rider.total_duration_seconds) || 0), unit: "", icon: "stat-time" },
               { label: isEn ? "Max Speed" : "Kecepatan Maks", value: maxFmt.value, unit: maxFmt.unitLabel, icon: "stat-max" },
             ].map((stat) => (
-              <div key={stat.icon} className="flex min-h-[72px] flex-col gap-[10px] rounded-xl border border-[#282E38] bg-[#14181E] p-3">
-                <div className="flex items-center justify-between text-xs text-[#FEFFFF]/70"><span>{stat.label}</span><img src={`/figma/${stat.icon}.svg`} alt="" width="12" height="12" /></div>
-                <div className="flex items-center flex-wrap gap-x-1 gap-y-1 leading-none"><span className="text-xl font-bold text-[#FEFFFF]">{stat.value}</span>{stat.unit && <span className="text-xs text-[#B6FF29]/70">{stat.unit}</span>}</div>
+              <div key={stat.icon} className="flex min-h-[78px] min-w-0 flex-col justify-between gap-2 rounded-xl border border-[#282E38] bg-[#14181E] p-3">
+                <div className="flex items-center justify-between gap-2 text-xs leading-4 text-[#FEFFFF]/70"><span>{stat.label}</span><img src={`/figma/${stat.icon}.svg`} alt="" width="12" height="12" /></div>
+                <div className="flex min-w-0 flex-wrap items-baseline gap-x-1 gap-y-1 leading-none"><span className="text-lg font-bold tabular-nums text-[#FEFFFF]">{stat.value}</span>{stat.unit && <span className="text-xs text-[#B6FF29]/70">{stat.unit}</span>}</div>
               </div>
             ))}
           </div>
         </section>
 
-        <section className="mt-6 space-y-4">
-          <h2 className="text-xs font-bold uppercase text-[#8C939E]">Activity</h2>
+        <section className="mt-6 space-y-3">
+          <h2 className="section-title text-[#8C939E]">Activity</h2>
           {detailsLoading ? (
             <div className="h-20 animate-pulse rounded-xl border border-[#282E38] bg-[#14181E]" />
           ) : trips.length === 0 ? (
             <div className="rounded-xl border border-[#282E38] bg-[#14181E] p-3 text-xs text-[#FEFFFF]/70">{isEn ? "No completed trips yet." : "Belum ada perjalanan selesai."}</div>
           ) : (
-            <div className="space-y-3">
+              <div className="space-y-3">
               {trips.map((trip) => {
                 const distance = formatDistance(trip.total_distance_m, settings.distance_unit);
                 const tripMaxKmh = Number(trip.max_speed_kmh) || 0;
@@ -282,14 +282,14 @@ export default function FriendProfilePage() {
                 const date = new Date(trip.start_time);
                 const title = trip.trip_type === "route" && trip.destination_name ? trip.destination_name : "Free Drive";
                 return (
-                  <article key={trip.id} className="rounded-xl border border-[#282E38] bg-[#14181E] p-3">
+                  <article key={trip.id} className="rounded-xl border border-[#282E38] bg-[#14181E] p-3.5">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0 space-y-2">
-                        <p className="text-xs text-[#FEFFFF]/70">{date.toLocaleString(isEn ? "en-US" : "id-ID", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: true })}</p>
-                        <p className="truncate text-base font-bold text-[#FEFFFF]">{title}</p>
+                        <p className="text-xs leading-4 text-[#FEFFFF]/70">{date.toLocaleString(isEn ? "en-US" : "id-ID", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: true })}</p>
+                        <p className="truncate text-sm font-bold leading-5 text-[#FEFFFF]">{title}</p>
                       </div>
                       <div className="shrink-0 text-right">
-                        <p className="whitespace-nowrap text-base font-bold text-[#FEFFFF]">{distance.value} <span className="text-xs text-[#B6FF29]">{distance.unitLabel}</span></p>
+                        <p className="whitespace-nowrap text-base font-bold leading-5 text-[#FEFFFF]">{distance.value} <span className="text-xs text-[#B6FF29]">{distance.unitLabel}</span></p>
                       </div>
                     </div>
                     <p className="mt-1 flex flex-wrap gap-x-1 text-xs leading-4 text-[#FEFFFF]/70"><span>Avg {avg.value} {avg.unitLabel}</span><span>- Max {max.value} {max.unitLabel}</span></p>

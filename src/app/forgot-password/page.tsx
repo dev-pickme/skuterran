@@ -38,7 +38,7 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center bg-[#0B0D10] px-5 pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-[calc(env(safe-area-inset-bottom)+2.5rem)]">
+    <div className="page-gutter flex min-h-dvh flex-col items-center justify-center bg-[#0B0D10] pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-[calc(env(safe-area-inset-bottom)+2.5rem)]">
       <div className="w-full max-w-md space-y-6">
         <div>
           <Link
@@ -50,9 +50,9 @@ export default function ForgotPasswordPage() {
           </Link>
         </div>
 
-        <div className="rounded-2xl border border-[#282E38] bg-[#15191F] p-5 space-y-5">
+        <div className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4 space-y-5">
           <div>
-            <h1 className="text-xl font-bold text-[#F5F7FA]">Reset Password</h1>
+            <h1 className="page-title text-[#F5F7FA]">Reset Password</h1>
             <p className="mt-1 text-sm text-[#929AA5]">
               Masukkan email terdaftar untuk menerima tautan pemulihan password.
             </p>

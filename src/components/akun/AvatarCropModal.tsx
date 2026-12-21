@@ -202,7 +202,7 @@ export function AvatarCropModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[1300] flex items-center justify-center bg-black/80 px-5 py-4 backdrop-blur-sm">
+    <div className="page-gutter fixed inset-0 z-[1300] flex items-center justify-center bg-black/80 py-4 backdrop-blur-sm">
       <div className="w-full max-w-sm rounded-2xl border border-[#282E38] bg-[#15191F] p-5 shadow-2xl space-y-4">
         {/* Header */}
         <div className="flex items-center justify-between gap-2">

@@ -325,16 +325,16 @@ export function AddParkingSpotForm() {
 
   return (
     <div className="relative h-dvh w-full overflow-hidden bg-[#0B0D10]">
-      <div className="absolute inset-0 z-[800] overflow-y-auto bg-[#0B0D10] px-6 pb-[calc(env(safe-area-inset-bottom)+116px)] pt-[calc(env(safe-area-inset-top)+44px)]">
+      <div className="page-gutter absolute inset-0 z-[800] overflow-y-auto bg-[#0B0D10] pb-[calc(env(safe-area-inset-bottom)+116px)] pt-[calc(env(safe-area-inset-top)+44px)]">
         <form id="parking-spot-form" onSubmit={handleSubmit} className="mx-auto w-full max-w-[354px]">
-          <header className="flex h-[50px] items-center gap-[10px]">
+          <header className="flex h-12 items-center gap-[10px]">
             <button type="button" onClick={() => router.push("/spark")} aria-label={isEn ? "Back to Spark" : "Kembali ke Spark"} className="flex h-11 w-11 shrink-0 items-center justify-center">
               <img src="/figma/latest/00d0d0ec710ad4fb.svg" alt="" width="44" height="44" />
             </button>
-            <h1 className="min-w-0 flex-1 text-[19px] font-bold leading-normal text-[#FEFFFF]">{isEn ? "Add Parking Spot" : "Tambah Parkiran"}</h1>
+            <h1 className="page-title min-w-0 flex-1 text-[#FEFFFF]">{isEn ? "Add Parking Spot" : "Tambah Parkiran"}</h1>
           </header>
 
-          <div className="mt-8 space-y-6">
+          <div className="mt-6 space-y-6">
             <section className="space-y-3">
               <div className="flex items-center justify-between gap-2 text-xs leading-[normal]">
                 <label htmlFor="parking-address" className="flex-1 text-[#FEFFFF]/70">{isEn ? "Location Address *" : "Alamat Parkiran *"}</label>
@@ -409,7 +409,7 @@ export function AddParkingSpotForm() {
         </form>
       </div>
 
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[850] mx-auto flex w-full max-w-[402px] justify-center bg-gradient-to-b from-[#0B0D1000] to-[#0B0D10] to-[34.135%] px-6 pb-[calc(env(safe-area-inset-bottom)+32px)] pt-8">
+      <div className="page-gutter pointer-events-none fixed inset-x-0 bottom-0 z-[850] mx-auto flex w-full max-w-[402px] justify-center bg-gradient-to-b from-[#0B0D1000] to-[#0B0D10] to-[34.135%] pb-[calc(env(safe-area-inset-bottom)+32px)] pt-8">
         <button type="submit" form="parking-spot-form" disabled={submitting || compressingPhoto || !canAddParking || photos.length === 0 || !addressInput.trim() || !pickedLoc} className="pointer-events-auto flex h-[42px] w-full max-w-[354px] items-center justify-center gap-2 rounded-xl bg-[#B6FF29] px-6 text-base font-bold leading-[normal] text-[#14181E] disabled:opacity-50">
           {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
           <span>{submitting ? (isEn ? "Uploading and saving…" : "Mengunggah dan menyimpan…") : (isEn ? "Save" : "Simpan")}</span>

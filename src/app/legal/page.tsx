@@ -162,7 +162,7 @@ export default function LegalPage() {
 
   return (
     <AppShell>
-      <div className="space-y-4">
+      <div className="page-section-stack">
         <PageHeader
           backHref="/setting"
           backLabel={isEn ? "Back to Settings" : "Kembali ke Pengaturan"}

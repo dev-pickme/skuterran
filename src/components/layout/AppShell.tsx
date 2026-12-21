@@ -48,7 +48,7 @@ export function AppShell({
   const configured = isSupabaseConfigured();
 
   return (
-    <div className="flex min-h-dvh flex-col bg-[#0B0D10] text-[#F5F7FA]">
+    <div className="app-shell flex min-h-dvh flex-col bg-[#0B0D10] text-[#F5F7FA]">
       {/* Main Content */}
       <div
         className={`flex flex-1 min-w-0 flex-col ${
@@ -60,7 +60,7 @@ export function AppShell({
         }`}
       >
         {!configured && !fullBleed && (
-          <div className="mx-auto mb-2 w-full max-w-[402px] px-5">
+          <div className="page-container mb-2">
             <div className="rounded-xl border border-[#282E38] bg-[#15191F] px-3.5 py-2 text-xs text-[#929AA5] flex items-center gap-2">
               <AlertCircle className="h-3.5 w-3.5 text-[#B6FF29] shrink-0" />
               <span className="truncate">
@@ -84,8 +84,8 @@ export function AppShell({
         <main
           className={
             fullBleed
-              ? "flex-1 min-w-0 relative"
-              : "flex-1 min-w-0 mx-auto w-full max-w-[402px] px-5"
+              ? "relative min-w-0 flex-1"
+              : "page-container min-w-0 flex-1"
           }
         >
           {children}

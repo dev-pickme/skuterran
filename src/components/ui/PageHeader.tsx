@@ -18,21 +18,21 @@ export function PageHeader({
   right,
 }: PageHeaderProps) {
   return (
-    <div className="sticky top-[env(safe-area-inset-top)] z-30 -mx-5 px-5 py-2 bg-[#0B0D10]/90 backdrop-blur-md flex items-center justify-between gap-3">
+    <div className="page-gutter-bleed sticky top-[env(safe-area-inset-top)] z-30 flex h-12 items-center justify-between gap-3 bg-[#0B0D10]/90 backdrop-blur-md">
       <div className="flex items-center gap-3 min-w-0">
         <Link
           href={backHref}
           aria-label={backLabel}
-          className="inline-flex h-11 w-8 shrink-0 items-center justify-start text-[#F5F7FA] transition-colors hover:text-[#B6FF29]"
+          className="inline-flex h-10 w-8 shrink-0 items-center justify-start text-[#F5F7FA] transition-colors hover:text-[#B6FF29]"
         >
           <ArrowLeft className="h-5 w-5" />
         </Link>
         <div className="min-w-0">
-          <h1 className="text-xl leading-7 font-bold tracking-tight text-[#F5F7FA]">
+          <h1 className="page-title tracking-tight text-[#F5F7FA]">
             {title}
           </h1>
           {subtitle && (
-            <p className="text-xs text-[#929AA5]">{subtitle}</p>
+            <p className="page-support-copy text-[#929AA5]">{subtitle}</p>
           )}
         </div>
       </div>

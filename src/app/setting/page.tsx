@@ -12,7 +12,7 @@ export default function SettingPage() {
 
   return (
     <AppShell>
-      <div className="space-y-6">
+      <div className="page-section-stack">
         <PageHeader
           backHref="/akun"
           backLabel={isEn ? "Back to Account" : "Kembali ke Akun"}

@@ -96,18 +96,18 @@ export default function HomePage() {
   return (
     <AppShell fullBleed>
       <div className="min-h-dvh bg-[#0B0D10] pb-[calc(env(safe-area-inset-bottom)+8rem)]">
-        <div className="relative h-[257px] overflow-hidden bg-[#B6FF29]">
+        <div className="relative h-[257px] overflow-hidden bg-[#B6FF29] pt-[env(safe-area-inset-top)]">
           {/* Banner artwork supplied by the user, matching the linked Home frame. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/figma/latest/f7d63e74ad5aedd3.png" alt="Skuterran scooter banner" className="pointer-events-none absolute inset-x-0 -top-[37px] h-[294px] w-full object-cover" />
-          <Link href="/search" className="absolute inset-x-6 top-[calc(env(safe-area-inset-top)+44px)] flex h-10 items-center gap-2 rounded-full bg-[#14181E] px-3 text-base text-[#FEFFFF]/70">
+          <img src="/figma/home-banner-pwa.png" alt="Skuterran scooter banner" className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[center_48%]" />
+          <Link href="/search" className="absolute left-1/2 top-[calc(env(safe-area-inset-top)+44px)] flex h-10 w-[min(354px,calc(100%-48px))] -translate-x-1/2 items-center gap-2 rounded-full bg-[#14181E] px-3 text-xs text-[#FEFFFF]/70">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/figma/latest/d7fd8f4a69ed593e.svg" alt="" width="24" height="24" />
             <span>{isEn ? "Search by username" : "Cari username"}</span>
           </Link>
         </div>
 
-        <div className={`relative z-10 mx-auto ${fetchError ? "mt-5" : "-mt-[43px]"} w-full max-w-4xl space-y-8 px-6`}>
+        <div className={`page-section-stack relative z-10 mx-auto ${fetchError ? "mt-5" : "-mt-[43px]"} w-full max-w-4xl px-6`}>
 
         {fetchError && (
           <div className="rounded-2xl border border-[#F06464]/40 bg-[#F06464]/10 p-3.5 text-xs text-[#F06464]">
@@ -119,27 +119,27 @@ export default function HomePage() {
         <section className="space-y-3">
           {loading ? (
             <div className="space-y-3">
-              <div className="h-[87px] animate-pulse rounded-xl border border-[#282E38] bg-[#14181E]" />
+              <div className="h-[76px] animate-pulse rounded-xl border border-[#282E38] bg-[#14181E]" />
               <div className="grid grid-cols-2 gap-3">
                 {Array.from({ length: 4 }).map((_, i) => (
                   <div
                     key={i}
-                    className="h-[71px] animate-pulse rounded-xl border border-[#282E38] bg-[#14181E]"
+                    className="h-[76px] animate-pulse rounded-xl border border-[#282E38] bg-[#14181E]"
                   />
                 ))}
               </div>
             </div>
           ) : (
             <div className="space-y-3">
-              <div className="rounded-xl border border-[#282E38] bg-[#14181E] p-3">
+              <div className="flex h-[76px] flex-col justify-between rounded-xl border border-[#282E38] bg-[#14181E] p-3">
                 <div className="flex items-center gap-1.5 text-xs text-[#FEFFFF]/70">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/figma/latest/ccf366c63c7ee42b.svg" alt="" width="12" height="12" />
                   <span>{isEn ? "Distance" : "Jarak"}</span>
                 </div>
-                <div className="mt-2.5 flex items-end gap-1.5">
-                  <span className="text-[28px] leading-7 font-bold tabular-nums text-[#FEFFFF]">{distFormatted.value}</span>
-                  <span className="text-base font-bold leading-none text-[#B6FF29]/70">{distFormatted.unitLabel}</span>
+                <div className="flex items-end gap-1.5">
+                  <span className="text-lg leading-6 font-bold tabular-nums text-[#FEFFFF]">{distFormatted.value}</span>
+                  <span className="text-xs font-bold leading-none text-[#B6FF29]/70">{distFormatted.unitLabel}</span>
                 </div>
               </div>
 
@@ -150,12 +150,12 @@ export default function HomePage() {
                   { label: isEn ? "Avg Speed" : "Kecepatan Rata-rata", value: avgFormatted.value, unit: avgFormatted.unitLabel, icon: "61bc22b254ef40f2" },
                   { label: isEn ? "Max Speed" : "Kecepatan Maks", value: maxFormatted.value, unit: maxFormatted.unitLabel, icon: "fc1ab02c5ea45ca0" },
                 ].map((stat) => (
-                  <div key={stat.icon} className="min-w-0 rounded-xl border border-[#282E38] bg-[#14181E] p-3">
+                  <div key={stat.icon} className="flex h-[76px] min-w-0 flex-col justify-between rounded-xl border border-[#282E38] bg-[#14181E] p-3">
                     <div className="flex items-center gap-2 text-xs text-[#FEFFFF]/70">
                       <img src={`/figma/latest/${stat.icon}.svg`} alt="" width="12" height="12" />
                       <span className="min-w-0 leading-[normal]">{stat.label}</span>
                     </div>
-                    <div className="mt-2.5 flex items-baseline flex-wrap gap-x-1 gap-y-1"><span className="text-xl font-bold leading-6 tabular-nums">{stat.value}</span>{stat.unit && <span className="text-xs text-[#B6FF29]/70">{stat.unit}</span>}</div>
+                    <div className="flex items-baseline flex-wrap gap-x-1 gap-y-1"><span className="text-lg font-bold leading-6 tabular-nums">{stat.value}</span>{stat.unit && <span className="text-xs text-[#B6FF29]/70">{stat.unit}</span>}</div>
                   </div>
                 ))}
               </div>
@@ -163,15 +163,15 @@ export default function HomePage() {
           )}
         </section>
 
-        <section className="space-y-6">
-          <h2 className="text-xs font-bold uppercase text-[#8C939E]">MENU</h2>
-          <div className="grid grid-cols-3 gap-3">
+        <section className="space-y-3">
+          <h2 className="section-title text-[#8C939E]">MENU</h2>
+          <div className="grid h-[120px] grid-cols-3 gap-3">
             {[
               { href: "/spark", label: "Spark", icon: "45cac4c5774e750d" },
               { href: "/charger", label: "Charger", icon: "9b3f03780b14e9bf" },
               { href: "/competition", label: "Competition", icon: "15ec5a977acc96e2" },
             ].map((item) => (
-              <Link key={item.href} href={item.href} prefetch onPointerEnter={item.href === "/spark" ? preloadSpark : undefined} onFocus={item.href === "/spark" ? preloadSpark : undefined} onTouchStart={item.href === "/spark" ? preloadSpark : undefined} className={`flex h-20 flex-col items-center justify-center gap-1.5 rounded-xl text-center active:bg-[#14181E] ${item.href === "/spark" ? "" : "opacity-10"}`}>
+              <Link key={item.href} href={item.href} prefetch={item.href === "/spark"} onPointerEnter={item.href === "/spark" ? preloadSpark : undefined} onFocus={item.href === "/spark" ? preloadSpark : undefined} onTouchStart={item.href === "/spark" ? preloadSpark : undefined} aria-disabled={item.href !== "/spark"} tabIndex={item.href === "/spark" ? undefined : -1} onClick={item.href === "/spark" ? undefined : (event) => event.preventDefault()} className={`flex h-full flex-col items-center justify-center gap-1.5 rounded-xl text-center ${item.href === "/spark" ? "active:bg-[#14181E]" : "cursor-default opacity-10"}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <span className="flex h-10 w-10 items-center justify-center"><img src={`/figma/latest/${item.icon}.svg`} alt="" width="24" height="24" /></span>
                 <span className="h-[30px] text-xs font-bold text-[#FEFFFF]">{item.label}</span>
@@ -181,13 +181,13 @@ export default function HomePage() {
         </section>
 
         {/* 6. Drive Today */}
-        <section className="space-y-6">
-          <h2 className="text-xs font-bold uppercase text-[#8C939E]">
+        <section className="space-y-3">
+          <h2 className="section-title text-[#8C939E]">
             {isEn ? "Today" : "Hari Ini"} ({todayTrips.length})
           </h2>
 
           {todayTrips.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[#282E38] bg-[#15191F]/60 p-6 text-center">
+            <div className="flex min-h-[130px] flex-col items-center justify-center rounded-2xl border border-dashed border-[#282E38] bg-[#15191F]/60 p-4 text-center">
               <p className="text-sm font-medium text-[#F5F7FA]">
                 {isEn ? "No trips today yet" : "Belum ada perjalanan hari ini"}
               </p>

@@ -188,10 +188,10 @@ export default function GlobalPage() {
 
   return (
     <AppShell fullBleed={isSearchPage} hideMobileNav={isSearchPage}>
-      <div className={isSearchPage ? "mx-auto min-h-dvh w-full max-w-[402px] px-6 pb-12 pt-[calc(env(safe-area-inset-top)+44px)]" : "space-y-5"}>
-        {!isSearchPage && <div className="sticky top-[env(safe-area-inset-top)] z-30 -mx-5 px-5 py-2 bg-[#0B0D10]/90 backdrop-blur-md flex items-center justify-between gap-3">
+      <div className={isSearchPage ? "page-container page-container--search min-h-dvh pb-12 pt-[calc(env(safe-area-inset-top)+44px)]" : "page-section-stack"}>
+        {!isSearchPage && <div className="page-gutter-bleed sticky top-[env(safe-area-inset-top)] z-30 flex items-center justify-between gap-3 bg-[#0B0D10]/90 py-2 backdrop-blur-md">
           <div className="flex items-center gap-2.5">
-            <h1 className="text-xl font-bold tracking-tight text-[#F5F7FA]">
+            <h1 className="page-title tracking-tight text-[#F5F7FA]">
               Global
             </h1>
           </div>
@@ -212,7 +212,7 @@ export default function GlobalPage() {
                 ? "Search by username"
                 : "Cari berdasarkan username"
             }
-            className={`${isSearchPage ? `h-[42px] pl-[42px] pr-3 ${query ? "border-[#282E38]" : "border-[#B6FF29]"}` : "h-[50px] pl-11 pr-9 border-[#282E38]"} w-full rounded-3xl border bg-[#14181E]/50 text-base text-[#FEFFFF] placeholder-[#FEFFFF]/70 focus:border-[#B6FF29] focus:outline-none`}
+            className={`${isSearchPage ? `h-[42px] pl-[42px] pr-3 ${query ? "border-[#282E38]" : "border-[#B6FF29]"}` : "h-[50px] pl-11 pr-9 border-[#282E38]"} w-full rounded-3xl border bg-[#14181E]/50 text-xs text-[#FEFFFF] placeholder-[#FEFFFF]/70 focus:border-[#B6FF29] focus:outline-none`}
           />
           {query && !isSearchPage && (
             <button
@@ -295,7 +295,7 @@ export default function GlobalPage() {
                           @{rider.username}
                         </p>
                       </div>
-                      <div className={`flex flex-wrap items-center text-[#FEFFFF]/70 ${isSearchPage ? "gap-1.5 text-[10px]" : "gap-1.5 text-xs text-[#929AA5]"}`}>
+                      <div className={`flex flex-wrap items-center text-[#FEFFFF]/70 ${isSearchPage ? "gap-1.5 text-xs" : "gap-1.5 text-xs text-[#929AA5]"}`}>
                         <span className="inline-flex items-center gap-1.5">
                           {!isSearchPage && <RouteIcon className="h-3 w-3" />}
                           {isSearchPage ? "Total Distance" : ""} {dist.value} {dist.unitLabel}
