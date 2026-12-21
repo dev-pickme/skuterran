@@ -367,8 +367,8 @@ function AkunContent() {
           </div>
 
           <div className="mt-6 grid grid-cols-2 gap-3">
-            <Link href="/akun/edit" className="flex h-[84px] items-center justify-center rounded-2xl border-2 border-[#282E38] bg-[#1C222B] text-xl text-[#FEFFFF]/70 hover:text-[#FEFFFF]">{isEn ? "Edit Profile" : "Ubah Profil"}</Link>
-            <button type="button" onClick={() => void handleShareProfile()} className="flex h-[84px] items-center justify-center rounded-2xl border-2 border-[#282E38] bg-[#1C222B] text-xl text-[#FEFFFF]/70 hover:text-[#FEFFFF]">{isEn ? "Share Profile" : "Bagikan Profil"}</button>
+            <Link href="/akun/edit" className="flex h-[42px] items-center justify-center rounded-xl border border-[#282E38] bg-[#1C222B] text-xs text-[#FEFFFF]/70 hover:text-[#FEFFFF]">{isEn ? "Edit Profile" : "Ubah Profil"}</Link>
+            <button type="button" onClick={() => void handleShareProfile()} className="flex h-[42px] items-center justify-center rounded-xl border border-[#282E38] bg-[#1C222B] text-xs text-[#FEFFFF]/70 hover:text-[#FEFFFF]">{isEn ? "Share Profile" : "Bagikan Profil"}</button>
           </div>
 
           <section className="mt-16">
