@@ -96,7 +96,7 @@ export default function HomePage() {
   return (
     <AppShell fullBleed>
       <div className="min-h-dvh bg-[#0B0D10] pb-[calc(env(safe-area-inset-bottom)+8rem)]">
-        <div className="relative h-[257px] overflow-hidden bg-[#B6FF29] pt-[env(safe-area-inset-top)]">
+        <div className="relative h-[calc(257px+env(safe-area-inset-top))] overflow-hidden bg-[#B6FF29] pt-[env(safe-area-inset-top)]">
           {/* Banner artwork supplied by the user, matching the linked Home frame. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/figma/home-banner-pwa.png" alt="Skuterran scooter banner" className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[center_48%]" />
