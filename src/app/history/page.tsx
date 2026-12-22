@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/layout/AppShell";
 import { TripActivityCard } from "@/components/trips/TripActivityCard";
+import { ConfirmDeleteDialog } from "@/components/ui/ConfirmDeleteDialog";
 import { ShareRouteModal } from "@/components/trips/ShareRouteModal";
 import { useTripFeed } from "@/hooks/useTripFeed";
 import { useUserSettings } from "@/hooks/useUserSettings";
@@ -24,15 +25,16 @@ export default function HistoryPage() {
   const [tab, setTab] = useState<"history" | "ongoing">("history");
   const [page, setPage] = useState(1);
   const [shareTrip, setShareTrip] = useState<Trip | null>(null);
+  const [pendingDeleteTripId, setPendingDeleteTripId] = useState<string | null>(null);
   const filteredHistory = useMemo(() => {
     return trips.filter((t) => !deletedTripIds.has(t.id) && (tab === "history" ? t.status === "completed" && !t.isDraft : t.status !== "completed" || t.isDraft));
   }, [deletedTripIds, trips, tab]);
 
   const deleteTrip = async (tripId: string) => {
-    if (!window.confirm(isEn ? "Delete this trip? This cannot be undone." : "Hapus perjalanan ini? Tindakan ini tidak dapat dibatalkan.")) return;
     try {
       await deleteTripAsAdmin(tripId);
       setDeletedTripIds((current) => new Set(current).add(tripId));
+      setPendingDeleteTripId(null);
       showToast(isEn ? "Trip deleted." : "Perjalanan dihapus.", "success");
     } catch (error) {
       showToast(error instanceof Error ? error.message : "Could not delete trip.", "error");
@@ -120,7 +122,7 @@ export default function HistoryPage() {
                     distance={`${d.value} ${d.unitLabel}`}
                     shareLabel={isEn ? "Share trip" : "Bagikan perjalanan"}
                     onShare={() => setShareTrip(trip)}
-                    onDelete={isAdmin && !trip.isDraft ? () => void deleteTrip(trip.id) : undefined}
+                    onDelete={isAdmin && !trip.isDraft ? () => setPendingDeleteTripId(trip.id) : undefined}
                     deleteLabel={isEn ? "Delete trip" : "Hapus perjalanan"}
                   />
                   </React.Fragment>
@@ -157,6 +159,15 @@ export default function HistoryPage() {
       {shareTrip && (
         <ShareRouteModal trip={shareTrip} onClose={() => setShareTrip(null)} />
       )}
+      <ConfirmDeleteDialog
+        open={Boolean(pendingDeleteTripId)}
+        title={isEn ? "Delete trip?" : "Hapus perjalanan?"}
+        message={isEn ? "This trip will be permanently deleted." : "Perjalanan ini akan dihapus permanen."}
+        cancelLabel={isEn ? "Cancel" : "Batal"}
+        confirmLabel={isEn ? "Delete" : "Hapus"}
+        onCancel={() => setPendingDeleteTripId(null)}
+        onConfirm={() => { if (pendingDeleteTripId) void deleteTrip(pendingDeleteTripId); }}
+      />
     </AppShell>
   );
 }

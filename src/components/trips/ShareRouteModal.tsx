@@ -151,7 +151,8 @@ function renderSharePng(
   layoutMode: ShareLayoutMode,
   distanceUnit: "km" | "miles",
   speedUnit: "kmh" | "mph",
-  whiteLogo: HTMLCanvasElement | null
+  whiteLogo: HTMLCanvasElement | null,
+  templateStyle = 0
 ): string {
   const canvas = document.createElement("canvas");
   canvas.width = CANVAS_SIZE;
@@ -161,12 +162,34 @@ function renderSharePng(
 
   ctx.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
 
+  if (templateStyle === 3) {
+    const cx = CANVAS_SIZE / 2;
+    const cy = CANVAS_SIZE / 2;
+    ctx.save();
+    ctx.strokeStyle = "rgba(182,255,41,0.5)";
+    ctx.lineWidth = 3;
+    [150, 260, 370].forEach((radius) => {
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.stroke();
+    });
+    for (let i = 0; i < 12; i += 1) {
+      const angle = (Math.PI * 2 * i) / 12;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(angle) * 140, cy + Math.sin(angle) * 140);
+      ctx.lineTo(cx + Math.cos(angle) * 390, cy + Math.sin(angle) * 390);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   if (layoutMode === "route") {
     drawRoutePath(ctx, points, trip, 160, 160, 180, 18, 1);
     return canvas.toDataURL("image/png");
   }
 
-  const showRoute = layoutMode === "both";
+  const horizontalStats = templateStyle === 1;
+  const showRoute = layoutMode === "both" || horizontalStats;
 
   // Stats section: Distance, Time, Max Speed, Avg Speed
   const d = formatDistance(trip.total_distance_m, distanceUnit);
@@ -182,12 +205,34 @@ function renderSharePng(
   ];
 
   ctx.save();
-  ctx.textAlign = "center";
+  ctx.textAlign = templateStyle >= 4 ? "left" : "center";
   ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
   ctx.shadowBlur = 12;
 
-  const startY = showRoute ? 105 : 170;
-  const rowGap = showRoute ? 115 : 152;
+  const horizontalLayout = templateStyle >= 4;
+  if (horizontalStats) {
+    const positions = [
+      { x: 190, y: 300, align: "left" as const },
+      { x: 890, y: 300, align: "right" as const },
+      { x: 190, y: 520, align: "left" as const },
+      { x: 890, y: 520, align: "right" as const },
+    ];
+    stats.forEach((item, index) => {
+      const pos = positions[index];
+      ctx.textAlign = pos.align;
+      ctx.fillStyle = "rgba(255,255,255,0.9)";
+      ctx.font = "500 30px Inter, system-ui, sans-serif";
+      ctx.fillText(item.label, pos.x, pos.y);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "800 58px Inter, system-ui, sans-serif";
+      ctx.fillText(item.value, pos.x, pos.y + 76);
+    });
+    ctx.restore();
+    drawRoutePath(ctx, points, trip, 650, 175, 205, 16, 1);
+  } else {
+  const startY = horizontalLayout ? (showRoute ? 95 : 150) : showRoute ? (templateStyle % 2 ? 125 : 105) : (templateStyle % 2 ? 190 : 170);
+  const rowGap = horizontalLayout ? (showRoute ? 100 : 160) : showRoute ? (templateStyle % 2 ? 105 : 115) : (templateStyle % 2 ? 140 : 152);
+  const textX = horizontalLayout ? 150 : CANVAS_SIZE / 2;
   const labelFont = showRoute
     ? "500 24px Inter, system-ui, sans-serif"
     : "500 28px Inter, system-ui, sans-serif";
@@ -202,17 +247,30 @@ function renderSharePng(
 
     ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
     ctx.font = labelFont;
-    ctx.fillText(item.label, CANVAS_SIZE / 2, labelY);
+    if (!horizontalLayout) ctx.textAlign = "center";
+    else ctx.textAlign = "left";
+    ctx.fillText(item.label, textX, labelY);
 
     ctx.fillStyle = "#FFFFFF";
     ctx.font = valueFont;
-    ctx.fillText(item.value, CANVAS_SIZE / 2, valueY);
+    ctx.fillText(item.value, textX, valueY);
+    if (horizontalLayout) {
+      const barX = 150;
+      const barY = valueY + 22;
+      const barWidth = 780;
+      const ratios = [0.82, 0.58, 0.71, 0.46];
+      ctx.fillStyle = "rgba(255,255,255,0.22)";
+      ctx.fillRect(barX, barY, barWidth, 8);
+      ctx.fillStyle = index % 2 === 0 ? "#B6FF29" : "rgba(255,255,255,0.82)";
+      ctx.fillRect(barX, barY, barWidth * ratios[index], 8);
+    }
   });
   ctx.restore();
 
   // Route section: placed cleanly below Avg Speed and above Logo
   if (showRoute) {
     drawRoutePath(ctx, points, trip, 550, 175, 220, 13, 1);
+  }
   }
 
   // Bottom Brand Mark: white wing+lightning icon + "skuterran."
@@ -254,7 +312,7 @@ export function ShareRouteModal({
 
   const [points, setPoints] = useState<RoutePoint[]>(initialPoints ?? []);
   const [loadingPoints, setLoadingPoints] = useState(!initialPoints);
-  const [layoutMode, setLayoutMode] = useState<ShareLayoutMode>("both");
+  const [templateStyle, setTemplateStyle] = useState(0);
   const [whiteLogo, setWhiteLogo] = useState<HTMLCanvasElement | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string>("");
 
@@ -298,20 +356,22 @@ export function ShareRouteModal({
 
   useEffect(() => {
     if (loadingPoints) return;
+    const layoutMode: ShareLayoutMode = templateStyle === 2 ? "route" : templateStyle === 1 || templateStyle === 4 ? "stats" : "both";
     const url = renderSharePng(
       points,
       trip,
       layoutMode,
       settings.distance_unit,
       settings.speed_unit,
-      whiteLogo
+      whiteLogo,
+      templateStyle
     );
     setPreviewUrl(url);
   }, [
     loadingPoints,
     points,
     trip,
-    layoutMode,
+    templateStyle,
     settings.distance_unit,
     settings.speed_unit,
     whiteLogo,
@@ -320,7 +380,7 @@ export function ShareRouteModal({
   const tripTitle =
     trip.trip_type === "route" && trip.destination_name
       ? trip.destination_name
-      : "Free Drive";
+      : "";
 
   const getPngBlob = async (): Promise<Blob | null> => {
     if (!previewUrl) return null;
@@ -328,18 +388,12 @@ export function ShareRouteModal({
     return res.blob();
   };
 
-  const handleDownload = async () => {
+  const handleDownload = () => {
     if (!previewUrl) return;
     const link = document.createElement("a");
     link.href = previewUrl;
     link.download = `skuterran-${trip.id.slice(0, 8)}.png`;
-    document.body.appendChild(link);
     link.click();
-    link.remove();
-    showToast(
-      isEn ? "Transparent PNG downloaded." : "PNG transparan diunduh.",
-      "success"
-    );
   };
 
   const handleShare = async () => {
@@ -360,10 +414,10 @@ export function ShareRouteModal({
         });
         return;
       }
-      await handleDownload();
+      showToast(isEn ? "Sharing is unavailable on this device." : "Fitur share tidak tersedia di perangkat ini.", "error");
     } catch (err) {
       if ((err as Error)?.name !== "AbortError") {
-        await handleDownload();
+        showToast(isEn ? "Could not share PNG." : "Gagal membagikan PNG.", "error");
       }
     }
   };
@@ -376,7 +430,7 @@ export function ShareRouteModal({
             <h3 className="truncate text-base font-bold text-[#F5F7FA]">
               {isEn ? "Share PNG" : "Bagikan PNG"}
             </h3>
-            <p className="truncate text-xs text-[#929AA5]">{tripTitle}</p>
+            {tripTitle && <p className="truncate text-xs text-[#929AA5]">{tripTitle}</p>}
           </div>
           <button
             type="button"
@@ -388,50 +442,49 @@ export function ShareRouteModal({
           </button>
         </div>
 
-        {/* Layout Selector */}
-        <div className="grid grid-cols-3 gap-1 rounded-xl border border-[#282E38] bg-[#0B0D10] p-1">
-          {(
-            [
-              { key: "both" as const, label: isEn ? "All" : "Lengkap" },
-              { key: "stats" as const, label: isEn ? "Stats" : "Statistik" },
-              { key: "route" as const, label: isEn ? "Route" : "Rute" },
-            ] as const
-          ).map((item) => (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => setLayoutMode(item.key)}
-              className={`rounded-lg py-1.5 text-xs font-bold transition-colors ${
-                layoutMode === item.key
-                  ? "bg-[#B6FF29] text-[#0B0D10]"
-                  : "text-[#929AA5] hover:text-[#F5F7FA]"
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
+        {/* Gallery style layout previews */}
+        <div className="grid grid-cols-3 gap-2">
+          {([
+            { key: "both" as const, label: isEn ? "Complete" : "Lengkap", style: 0 },
+            { key: "both" as const, label: isEn ? "Ride Recap" : "Ringkasan", style: 5 },
+            { key: "stats" as const, label: isEn ? "Stats" : "Statistik", style: 1 },
+          ] as const).map((item) => {
+            const thumbnail = loadingPoints ? "" : renderSharePng(
+              points, trip, item.key, settings.distance_unit, settings.speed_unit, whiteLogo,
+              item.style
+            );
+            const selected = templateStyle === item.style;
+            return (
+              <button
+                key={`${item.key}-${item.style}`}
+                type="button"
+                onClick={() => setTemplateStyle(item.style)}
+                aria-pressed={selected}
+                className={`overflow-hidden rounded-xl border p-1.5 text-left ${selected ? "border-[#B6FF29] bg-[#B6FF29]/10" : "border-[#282E38] bg-[#0B0D10]"}`}
+              >
+                <span className="block aspect-square overflow-hidden rounded-lg bg-[radial-gradient(#282E38_1px,transparent_1px)] [background-size:8px_8px]">
+                  {thumbnail && <img src={thumbnail} alt="" className="h-full w-full object-contain" />}
+                </span>
+                <span className={`mt-1 block truncate text-center text-[10px] ${selected ? "font-semibold text-[#B6FF29]" : "text-[#929AA5]"}`}>{item.label}</span>
+              </button>
+            );
+          })}
         </div>
 
-        {/* Transparent Preview */}
         <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-2xl border border-[#282E38] bg-[#0B0D10] bg-[radial-gradient(#282E38_1px,transparent_1px)] [background-size:14px_14px]">
           {loadingPoints ? (
             <Loader2 className="h-6 w-6 animate-spin text-[#B6FF29]" />
           ) : previewUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={previewUrl}
-              alt="Transparent share preview"
-              className="h-full w-full object-contain"
-            />
+            <img src={previewUrl} alt="Transparent share preview" className="h-full w-full object-contain" />
           ) : null}
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           <button
             type="button"
-            onClick={() => void handleDownload()}
+            onClick={handleDownload}
             disabled={!previewUrl || loadingPoints}
-            className="flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-[#282E38] bg-[#1C222B] text-xs font-semibold text-[#F5F7FA] hover:bg-[#232A35] disabled:opacity-40"
+            className="hidden min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-[#282E38] bg-[#1C222B] text-xs font-semibold text-[#F5F7FA] hover:bg-[#232A35] disabled:opacity-40 sm:flex"
           >
             <Download className="h-4 w-4" />
             <span>{isEn ? "Download PNG" : "Unduh PNG"}</span>

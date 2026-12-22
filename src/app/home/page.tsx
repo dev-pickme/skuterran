@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/layout/AppShell";
 import { getTodayLocalStr, isSameLocalDate } from "@/components/trips/StatusBadge";
 import { TripActivityCard } from "@/components/trips/TripActivityCard";
+import { ConfirmDeleteDialog } from "@/components/ui/ConfirmDeleteDialog";
 import { ShareRouteModal } from "@/components/trips/ShareRouteModal";
 import { useTripFeed } from "@/hooks/useTripFeed";
 import { useUserSettings } from "@/hooks/useUserSettings";
@@ -29,6 +30,7 @@ export default function HomePage() {
   const { showToast } = useToast();
   const [deletedTripIds, setDeletedTripIds] = useState<Set<string>>(() => new Set());
   const [shareTrip, setShareTrip] = useState<Trip | null>(null);
+  const [pendingDeleteTripId, setPendingDeleteTripId] = useState<string | null>(null);
   const preloadSpark = useCallback(() => {
     router.prefetch("/spark");
     void import("@/components/map/SparkParkingMap").catch(() => {});
@@ -51,10 +53,10 @@ export default function HomePage() {
   }, [deletedTripIds, trips, todayStr]);
 
   const deleteTrip = async (tripId: string) => {
-    if (!window.confirm(isEn ? "Delete this trip? This cannot be undone." : "Hapus perjalanan ini? Tindakan ini tidak dapat dibatalkan.")) return;
     try {
       await deleteTripAsAdmin(tripId);
       setDeletedTripIds((current) => new Set(current).add(tripId));
+      setPendingDeleteTripId(null);
       showToast(isEn ? "Trip deleted." : "Perjalanan dihapus.", "success");
     } catch (error) {
       showToast(error instanceof Error ? error.message : "Could not delete trip.", "error");
@@ -213,7 +215,7 @@ export default function HomePage() {
                     distance={`${d.value} ${d.unitLabel}`}
                     shareLabel={isEn ? "Share trip" : "Bagikan perjalanan"}
                     onShare={() => setShareTrip(trip)}
-                    onDelete={isAdmin && !trip.isDraft ? () => void deleteTrip(trip.id) : undefined}
+                    onDelete={isAdmin && !trip.isDraft ? () => setPendingDeleteTripId(trip.id) : undefined}
                     deleteLabel={isEn ? "Delete trip" : "Hapus perjalanan"}
                   />
                 );
@@ -227,6 +229,15 @@ export default function HomePage() {
       {shareTrip && (
         <ShareRouteModal trip={shareTrip} onClose={() => setShareTrip(null)} />
       )}
+      <ConfirmDeleteDialog
+        open={Boolean(pendingDeleteTripId)}
+        title={isEn ? "Delete trip?" : "Hapus perjalanan?"}
+        message={isEn ? "This trip will be permanently deleted." : "Perjalanan ini akan dihapus permanen."}
+        cancelLabel={isEn ? "Cancel" : "Batal"}
+        confirmLabel={isEn ? "Delete" : "Hapus"}
+        onCancel={() => setPendingDeleteTripId(null)}
+        onConfirm={() => { if (pendingDeleteTripId) void deleteTrip(pendingDeleteTripId); }}
+      />
     </AppShell>
   );
 }

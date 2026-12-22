@@ -80,6 +80,7 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
   const [gpsStatus, setGpsStatus] = useState<GpsSignalStatus>("idle");
   const [gpsError, setGpsError] = useState<string | null>(null);
   const [isBackgroundWarning, setIsBackgroundWarning] = useState(false);
+  const [wakeLockUnavailable, setWakeLockUnavailable] = useState(false);
 
   const [totalDistanceM, setTotalDistanceM] = useState(0);
   const [activeDurationSeconds, setActiveDurationSeconds] = useState(0);
@@ -189,35 +190,59 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
       document.removeEventListener("visibilitychange", handleVisibility);
   }, []);
 
-  // Screen Wake Lock while active
+  // Keep the screen awake while riding and reacquire the lock when the app
+  // returns to the foreground (the browser releases it when hidden).
   useEffect(() => {
-    const requestWakeLock = async () => {
-      if (
-        keepScreenActive &&
-        status === "active" &&
-        typeof navigator !== "undefined" &&
-        "wakeLock" in navigator
-      ) {
-        try {
-          wakeLockRef.current = await navigator.wakeLock.request("screen");
-        } catch {
-          // Wake lock not supported or denied
-        }
-      }
-    };
-
-    if (status === "active") {
-      void requestWakeLock();
-    } else if (wakeLockRef.current) {
-      void wakeLockRef.current.release().catch(() => {});
+    if (status !== "active" || !keepScreenActive) {
+      if (wakeLockRef.current) void wakeLockRef.current.release().catch(() => {});
       wakeLockRef.current = null;
+      setWakeLockUnavailable(false);
+      return;
     }
 
-    return () => {
-      if (wakeLockRef.current) {
-        void wakeLockRef.current.release().catch(() => {});
-        wakeLockRef.current = null;
+    let disposed = false;
+    let requesting = false;
+    const releaseCurrent = () => {
+      const lock = wakeLockRef.current;
+      wakeLockRef.current = null;
+      if (lock && !lock.released) void lock.release().catch(() => {});
+    };
+    const requestWakeLock = async () => {
+      if (disposed || requesting || document.visibilityState !== "visible") return;
+      if (!("wakeLock" in navigator)) {
+        setWakeLockUnavailable(true);
+        return;
       }
+      if (wakeLockRef.current && !wakeLockRef.current.released) return;
+      requesting = true;
+      try {
+        const lock = await navigator.wakeLock.request("screen");
+        if (disposed) {
+          void lock.release().catch(() => {});
+          return;
+        }
+        wakeLockRef.current = lock;
+        setWakeLockUnavailable(false);
+        lock.addEventListener("release", () => {
+          if (wakeLockRef.current === lock) wakeLockRef.current = null;
+        }, { once: true });
+      } catch {
+        setWakeLockUnavailable(true);
+      } finally {
+        requesting = false;
+      }
+    };
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") void requestWakeLock();
+      else releaseCurrent();
+    };
+
+    void requestWakeLock();
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () => {
+      disposed = true;
+      document.removeEventListener("visibilitychange", handleVisibility);
+      releaseCurrent();
     };
   }, [status, keepScreenActive]);
 
@@ -312,15 +337,18 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
   useEffect(() => {
     const online = () => { setIsOnline(true); syncLatestRef.current(); };
     const offline = () => { setIsOnline(false); syncLatestRef.current(); };
+    const pageLeaving = () => syncLatestRef.current();
     setIsOnline(navigator.onLine);
     void flushTripOutbox();
     window.addEventListener("online", online);
     window.addEventListener("offline", offline);
+    window.addEventListener("pagehide", pageLeaving);
     const interval = setInterval(() => syncLatestRef.current(), 15000);
     return () => {
       clearInterval(interval);
       window.removeEventListener("online", online);
       window.removeEventListener("offline", offline);
+      window.removeEventListener("pagehide", pageLeaving);
     };
   }, []);
   useEffect(() => {
@@ -698,7 +726,11 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
     gpsStatus,
     gpsError,
     isBackgroundWarning,
-    dismissBackgroundWarning: () => setIsBackgroundWarning(false),
+    wakeLockUnavailable,
+    dismissBackgroundWarning: () => {
+      setIsBackgroundWarning(false);
+      setWakeLockUnavailable(false);
+    },
     totalDistanceM,
     activeDurationSeconds,
     currentSpeedKmh,

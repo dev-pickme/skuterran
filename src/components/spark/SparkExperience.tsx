@@ -20,6 +20,7 @@ import { useContributor } from "@/hooks/useContributor";
 import { useSkuterranAdmin } from "@/hooks/useSkuterranAdmin";
 import { useUserSettings } from "@/hooks/useUserSettings";
 import { useToast } from "@/components/ui/Toast";
+import { ConfirmDeleteDialog } from "@/components/ui/ConfirmDeleteDialog";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { searchDestination } from "@/lib/map-providers";
 import type { NominatimPlace } from "@/types/database";
@@ -67,6 +68,7 @@ export function SparkExperience() {
   const [selectedSpot, setSelectedSpot] = useState<ScooterParkingSpot | null>(
     null
   );
+  const [confirmDeleteSpot, setConfirmDeleteSpot] = useState(false);
   const [slideIdx, setSlideIdx] = useState(0);
   const [recenterActive, setRecenterActive] = useState(false);
 
@@ -173,12 +175,12 @@ export function SparkExperience() {
 
   const handleDeleteSpot = async () => {
     if (!selectedSpot || !isAdmin) return;
-    if (!window.confirm(isEn ? "Delete this parking spot?" : "Hapus lokasi parkir ini?")) return;
     const spot = selectedSpot;
     const { error } = await createClient().from("scooter_parking").delete().eq("id", spot.id);
     if (error) { showToast(error.message, "error"); return; }
     setSpots((current) => current.filter((item) => item.id !== spot.id));
     setSelectedSpot(null);
+    setConfirmDeleteSpot(false);
     const paths = spot.photos.map((url) => {
       const marker = "/storage/v1/object/public/parking-photos/";
       const index = url.indexOf(marker);
@@ -299,7 +301,7 @@ export function SparkExperience() {
             </div>
             <section aria-label="Spark parking" className={`pointer-events-auto mx-auto max-h-[65dvh] w-full max-w-lg overflow-y-auto rounded-[18px] bg-[#14181E] p-4 shadow-xl space-y-4`}>
               {selectedSpot && <div className="flex items-center justify-end gap-2">
-                {isAdmin && <button type="button" onClick={() => void handleDeleteSpot()} aria-label={isEn ? "Delete parking spot" : "Hapus lokasi parkir"} className="flex h-9 w-9 items-center justify-center rounded-xl text-[#FF6962] hover:bg-[#1C222B]"><Trash2 className="h-4 w-4" /></button>}
+                {isAdmin && <button type="button" onClick={() => setConfirmDeleteSpot(true)} aria-label={isEn ? "Delete parking spot" : "Hapus lokasi parkir"} className="flex h-9 w-9 items-center justify-center rounded-xl text-[#FF6962] hover:bg-[#1C222B]"><Trash2 className="h-4 w-4" /></button>}
                 {selectedSpot && (
                   <button type="button" onClick={() => setSelectedSpot(null)} aria-label="Close parking details"
                     className="flex h-9 w-9 items-center justify-center rounded-xl text-[#929AA5] hover:bg-[#1C222B] hover:text-[#F5F7FA]">
@@ -424,6 +426,15 @@ export function SparkExperience() {
         )}
 
       </div>
+      <ConfirmDeleteDialog
+        open={confirmDeleteSpot}
+        title={isEn ? "Delete parking spot?" : "Hapus lokasi parkir?"}
+        message={isEn ? "This parking spot and its photos will be deleted." : "Lokasi parkir beserta fotonya akan dihapus."}
+        cancelLabel={isEn ? "Cancel" : "Batal"}
+        confirmLabel={isEn ? "Delete" : "Hapus"}
+        onCancel={() => setConfirmDeleteSpot(false)}
+        onConfirm={() => void handleDeleteSpot()}
+      />
     </AppShell>
   );
 }
