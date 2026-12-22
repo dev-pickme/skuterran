@@ -65,7 +65,7 @@ export default function PencapaianPage() {
   const overallPct = Math.round((unlockedCount / achievements.length) * 100);
 
   return (
-    <AppShell>
+    <AppShell hideNav>
       <div className="page-section-stack">
         <PageHeader
           backHref="/akun"

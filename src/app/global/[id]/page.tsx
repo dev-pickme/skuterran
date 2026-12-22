@@ -11,6 +11,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { useUserSettings } from "@/hooks/useUserSettings";
 import { useToast } from "@/components/ui/Toast";
+import { useUserPresence } from "@/components/presence/UserPresenceProvider";
 import { calculateAverageSpeedKmh, formatDistance, formatDuration, formatSpeed } from "@/lib/geo";
 
 interface RiderProfile {
@@ -46,6 +47,7 @@ export default function FriendProfilePage() {
   const backHref = searchParams.get("from") === "search" ? "/search" : "/global";
   const { settings } = useUserSettings();
   const { showToast } = useToast();
+  const { isUserOnline } = useUserPresence();
   const isEn = settings.language === "en";
 
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
@@ -201,6 +203,7 @@ export default function FriendProfilePage() {
   const avgFmt = formatSpeed(maxSpeedKmh > 0 ? Math.min(calculatedAverageKmh, maxSpeedKmh) : calculatedAverageKmh, settings.speed_unit);
   const maxFmt = formatSpeed(maxSpeedKmh, settings.speed_unit);
   const isMe = currentUserId === rider.id;
+  const isOnline = isUserOnline(rider.id);
 
   const handleShareProfile = async () => {
     const url = `${window.location.origin}/global/${rider.id}`;
@@ -233,7 +236,10 @@ export default function FriendProfilePage() {
               <img src="/figma/user-profile-avatar.svg" alt="" width="65" height="65" className="shrink-0" />
             )}
             <div className="min-w-0 flex-1">
-              <h2 className="truncate text-sm font-bold leading-5 text-white">{rider.username}</h2>
+              <div className="flex min-w-0 items-center gap-1.5">
+                <h2 className="truncate text-sm font-bold leading-5 text-white">{rider.username}</h2>
+                <span aria-label={isOnline ? "Online" : "Offline"} title={isOnline ? "Online" : "Offline"} className={`h-2 w-2 shrink-0 rounded-full ${isOnline ? "bg-[#B6FF29]" : "bg-[#68707C]"}`} />
+              </div>
               <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs leading-4 text-white/80">
                 <span className="flex items-center gap-1"><strong className="text-xs text-white">{rider.total_trips}</strong>{isEn ? "Total Trips" : "Total Perjalanan"}</span>
                 <span className="flex items-center gap-1"><strong className="text-xs text-white">{rider.followers_count}</strong>{isEn ? "Followers" : "Pengikut"}</span>

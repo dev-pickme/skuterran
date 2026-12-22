@@ -114,7 +114,7 @@ export function AppShell({
               return (
                 <Link key={item.href} href={item.href} aria-label={item.label} aria-current={active ? "page" : undefined}
                   className={`flex h-[54px] min-w-0 flex-1 items-center justify-center overflow-hidden rounded-[50px] transition-colors focus-visible:outline-2 focus-visible:outline-[#B6FF29] ${active ? "bg-[#0C0E12]" : ""}`}>
-                  <img src={`/figma/latest/${icons[item.href][active ? 1 : 0]}`} alt="" width="18" height="18" />
+                  <img src={`/figma/latest/${icons[item.href][active ? 1 : 0]}`} alt="" width="18" height="18" className={item.href === "/akun" && !active ? "grayscale opacity-60" : ""} />
                 </Link>
               );
             })}

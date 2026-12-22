@@ -11,7 +11,7 @@ export default function SettingPage() {
   const isEn = settings.language === "en";
 
   return (
-    <AppShell>
+    <AppShell hideNav>
       <div className="page-section-stack">
         <PageHeader
           backHref="/akun"

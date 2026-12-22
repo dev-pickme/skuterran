@@ -17,6 +17,7 @@ import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { useUserSettings } from "@/hooks/useUserSettings";
 import { AvatarCropModal } from "@/components/akun/AvatarCropModal";
 import { useToast } from "@/components/ui/Toast";
+import { useUserPresence } from "@/components/presence/UserPresenceProvider";
 import {
   calculateAverageSpeedKmh,
   formatDistance,
@@ -29,6 +30,7 @@ function AkunContent() {
   const { settings } = useUserSettings();
   const isEn = settings.language === "en";
   const { showToast } = useToast();
+  const { isUserOnline } = useUserPresence();
 
   const [profile, setProfile] = useState<Profile | null>(null);
   const [email, setEmail] = useState<string>("");
@@ -262,6 +264,7 @@ function AkunContent() {
     (email ? email.split("@")[0] : localUsername) ||
     "Rider";
   const displayAvatarUrl = profile?.avatar_url || localAvatarUrl || null;
+  const isOnline = Boolean(userId && isUserOnline(userId));
   const activeScooter = getScooterById(profile?.scooter_id ?? localScooterId);
 
   const maxRecordedSpeedKmh = trips.reduce(
@@ -304,7 +307,10 @@ function AkunContent() {
       ) : (
         <div>
           <div className="relative flex h-12 items-center justify-center px-12">
-            <h1 className="page-title truncate text-[#FEFFFF]">@{displayUsername}</h1>
+            <h1 className="flex min-w-0 items-center gap-1.5 page-title text-[#FEFFFF]">
+              <span className="truncate">@{displayUsername}</span>
+              <span aria-label={isOnline ? "Online" : "Offline"} title={isOnline ? "Online" : "Offline"} className={`h-2 w-2 shrink-0 rounded-full ${isOnline ? "bg-[#B6FF29]" : "bg-[#68707C]"}`} />
+            </h1>
             <Link href="/setting" aria-label={isEn ? "Open Settings" : "Buka Pengaturan"} className="absolute right-0 flex h-11 w-11 items-center justify-center text-[#929AA5] hover:text-[#B6FF29]"><Menu className="h-6 w-6" /></Link>
           </div>
 

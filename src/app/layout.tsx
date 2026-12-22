@@ -4,6 +4,7 @@ import "./globals.css";
 import { ToastProvider } from "@/components/ui/Toast";
 import { PwaInstallProvider } from "@/components/pwa/PwaInstallProvider";
 import { TrackingProvider } from "@/components/tracking/TrackingProvider";
+import { UserPresenceProvider } from "@/components/presence/UserPresenceProvider";
 import { SplashScreen } from "@/components/ui/SplashScreen";
 
 const montserrat = localFont({
@@ -67,7 +68,9 @@ export default function RootLayout({
         <ToastProvider>
           <SplashScreen />
           <PwaInstallProvider>
-            <TrackingProvider>{children}</TrackingProvider>
+            <UserPresenceProvider>
+              <TrackingProvider>{children}</TrackingProvider>
+            </UserPresenceProvider>
           </PwaInstallProvider>
         </ToastProvider>
       </body>

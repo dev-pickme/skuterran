@@ -361,7 +361,7 @@ export default function EditDataDiriPage() {
     !savingPassword;
 
   return (
-    <AppShell>
+    <AppShell hideNav>
       <div className="page-section-stack">
         <PageHeader
           backHref="/akun"
