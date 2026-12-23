@@ -1,33 +1,26 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  Home,
-  History,
-  Trophy,
-  User,
-  Navigation,
-  AlertCircle,
-} from "lucide-react";
-import { isSupabaseConfigured } from "@/lib/supabase/client";
+import { AlertCircle, LogIn } from "lucide-react";
+import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { useUserSettings } from "@/hooks/useUserSettings";
 
 const NAV_ITEMS_ID = [
-  { href: "/home", label: "Home", icon: Home },
-  { href: "/peringkat", label: "Peringkat", icon: Trophy },
-  { href: "/tracking", label: "Tracking", icon: Navigation },
-  { href: "/history", label: "Activity", icon: History },
-  { href: "/akun", label: "Akun", icon: User },
+  { href: "/home", label: "Home" },
+  { href: "/peringkat", label: "Peringkat" },
+  { href: "/tracking", label: "Tracking" },
+  { href: "/history", label: "Activity" },
+  { href: "/akun", label: "Akun" },
 ];
 
 const NAV_ITEMS_EN = [
-  { href: "/home", label: "Home", icon: Home },
-  { href: "/peringkat", label: "Leaderboard", icon: Trophy },
-  { href: "/tracking", label: "Tracking", icon: Navigation },
-  { href: "/history", label: "Activity", icon: History },
-  { href: "/akun", label: "Account", icon: User },
+  { href: "/home", label: "Home" },
+  { href: "/peringkat", label: "Leaderboard" },
+  { href: "/tracking", label: "Tracking" },
+  { href: "/history", label: "Activity" },
+  { href: "/akun", label: "Account" },
 ];
 
 export function AppShell({
@@ -46,6 +39,47 @@ export function AppShell({
   const isEn = settings.language === "en";
   const navItems = isEn ? NAV_ITEMS_EN : NAV_ITEMS_ID;
   const configured = isSupabaseConfigured();
+  const requiresLogin = ["/peringkat", "/history", "/akun"].includes(pathname);
+  const loginHref = `/login?next=${encodeURIComponent(pathname)}`;
+  const [authChecked, setAuthChecked] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  useEffect(() => {
+    if (!requiresLogin) return;
+    if (!configured) {
+      setIsLoggedIn(false);
+      setAuthChecked(true);
+      return;
+    }
+    setAuthChecked(false);
+    const supabase = createClient();
+    void supabase.auth.getSession().then(({ data }) => {
+      setIsLoggedIn(Boolean(data.session?.user));
+      setAuthChecked(true);
+    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setIsLoggedIn(Boolean(session?.user));
+      setAuthChecked(true);
+    });
+    return () => subscription.unsubscribe();
+  }, [configured, requiresLogin]);
+
+  if (requiresLogin && (!authChecked || !isLoggedIn)) {
+    return (
+      <div className="app-shell flex min-h-dvh items-center justify-center bg-[#F3F5F7] px-6 text-[#1C1C1E]">
+        <main className="w-full max-w-[354px] rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA] p-5 text-center shadow-sm">
+          <h1 className="text-base font-bold">{isEn ? "Login required" : "Perlu login"}</h1>
+          <p className="mt-2 text-sm leading-5 text-[#768190]">{isEn ? "This menu is only available when you are logged in." : "Menu ini hanya dapat diakses jika kamu login."}</p>
+          <Link href={loginHref} className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#37BD6B] px-4 text-sm font-semibold text-white">
+            <LogIn className="h-4 w-4" />{isEn ? "Login" : "Login"}
+          </Link>
+          <Link href="/home" className="mt-3 inline-flex min-h-10 items-center justify-center px-4 text-sm font-medium text-[#768190]">
+            {isEn ? "Back to Home" : "Kembali ke Home"}
+          </Link>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="app-shell flex min-h-dvh flex-col bg-[#F3F5F7] text-[#1C1C1E]">

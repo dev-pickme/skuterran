@@ -101,6 +101,9 @@ export function AddParkingSpotForm() {
   const [addressInput, setAddressInput] = useState("");
   const [resolvingAddress, setResolvingAddress] = useState(false);
   const [photos, setPhotos] = useState<Photo[]>([]);
+  const [existingPhotos, setExistingPhotos] = useState<string[]>([]);
+  const [editId, setEditId] = useState<string | null>(null);
+  const [loadingEdit, setLoadingEdit] = useState(true);
   const [compressingPhoto, setCompressingPhoto] = useState(false);
   const [photoFeedback, setPhotoFeedback] = useState("");
   const [photoFeedbackError, setPhotoFeedbackError] = useState(false);
@@ -122,6 +125,41 @@ export function AddParkingSpotForm() {
       } catch { /* Ignore an unavailable or invalid temporary form draft. */ }
 
       const params = new URLSearchParams(window.location.search);
+      const requestedEditId = params.get("id");
+      if (window.location.pathname.startsWith("/spark/edit") && !requestedEditId) {
+        showToast(isEn ? "Parking spot not found." : "Parkiran tidak ditemukan.", "error");
+        router.replace("/spark");
+        setLoadingEdit(false);
+        return;
+      }
+      if (window.location.pathname.startsWith("/spark/edit") && requestedEditId) {
+        setEditId(requestedEditId);
+        setLoadingEdit(true);
+        try {
+          const admin = await getSkuterranAdminStatus();
+          if (!admin.isAdmin) throw new Error(isEn ? "Admin access is required to edit parking." : "Hanya admin yang dapat mengedit parkiran.");
+          const { data, error } = await createClient().from("scooter_parking").select("*").eq("id", requestedEditId).single();
+          if (error) throw error;
+          if (cancelled) return;
+          const spot = data as ScooterParkingSpot;
+          setNameInput(spot.name ?? "");
+          setAddressInput(spot.address ?? "");
+          setPickedLoc({ lat: Number(spot.latitude), lon: Number(spot.longitude) });
+          setLocationStatus("granted");
+          setExistingPhotos(Array.isArray(spot.photos) ? spot.photos.filter((photo): photo is string => typeof photo === "string").slice(0, 3) : []);
+          setChargerAvailable(Boolean(spot.charger_available));
+          setFreeParking(Boolean(spot.free_parking));
+          setHasCanopy(Boolean(spot.has_canopy));
+          setLocationType(spot.location_type === "outdoor" ? "outdoor" : "indoor");
+        } catch (error) {
+          showToast(error instanceof Error ? error.message : (isEn ? "Could not load parking spot." : "Parkiran tidak dapat dimuat."), "error");
+          router.replace("/spark");
+        } finally {
+          if (!cancelled) setLoadingEdit(false);
+        }
+        return;
+      }
+      setLoadingEdit(false);
       const lat = Number(params.get("lat"));
       const lon = Number(params.get("lon"));
       const routeLocation = Number.isFinite(lat) && Number.isFinite(lon) && params.has("lat") && params.has("lon")
@@ -175,12 +213,13 @@ export function AddParkingSpotForm() {
     };
     void hydrate();
     return () => { cancelled = true; };
-  }, []);
+  }, [isEn, router, showToast]);
 
   useEffect(() => {
+    if (loadingEdit) return;
     if (contributor.loading || adminLoading) return;
-    if ((!contributor.enabled && !isAdmin) || !contributor.userId) router.replace("/spark");
-  }, [adminLoading, contributor.enabled, contributor.loading, contributor.userId, isAdmin, router]);
+    if (editId ? !isAdmin : ((!contributor.enabled && !isAdmin) || !contributor.userId)) router.replace("/spark");
+  }, [adminLoading, contributor.enabled, contributor.loading, contributor.userId, editId, isAdmin, loadingEdit, router]);
 
   const handlePhotoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const input = event.currentTarget;
@@ -191,7 +230,7 @@ export function AddParkingSpotForm() {
       setPhotoFeedbackError(false);
       return;
     }
-    const remaining = 3 - photos.length;
+    const remaining = 3 - existingPhotos.length - photos.length;
     if (remaining <= 0) {
       setPhotoFeedback(isEn ? "Maximum 3 photos allowed." : "Maksimal 3 foto.");
       setPhotoFeedbackError(true);
@@ -204,7 +243,7 @@ export function AddParkingSpotForm() {
       return;
     }
     setPhotos((current) => [...current, ...selected.map((file) => ({ file, previewUrl: URL.createObjectURL(file) }))].slice(0, 3));
-    const total = Math.min(photos.length + selected.length, 3);
+    const total = Math.min(existingPhotos.length + photos.length + selected.length, 3);
     setPhotoFeedback(isEn ? `${total}/3 photos selected. Photos are compressed when you save.` : `${total}/3 foto dipilih. Foto dikompres saat disimpan.`);
     setPhotoFeedbackError(false);
   };
@@ -271,7 +310,7 @@ export function AddParkingSpotForm() {
       showToast(isEn ? "Enable Contributor in Settings to add parking." : "Aktifkan Contributor di Pengaturan untuk menambah parkiran.", "info");
       return;
     }
-    if (!nameInput.trim() || !pickedLoc || !addressInput.trim() || photos.length === 0) {
+    if (!nameInput.trim() || !pickedLoc || !addressInput.trim() || existingPhotos.length + photos.length === 0) {
       showToast(isEn ? "Enter a location name and address, pick a map location, and add at least one photo." : "Isi nama dan alamat parkiran, pilih titik di peta, lalu tambahkan minimal satu foto.", "error");
       return;
     }
@@ -282,43 +321,65 @@ export function AddParkingSpotForm() {
     try {
       const permission = await getContributorStatus();
       const admin = await getSkuterranAdminStatus();
-      if (!permission.userId || (!permission.enabled && !admin.isAdmin)) {
+      if (!permission.userId || (editId ? !admin.isAdmin : (!permission.enabled && !admin.isAdmin))) {
         void contributor.reload();
-        throw new Error(isEn ? "Only contributors can add parking. Enable Contributor in Settings." : "Hanya contributor yang bisa menambah parkiran. Aktifkan Contributor di Pengaturan.");
+        throw new Error(editId
+          ? (isEn ? "Only an admin can edit parking." : "Hanya admin yang dapat mengedit parkiran.")
+          : (isEn ? "Only contributors can add parking. Enable Contributor in Settings." : "Hanya contributor yang bisa menambah parkiran. Aktifkan Contributor di Pengaturan."));
       }
       const supabase = createClient();
-      const { data: profile } = await supabase.from("profiles").select("username").eq("id", permission.userId).maybeSingle();
-      setCompressingPhoto(true);
-      setPhotoFeedback(isEn ? "Compressing photos…" : "Mengompres foto…");
+      let uploadedUrls: string[] = [];
+      if (photos.length) {
+        setCompressingPhoto(true);
+        setPhotoFeedback(isEn ? "Compressing photos…" : "Mengompres foto…");
+        setPhotoFeedbackError(false);
+        const compressedPhotos = await Promise.all(photos.map((photo) => compressParkingPhoto(photo.file)));
+        setPhotoFeedback(isEn ? "Uploading photos…" : "Mengunggah foto…");
+        const uploaded = await uploadParkingPhotos(permission.userId, compressedPhotos);
+        uploadedPaths.push(...uploaded.paths);
+        uploadedUrls = uploaded.urls;
+      }
+      setPhotoFeedback(isEn ? "Saving parking spot…" : "Menyimpan lokasi parkir…");
       setPhotoFeedbackError(false);
-      const compressedPhotos = await Promise.all(photos.map((photo) => compressParkingPhoto(photo.file)));
-      setPhotoFeedback(isEn ? "Uploading photos…" : "Mengunggah foto…");
-      const uploaded = await uploadParkingPhotos(permission.userId, compressedPhotos);
-      uploadedPaths.push(...uploaded.paths);
-      setPhotoFeedback(isEn ? "Photos uploaded. Saving parking spot…" : "Foto terunggah. Menyimpan lokasi parkir…");
-      setPhotoFeedbackError(false);
-      insertAttempted = true;
-      const { data: inserted, error } = await supabase.from("scooter_parking").insert({
-        user_id: permission.userId,
-        username: profile?.username?.trim() || "Rider",
-        name: nameInput.trim(),
-        address: addressInput.trim(),
-        latitude: pickedLoc.lat,
-        longitude: pickedLoc.lon,
-        photos: uploaded.urls,
-        charger_available: chargerAvailable,
-        free_parking: freeParking,
-        has_canopy: locationType === "outdoor" && hasCanopy,
-        location_type: locationType,
-      }).select("*").single();
-      if (error) throw new Error(error.message);
-      void (inserted as ScooterParkingSpot | null);
-        showToast(
-          admin.isAdmin
-            ? (isEn ? "Scooter parking spot added!" : "Lokasi parkir skuter ditambahkan!")
-            : (isEn ? "Submitted for approval. Your parking spot will appear after an admin reviews it." : "Dikirim untuk persetujuan. Lokasi parkir akan tampil setelah ditinjau admin."),
-          "success"
-        );
+      if (editId) {
+        const { error } = await supabase.rpc("admin_update_parking_spot", {
+          target_id: editId,
+          spot_name: nameInput.trim(),
+          spot_address: addressInput.trim(),
+          spot_latitude: pickedLoc.lat,
+          spot_longitude: pickedLoc.lon,
+          spot_photos: [...existingPhotos, ...uploadedUrls],
+          spot_charger_available: chargerAvailable,
+          spot_free_parking: freeParking,
+          spot_has_canopy: locationType === "outdoor" && hasCanopy,
+          spot_location_type: locationType,
+        });
+        if (error) throw new Error(error.message);
+      } else {
+        const { data: profile } = await supabase.from("profiles").select("username").eq("id", permission.userId).maybeSingle();
+        insertAttempted = true;
+        const { data: inserted, error } = await supabase.from("scooter_parking").insert({
+          user_id: permission.userId,
+          username: profile?.username?.trim() || "Rider",
+          name: nameInput.trim(),
+          address: addressInput.trim(),
+          latitude: pickedLoc.lat,
+          longitude: pickedLoc.lon,
+          photos: uploadedUrls,
+          charger_available: chargerAvailable,
+          free_parking: freeParking,
+          has_canopy: locationType === "outdoor" && hasCanopy,
+          location_type: locationType,
+        }).select("*").single();
+        if (error) throw new Error(error.message);
+        void (inserted as ScooterParkingSpot | null);
+      }
+      showToast(editId
+        ? (isEn ? "Parking spot updated." : "Parkiran berhasil diperbarui.")
+        : admin.isAdmin
+          ? (isEn ? "Scooter parking spot added!" : "Lokasi parkir skuter ditambahkan!")
+          : (isEn ? "Submitted for approval. Your parking spot will appear after an admin reviews it." : "Dikirim untuk persetujuan. Lokasi parkir akan tampil setelah ditinjau admin."), "success");
+      if (editId) window.dispatchEvent(new Event("spark-parking-updated"));
       router.replace("/spark");
     } catch (error) {
       if (!insertAttempted && uploadedPaths.length) await createClient().storage.from("parking-photos").remove(uploadedPaths).catch(() => {});
@@ -336,7 +397,7 @@ export function AddParkingSpotForm() {
     } finally { setCompressingPhoto(false); setSubmitting(false); }
   };
 
-  if (!canAddParking) return <div className="min-h-dvh bg-[#F3F5F7]" />;
+  if (loadingEdit || contributor.loading || adminLoading || (editId ? !isAdmin : !canAddParking)) return <div className="min-h-dvh bg-[#F3F5F7]" />;
 
   return (
     <div className="relative h-dvh w-full overflow-hidden bg-[#F3F5F7]">
@@ -346,7 +407,7 @@ export function AddParkingSpotForm() {
             <button type="button" onClick={() => router.push("/spark")} aria-label={isEn ? "Back to Spark" : "Kembali ke Spark"} className="flex h-11 w-11 shrink-0 items-center justify-center">
               <img src="/figma/latest/00d0d0ec710ad4fb.svg" alt="" width="44" height="44" />
             </button>
-            <h1 className="page-title min-w-0 flex-1 text-[#1C1C1E]">{isEn ? "Add Parking Spot" : "Tambah Parkiran"}</h1>
+            <h1 className="page-title min-w-0 flex-1 text-[#1C1C1E]">{editId ? (isEn ? "Edit Parking Spot" : "Edit Parkiran") : (isEn ? "Add Parking Spot" : "Tambah Parkiran")}</h1>
           </header>
 
           <div className="mt-6 space-y-6">
@@ -393,13 +454,22 @@ export function AddParkingSpotForm() {
               <p className="text-xs leading-[normal] text-[#1C1C1E]/70">{isEn ? "Location Photos *" : "Foto Lokasi *"}</p>
               <div className="flex items-center gap-3 overflow-x-auto">
                 <div className="flex min-w-0 items-center gap-3">
-                  {photos.length < 3 && (
+                  {existingPhotos.length + photos.length < 3 && (
                     <div className="relative flex h-[113px] w-[113px] shrink-0 flex-col items-center justify-center gap-1.5 overflow-hidden rounded-xl border-2 border-dashed border-[#E0E5E9]">
                       <img src="/figma/latest/add-parking-icon-1.svg" alt="" width="24" height="24" />
                       <span className="text-xs font-bold leading-[normal] text-[#1C1C1E]/70">{isEn ? "Required" : "Wajib"}</span>
                       <input id="parking-photo-input" ref={photoInputRef} type="file" accept="image/*" multiple disabled={compressingPhoto || submitting} aria-label={isEn ? "Add parking photos" : "Tambah foto parkiran"} onChange={handlePhotoUpload} className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed" />
                     </div>
                   )}
+                  {existingPhotos.map((photoUrl, index) => (
+                    <div key={`existing-${photoUrl}-${index}`} className="relative h-[113px] w-[113px] shrink-0 overflow-hidden rounded-xl">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={photoUrl} alt={isEn ? `Parking photo ${index + 1}` : `Foto parkiran ${index + 1}`} className="h-full w-full object-cover" />
+                      <button type="button" onClick={() => setExistingPhotos((current) => current.filter((_, photoIndex) => photoIndex !== index))} aria-label={isEn ? `Remove photo ${index + 1}` : `Hapus foto ${index + 1}`} className="absolute right-[6px] top-[6px] h-6 w-6">
+                        <img src="/figma/latest/add-parking-icon-2.svg" alt="" width="24" height="24" />
+                      </button>
+                    </div>
+                  ))}
                   {photos.map((photo, index) => (
                     <div key={`${photo.file.name}-${photo.file.lastModified}-${index}`} className="relative h-[113px] w-[113px] shrink-0 overflow-hidden rounded-xl">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -412,7 +482,7 @@ export function AddParkingSpotForm() {
                 </div>
               </div>
               <p role="status" aria-live="polite" className={`sr-only ${photoFeedbackError ? "text-[#F06464]" : "text-[#768190]"}`}>
-                {compressingPhoto ? (isEn ? "Preparing selected photos…" : "Menyiapkan foto yang dipilih…") : photoFeedback || (isEn ? `${photos.length}/3 photos selected` : `${photos.length}/3 foto dipilih`)}
+                {compressingPhoto ? (isEn ? "Preparing selected photos…" : "Menyiapkan foto yang dipilih…") : photoFeedback || (isEn ? `${existingPhotos.length + photos.length}/3 photos selected` : `${existingPhotos.length + photos.length}/3 foto dipilih`)}
               </p>
             </section>
 
@@ -444,9 +514,9 @@ export function AddParkingSpotForm() {
       </div>
 
       <div className="page-gutter pointer-events-none fixed inset-x-0 bottom-0 z-[850] mx-auto flex w-full max-w-[402px] justify-center bg-gradient-to-b from-[#F3F5F700] to-[#F3F5F7] to-[34.135%] pb-[calc(env(safe-area-inset-bottom)+32px)] pt-8">
-        <button type="submit" form="parking-spot-form" disabled={submitting || compressingPhoto || !canAddParking || photos.length === 0 || !nameInput.trim() || !addressInput.trim() || !pickedLoc} className="pointer-events-auto flex h-[42px] w-full max-w-[354px] items-center justify-center gap-2 rounded-xl bg-[#37BD6B] px-6 text-base font-bold leading-[normal] text-white disabled:opacity-50">
+        <button type="submit" form="parking-spot-form" disabled={submitting || compressingPhoto || (editId ? !isAdmin : !canAddParking) || existingPhotos.length + photos.length === 0 || !nameInput.trim() || !addressInput.trim() || !pickedLoc} className="pointer-events-auto flex h-[42px] w-full max-w-[354px] items-center justify-center gap-2 rounded-xl bg-[#37BD6B] px-6 text-base font-bold leading-[normal] text-white disabled:opacity-50">
           {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-          <span>{submitting ? (isEn ? "Uploading and saving…" : "Mengunggah dan menyimpan…") : (isEn ? "Save" : "Simpan")}</span>
+          <span>{submitting ? (isEn ? "Uploading and saving…" : "Mengunggah dan menyimpan…") : editId ? (isEn ? "Save Changes" : "Simpan Perubahan") : (isEn ? "Save" : "Simpan")}</span>
         </button>
       </div>
     </div>

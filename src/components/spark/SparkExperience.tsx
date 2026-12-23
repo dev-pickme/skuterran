@@ -107,10 +107,17 @@ export function SparkExperience() {
       if (data.length < batchSize) break;
     }
     setSpots(all);
+    setSelectedSpot((current) => current ? all.find((spot) => spot.id === current.id) ?? current : current);
   }, []);
 
   useEffect(() => {
     void loadSpots().catch(() => {}).finally(() => setSpotsLoading(false));
+  }, [loadSpots]);
+
+  useEffect(() => {
+    const refreshParking = () => { void loadSpots(); };
+    window.addEventListener("spark-parking-updated", refreshParking);
+    return () => window.removeEventListener("spark-parking-updated", refreshParking);
   }, [loadSpots]);
 
   useEffect(() => {
@@ -181,7 +188,7 @@ export function SparkExperience() {
     else setLocationAttempt((attempt) => attempt + 1);
   };
 
-  const canEditSpot = Boolean(selectedSpot && (isAdmin || contributor.userId === selectedSpot.user_id));
+  const canEditSpot = Boolean(selectedSpot && isAdmin);
   const handleSaveSpot = async () => {
     const name = nameDraft.trim();
     const address = addressDraft.trim();
@@ -268,9 +275,7 @@ export function SparkExperience() {
           isAdmin={isAdmin}
           onEditSelected={() => {
             if (!selectedSpot) return;
-            setNameDraft(selectedSpot.name?.trim() || (selectedSpot.address.split(",")[0] + " Parking Spot"));
-            setAddressDraft(selectedSpot.address);
-            setEditingSpot(true);
+            router.push(`/spark/edit?id=${encodeURIComponent(selectedSpot.id)}`);
           }}
           onDeleteSelected={() => setConfirmDeleteSpot(true)}
           editingSelected={editingSpot}

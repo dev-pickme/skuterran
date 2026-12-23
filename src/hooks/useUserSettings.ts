@@ -54,9 +54,9 @@ function writeCachedSettings(value: typeof DEFAULT_SETTINGS) {
 }
 
 export function useUserSettings() {
-  const [settings, setSettings] = useState<typeof DEFAULT_SETTINGS>(() =>
-    readCachedSettings()
-  );
+  // Keep the first client render identical to SSR. The cached browser value is
+  // applied in loadSettings after hydration to avoid locale/text mismatches.
+  const [settings, setSettings] = useState<typeof DEFAULT_SETTINGS>(DEFAULT_SETTINGS);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {

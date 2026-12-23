@@ -2,7 +2,7 @@ import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { safeNextPath } from "@/lib/safe-next-path";
 
-const PUBLIC_PATHS = ["/login", "/signup", "/forgot-password", "/auth/callback", "/legal"];
+const AUTH_PAGES = ["/login", "/signup"];
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
@@ -10,19 +10,9 @@ export async function updateSession(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const pathname = request.nextUrl.pathname;
-  const isPublic = pathname === "/" || pathname === "/home" ||
-    PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"));
-
-  const redirectToLogin = () => {
-    const loginUrl = request.nextUrl.clone();
-    loginUrl.pathname = "/login";
-    loginUrl.search = "";
-    loginUrl.searchParams.set("next", pathname + request.nextUrl.search);
-    return NextResponse.redirect(loginUrl);
-  };
 
   if (!url || !key) {
-    return isPublic ? supabaseResponse : redirectToLogin();
+    return supabaseResponse;
   }
 
   const supabase = createServerClient(url, key, {
@@ -48,11 +38,7 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user && !isPublic) {
-    return redirectToLogin();
-  }
-
-  if (user && (pathname === "/login" || pathname === "/signup")) {
+  if (user && AUTH_PAGES.includes(pathname)) {
     return NextResponse.redirect(new URL(safeNextPath(request.nextUrl.searchParams.get("next")), request.url));
   }
 
