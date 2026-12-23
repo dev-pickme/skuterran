@@ -39,7 +39,8 @@ export function AppShell({
   const isEn = settings.language === "en";
   const navItems = isEn ? NAV_ITEMS_EN : NAV_ITEMS_ID;
   const configured = isSupabaseConfigured();
-  const requiresLogin = ["/peringkat", "/history", "/akun"].includes(pathname);
+  const protectedPaths = ["/peringkat", "/history", "/akun", "/tracking", "/spark"];
+  const requiresLogin = protectedPaths.some((path) => pathname === path || pathname.startsWith(`${path}/`));
   const loginHref = `/login?next=${encodeURIComponent(pathname)}`;
   const [authChecked, setAuthChecked] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);

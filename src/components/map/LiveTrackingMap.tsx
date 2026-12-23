@@ -49,6 +49,8 @@ export default function LiveTrackingMap({
   const destMarkerRef = useRef<Marker | null>(null);
   const panRef = useRef(onUserPan);
   panRef.current = onUserPan;
+  const recenterRef = useRef(onRecenter);
+  recenterRef.current = onRecenter;
   const initialPosition = useRef(currentPosition);
   const [ready, setReady] = useState(false);
   const [mapError, setMapError] = useState(false);
@@ -83,8 +85,10 @@ export default function LiveTrackingMap({
         paint: { "fill-color": "#37BD6B", "fill-opacity": 0.12 } });
       map.addLayer({ id: "accuracy-border", source: "accuracy", type: "line",
         paint: { "line-color": "#37BD6B", "line-width": 1 } });
+      map.addLayer({ id: "planned-casing", source: "planned", type: "line",
+        paint: { "line-color": "#FFFFFF", "line-width": 10, "line-opacity": 0.95 } });
       map.addLayer({ id: "planned-line", source: "planned", type: "line",
-        paint: { "line-color": "#3b82f6", "line-width": 5, "line-dasharray": [2, 1.5] } });
+        paint: { "line-color": "#4285F4", "line-width": 6, "line-opacity": 1 } });
       map.addLayer({ id: "recorded-border", source: "recorded", type: "line",
         paint: { "line-color": "#0b0d10", "line-width": 7 } });
       map.addLayer({ id: "recorded-line", source: "recorded", type: "line",
@@ -115,17 +119,41 @@ export default function LiveTrackingMap({
       element.className = "tracking-user-marker";
       element.style.width = "48px";
       element.style.height = "64px";
+      element.style.cursor = "pointer";
+      element.setAttribute("role", "button");
+      element.setAttribute("tabindex", "0");
+      element.setAttribute("aria-label", "Center map on your location");
       element.innerHTML = '<div class="tracking-heading"><span class="tracking-view-cone"></span><img src="/user-marker.png" alt="Your location" width="48" height="64" /></div>';
+      const recenterFromMarker = (event: Event) => {
+        event.stopPropagation();
+        recenterRef.current();
+      };
+      element.addEventListener("click", recenterFromMarker);
+      element.addEventListener("keydown", (event) => {
+        if (event instanceof KeyboardEvent && (event.key === "Enter" || event.key === " ")) {
+          event.preventDefault();
+          recenterFromMarker(event);
+        }
+      });
       userMarkerRef.current = new Marker({ element, rotationAlignment: "map" })
         .setLngLat(coordinates).addTo(map);
       map.jumpTo({ center: coordinates });
     } else {
       userMarkerRef.current.setLngLat(coordinates);
-      if (followUser || isDriving) map.easeTo({ center: coordinates, duration: 300 });
+      if (followUser) {
+        map.easeTo({
+          center: coordinates,
+          zoom: isDriving ? 17 : map.getZoom(),
+          bearing: isDriving ? heading ?? map.getBearing() : 0,
+          pitch: isDriving ? 45 : 0,
+          offset: [0, isDriving ? map.getCanvas().clientHeight * 0.16 : 0],
+          duration: 300,
+        });
+      }
     }
     if (ready) (map.getSource("accuracy") as GeoJSONSource)?.setData(
       accuracyData(currentPosition.lat, currentPosition.lon, currentPosition.accuracyM));
-  }, [currentPosition, followUser, isDriving, ready]);
+  }, [currentPosition, followUser, isDriving, heading, ready]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -135,6 +163,8 @@ export default function LiveTrackingMap({
       center: [currentPosition.lon, currentPosition.lat],
       zoom: 17,
       bearing: isDriving && heading !== null ? heading : 0,
+      pitch: isDriving ? 45 : 0,
+      offset: [0, isDriving ? map.getCanvas().clientHeight * 0.16 : 0],
       duration: 300,
     });
   }, [recenterRequest, currentPosition, ready, isDriving, heading]);
@@ -142,7 +172,9 @@ export default function LiveTrackingMap({
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
-    if (isDriving && followUser && heading !== null) map.setBearing(heading);
+    if (isDriving && followUser && heading !== null) {
+      map.easeTo({ bearing: heading, pitch: 45, duration: 450 });
+    }
     userMarkerRef.current?.setRotation(heading ?? 0);
     userMarkerRef.current?.getElement().querySelector(".tracking-heading")
       ?.classList.toggle("has-heading", heading !== null);
@@ -168,7 +200,17 @@ export default function LiveTrackingMap({
     if (!followUser && !isDriving && coordinates.length > 1) {
       const bounds = new LngLatBounds();
       coordinates.forEach(([lon, lat]) => bounds.extend([lon, lat]));
-      map.fitBounds(bounds, { padding: 60, duration: 400, maxZoom: 17 });
+      const height = map.getCanvas().clientHeight;
+      map.fitBounds(bounds, {
+        padding: {
+          top: Math.min(160, height * 0.18),
+          right: 48,
+          bottom: Math.min(280, height * 0.32),
+          left: 48,
+        },
+        duration: 500,
+        maxZoom: 17,
+      });
     }
   }, [plannedRouteCoords, followUser, isDriving, ready]);
 

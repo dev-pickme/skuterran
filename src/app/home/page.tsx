@@ -100,10 +100,13 @@ export default function HomePage() {
     <AppShell fullBleed>
       <div className="min-h-dvh bg-[#F3F5F7] pb-[calc(env(safe-area-inset-bottom)+8rem)]">
         <div className="relative h-[calc(257px+env(safe-area-inset-top))] overflow-hidden bg-[#37BD6B] pt-[env(safe-area-inset-top)]">
-          {/* Banner artwork supplied by the user, matching the linked Home frame. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/figma/latest/f7d63e74ad5aedd3.png" alt="Skuterran scooter banner" className="pointer-events-none absolute left-0 top-[-37px] h-[294px] w-full object-cover" />
-          <Link href="/search" className="absolute left-1/2 top-[calc(env(safe-area-inset-top)+44px)] flex h-10 w-[min(354px,calc(100%-48px))] -translate-x-1/2 items-center gap-2 rounded-full bg-[#FAFAFA] px-3 text-xs text-[#1C1C1E]/70">
+          {/* Keep the standalone PWA artwork scaled to the full safe-area header. */}
+          <picture className="home-banner-art pointer-events-none" aria-hidden="true">
+            <source media="(display-mode: standalone)" srcSet="/figma/home-banner-pwa.png" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/figma/latest/f7d63e74ad5aedd3.png" alt="" />
+          </picture>
+          <Link href="/search" className="home-search-link absolute left-1/2 top-[calc(env(safe-area-inset-top)+44px)] flex h-10 w-[min(354px,calc(100%-48px))] -translate-x-1/2 items-center gap-2 rounded-full bg-[#FAFAFA] px-3 text-xs text-[#1C1C1E]/70">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/figma/latest/d7fd8f4a69ed593e.svg" alt="" width="24" height="24" />
             <span>{isEn ? "Search by username" : "Cari username"}</span>

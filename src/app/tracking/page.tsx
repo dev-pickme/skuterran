@@ -141,6 +141,7 @@ export default function TrackingPage() {
   useEffect(() => {
     if (
       mode !== "route" ||
+      confirmedDest ||
       tracker.status === "active" ||
       tracker.status === "paused"
     ) {
@@ -184,12 +185,12 @@ export default function TrackingPage() {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [searchQuery, mode, tracker.status]);
+  }, [searchQuery, mode, tracker.status, confirmedDest]);
 
   // Search destination via Nominatim (manual submit)
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!searchQuery.trim()) return;
+    if (!searchQuery.trim() || confirmedDest) return;
     setSearching(true);
     try {
       const results = await searchDestination(
@@ -385,6 +386,9 @@ export default function TrackingPage() {
     setPlannedRoute(null);
     setConfirmedDest(null);
     setPendingRouteTarget(null);
+    setSearchQuery("");
+    setSearchResults([]);
+    setSearching(false);
     const result = await tracker.stopTracking();
     if (result.trip) {
       setCompletedSummary(result.trip);
@@ -429,7 +433,7 @@ export default function TrackingPage() {
             mode === "route" && plannedRoute ? plannedRoute.coordinates : []
           }
           heading={heading}
-          isDriving={tracker.status === "active"}
+          isDriving={tracker.status === "active" && tracker.tripType === "route"}
           recordedPoints={isTracking ? tracker.points : []}
           followUser={followUser}
           recenterRequest={recenterRequest}
@@ -528,6 +532,9 @@ export default function TrackingPage() {
                     value={searchQuery}
                     onChange={(e) => {
                       skipNextAutoSearchRef.current = false;
+                      setConfirmedDest(null);
+                      setPlannedRoute(null);
+                      setPendingRouteTarget(null);
                       setSearchQuery(e.target.value);
                     }}
                     placeholder={
@@ -560,7 +567,7 @@ export default function TrackingPage() {
                 </div>
               </form>
 
-              {searchResults.length > 0 && (
+              {searchResults.length > 0 && !confirmedDest && (
                 <div className="max-h-48 overflow-y-auto rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] p-1.5">
                   {searchResults.map((place) => {
                     const pLat = parseFloat(place.lat);
