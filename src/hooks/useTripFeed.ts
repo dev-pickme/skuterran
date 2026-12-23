@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { RealtimeChannel } from "@supabase/supabase-js";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { cacheTrips, mergeLocalTrips, readCachedTrips, TRIPS_CHANGED_EVENT, TRIP_SYNCED_EVENT, type TripListEntry } from "@/lib/trip-outbox";
 import type { Trip } from "@/types/database";
@@ -13,6 +14,8 @@ export function useTripFeed(isEn: boolean) {
   useEffect(() => {
     let disposed = false, owner = "local", generation = 0, fetching = false;
     const supabase = isSupabaseConfigured() ? createClient() : null;
+    let channel: RealtimeChannel | null = null;
+    let subscribedUserId: string | null = null;
     const updateLocal = () => {
       if (!disposed) setTrips(supabase && owner === "local" ? [] : mergeLocalTrips(owner, readCachedTrips(owner), navigator.onLine));
     };
@@ -37,10 +40,22 @@ export function useTripFeed(isEn: boolean) {
         if (!disposed && request === generation) setFetchError(isEn ? "Offline — showing saved trips." : "Offline — menampilkan perjalanan tersimpan.");
       } finally { fetching = false; if (!disposed && request !== generation) void refresh(); }
     };
+    const subscribeOwner = (userId?: string) => {
+      const nextUserId = userId ?? null;
+      if (subscribedUserId === nextUserId) return;
+      if (channel && supabase) void supabase.removeChannel(channel);
+      channel = null;
+      subscribedUserId = nextUserId;
+      if (!supabase || !nextUserId) return;
+      channel = supabase.channel(`trip-feed-${nextUserId}`).on("postgres_changes", {
+        event: "*", schema: "public", table: "trips", filter: `user_id=eq.${nextUserId}`,
+      }, () => { void refresh(); }).subscribe();
+    };
     const setOwner = (userId?: string) => {
       const nextOwner = userId ?? "local";
       if (owner !== nextOwner) generation++;
       owner = nextOwner;
+      subscribeOwner(userId);
       if (!disposed) {
         setFetchError(null);
         updateLocal();
@@ -54,9 +69,6 @@ export function useTripFeed(isEn: boolean) {
     const subscription = supabase?.auth.onAuthStateChange((_event, session) => {
       setTimeout(() => setOwner(session?.user.id), 0);
     }).data.subscription;
-    const channel = supabase?.channel(`trip-feed-${Math.random()}`).on("postgres_changes", {
-      event: "*", schema: "public", table: "trips",
-    }, () => { void refresh(); }).subscribe();
     const reload = () => { void refresh(); };
     window.addEventListener(TRIPS_CHANGED_EVENT, updateLocal);
     window.addEventListener(TRIP_SYNCED_EVENT, reload);
@@ -64,12 +76,10 @@ export function useTripFeed(isEn: boolean) {
     window.addEventListener("online", reload);
     window.addEventListener("offline", updateLocal);
     window.addEventListener("focus", reload);
-    const interval = window.setInterval(reload, 30000);
     return () => {
       disposed = true;
       subscription?.unsubscribe();
       if (channel && supabase) void supabase.removeChannel(channel);
-      clearInterval(interval);
       window.removeEventListener(TRIPS_CHANGED_EVENT, updateLocal);
       window.removeEventListener(TRIP_SYNCED_EVENT, reload);
       window.removeEventListener("storage", updateLocal);

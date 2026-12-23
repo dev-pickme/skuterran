@@ -27,7 +27,8 @@ export function useSelectedScooter() {
       if (!isSupabaseConfigured()) return;
       try {
         const supabase = createClient();
-        const { data: { user } } = await supabase.auth.getUser();
+        const { data: { session } } = await supabase.auth.getSession();
+        const user = session?.user;
         if (!user || cancelled) return;
         const { data, error } = await supabase.from("profiles")
           .select("scooter_id").eq("id", user.id).maybeSingle();

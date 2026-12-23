@@ -49,8 +49,9 @@ export function useSavedLocations() {
     try {
       const supabase = createClient();
       const {
-        data: { user },
-      } = await supabase.auth.getUser();
+        data: { session },
+      } = await supabase.auth.getSession();
+      const user = session?.user;
       if (!user) {
         setUserId(null);
         setLocations([]);
@@ -123,8 +124,9 @@ export function useSavedLocations() {
         try {
           const supabase = createClient();
           const {
-            data: { user },
-          } = await supabase.auth.getUser();
+            data: { session },
+          } = await supabase.auth.getSession();
+          const user = session?.user;
           if (user) {
             const payload = {
               user_id: user.id,

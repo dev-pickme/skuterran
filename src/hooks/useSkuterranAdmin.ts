@@ -11,8 +11,8 @@ export function useSkuterranAdmin() {
     if (!isSupabaseConfigured()) { setLoading(false); return; }
     const supabase = createClient();
     const refresh = async () => {
-      const { data } = await supabase.auth.getUser();
-      setIsAdmin(isSkuterranAdminEmail(data.user?.email));
+      const { data } = await supabase.auth.getSession();
+      setIsAdmin(isSkuterranAdminEmail(data.session?.user.email));
       setLoading(false);
     };
     void refresh();

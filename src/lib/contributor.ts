@@ -6,7 +6,8 @@ export interface ContributorStatus { userId: string | null; enabled: boolean; re
 export async function getContributorStatus(): Promise<ContributorStatus> {
   if (!isSupabaseConfigured()) return { userId: null, enabled: false, reviewStatus: "not_requested" };
   const supabase = createClient();
-  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  const { data: { session }, error: authError } = await supabase.auth.getSession();
+  const user = session?.user;
   if (authError) throw new Error(authError.message);
   if (!user) return { userId: null, enabled: false, reviewStatus: "not_requested" };
   const { data, error } = await supabase.from("profiles")
@@ -18,7 +19,8 @@ export async function getContributorStatus(): Promise<ContributorStatus> {
 export async function setContributorStatus(enabled: boolean): Promise<ContributorStatus> {
   if (!isSupabaseConfigured()) throw new Error("Sign in to enable Contributor.");
   const supabase = createClient();
-  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  const { data: { session }, error: authError } = await supabase.auth.getSession();
+  const user = session?.user;
   if (authError || !user) throw new Error(authError?.message ?? "Sign in to enable Contributor.");
   const { error } = await supabase.rpc("set_contributor_request", { requested: enabled });
   if (error) throw new Error(error.message);

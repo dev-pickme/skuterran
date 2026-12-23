@@ -1,4 +1,4 @@
-const CACHE_NAME = "skuterran-static-v3";
+const CACHE_NAME = "skuterran-static-v4";
 const PRECACHE_URLS = [
   "/icons/icon-192.png",
   "/icons/icon-512.png",
@@ -19,7 +19,9 @@ self.addEventListener("activate", (event) => {
       .keys()
       .then((keys) =>
         Promise.all(
-          keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+          keys
+            .filter((key) => key.startsWith("skuterran-static-") && key !== CACHE_NAME)
+            .map((key) => caches.delete(key))
         )
       )
       .then(() => self.clients.claim())
@@ -31,21 +33,29 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
-  // Only handle same-origin static/navigation; bypass external APIs & Supabase
+  // Cache static assets only. Navigations and page data can contain private,
+  // changing content and should always go to the network.
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith("/auth/")) return;
+  if (request.mode === "navigate" || url.pathname.startsWith("/api/") || url.pathname.startsWith("/auth/")) return;
+  if (!/\.(?:css|js|mjs|woff2?|ttf|otf|png|jpe?g|gif|svg|webp|ico)$/i.test(url.pathname) &&
+      !url.pathname.startsWith("/_next/static/")) return;
 
-  event.respondWith(
-    fetch(request)
-      .then((response) => {
-        if (response && response.status === 200 && response.type === "basic") {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-        }
-        return response;
-      })
-      .catch(() => caches.match(request))
-  );
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const cached = await cache.match(request);
+    const update = fetch(request).then((response) => {
+      if (response?.status === 200 && response.type === "basic") {
+        return cache.put(request, response.clone()).then(() => response);
+      }
+      return response;
+    });
+
+    if (cached) {
+      event.waitUntil(update.catch(() => {}));
+      return cached;
+    }
+    return update;
+  })());
 });
 
 // Web Push wakes this service worker even when the PWA window is closed.

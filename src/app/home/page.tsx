@@ -40,11 +40,6 @@ export default function HomePage() {
   }, [router]);
 
   useEffect(() => {
-    const timer = window.setTimeout(preloadSpark, 1500);
-    return () => window.clearTimeout(timer);
-  }, [preloadSpark]);
-
-  useEffect(() => {
     if (!isAdmin || !isSupabaseConfigured()) {
       setPendingApprovalCount(0);
       return;

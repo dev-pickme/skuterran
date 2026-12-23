@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Mail, Lock, User, ArrowRight, Loader2 } from "lucide-react";
@@ -8,6 +8,7 @@ import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { useToast } from "@/components/ui/Toast";
 import { AppLogo } from "@/components/ui/AppLogo";
 import { GoogleAuthButton } from "@/components/auth/GoogleAuthButton";
+import { safeNextPath } from "@/lib/safe-next-path";
 
 export default function SignUpPage() {
   const router = useRouter();
@@ -18,6 +19,17 @@ export default function SignUpPage() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured()) return;
+    let active = true;
+    void createClient().auth.getSession().then(({ data }) => {
+      if (active && data.session?.user) {
+        router.replace(safeNextPath(new URLSearchParams(window.location.search).get("next")));
+      }
+    }).catch(() => {});
+    return () => { active = false; };
+  }, [router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

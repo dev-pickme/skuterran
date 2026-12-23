@@ -19,8 +19,8 @@ export function SplashScreen() {
     }
 
     setVisible(true);
-    const fadeTimer = window.setTimeout(() => setFading(true), 500);
-    const hideTimer = window.setTimeout(() => setVisible(false), 750);
+    const fadeTimer = window.setTimeout(() => setFading(true), 250);
+    const hideTimer = window.setTimeout(() => setVisible(false), 400);
 
     return () => {
       window.clearTimeout(fadeTimer);

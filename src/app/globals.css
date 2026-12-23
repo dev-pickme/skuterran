@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "leaflet/dist/leaflet.css";
 
 @theme {
   --color-bg-base: #f3f5f7;
@@ -271,28 +270,8 @@ select {
   background: #929aa5;
 }
 
-/* Leaflet overrides */
-.leaflet-container {
-  background: #e5e7eb;
-  font-family: var(--font-sans);
-}
-
-.leaflet-control-attribution {
-  background: rgba(11, 13, 16, 0.78) !important;
-  color: #929aa5 !important;
-  font-size: 10px !important;
-  backdrop-filter: blur(6px);
-}
-
-.leaflet-control-attribution a {
-  color: #37bd6b !important;
-}
-
 /* The application uses the light palette on every screen. */
 .logo-for-dark { display: none; }
-.leaflet-container { background: #e5e7eb; }
-.leaflet-control-attribution { background: rgba(250, 250, 250, 0.9) !important; color: #596273 !important; }
-.leaflet-control-attribution a { color: #37bd6b !important; }
 
 /* Fixed CSS pixels: marker and field of view do not grow with map zoom. */
 .tracking-user-marker { background: transparent; border: 0; }
