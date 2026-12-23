@@ -21,6 +21,7 @@ import {
 import type { Trip } from "@/types/database";
 import { deleteTripAsAdmin } from "@/lib/admin";
 import { CheckCheck } from "lucide-react";
+import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
 export default function HomePage() {
   const router = useRouter();
@@ -32,6 +33,7 @@ export default function HomePage() {
   const [deletedTripIds, setDeletedTripIds] = useState<Set<string>>(() => new Set());
   const [shareTrip, setShareTrip] = useState<Trip | null>(null);
   const [pendingDeleteTripId, setPendingDeleteTripId] = useState<string | null>(null);
+  const [pendingApprovalCount, setPendingApprovalCount] = useState(0);
   const preloadSpark = useCallback(() => {
     router.prefetch("/spark");
     void import("@/components/map/SparkParkingMap").catch(() => {});
@@ -41,6 +43,36 @@ export default function HomePage() {
     const timer = window.setTimeout(preloadSpark, 1500);
     return () => window.clearTimeout(timer);
   }, [preloadSpark]);
+
+  useEffect(() => {
+    if (!isAdmin || !isSupabaseConfigured()) {
+      setPendingApprovalCount(0);
+      return;
+    }
+    let cancelled = false;
+    const supabase = createClient();
+    const refreshPendingCount = async () => {
+      const [parkingResult, contributorResult] = await Promise.all([
+        supabase.from("scooter_parking").select("id", { count: "exact", head: true }).eq("approval_status", "pending"),
+        supabase.rpc("get_pending_contributor_requests"),
+      ]);
+      if (cancelled) return;
+      const parkingCount = parkingResult.error ? 0 : parkingResult.count ?? 0;
+      const contributorCount = contributorResult.error ? 0 : contributorResult.data?.length ?? 0;
+      setPendingApprovalCount(parkingCount + contributorCount);
+    };
+    void refreshPendingCount();
+    const interval = window.setInterval(() => { void refreshPendingCount(); }, 30000);
+    const refreshOnReturn = () => {
+      if (document.visibilityState === "visible") void refreshPendingCount();
+    };
+    document.addEventListener("visibilitychange", refreshOnReturn);
+    return () => {
+      cancelled = true;
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", refreshOnReturn);
+    };
+  }, [isAdmin]);
 
   const todayStr = getTodayLocalStr();
 
@@ -171,17 +203,24 @@ export default function HomePage() {
 
         <section className="space-y-3">
           <h2 className="section-title text-[#768190]">MENU</h2>
-          <div className={`grid h-[120px] gap-3 ${isAdmin ? "grid-cols-3" : "grid-cols-3"}`}>
+          <div className="grid h-[120px] grid-cols-4 gap-3">
             {[
               { href: "/spark", label: "Spark", icon: "45cac4c5774e750d" },
               isAdmin
                 ? { href: "/approval", label: isEn ? "Approval" : "Persetujuan", icon: "approval" }
                 : { href: "/charger", label: "Charger", icon: "9b3f03780b14e9bf" },
               { href: "/competition", label: isEn ? "Competition" : "Kompetisi", icon: "15ec5a977acc96e2" },
-            ].map((item) => (
+            ].filter((item) => isAdmin ? item.href !== "/competition" : item.href !== "/charger" && item.href !== "/competition").map((item) => (
               <Link key={item.href} href={item.href} prefetch={item.href === "/spark"} onPointerEnter={item.href === "/spark" ? preloadSpark : undefined} onFocus={item.href === "/spark" ? preloadSpark : undefined} onTouchStart={item.href === "/spark" ? preloadSpark : undefined} aria-disabled={item.href !== "/spark" && item.href !== "/approval"} tabIndex={item.href !== "/spark" && item.href !== "/approval" ? -1 : undefined} onClick={item.href !== "/spark" && item.href !== "/approval" ? (event) => event.preventDefault() : undefined} className={`flex h-full flex-col items-center justify-center gap-1.5 rounded-xl text-center ${item.href === "/competition" || item.href === "/charger" ? "cursor-default opacity-50" : "active:bg-[#FAFAFA]"}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <span className="flex h-10 w-10 items-center justify-center">{item.icon === "approval" ? <CheckCheck className="h-6 w-6 text-[#37BD6B]" /> : <img src={`/figma/latest/${item.icon}.svg`} alt="" width="24" height="24" />}</span>
+                <span className="relative flex h-10 w-10 items-center justify-center">
+                  {item.icon === "approval" ? <CheckCheck className="h-6 w-6 text-[#37BD6B]" /> : <img src={`/figma/latest/${item.icon}.svg`} alt="" width="24" height="24" />}
+                  {item.icon === "approval" && pendingApprovalCount > 0 && (
+                    <span aria-label={`${pendingApprovalCount} pending approvals`} className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-[#F3F5F7] bg-[#F06464] px-0.5 text-[9px] font-bold leading-none text-white">
+                      {pendingApprovalCount > 9 ? "9+" : pendingApprovalCount}
+                    </span>
+                  )}
+                </span>
                 <span className="h-[30px] text-xs font-bold text-[#1C1C1E]">{item.label}</span>
               </Link>
             ))}
