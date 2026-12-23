@@ -6,7 +6,7 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|sw.js|manifest.webmanifest|icons/.*|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
-  ],
+  // Only auth screens need the Supabase session check. Keeping it off the
+  // rest of the app prevents external auth latency from blocking page routing.
+  matcher: ["/login", "/signup"],
 };
