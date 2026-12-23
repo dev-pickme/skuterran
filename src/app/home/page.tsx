@@ -20,7 +20,7 @@ import {
 } from "@/lib/geo";
 import type { Trip } from "@/types/database";
 import { deleteTripAsAdmin } from "@/lib/admin";
-import { CheckCheck } from "lucide-react";
+import { Bike, CheckCheck } from "lucide-react";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
 export default function HomePage() {
@@ -201,15 +201,16 @@ export default function HomePage() {
           <div className="grid h-[120px] grid-cols-4 gap-3">
             {[
               { href: "/spark", label: "Spark", icon: "45cac4c5774e750d" },
+              ...(isAdmin ? [{ href: "/scolist", label: "Scolist", icon: "scolist" }] : []),
               isAdmin
                 ? { href: "/approval", label: isEn ? "Approval" : "Persetujuan", icon: "approval" }
                 : { href: "/charger", label: "Charger", icon: "9b3f03780b14e9bf" },
               { href: "/competition", label: isEn ? "Competition" : "Kompetisi", icon: "15ec5a977acc96e2" },
             ].filter((item) => isAdmin ? item.href !== "/competition" : item.href !== "/charger" && item.href !== "/competition").map((item) => (
-              <Link key={item.href} href={item.href} prefetch={item.href === "/spark"} onPointerEnter={item.href === "/spark" ? preloadSpark : undefined} onFocus={item.href === "/spark" ? preloadSpark : undefined} onTouchStart={item.href === "/spark" ? preloadSpark : undefined} aria-disabled={item.href !== "/spark" && item.href !== "/approval"} tabIndex={item.href !== "/spark" && item.href !== "/approval" ? -1 : undefined} onClick={item.href !== "/spark" && item.href !== "/approval" ? (event) => event.preventDefault() : undefined} className={`flex h-full flex-col items-center justify-center gap-1.5 rounded-xl text-center ${item.href === "/competition" || item.href === "/charger" ? "cursor-default opacity-50" : "active:bg-[#FAFAFA]"}`}>
+              <Link key={item.href} href={item.href} prefetch={item.href === "/spark" || item.href === "/scolist"} onPointerEnter={item.href === "/spark" ? preloadSpark : undefined} onFocus={item.href === "/spark" ? preloadSpark : undefined} onTouchStart={item.href === "/spark" ? preloadSpark : undefined} aria-disabled={item.href !== "/spark" && item.href !== "/approval" && item.href !== "/scolist"} tabIndex={item.href !== "/spark" && item.href !== "/approval" && item.href !== "/scolist" ? -1 : undefined} onClick={item.href !== "/spark" && item.href !== "/approval" && item.href !== "/scolist" ? (event) => event.preventDefault() : undefined} className={`flex h-full flex-col items-center justify-center gap-1.5 rounded-xl text-center ${item.href === "/competition" || item.href === "/charger" ? "cursor-default opacity-50" : "active:bg-[#FAFAFA]"}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <span className="relative flex h-10 w-10 items-center justify-center">
-                  {item.icon === "approval" ? <CheckCheck className="h-6 w-6 text-[#37BD6B]" /> : <img src={`/figma/latest/${item.icon}.svg`} alt="" width="24" height="24" />}
+                  {item.icon === "approval" ? <CheckCheck className="h-6 w-6 text-[#37BD6B]" /> : item.icon === "scolist" ? <Bike className="h-6 w-6 text-[#37BD6B]" /> : <img src={`/figma/latest/${item.icon}.svg`} alt="" width="24" height="24" />}
                   {item.icon === "approval" && pendingApprovalCount > 0 && (
                     <span aria-label={`${pendingApprovalCount} pending approvals`} className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-[#F3F5F7] bg-[#F06464] px-0.5 text-[9px] font-bold leading-none text-white">
                       {pendingApprovalCount > 9 ? "9+" : pendingApprovalCount}
