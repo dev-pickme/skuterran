@@ -11,6 +11,7 @@ import {
   X,
   Loader2,
   Route as RouteIcon,
+  LogIn,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
@@ -44,6 +45,7 @@ export default function GlobalPage() {
   const [loading, setLoading] = useState(true);
   const [togglingId, setTogglingId] = useState<string | null>(null);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const [authRequired, setAuthRequired] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [position, setPosition] = useState<{ lat: number; lon: number } | null>(null);
   const hasLoaded = useRef(false);
@@ -74,14 +76,13 @@ export default function GlobalPage() {
       } = await supabase.auth.getSession();
       if (!session?.user) {
         if (request !== requestId.current) return;
-        setErrorMsg(
-          isEn
-            ? "Please sign in to search and follow riders."
-            : "Silakan login untuk mencari dan mengikuti rider."
-        );
+        setAuthRequired(true);
+        setErrorMsg(null);
+        setRiders([]);
         return;
       }
       if (request !== requestId.current) return;
+      setAuthRequired(false);
       setCurrentUserId(session.user.id);
 
       const { data, error } = await supabase.rpc("search_riders", {
@@ -113,6 +114,7 @@ export default function GlobalPage() {
       requestId.current += 1;
       setRiders([]);
       setErrorMsg(null);
+      setAuthRequired(false);
       setLoading(false);
       return;
     }
@@ -228,14 +230,32 @@ export default function GlobalPage() {
           {isSearchPage && <Link href="/home" className="flex shrink-0 items-center justify-center self-stretch rounded-full border border-[#E0E5E9]/70 px-6 py-2 text-xs font-normal leading-[normal] text-[#1C1C1E]/70">Close</Link>}
         </div>
 
-        {errorMsg && (!isSearchPage || query.trim()) && (
+        {errorMsg && (!isSearchPage || query.trim()) && !authRequired && (
           <div className="rounded-2xl border border-[#F06464]/40 bg-[#F06464]/10 p-3.5 text-xs text-[#F06464]">
             {errorMsg}
           </div>
         )}
 
         {/* Riders List */}
-        {isSearchPage && !query.trim() ? null : loading ? (
+        {isSearchPage && !query.trim() ? null : authRequired && isSearchPage ? (
+          <section className="mt-3 rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA] p-5 text-center">
+            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#E7EAEE] text-[#768190]">
+              <Users className="h-5 w-5" />
+            </div>
+            <p className="mt-3 text-sm font-semibold text-[#1C1C1E]">
+              {isEn ? "Sign in to search riders" : "Login untuk mencari rider"}
+            </p>
+            <p className="mt-1 text-xs leading-4 text-[#768190]">
+              {isEn
+                ? "Please sign in to search and follow riders."
+                : "Silakan login untuk mencari dan mengikuti rider."}
+            </p>
+            <Link href={`/login?next=${encodeURIComponent("/search")}`} className="mt-4 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#37BD6B] px-4 text-xs font-bold text-white">
+              <LogIn className="h-4 w-4" />
+              {isEn ? "Login" : "Login"}
+            </Link>
+          </section>
+        ) : loading ? (
           <div className={`${isSearchPage ? "mt-10 space-y-3" : "space-y-2.5"}`}>
             {Array.from({ length: 5 }).map((_, i) => (
               <div

@@ -1,8 +1,9 @@
-const CACHE_NAME = "skuterran-static-v2";
+const CACHE_NAME = "skuterran-static-v3";
 const PRECACHE_URLS = [
   "/icons/icon-192.png",
   "/icons/icon-512.png",
   "/icons/apple-touch-icon.png",
+  "/logo.png",
 ];
 
 self.addEventListener("install", (event) => {
