@@ -203,14 +203,14 @@ export function AvatarCropModal({
 
   return (
     <div className="page-gutter fixed inset-0 z-[1300] flex items-center justify-center bg-black/80 py-4 backdrop-blur-sm">
-      <div className="w-full max-w-sm rounded-2xl border border-[#282E38] bg-[#15191F] p-5 shadow-2xl space-y-4">
+      <div className="w-full max-w-sm rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA] p-5 shadow-2xl space-y-4">
         {/* Header */}
         <div className="flex items-center justify-between gap-2">
           <div>
-            <h3 className="text-base font-bold text-[#F5F7FA]">
+            <h3 className="text-base font-bold text-[#1C1C1E]">
               {isEn ? "Crop Profile Photo" : "Sesuaikan Foto Profil"}
             </h3>
-            <p className="text-xs text-[#929AA5]">
+            <p className="text-xs text-[#768190]">
               {isEn
                 ? "Drag to reposition and zoom to crop"
                 : "Geser & perbesar foto sesuai keinginan"}
@@ -220,7 +220,7 @@ export function AvatarCropModal({
             type="button"
             onClick={onCancel}
             disabled={submitting}
-            className="flex h-9 w-9 items-center justify-center rounded-xl text-[#929AA5] hover:bg-[#1C222B] hover:text-[#F5F7FA] disabled:opacity-50"
+            className="flex h-9 w-9 items-center justify-center rounded-xl text-[#768190] hover:bg-[#E7EAEE] hover:text-[#1C1C1E] disabled:opacity-50"
             aria-label={isEn ? "Cancel" : "Batal"}
           >
             <X className="h-4 w-4" />
@@ -235,7 +235,7 @@ export function AvatarCropModal({
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerUp}
             style={{ width: CROP_VIEW_SIZE, height: CROP_VIEW_SIZE }}
-            className="relative flex items-center justify-center overflow-hidden rounded-2xl border border-[#282E38] bg-[#0B0D10] touch-none select-none cursor-grab active:cursor-grabbing"
+            className="relative flex items-center justify-center overflow-hidden rounded-2xl border border-[#E0E5E9] bg-[#F3F5F7] touch-none select-none cursor-grab active:cursor-grabbing"
           >
             {loadError ? (
               <p className="px-4 text-center text-xs text-[#F06464]">
@@ -278,7 +278,7 @@ export function AvatarCropModal({
                   boxShadow: "0 0 0 9999px rgba(11, 13, 16, 0.55)",
                 }}
               >
-                <div className="h-full w-full rounded-full border-2 border-[#B6FF29]/85 shadow-[0_0_0_9999px_rgba(11,13,16,0.55)]" />
+                <div className="h-full w-full rounded-full border-2 border-[#37BD6B]/85 shadow-[0_0_0_9999px_rgba(11,13,16,0.55)]" />
               </div>
             )}
           </div>
@@ -291,7 +291,7 @@ export function AvatarCropModal({
               type="button"
               onClick={() => handleZoomChange(zoom - 0.2)}
               disabled={zoom <= 1 || submitting}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#282E38] bg-[#0B0D10] text-[#F5F7FA] hover:border-[#B6FF29] disabled:opacity-40"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] text-[#1C1C1E] hover:border-[#37BD6B] disabled:opacity-40"
               aria-label={isEn ? "Zoom out" : "Perkecil"}
             >
               <ZoomOut className="h-4 w-4" />
@@ -304,14 +304,14 @@ export function AvatarCropModal({
               value={zoom}
               onChange={(e) => handleZoomChange(parseFloat(e.target.value))}
               disabled={submitting}
-              className="h-1.5 flex-1 cursor-pointer accent-[#B6FF29]"
+              className="h-1.5 flex-1 cursor-pointer accent-[#37BD6B]"
               aria-label={isEn ? "Zoom" : "Perbesar"}
             />
             <button
               type="button"
               onClick={() => handleZoomChange(zoom + 0.2)}
               disabled={zoom >= 3 || submitting}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#282E38] bg-[#0B0D10] text-[#F5F7FA] hover:border-[#B6FF29] disabled:opacity-40"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] text-[#1C1C1E] hover:border-[#37BD6B] disabled:opacity-40"
               aria-label={isEn ? "Zoom in" : "Perbesar"}
             >
               <ZoomIn className="h-4 w-4" />
@@ -323,7 +323,7 @@ export function AvatarCropModal({
                 setOffset({ x: 0, y: 0 });
               }}
               disabled={submitting}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#282E38] bg-[#0B0D10] text-[#929AA5] hover:border-[#B6FF29] hover:text-[#F5F7FA] disabled:opacity-40"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] text-[#768190] hover:border-[#37BD6B] hover:text-[#1C1C1E] disabled:opacity-40"
               title={isEn ? "Reset crop" : "Reset"}
               aria-label={isEn ? "Reset crop" : "Reset"}
             >
@@ -333,7 +333,7 @@ export function AvatarCropModal({
         )}
 
         {/* Info + Actions */}
-        <p className="text-center text-xs text-[#929AA5]">
+        <p className="text-center text-xs text-[#768190]">
           {isEn
             ? "Automatically compressed to max 1 MB (JPEG)"
             : "Otomatis dikompres maksimal 1 MB (JPEG)"}
@@ -344,7 +344,7 @@ export function AvatarCropModal({
             type="button"
             onClick={onCancel}
             disabled={submitting}
-            className="min-h-[42px] rounded-xl border border-[#282E38] bg-[#1C222B] text-xs font-semibold text-[#F5F7FA] hover:bg-[#232A35] disabled:opacity-50"
+            className="min-h-[42px] rounded-xl border border-[#E0E5E9] bg-[#E7EAEE] text-xs font-semibold text-[#1C1C1E] hover:bg-[#E7EAEE] disabled:opacity-50"
           >
             {isEn ? "Cancel" : "Batal"}
           </button>
@@ -352,7 +352,7 @@ export function AvatarCropModal({
             type="button"
             onClick={handleSave}
             disabled={submitting || loadError || !naturalSize}
-            className="flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-[#B6FF29] text-xs font-bold text-[#0B0D10] hover:bg-[#B6FF29] disabled:opacity-50"
+            className="flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-[#37BD6B] text-xs font-bold text-white hover:bg-[#37BD6B] disabled:opacity-50"
           >
             {submitting ? (
               <Loader2 className="h-4 w-4 animate-spin" />

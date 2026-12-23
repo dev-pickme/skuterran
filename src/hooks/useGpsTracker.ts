@@ -54,14 +54,12 @@ const STORAGE_KEY = "skuterran_active_trip_v1";
 interface UseGpsTrackerOptions {
   accuracyPreference?: GpsAccuracyPreference;
   keepScreenActive?: boolean;
-  autoSave?: boolean;
 }
 
 export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
   const {
     accuracyPreference = "high",
     keepScreenActive = true,
-    autoSave = true,
   } = options;
 
   const maxAccuracyM = accuracyPreference === "high" ? 45 : 85;
@@ -128,7 +126,7 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
   // Persist active/paused trip to localStorage
   const persistLocal = useCallback(
     (override?: Partial<PersistedTripState>) => {
-      // Keep the route log even when optional cloud autosave is disabled.
+      // Always keep the active route log locally for recovery.
       if (statusRef.current !== "active" && statusRef.current !== "paused") {
         return;
       }
@@ -155,7 +153,6 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
       }
     },
     [
-      autoSave,
       tripId,
       tripType,
       startTime,

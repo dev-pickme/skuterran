@@ -6,7 +6,7 @@ import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
 const CHANGED = "skuterran-contributor-changed";
 export function useContributor() {
-  const [status, setStatus] = useState<ContributorStatus>({ userId: null, enabled: false });
+  const [status, setStatus] = useState<ContributorStatus>({ userId: null, enabled: false, reviewStatus: "not_requested" });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -20,7 +20,7 @@ export function useContributor() {
       if (id === request.current) { setStatus(next); setError(null); }
     } catch (err) {
       if (id === request.current) {
-        setStatus({ userId: null, enabled: false });
+        setStatus({ userId: null, enabled: false, reviewStatus: "not_requested" });
         setError(err instanceof Error ? err.message : "Unable to check Contributor status.");
       }
     } finally {

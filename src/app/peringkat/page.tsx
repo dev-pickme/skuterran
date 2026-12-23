@@ -106,25 +106,25 @@ export default function PeringkatPage() {
     <AppShell fullBleed>
       <div className="page-container pb-[calc(env(safe-area-inset-bottom)+8rem)] pt-[calc(env(safe-area-inset-top)+24px)]">
         <header className="mb-6 flex h-12 items-center">
-          <h1 className="page-title text-[#FEFFFF]">{isEn ? "Leaderboard" : "Peringkat"}</h1>
+          <h1 className="page-title text-[#1C1C1E]">{isEn ? "Leaderboard" : "Peringkat"}</h1>
         </header>
-        <div className="grid grid-cols-2 rounded-xl bg-[#14181E] p-1.5">
+        <div className="grid grid-cols-2 rounded-xl bg-[#FAFAFA] p-1.5">
           {(["current", "previous"] as const).map(value => (
             <button key={value} type="button" onClick={() => setScope(value)} aria-pressed={scope === value}
-              className={`h-8 rounded-lg px-4 text-xs font-bold ${scope === value ? "bg-[#B6FF29] text-[#14181E]" : "text-[#FEFFFF]/70"}`}>
+              className={`h-8 rounded-lg px-4 text-xs font-bold ${scope === value ? "bg-[#37BD6B] text-white" : "text-[#1C1C1E]/70"}`}>
               {value === "current" ? (isEn ? "This Month" : "Bulan Ini") : (isEn ? "Last Month" : "Bulan Lalu")}
             </button>
           ))}
         </div>
         <div className="mb-3 mt-6 flex flex-wrap items-center gap-3 text-xs font-bold leading-[normal]">
-          <span className="capitalize text-[#FEFFFF]">{range.label}</span>
-          <span className="text-[#B6FF29]">·</span>
-          <span className="text-[#B6FF29]">{scope === "current" ? (isEn ? `Reset in ${range.daysUntilReset}d` : `Reset ${range.daysUntilReset} hari lagi`) : (isEn ? "Final Results" : "Hasil Final")}</span>
+          <span className="capitalize text-[#1C1C1E]">{range.label}</span>
+          <span className="text-[#37BD6B]">·</span>
+          <span className="text-[#37BD6B]">{scope === "current" ? (isEn ? `Reset in ${range.daysUntilReset}d` : `Reset ${range.daysUntilReset} hari lagi`) : (isEn ? "Final Results" : "Hasil Final")}</span>
         </div>
         {errorMsg ? <p className="rounded-xl border border-[#F06464]/40 bg-[#F06464]/10 p-3 text-sm text-[#F06464]">{errorMsg}</p>
-          : loading ? <div className="space-y-3">{Array.from({ length: 5 }, (_, i) => <div key={i} className="h-[72px] animate-pulse rounded-xl bg-[#14181E]" />)}</div>
+          : loading ? <div className="space-y-3">{Array.from({ length: 5 }, (_, i) => <div key={i} className="h-[72px] animate-pulse rounded-xl bg-[#FAFAFA]" />)}</div>
           : entries.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-[#282E38] p-6 text-center text-sm text-[#929AA5]">
+            <div className="rounded-xl border border-dashed border-[#E0E5E9] p-6 text-center text-sm text-[#768190]">
               <Trophy className="mx-auto mb-3 h-8 w-8" />
               {isEn ? "No trips recorded this month." : "Belum ada perjalanan bulan ini."}
             </div>
@@ -134,19 +134,19 @@ export default function PeringkatPage() {
                 const dist = formatDistance(item.total_distance_m, settings.distance_unit);
                 const isMe = item.user_id === currentUserId;
                 return (
-                  <div key={item.user_id} className="flex min-h-[72px] items-center gap-2.5 rounded-xl border border-[#282E38] bg-[#14181E] px-3 py-2.5">
-                    <span className="w-7 shrink-0 text-sm font-bold tabular-nums text-[#B6FF29]">#{item.rank}</span>
+                  <div key={item.user_id} className="flex min-h-[72px] items-center gap-2.5 rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] px-3 py-2.5">
+                    <span className="w-7 shrink-0 text-sm font-bold tabular-nums text-[#37BD6B]">#{item.rank}</span>
                     <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                       <div className="flex min-w-0 items-center gap-1.5">
-                        <p className="truncate text-xs font-bold leading-4 text-[#FEFFFF]">{item.username}</p>
-                        {isMe && <span className="shrink-0 rounded-lg border border-[#B6FF29] bg-[#B6FF29]/20 px-1.5 py-0.5 text-[10px] font-bold leading-3 text-[#B6FF29]">{isEn ? "YOU" : "ANDA"}</span>}
+                        <p className="truncate text-xs font-bold leading-4 text-[#1C1C1E]">{item.username}</p>
+                        {isMe && <span className="shrink-0 rounded-lg border border-[#37BD6B] bg-[#37BD6B]/20 px-1.5 py-0.5 text-[10px] font-bold leading-3 text-[#37BD6B]">{isEn ? "YOU" : "ANDA"}</span>}
                       </div>
-                      <div className="flex flex-wrap items-center gap-1.5 text-xs leading-4 text-[#FEFFFF]/70">
+                      <div className="flex flex-wrap items-center gap-1.5 text-xs leading-4 text-[#1C1C1E]/70">
                         <span>{item.total_trips} trip</span><span>·</span>
                         <span className="inline-flex items-center gap-0.5"><img src="/figma/latest/7ca53feacc1386f3.svg" alt="" width="12" height="12" />{formatDuration(item.total_duration_seconds)}</span>
                       </div>
                     </div>
-                    <p className="shrink-0 whitespace-nowrap text-sm font-bold tabular-nums text-[#FEFFFF]">{dist.value} <span className="text-xs text-[#B6FF29]">{dist.unitLabel}</span></p>
+                    <p className="shrink-0 whitespace-nowrap text-sm font-bold tabular-nums text-[#1C1C1E]">{dist.value} <span className="text-xs text-[#37BD6B]">{dist.unitLabel}</span></p>
                   </div>
                 );
               })}

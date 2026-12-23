@@ -370,21 +370,21 @@ export default function EditDataDiriPage() {
         />
 
         {loading ? (
-          <div className="h-56 animate-pulse rounded-2xl border border-[#282E38] bg-[#15191F]" />
+          <div className="h-56 animate-pulse rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA]" />
         ) : (
           <div className="space-y-4">
             {/* Data Diri Card */}
             <form
               onSubmit={handleSaveProfile}
-              className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4 space-y-4"
+              className="rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA] p-4 space-y-4"
             >
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#B6FF29]">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#37BD6B]">
                 <User className="h-3.5 w-3.5" />
                 <span>Data Diri</span>
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs text-[#929AA5]">Username</label>
+                <label className="text-xs text-[#768190]">Username</label>
                 <input
                   type="text"
                   value={username}
@@ -394,10 +394,10 @@ export default function EditDataDiriPage() {
                       ? "Enter username (min. 3 characters)"
                       : "Masukkan username (min. 3 karakter)"
                   }
-                  className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3.5 py-2.5 text-base text-sm text-[#F5F7FA] focus:border-[#B6FF29] focus:outline-none"
+                  className="w-full rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] px-3.5 py-2.5 text-base text-sm text-[#1C1C1E] focus:border-[#37BD6B] focus:outline-none"
                 />
                 {usernameStatus === "checking" && (
-                  <p className="flex items-center gap-1.5 text-xs text-[#929AA5]">
+                  <p className="flex items-center gap-1.5 text-xs text-[#768190]">
                     <Loader2 className="h-3 w-3 animate-spin" />
                     <span>
                       {isEn
@@ -407,7 +407,7 @@ export default function EditDataDiriPage() {
                   </p>
                 )}
                 {usernameStatus === "available" && (
-                  <p className="flex items-center gap-1.5 text-xs text-[#B6FF29]">
+                  <p className="flex items-center gap-1.5 text-xs text-[#37BD6B]">
                     <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                     <span>
                       {isEn
@@ -427,14 +427,14 @@ export default function EditDataDiriPage() {
                   </p>
                 )}
                 {usernameStatus === "too_short" && (
-                  <p className="text-xs text-[#929AA5]">
+                  <p className="text-xs text-[#768190]">
                     {isEn
                       ? "Minimum 3 characters."
                       : "Minimal 3 karakter."}
                   </p>
                 )}
                 {usernameStatus === "current" && (
-                  <p className="text-xs text-[#929AA5]">
+                  <p className="text-xs text-[#768190]">
                     {isEn
                       ? "Your current username."
                       : "Username Anda saat ini."}
@@ -443,7 +443,7 @@ export default function EditDataDiriPage() {
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs text-[#929AA5]">
+                <label className="text-xs text-[#768190]">
                   Nama Lengkap (Opsional)
                 </label>
                 <input
@@ -451,23 +451,23 @@ export default function EditDataDiriPage() {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Nama lengkap Anda"
-                  className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3.5 py-2.5 text-base text-sm text-[#F5F7FA] focus:border-[#B6FF29] focus:outline-none"
+                  className="w-full rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] px-3.5 py-2.5 text-base text-sm text-[#1C1C1E] focus:border-[#37BD6B] focus:outline-none"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs text-[#929AA5]">Email</label>
+                <label className="text-xs text-[#768190]">Email</label>
                 <input
                   type="email"
                   value={email || "Mode Lokal"}
                   disabled
-                  className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10]/60 px-3.5 py-2.5 text-base text-sm text-[#929AA5] opacity-75"
+                  className="w-full rounded-xl border border-[#E0E5E9] bg-[#F3F5F7]/60 px-3.5 py-2.5 text-base text-sm text-[#768190] opacity-75"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs text-[#929AA5]">{isEn ? "Joined" : "Bergabung"}</label>
-                <p className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10]/60 px-3.5 py-2.5 text-sm text-[#929AA5]">{joinedAt ? new Date(joinedAt).toLocaleDateString(isEn ? "en-US" : "id-ID", { day: "numeric", month: "long", year: "numeric" }) : "—"}</p>
+                <label className="text-xs text-[#768190]">{isEn ? "Joined" : "Bergabung"}</label>
+                <p className="w-full rounded-xl border border-[#E0E5E9] bg-[#F3F5F7]/60 px-3.5 py-2.5 text-sm text-[#768190]">{joinedAt ? new Date(joinedAt).toLocaleDateString(isEn ? "en-US" : "id-ID", { day: "numeric", month: "long", year: "numeric" }) : "—"}</p>
               </div>
 
               <button
@@ -479,7 +479,7 @@ export default function EditDataDiriPage() {
                   usernameStatus === "checking" ||
                   usernameStatus === "too_short"
                 }
-                className="flex min-h-[44px] w-full items-center justify-center rounded-xl bg-[#B6FF29] py-2.5 text-xs font-bold text-[#0B0D10] hover:bg-[#B6FF29] disabled:opacity-40"
+                className="flex min-h-[44px] w-full items-center justify-center rounded-xl bg-[#37BD6B] py-2.5 text-xs font-bold text-white hover:bg-[#37BD6B] disabled:opacity-40"
               >
                 <span>
                   {savingProfile
@@ -496,33 +496,33 @@ export default function EditDataDiriPage() {
             {/* Password Card */}
             <form
               onSubmit={handleChangePassword}
-              className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4 space-y-4"
+              className="rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA] p-4 space-y-4"
             >
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#B6FF29]">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#37BD6B]">
                 <KeyRound className="h-3.5 w-3.5" />
                 <span>Ubah Password</span>
               </div>
 
               {!supabaseReady && (
-                <p className="text-xs text-[#929AA5]">
+                <p className="text-xs text-[#768190]">
                   Ubah password hanya tersedia saat terhubung dengan Supabase.
                 </p>
               )}
 
               <div className="space-y-1.5">
-                <label className="text-xs text-[#929AA5]">Password Baru</label>
+                <label className="text-xs text-[#768190]">Password Baru</label>
                 <input
                   type="password"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   disabled={!supabaseReady}
                   placeholder="Minimal 6 karakter"
-                  className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3.5 py-2.5 text-base text-sm text-[#F5F7FA] focus:border-[#B6FF29] focus:outline-none disabled:opacity-50"
+                  className="w-full rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] px-3.5 py-2.5 text-base text-sm text-[#1C1C1E] focus:border-[#37BD6B] focus:outline-none disabled:opacity-50"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs text-[#929AA5]">
+                <label className="text-xs text-[#768190]">
                   Konfirmasi Password Baru
                 </label>
                 <input
@@ -531,7 +531,7 @@ export default function EditDataDiriPage() {
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   disabled={!supabaseReady}
                   placeholder="Ulangi password baru"
-                  className="w-full rounded-xl border border-[#282E38] bg-[#0B0D10] px-3.5 py-2.5 text-base text-sm text-[#F5F7FA] focus:border-[#B6FF29] focus:outline-none disabled:opacity-50"
+                  className="w-full rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] px-3.5 py-2.5 text-base text-sm text-[#1C1C1E] focus:border-[#37BD6B] focus:outline-none disabled:opacity-50"
                 />
               </div>
 
@@ -542,7 +542,7 @@ export default function EditDataDiriPage() {
               <button
                 type="submit"
                 disabled={!canSavePassword}
-                className="flex min-h-[44px] w-full items-center justify-center rounded-xl border border-[#282E38] bg-[#1C222B] py-2.5 text-xs font-semibold text-[#F5F7FA] hover:border-[#B6FF29] disabled:opacity-40"
+                className="flex min-h-[44px] w-full items-center justify-center rounded-xl border border-[#E0E5E9] bg-[#E7EAEE] py-2.5 text-xs font-semibold text-[#1C1C1E] hover:border-[#37BD6B] disabled:opacity-40"
               >
                 <span>
                   {savingPassword

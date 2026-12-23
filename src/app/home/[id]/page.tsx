@@ -18,7 +18,7 @@ const TripRouteMap = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="h-[200px] w-full animate-pulse rounded-2xl border border-[#282E38] bg-[#15191F]" />
+      <div className="h-[200px] w-full animate-pulse rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA]" />
     ),
   }
 );
@@ -77,8 +77,8 @@ export default function TripDetailPage() {
     return (
       <AppShell hideMobileNav>
         <div className="space-y-4">
-          <div className="h-8 w-40 animate-pulse rounded-xl bg-[#15191F]" />
-          <div className="h-80 animate-pulse rounded-2xl bg-[#15191F]" />
+          <div className="h-8 w-40 animate-pulse rounded-xl bg-[#FAFAFA]" />
+          <div className="h-80 animate-pulse rounded-2xl bg-[#FAFAFA]" />
         </div>
       </AppShell>
     );
@@ -93,7 +93,7 @@ export default function TripDetailPage() {
             backLabel={isEn ? "Back" : "Kembali"}
             title="Trip Summary"
           />
-          <div className="rounded-2xl border border-[#282E38] bg-[#15191F] p-8 text-center text-sm text-[#929AA5]">
+          <div className="rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA] p-8 text-center text-sm text-[#768190]">
             {isEn ? "Trip data not found." : "Data perjalanan tidak ditemukan."}
           </div>
         </div>
@@ -107,18 +107,16 @@ export default function TripDetailPage() {
   return (
     <AppShell fullBleed hideMobileNav>
       <main className="page-container pb-12 pt-[calc(env(safe-area-inset-top)+24px)]">
-        <header className="flex h-[50px] items-center gap-[10px]">
-          <Link href={backHref} aria-label={isEn ? "Back" : "Kembali"} className="flex h-11 w-11 shrink-0 items-center justify-center"><img src="/figma/latest/00d0d0ec710ad4fb.svg" alt="" width="44" height="44" /></Link>
-          <h1 className="page-title min-w-0 flex-1 truncate text-[#FEFFFF]">Trip Summary</h1>
-          <button type="button" onClick={() => setShowShare(true)} className="flex h-10 w-10 shrink-0 items-center justify-center text-[#B6FF29]" aria-label={isEn ? "Share route PNG" : "Bagikan rute PNG"} title={isEn ? "Share route PNG" : "Bagikan rute PNG"}>
+        <PageHeader backHref={backHref} backLabel={isEn ? "Back" : "Kembali"} title="Trip Summary" right={
+          <button type="button" onClick={() => setShowShare(true)} className="flex h-10 w-10 shrink-0 items-center justify-center text-[#37BD6B]" aria-label={isEn ? "Share route PNG" : "Bagikan rute PNG"} title={isEn ? "Share route PNG" : "Bagikan rute PNG"}>
             <img src="/figma/latest/191666e0d365b199.svg" alt="" width="20" height="20" />
           </button>
-        </header>
+        } />
 
         <section className="mt-6 space-y-6">
           <div className="space-y-2">
-            <h2 className="text-base font-bold text-[#FEFFFF]">{trip.trip_type === "route" ? (trip.destination_name || "Route") : "Free Drive"}</h2>
-            <p className="text-xs text-[#FEFFFF]/70">{isDraft ? (isEn ? "Draft · waiting to sync · " : "Draft · menunggu sinkronisasi · ") : trip.status === "completed" ? (isEn ? "Trip completed " : "Perjalanan selesai ") : (isEn ? "Ride in progress " : "Perjalanan berlangsung ")}{new Date(trip.end_time || trip.start_time).toLocaleString(isEn ? "en-US" : "id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</p>
+            <h2 className="text-base font-bold text-[#1C1C1E]">{trip.trip_type === "route" ? (trip.destination_name || "Route") : "Free Drive"}</h2>
+            <p className="text-xs text-[#1C1C1E]/70">{isDraft ? (isEn ? "Draft · waiting to sync · " : "Draft · menunggu sinkronisasi · ") : trip.status === "completed" ? (isEn ? "Trip completed " : "Perjalanan selesai ") : (isEn ? "Ride in progress " : "Perjalanan berlangsung ")}{new Date(trip.end_time || trip.start_time).toLocaleString(isEn ? "en-US" : "id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</p>
           </div>
 
           <TripRouteMap points={locations} startLat={trip.start_latitude} startLon={trip.start_longitude} endLat={trip.end_latitude} endLon={trip.end_longitude} heightClass="h-[200px]" />
@@ -130,9 +128,9 @@ export default function TripDetailPage() {
               { label: isEn ? "Total Time" : "Total Waktu", value: formatDuration(trip.total_duration_seconds), unit: "", icon: "54ba612519cb0f8a" },
               { label: isEn ? "Max Speed" : "Kecepatan Maks", value: max.value, unit: max.unitLabel, icon: "fc1ab02c5ea45ca0" },
             ].map((stat) => (
-              <div key={stat.icon} className="flex min-h-[72px] flex-col gap-[10px] rounded-xl border border-[#282E38] bg-[#14181E] p-3">
-                <div className="flex items-center justify-between text-xs text-[#FEFFFF]/70"><span>{stat.label}</span><img src={`/figma/latest/${stat.icon}.svg`} alt="" width="12" height="12" /></div>
-                <div className="flex items-center flex-wrap gap-x-1 gap-y-1 leading-none"><span className="text-lg font-bold text-[#FEFFFF]">{stat.value}</span>{stat.unit && <span className="text-xs text-[#B6FF29]/70">{stat.unit}</span>}</div>
+              <div key={stat.icon} className="flex min-h-[72px] flex-col gap-[10px] rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] p-3">
+                <div className="flex items-center justify-between text-xs text-[#1C1C1E]/70"><span>{stat.label}</span><img src={`/figma/latest/${stat.icon}.svg`} alt="" width="12" height="12" /></div>
+                <div className="flex items-center flex-wrap gap-x-1 gap-y-1 leading-none"><span className="text-lg font-bold text-[#1C1C1E]">{stat.value}</span>{stat.unit && <span className="text-xs text-[#37BD6B]/70">{stat.unit}</span>}</div>
               </div>
             ))}
           </div>

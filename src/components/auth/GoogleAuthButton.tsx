@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { useToast } from "@/components/ui/Toast";
+import { safeNextPath } from "@/lib/safe-next-path";
 
 export function GoogleAuthButton({
   label = "Masuk dengan Google",
@@ -28,7 +29,7 @@ export function GoogleAuthButton({
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: `${window.location.origin}/auth/callback`,
+          redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(safeNextPath(new URLSearchParams(window.location.search).get("next")))}`,
         },
       });
       if (error) {
@@ -49,7 +50,7 @@ export function GoogleAuthButton({
       type="button"
       onClick={() => void handleGoogleLogin()}
       disabled={loading}
-      className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-[#282E38] bg-[#0B0D10] py-3 text-sm font-semibold text-[#F5F7FA] transition-colors hover:border-[#B6FF29]/60 hover:bg-[#1C222B] disabled:opacity-50"
+      className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] py-3 text-sm font-semibold text-[#1C1C1E] transition-colors hover:border-[#37BD6B]/60 hover:bg-[#E7EAEE] disabled:opacity-50"
     >
       {loading ? (
         <Loader2 className="h-4 w-4 animate-spin" />

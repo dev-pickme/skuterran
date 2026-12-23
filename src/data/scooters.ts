@@ -9,6 +9,7 @@ export interface ElectricScooter {
   weightKg: number;
   tire: string;
   category: "Commuter" | "Performance" | "Off-Road" | "Compact";
+  imageUrl?: string | null;
   isCustom?: boolean;
 }
 

@@ -9,16 +9,16 @@ interface StatCardProps {
 
 export function StatCard({ label, value, unit, icon }: StatCardProps) {
   return (
-    <div className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4">
-      <div className="flex items-center justify-between text-[#929AA5]">
+    <div className="rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA] p-4">
+      <div className="flex items-center justify-between text-[#768190]">
         <span className="text-xs font-medium">{label}</span>
-        {icon}
+        <span className="text-[#929AA5]">{icon}</span>
       </div>
       <div className="mt-2 flex flex-wrap items-baseline gap-1">
-        <span className="text-lg font-bold tabular-nums text-[#F5F7FA]">
+        <span className="text-lg font-bold tabular-nums text-[#1C1C1E]">
           {value}
         </span>
-        {unit && <span className="text-xs text-[#929AA5]">{unit}</span>}
+        {unit && <span className="text-xs text-[#768190]">{unit}</span>}
       </div>
     </div>
   );

@@ -14,8 +14,8 @@ export function ComingSoonPage({ feature, icon }: { feature: string; icon: strin
       <div className="flex min-h-[60dvh] flex-col items-center justify-center text-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={icon} alt="" width="24" height="24" className="mb-6" />
-        <h2 className="page-title text-[#F5F7FA]">{isEn ? "Coming Soon" : "Segera Hadir"}</h2>
-        <p className="page-copy mt-2 max-w-xs text-[#929AA5]">
+        <h2 className="page-title text-[#1C1C1E]">{isEn ? "Coming Soon" : "Segera Hadir"}</h2>
+        <p className="page-copy mt-2 max-w-xs text-[#768190]">
           {isEn ? `${feature} is on the way.` : `Fitur ${feature} sedang disiapkan.`}
         </p>
       </div>

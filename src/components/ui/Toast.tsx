@@ -46,21 +46,21 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         {toasts.map((t) => (
           <div
             key={t.id}
-            className="pointer-events-auto flex w-full max-w-xs max-w-sm items-center gap-2.5 rounded-full border border-[#282E38]/90 bg-[#15191F]/95 px-4 py-2.5 text-xs font-medium text-[#F5F7FA] shadow-[0_12px_32px_rgba(0,0,0,0.45)] backdrop-blur-xl transition-all"
+            className="pointer-events-auto flex w-full max-w-xs max-w-sm items-center gap-2.5 rounded-full border border-[#E0E5E9]/90 bg-[#FAFAFA]/95 px-4 py-2.5 text-xs font-medium text-[#1C1C1E] shadow-[0_12px_32px_rgba(0,0,0,0.45)] backdrop-blur-xl transition-all"
           >
             {t.type === "success" && (
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#B6FF29]" />
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#37BD6B]" />
             )}
             {t.type === "error" && (
               <AlertTriangle className="h-4 w-4 shrink-0 text-[#F06464]" />
             )}
             {t.type === "info" && (
-              <Info className="h-4 w-4 shrink-0 text-[#929AA5]" />
+              <Info className="h-4 w-4 shrink-0 text-[#768190]" />
             )}
             <span className="flex-1 text-center leading-snug">{t.message}</span>
             <button
               onClick={() => dismiss(t.id)}
-              className="shrink-0 text-[#929AA5] hover:text-[#F5F7FA]"
+              className="shrink-0 text-[#768190] hover:text-[#1C1C1E]"
               aria-label="Tutup notifikasi"
             >
               <X className="h-3.5 w-3.5" />

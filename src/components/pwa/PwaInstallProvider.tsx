@@ -148,7 +148,7 @@ export function PwaInstallProvider({
 
       {/* Lightweight non-intrusive install banner on mobile web */}
       {showBanner && !isStandalone && (deferredPrompt || isIosSafari) && (
-        <div className="fixed bottom-[calc(env(safe-area-inset-bottom)+6.75rem)] inset-x-3.5 z-[1120] mx-auto w-full max-w-[354px] overflow-hidden rounded-[18px] border border-[#282E38] bg-[#14181E] shadow-lg">
+        <div className="fixed bottom-[calc(env(safe-area-inset-bottom)+6.75rem)] inset-x-3.5 z-[1120] mx-auto w-full max-w-[354px] overflow-hidden rounded-[18px] border border-[#E0E5E9] bg-[#FAFAFA] shadow-lg">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/figma/pwa-install-banner.png"
@@ -157,22 +157,22 @@ export function PwaInstallProvider({
           />
           <div className="flex items-center justify-between gap-2 px-3 py-2.5">
             <div className="min-w-0">
-              <p className="text-xs font-bold text-[#F5F7FA]">Install SKUTERRAN</p>
-              <p className="truncate text-xs text-[#929AA5]">
+              <p className="text-xs font-bold text-[#1C1C1E]">Install SKUTERRAN</p>
+              <p className="truncate text-xs text-[#768190]">
                 {deferredPrompt ? "Pasang ke layar utama." : "Tambahkan ke Home Screen."}
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-1">
               <button
                 onClick={deferredPrompt ? promptAndroidInstall : () => setShowIosModal(true)}
-                className="inline-flex h-9 items-center gap-1 rounded-xl bg-[#B6FF29] px-3 text-xs font-bold text-[#0B0D10]"
+                className="inline-flex h-9 items-center gap-1 rounded-xl bg-[#37BD6B] px-3 text-xs font-bold text-white"
               >
                 <Download className="h-3.5 w-3.5" />
                 <span>Install</span>
               </button>
               <button
                 onClick={dismissBanner}
-                className="flex h-9 w-8 items-center justify-center text-[#929AA5] hover:text-[#F5F7FA]"
+                className="flex h-9 w-8 items-center justify-center text-[#768190] hover:text-[#1C1C1E]"
                 aria-label="Tutup"
               >
                 <X className="h-4 w-4" />
@@ -185,44 +185,44 @@ export function PwaInstallProvider({
       {/* iOS Add to Home Screen Instructions Modal */}
       {showIosModal && (
         <div className="page-gutter fixed inset-0 z-[1200] flex items-center justify-center bg-black/80 py-4">
-          <div className="w-full max-w-sm rounded-2xl border border-[#282E38] bg-[#15191F] p-5 space-y-4">
+          <div className="w-full max-w-sm rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA] p-5 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-[#F5F7FA]">
+              <h3 className="text-base font-bold text-[#1C1C1E]">
                 Install di iOS (Safari)
               </h3>
               <button
                 onClick={() => setShowIosModal(false)}
-                className="text-[#929AA5] hover:text-[#F5F7FA]"
+                className="text-[#768190] hover:text-[#1C1C1E]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <ol className="space-y-3 text-xs text-[#929AA5]">
+            <ol className="space-y-3 text-xs text-[#768190]">
               <li className="flex items-start gap-2.5">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#1C222B] text-[#B6FF29]">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#E7EAEE] text-[#37BD6B]">
                   <Share className="h-3.5 w-3.5" />
                 </span>
                 <span>
-                  Ketuk tombol <strong className="text-[#F5F7FA]">Share</strong>{" "}
+                  Ketuk tombol <strong className="text-[#1C1C1E]">Share</strong>{" "}
                   di bar bawah Safari.
                 </span>
               </li>
               <li className="flex items-start gap-2.5">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#1C222B] text-[#B6FF29]">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#E7EAEE] text-[#37BD6B]">
                   <PlusSquare className="h-3.5 w-3.5" />
                 </span>
                 <span>
                   Pilih{" "}
-                  <strong className="text-[#F5F7FA]">Add to Home Screen</strong>{" "}
-                  lalu ketuk <strong className="text-[#F5F7FA]">Add</strong>.
+                  <strong className="text-[#1C1C1E]">Add to Home Screen</strong>{" "}
+                  lalu ketuk <strong className="text-[#1C1C1E]">Add</strong>.
                 </span>
               </li>
             </ol>
 
             <button
               onClick={() => setShowIosModal(false)}
-              className="w-full rounded-xl bg-[#B6FF29] py-2.5 text-xs font-bold text-[#0B0D10]"
+              className="w-full rounded-xl bg-[#37BD6B] py-2.5 text-xs font-bold text-white"
             >
               Mengerti
             </button>

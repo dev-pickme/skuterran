@@ -17,10 +17,12 @@ type Photo = { file: File; previewUrl: string };
 type Coordinates = { lat: number; lon: number };
 type ParkingDraft = {
   pickedLoc: Coordinates | null;
+  nameInput?: string;
   addressInput: string;
   photos: string[];
   chargerAvailable: boolean;
   freeParking: boolean;
+  hasCanopy?: boolean;
   locationType: "indoor" | "outdoor";
 };
 
@@ -95,6 +97,7 @@ export function AddParkingSpotForm() {
 
   const [pickedLoc, setPickedLoc] = useState<Coordinates | null>(null);
   const [locationStatus, setLocationStatus] = useState<"idle" | "loading" | "granted" | "denied" | "unavailable">("idle");
+  const [nameInput, setNameInput] = useState("");
   const [addressInput, setAddressInput] = useState("");
   const [resolvingAddress, setResolvingAddress] = useState(false);
   const [photos, setPhotos] = useState<Photo[]>([]);
@@ -103,6 +106,7 @@ export function AddParkingSpotForm() {
   const [photoFeedbackError, setPhotoFeedbackError] = useState(false);
   const [chargerAvailable, setChargerAvailable] = useState(false);
   const [freeParking, setFreeParking] = useState(false);
+  const [hasCanopy, setHasCanopy] = useState(false);
   const [locationType, setLocationType] = useState<"indoor" | "outdoor">("indoor");
   const [submitting, setSubmitting] = useState(false);
   const photoInputRef = useRef<HTMLInputElement>(null);
@@ -126,11 +130,13 @@ export function AddParkingSpotForm() {
       const initialLoc = routeLocation ?? draft?.pickedLoc ?? null;
       const routeAddress = params.get("address");
       setPickedLoc(initialLoc);
+      setNameInput(draft?.nameInput ?? "");
       if (initialLoc) setLocationStatus("granted");
       if (routeAddress) setAddressInput(routeAddress);
       else if (draft?.addressInput) setAddressInput(draft.addressInput);
       setChargerAvailable(draft?.chargerAvailable ?? false);
       setFreeParking(draft?.freeParking ?? false);
+      setHasCanopy(draft?.hasCanopy ?? false);
       setLocationType(draft?.locationType ?? "indoor");
 
       if (draft?.photos?.length) {
@@ -239,10 +245,12 @@ export function AddParkingSpotForm() {
     try {
       const draft: ParkingDraft = {
         pickedLoc,
+        nameInput,
         addressInput,
         photos: await Promise.all(photos.map((photo) => fileToDataUrl(photo.file))),
         chargerAvailable,
         freeParking,
+        hasCanopy,
         locationType,
       };
       sessionStorage.setItem(PARKING_DRAFT_KEY, JSON.stringify(draft));
@@ -263,8 +271,8 @@ export function AddParkingSpotForm() {
       showToast(isEn ? "Enable Contributor in Settings to add parking." : "Aktifkan Contributor di Pengaturan untuk menambah parkiran.", "info");
       return;
     }
-    if (!pickedLoc || !addressInput.trim() || photos.length === 0) {
-      showToast(isEn ? "Add a location, address, and at least one photo." : "Isi lokasi dan alamat, lalu tambahkan minimal satu foto.", "error");
+    if (!nameInput.trim() || !pickedLoc || !addressInput.trim() || photos.length === 0) {
+      showToast(isEn ? "Enter a location name and address, pick a map location, and add at least one photo." : "Isi nama dan alamat parkiran, pilih titik di peta, lalu tambahkan minimal satu foto.", "error");
       return;
     }
 
@@ -293,17 +301,24 @@ export function AddParkingSpotForm() {
       const { data: inserted, error } = await supabase.from("scooter_parking").insert({
         user_id: permission.userId,
         username: profile?.username?.trim() || "Rider",
+        name: nameInput.trim(),
         address: addressInput.trim(),
         latitude: pickedLoc.lat,
         longitude: pickedLoc.lon,
         photos: uploaded.urls,
         charger_available: chargerAvailable,
         free_parking: freeParking,
+        has_canopy: locationType === "outdoor" && hasCanopy,
         location_type: locationType,
       }).select("*").single();
       if (error) throw new Error(error.message);
       void (inserted as ScooterParkingSpot | null);
-      showToast(isEn ? "Scooter parking spot added!" : "Lokasi parkir skuter ditambahkan!", "success");
+        showToast(
+          admin.isAdmin
+            ? (isEn ? "Scooter parking spot added!" : "Lokasi parkir skuter ditambahkan!")
+            : (isEn ? "Submitted for approval. Your parking spot will appear after an admin reviews it." : "Dikirim untuk persetujuan. Lokasi parkir akan tampil setelah ditinjau admin."),
+          "success"
+        );
       router.replace("/spark");
     } catch (error) {
       if (!insertAttempted && uploadedPaths.length) await createClient().storage.from("parking-photos").remove(uploadedPaths).catch(() => {});
@@ -321,24 +336,37 @@ export function AddParkingSpotForm() {
     } finally { setCompressingPhoto(false); setSubmitting(false); }
   };
 
-  if (!canAddParking) return <div className="min-h-dvh bg-[#0B0D10]" />;
+  if (!canAddParking) return <div className="min-h-dvh bg-[#F3F5F7]" />;
 
   return (
-    <div className="relative h-dvh w-full overflow-hidden bg-[#0B0D10]">
-      <div className="page-gutter absolute inset-0 z-[800] overflow-y-auto bg-[#0B0D10] pb-[calc(env(safe-area-inset-bottom)+116px)] pt-[calc(env(safe-area-inset-top)+44px)]">
+    <div className="relative h-dvh w-full overflow-hidden bg-[#F3F5F7]">
+      <div className="page-gutter absolute inset-0 z-[800] overflow-y-auto bg-[#F3F5F7] pb-[calc(env(safe-area-inset-bottom)+116px)]">
         <form id="parking-spot-form" onSubmit={handleSubmit} className="mx-auto w-full max-w-[354px]">
-          <header className="flex h-12 items-center gap-[10px]">
+          <header className="page-header-surface-fullbleed sticky top-0 z-30 -mx-[var(--page-gutter)] gap-[10px]">
             <button type="button" onClick={() => router.push("/spark")} aria-label={isEn ? "Back to Spark" : "Kembali ke Spark"} className="flex h-11 w-11 shrink-0 items-center justify-center">
               <img src="/figma/latest/00d0d0ec710ad4fb.svg" alt="" width="44" height="44" />
             </button>
-            <h1 className="page-title min-w-0 flex-1 text-[#FEFFFF]">{isEn ? "Add Parking Spot" : "Tambah Parkiran"}</h1>
+            <h1 className="page-title min-w-0 flex-1 text-[#1C1C1E]">{isEn ? "Add Parking Spot" : "Tambah Parkiran"}</h1>
           </header>
 
           <div className="mt-6 space-y-6">
             <section className="space-y-3">
+              <label htmlFor="parking-name" className="block text-xs leading-[normal] text-[#1C1C1E]/70">{isEn ? "Location Name *" : "Nama Lokasi *"}</label>
+              <input
+                id="parking-name"
+                type="text"
+                required
+                maxLength={120}
+                value={nameInput}
+                onChange={(event) => setNameInput(event.target.value)}
+                placeholder={isEn ? "e.g. Fatmawati Parking Spot" : "Contoh: Parkiran Fatmawati"}
+                className={`h-12 w-full rounded-lg border border-[#E0E5E9] bg-transparent px-3 text-base leading-[normal] text-[#1C1C1E]/70 placeholder:text-[#1C1C1E]/70 focus:border-[#37BD6B] focus:outline-none ${nameInput.trim() ? "font-normal" : "font-bold"}`}
+              />
+            </section>
+            <section className="space-y-3">
               <div className="flex items-center justify-between gap-2 text-xs leading-[normal]">
-                <label htmlFor="parking-address" className="flex-1 text-[#FEFFFF]/70">{isEn ? "Location Address *" : "Alamat Parkiran *"}</label>
-                <button type="button" onClick={pickOnMap} className="shrink-0 font-bold text-[#B6FF29]">{isEn ? "Pick on Map" : "Pilih di Peta"}</button>
+                <label htmlFor="parking-address" className="flex-1 text-[#1C1C1E]/70">{isEn ? "Location Address *" : "Alamat Parkiran *"}</label>
+                <button type="button" onClick={pickOnMap} className="shrink-0 font-bold text-[#37BD6B]">{isEn ? "Pick on Map" : "Pilih di Peta"}</button>
               </div>
               <textarea
                 id="parking-address"
@@ -347,13 +375,13 @@ export function AddParkingSpotForm() {
                 value={addressInput}
                 onChange={(event) => setAddressInput(event.target.value)}
                 placeholder={resolvingAddress ? (isEn ? "Fetching address..." : "Mengambil alamat...") : (isEn ? "Parking address from map" : "Alamat parkiran dari peta")}
-                className={`h-[147px] w-full resize-none rounded-lg border border-[#282E38] bg-transparent p-3 text-base leading-[normal] text-[#FEFFFF]/70 placeholder:text-[#FEFFFF]/70 focus:border-[#B6FF29] focus:outline-none ${addressInput.trim() ? "font-normal" : "font-bold"}`}
+                className={`h-[147px] w-full resize-none rounded-lg border border-[#E0E5E9] bg-transparent p-3 text-base leading-[normal] text-[#1C1C1E]/70 placeholder:text-[#1C1C1E]/70 focus:border-[#37BD6B] focus:outline-none ${addressInput.trim() ? "font-normal" : "font-bold"}`}
               />
               {(locationStatus === "denied" || locationStatus === "unavailable") && (
-                <div className="flex items-center justify-between gap-3 rounded-lg border border-[#282E38] bg-[#14181E] px-3 py-2 text-xs text-[#FEFFFF]/70">
+                <div className="flex items-center justify-between gap-3 rounded-lg border border-[#E0E5E9] bg-[#FAFAFA] px-3 py-2 text-xs text-[#1C1C1E]/70">
                   <span>{isEn ? "Allow location or choose a point on the map." : "Izinkan lokasi atau pilih titik di peta."}</span>
                   {locationStatus === "denied" && (
-                    <button type="button" onClick={requestCurrentLocation} className="shrink-0 font-bold text-[#B6FF29]">
+                    <button type="button" onClick={requestCurrentLocation} className="shrink-0 font-bold text-[#37BD6B]">
                       {isEn ? "Retry" : "Coba lagi"}
                     </button>
                   )}
@@ -362,13 +390,13 @@ export function AddParkingSpotForm() {
             </section>
 
             <section className="space-y-3">
-              <p className="text-xs leading-[normal] text-[#FEFFFF]/70">{isEn ? "Location Photos *" : "Foto Lokasi *"}</p>
+              <p className="text-xs leading-[normal] text-[#1C1C1E]/70">{isEn ? "Location Photos *" : "Foto Lokasi *"}</p>
               <div className="flex items-center gap-3 overflow-x-auto">
                 <div className="flex min-w-0 items-center gap-3">
                   {photos.length < 3 && (
-                    <div className="relative flex h-[113px] w-[113px] shrink-0 flex-col items-center justify-center gap-1.5 overflow-hidden rounded-xl border-2 border-dashed border-[#282E38]">
+                    <div className="relative flex h-[113px] w-[113px] shrink-0 flex-col items-center justify-center gap-1.5 overflow-hidden rounded-xl border-2 border-dashed border-[#E0E5E9]">
                       <img src="/figma/latest/add-parking-icon-1.svg" alt="" width="24" height="24" />
-                      <span className="text-xs font-bold leading-[normal] text-[#FEFFFF]/70">{isEn ? "Required" : "Wajib"}</span>
+                      <span className="text-xs font-bold leading-[normal] text-[#1C1C1E]/70">{isEn ? "Required" : "Wajib"}</span>
                       <input id="parking-photo-input" ref={photoInputRef} type="file" accept="image/*" multiple disabled={compressingPhoto || submitting} aria-label={isEn ? "Add parking photos" : "Tambah foto parkiran"} onChange={handlePhotoUpload} className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed" />
                     </div>
                   )}
@@ -383,34 +411,40 @@ export function AddParkingSpotForm() {
                   ))}
                 </div>
               </div>
-              <p role="status" aria-live="polite" className={`sr-only ${photoFeedbackError ? "text-[#F06464]" : "text-[#929AA5]"}`}>
+              <p role="status" aria-live="polite" className={`sr-only ${photoFeedbackError ? "text-[#F06464]" : "text-[#768190]"}`}>
                 {compressingPhoto ? (isEn ? "Preparing selected photos…" : "Menyiapkan foto yang dipilih…") : photoFeedback || (isEn ? `${photos.length}/3 photos selected` : `${photos.length}/3 foto dipilih`)}
               </p>
             </section>
 
-            <label className="flex h-8 cursor-pointer items-center justify-between gap-1 px-3 text-base font-bold leading-[normal] text-[#FEFFFF]/70">
+            <label className="flex h-8 cursor-pointer items-center justify-between gap-1 px-3 text-base font-bold leading-[normal] text-[#1C1C1E]/70">
               <span>{isEn ? "Charger Available" : "Charger Tersedia"}</span>
-              <input type="checkbox" checked={chargerAvailable} onChange={(event) => setChargerAvailable(event.target.checked)} className="h-[18px] w-[18px] accent-[#B6FF29]" />
+              <input type="checkbox" checked={chargerAvailable} onChange={(event) => setChargerAvailable(event.target.checked)} className="h-[18px] w-[18px] accent-[#37BD6B]" />
             </label>
 
-            <label className="flex h-8 cursor-pointer items-center justify-between gap-1 px-3 text-base font-bold leading-[normal] text-[#FEFFFF]/70">
+            <label className="flex h-8 cursor-pointer items-center justify-between gap-1 px-3 text-base font-bold leading-[normal] text-[#1C1C1E]/70">
               <span>{isEn ? "Free Parking" : "Parkir Gratis"}</span>
-              <input type="checkbox" checked={freeParking} onChange={(event) => setFreeParking(event.target.checked)} className="h-[18px] w-[18px] accent-[#B6FF29]" />
+              <input type="checkbox" checked={freeParking} onChange={(event) => setFreeParking(event.target.checked)} className="h-[18px] w-[18px] accent-[#37BD6B]" />
             </label>
 
             <div className="grid grid-cols-2 gap-3">
               {(["indoor", "outdoor"] as const).map((type) => (
-                <button key={type} type="button" onClick={() => setLocationType(type)} aria-pressed={locationType === type} className={`flex h-[42px] items-center justify-center rounded-lg px-6 text-base font-bold leading-[normal] transition-colors ${locationType === type ? "bg-[#B6FF29] text-[#14181E]" : "border border-[#282E38] text-[#FEFFFF]/70"}`}>
+                <button key={type} type="button" onClick={() => { setLocationType(type); if (type === "indoor") setHasCanopy(false); }} aria-pressed={locationType === type} className={`flex h-[42px] items-center justify-center rounded-lg px-6 text-base font-bold leading-[normal] transition-colors ${locationType === type ? "bg-[#37BD6B] text-white" : "border border-[#E0E5E9] text-[#1C1C1E]/70"}`}>
                   {type === "indoor" ? (isEn ? "Indoor" : "Dalam Ruangan") : (isEn ? "Outdoor" : "Luar Ruangan")}
                 </button>
               ))}
             </div>
+            {locationType === "outdoor" && (
+              <label className="flex h-8 cursor-pointer items-center justify-between gap-1 px-3 text-base font-bold leading-[normal] text-[#1C1C1E]/70">
+                <span>{isEn ? "Has a canopy?" : "Ada kanopi?"}</span>
+                <input type="checkbox" checked={hasCanopy} onChange={(event) => setHasCanopy(event.target.checked)} className="h-[18px] w-[18px] accent-[#37BD6B]" />
+              </label>
+            )}
           </div>
         </form>
       </div>
 
-      <div className="page-gutter pointer-events-none fixed inset-x-0 bottom-0 z-[850] mx-auto flex w-full max-w-[402px] justify-center bg-gradient-to-b from-[#0B0D1000] to-[#0B0D10] to-[34.135%] pb-[calc(env(safe-area-inset-bottom)+32px)] pt-8">
-        <button type="submit" form="parking-spot-form" disabled={submitting || compressingPhoto || !canAddParking || photos.length === 0 || !addressInput.trim() || !pickedLoc} className="pointer-events-auto flex h-[42px] w-full max-w-[354px] items-center justify-center gap-2 rounded-xl bg-[#B6FF29] px-6 text-base font-bold leading-[normal] text-[#14181E] disabled:opacity-50">
+      <div className="page-gutter pointer-events-none fixed inset-x-0 bottom-0 z-[850] mx-auto flex w-full max-w-[402px] justify-center bg-gradient-to-b from-[#F3F5F700] to-[#F3F5F7] to-[34.135%] pb-[calc(env(safe-area-inset-bottom)+32px)] pt-8">
+        <button type="submit" form="parking-spot-form" disabled={submitting || compressingPhoto || !canAddParking || photos.length === 0 || !nameInput.trim() || !addressInput.trim() || !pickedLoc} className="pointer-events-auto flex h-[42px] w-full max-w-[354px] items-center justify-center gap-2 rounded-xl bg-[#37BD6B] px-6 text-base font-bold leading-[normal] text-white disabled:opacity-50">
           {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
           <span>{submitting ? (isEn ? "Uploading and saving…" : "Mengunggah dan menyimpan…") : (isEn ? "Save" : "Simpan")}</span>
         </button>

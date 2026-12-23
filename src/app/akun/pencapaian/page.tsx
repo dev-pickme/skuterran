@@ -74,19 +74,19 @@ export default function PencapaianPage() {
         />
 
         {/* Overall Progress Card */}
-        <div className="rounded-2xl border border-[#282E38] bg-[#15191F] p-4 space-y-2.5">
+        <div className="rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA] p-4 space-y-2.5">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-[#F5F7FA]">
+            <span className="font-semibold text-[#1C1C1E]">
               {isEn ? "Total Progress" : "Progres Keseluruhan"}
             </span>
-            <span className="font-bold text-[#B6FF29]">
+            <span className="font-bold text-[#37BD6B]">
               {unlockedCount}/{achievements.length}{" "}
               {isEn ? "Unlocked" : "Terbuka"}
             </span>
           </div>
-          <div className="h-2 w-full overflow-hidden rounded-full bg-[#0B0D10]">
+          <div className="h-2 w-full overflow-hidden rounded-full bg-[#F3F5F7]">
             <div
-              className="h-full rounded-full bg-[#B6FF29] transition-all"
+              className="h-full rounded-full bg-[#37BD6B] transition-all"
               style={{ width: `${overallPct}%` }}
             />
           </div>
@@ -98,7 +98,7 @@ export default function PencapaianPage() {
             {Array.from({ length: 4 }).map((_, i) => (
               <div
                 key={i}
-                className="h-24 animate-pulse rounded-2xl border border-[#282E38] bg-[#15191F]"
+                className="h-24 animate-pulse rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA]"
               />
             ))}
           </div>
@@ -109,8 +109,8 @@ export default function PencapaianPage() {
                 key={ach.id}
                 className={`rounded-2xl border p-4 space-y-3 transition-colors ${
                   ach.unlocked
-                    ? "border-[#B6FF29]/40 bg-[#B6FF29]/10"
-                    : "border-[#282E38] bg-[#15191F]"
+                    ? "border-[#37BD6B]/40 bg-[#37BD6B]/10"
+                    : "border-[#E0E5E9] bg-[#FAFAFA]"
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
@@ -118,27 +118,27 @@ export default function PencapaianPage() {
                     <div
                       className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
                         ach.unlocked
-                          ? "bg-[#B6FF29] text-[#0B0D10]"
-                          : "bg-[#1C222B] text-[#929AA5]"
+                          ? "bg-[#37BD6B] text-white"
+                          : "bg-[#E7EAEE] text-[#768190]"
                       }`}
                     >
                       <Award className="h-5 w-5" />
                     </div>
                     <div>
-                      <p className="text-sm font-bold text-[#F5F7FA]">
+                      <p className="text-sm font-bold text-[#1C1C1E]">
                         {ach.title}
                       </p>
-                      <p className="text-xs text-[#929AA5]">{ach.desc}</p>
+                      <p className="text-xs text-[#768190]">{ach.desc}</p>
                     </div>
                   </div>
 
                   {ach.unlocked ? (
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#B6FF29] px-2.5 py-0.5 text-xs font-bold text-[#0B0D10]">
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#37BD6B] px-2.5 py-0.5 text-xs font-bold text-white">
                       <CheckCircle2 className="h-3 w-3" />
                       <span>{isEn ? "Unlocked" : "Terbuka"}</span>
                     </span>
                   ) : (
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#282E38] bg-[#0B0D10] px-2.5 py-0.5 text-xs font-medium text-[#929AA5]">
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#E0E5E9] bg-[#F3F5F7] px-2.5 py-0.5 text-xs font-medium text-[#768190]">
                       <Lock className="h-3 w-3" />
                       <span>{isEn ? "Locked" : "Terkunci"}</span>
                     </span>
@@ -146,16 +146,16 @@ export default function PencapaianPage() {
                 </div>
 
                 <div className="space-y-1">
-                  <div className="flex items-center justify-between text-xs text-[#929AA5]">
+                  <div className="flex items-center justify-between text-xs text-[#768190]">
                     <span>{ach.progressText}</span>
                     <span className="tabular-nums font-semibold">
                       {ach.progressPct}%
                     </span>
                   </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#0B0D10]">
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#F3F5F7]">
                     <div
                       className={`h-full rounded-full transition-all ${
-                        ach.unlocked ? "bg-[#B6FF29]" : "bg-[#929AA5]/40"
+                        ach.unlocked ? "bg-[#37BD6B]" : "bg-[#929AA5]/40"
                       }`}
                       style={{ width: `${ach.progressPct}%` }}
                     />

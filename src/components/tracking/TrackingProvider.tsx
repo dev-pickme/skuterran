@@ -59,7 +59,6 @@ export function TrackingProvider({
   const tracker = useGpsTracker({
     accuracyPreference: settings.gps_accuracy_preference,
     keepScreenActive: settings.keep_screen_active,
-    autoSave: settings.auto_save_trip,
   });
 
   const [mode, setMode] = useState<TripType>("free_drive");
@@ -112,23 +111,23 @@ export function TrackingProvider({
         <div className="pointer-events-none fixed inset-x-3.5 left-16 top-[calc(env(safe-area-inset-top)+1.5rem)] top-4 z-[1150] flex justify-center">
           <Link
             href="/tracking"
-            className="pointer-events-auto flex w-full max-w-md items-center justify-between gap-3 rounded-2xl border border-[#B6FF29]/50 bg-[#15191F]/95 px-3.5 py-2.5 shadow-[0_12px_30px_rgba(0,0,0,0.45)] backdrop-blur-md transition-colors hover:border-[#B6FF29]"
+            className="pointer-events-auto flex w-full max-w-md items-center justify-between gap-3 rounded-2xl border border-[#37BD6B]/50 bg-[#FAFAFA]/95 px-3.5 py-2.5 shadow-[0_12px_30px_rgba(0,0,0,0.45)] backdrop-blur-md transition-colors hover:border-[#37BD6B]"
           >
             <div className="flex min-w-0 items-center gap-2.5">
               <span className="relative flex h-3 w-3 shrink-0 items-center justify-center">
                 {tracker.status === "active" && (
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#B6FF29] opacity-75" />
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#37BD6B] opacity-75" />
                 )}
                 <span
                   className={`relative inline-flex h-2.5 w-2.5 rounded-full ${
                     tracker.status === "active"
-                      ? "bg-[#B6FF29]"
+                      ? "bg-[#37BD6B]"
                       : "bg-amber-400"
                   }`}
                 />
               </span>
               <div className="min-w-0">
-                <p className="truncate text-xs font-bold text-[#F5F7FA]">
+                <p className="truncate text-xs font-bold text-[#1C1C1E]">
                   {settings.language === "en"
                     ? tracker.status === "active"
                       ? "Riding Now"
@@ -137,8 +136,8 @@ export function TrackingProvider({
                       ? "Sedang Berkendara"
                       : "Pelacakan Dijeda"}
                 </p>
-                <p className="truncate text-xs tabular-nums text-[#929AA5]">
-                  <span className="font-semibold text-[#B6FF29]">
+                <p className="truncate text-xs tabular-nums text-[#768190]">
+                  <span className="font-semibold text-[#37BD6B]">
                     {distFmt.value} {distFmt.unitLabel}
                   </span>{" "}
                   • {formatDuration(tracker.activeDurationSeconds)} •{" "}
@@ -147,7 +146,7 @@ export function TrackingProvider({
               </div>
             </div>
 
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-[#B6FF29] px-2.5 py-1.5 text-xs font-bold text-[#0B0D10]">
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-[#37BD6B] px-2.5 py-1.5 text-xs font-bold text-white">
               <Navigation className="h-3 w-3" />
               <span>{settings.language === "en" ? "Open" : "Buka"}</span>
               <ChevronRight className="h-3 w-3" />

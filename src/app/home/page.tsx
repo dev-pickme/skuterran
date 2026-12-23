@@ -20,6 +20,7 @@ import {
 } from "@/lib/geo";
 import type { Trip } from "@/types/database";
 import { deleteTripAsAdmin } from "@/lib/admin";
+import { CheckCheck } from "lucide-react";
 
 export default function HomePage() {
   const router = useRouter();
@@ -97,12 +98,12 @@ export default function HomePage() {
 
   return (
     <AppShell fullBleed>
-      <div className="min-h-dvh bg-[#0B0D10] pb-[calc(env(safe-area-inset-bottom)+8rem)]">
-        <div className="relative h-[calc(257px+env(safe-area-inset-top))] overflow-hidden bg-[#B6FF29] pt-[env(safe-area-inset-top)]">
+      <div className="min-h-dvh bg-[#F3F5F7] pb-[calc(env(safe-area-inset-bottom)+8rem)]">
+        <div className="relative h-[calc(257px+env(safe-area-inset-top))] overflow-hidden bg-[#37BD6B] pt-[env(safe-area-inset-top)]">
           {/* Banner artwork supplied by the user, matching the linked Home frame. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/figma/home-banner-pwa.png" alt="Skuterran scooter banner" className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[center_48%]" />
-          <Link href="/search" className="absolute left-1/2 top-[calc(env(safe-area-inset-top)+44px)] flex h-10 w-[min(354px,calc(100%-48px))] -translate-x-1/2 items-center gap-2 rounded-full bg-[#14181E] px-3 text-xs text-[#FEFFFF]/70">
+          <img src="/figma/latest/f7d63e74ad5aedd3.png" alt="Skuterran scooter banner" className="pointer-events-none absolute left-0 top-[-37px] h-[294px] w-full object-cover" />
+          <Link href="/search" className="absolute left-1/2 top-[calc(env(safe-area-inset-top)+44px)] flex h-10 w-[min(354px,calc(100%-48px))] -translate-x-1/2 items-center gap-2 rounded-full bg-[#FAFAFA] px-3 text-xs text-[#1C1C1E]/70">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/figma/latest/d7fd8f4a69ed593e.svg" alt="" width="24" height="24" />
             <span>{isEn ? "Search by username" : "Cari username"}</span>
@@ -121,27 +122,27 @@ export default function HomePage() {
         <section className="space-y-3">
           {loading ? (
             <div className="space-y-3">
-              <div className="h-[76px] animate-pulse rounded-xl border border-[#282E38] bg-[#14181E]" />
+              <div className="h-[76px] animate-pulse rounded-xl border border-[#E0E5E9] bg-[#FAFAFA]" />
               <div className="grid grid-cols-2 gap-3">
                 {Array.from({ length: 4 }).map((_, i) => (
                   <div
                     key={i}
-                    className="h-[76px] animate-pulse rounded-xl border border-[#282E38] bg-[#14181E]"
+                    className="h-[76px] animate-pulse rounded-xl border border-[#E0E5E9] bg-[#FAFAFA]"
                   />
                 ))}
               </div>
             </div>
           ) : (
             <div className="space-y-3">
-              <div className="flex h-[76px] flex-col justify-between rounded-xl border border-[#282E38] bg-[#14181E] p-3">
-                <div className="flex items-center gap-1.5 text-xs text-[#FEFFFF]/70">
+              <div className="flex h-[76px] flex-col justify-between rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] p-3">
+                <div className="flex items-center gap-1.5 text-xs text-[#1C1C1E]/70">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/figma/latest/ccf366c63c7ee42b.svg" alt="" width="12" height="12" />
                   <span>{isEn ? "Distance" : "Jarak"}</span>
                 </div>
                 <div className="flex items-end gap-1.5">
-                  <span className="text-lg leading-6 font-bold tabular-nums text-[#FEFFFF]">{distFormatted.value}</span>
-                  <span className="text-xs font-bold leading-none text-[#B6FF29]/70">{distFormatted.unitLabel}</span>
+                  <span className="text-[28px] leading-7 font-bold tabular-nums text-[#1C1C1E]">{distFormatted.value}</span>
+                  <span className="text-base font-bold leading-none text-[#37BD6B]/70">{distFormatted.unitLabel}</span>
                 </div>
               </div>
 
@@ -152,12 +153,12 @@ export default function HomePage() {
                   { label: isEn ? "Avg Speed" : "Kecepatan Rata-rata", value: avgFormatted.value, unit: avgFormatted.unitLabel, icon: "61bc22b254ef40f2" },
                   { label: isEn ? "Max Speed" : "Kecepatan Maks", value: maxFormatted.value, unit: maxFormatted.unitLabel, icon: "fc1ab02c5ea45ca0" },
                 ].map((stat) => (
-                  <div key={stat.icon} className="flex h-[76px] min-w-0 flex-col justify-between rounded-xl border border-[#282E38] bg-[#14181E] p-3">
-                    <div className="flex items-center gap-2 text-xs text-[#FEFFFF]/70">
+                  <div key={stat.icon} className="flex h-[76px] min-w-0 flex-col justify-between rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] p-3">
+                    <div className="flex items-center gap-2 text-xs text-[#1C1C1E]/70">
                       <img src={`/figma/latest/${stat.icon}.svg`} alt="" width="12" height="12" />
                       <span className="min-w-0 leading-[normal]">{stat.label}</span>
                     </div>
-                    <div className="flex items-baseline flex-wrap gap-x-1 gap-y-1"><span className="text-lg font-bold leading-6 tabular-nums">{stat.value}</span>{stat.unit && <span className="text-xs text-[#B6FF29]/70">{stat.unit}</span>}</div>
+                    <div className="flex items-baseline flex-wrap gap-x-1 gap-y-1"><span className="text-lg font-bold leading-6 tabular-nums">{stat.value}</span>{stat.unit && <span className="text-xs text-[#37BD6B]/70">{stat.unit}</span>}</div>
                   </div>
                 ))}
               </div>
@@ -166,17 +167,19 @@ export default function HomePage() {
         </section>
 
         <section className="space-y-3">
-          <h2 className="section-title text-[#8C939E]">MENU</h2>
-          <div className="grid h-[120px] grid-cols-3 gap-3">
+          <h2 className="section-title text-[#768190]">MENU</h2>
+          <div className={`grid h-[120px] gap-3 ${isAdmin ? "grid-cols-3" : "grid-cols-3"}`}>
             {[
               { href: "/spark", label: "Spark", icon: "45cac4c5774e750d" },
-              { href: "/charger", label: "Charger", icon: "9b3f03780b14e9bf" },
-              { href: "/competition", label: "Competition", icon: "15ec5a977acc96e2" },
+              isAdmin
+                ? { href: "/approval", label: isEn ? "Approval" : "Persetujuan", icon: "approval" }
+                : { href: "/charger", label: "Charger", icon: "9b3f03780b14e9bf" },
+              { href: "/competition", label: isEn ? "Competition" : "Kompetisi", icon: "15ec5a977acc96e2" },
             ].map((item) => (
-              <Link key={item.href} href={item.href} prefetch={item.href === "/spark"} onPointerEnter={item.href === "/spark" ? preloadSpark : undefined} onFocus={item.href === "/spark" ? preloadSpark : undefined} onTouchStart={item.href === "/spark" ? preloadSpark : undefined} aria-disabled={item.href !== "/spark"} tabIndex={item.href === "/spark" ? undefined : -1} onClick={item.href === "/spark" ? undefined : (event) => event.preventDefault()} className={`flex h-full flex-col items-center justify-center gap-1.5 rounded-xl text-center ${item.href === "/spark" ? "active:bg-[#14181E]" : "cursor-default opacity-10"}`}>
+              <Link key={item.href} href={item.href} prefetch={item.href === "/spark"} onPointerEnter={item.href === "/spark" ? preloadSpark : undefined} onFocus={item.href === "/spark" ? preloadSpark : undefined} onTouchStart={item.href === "/spark" ? preloadSpark : undefined} aria-disabled={item.href !== "/spark" && item.href !== "/approval"} tabIndex={item.href !== "/spark" && item.href !== "/approval" ? -1 : undefined} onClick={item.href !== "/spark" && item.href !== "/approval" ? (event) => event.preventDefault() : undefined} className={`flex h-full flex-col items-center justify-center gap-1.5 rounded-xl text-center ${item.href === "/competition" || item.href === "/charger" ? "cursor-default opacity-50" : "active:bg-[#FAFAFA]"}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <span className="flex h-10 w-10 items-center justify-center"><img src={`/figma/latest/${item.icon}.svg`} alt="" width="24" height="24" /></span>
-                <span className="h-[30px] text-xs font-bold text-[#FEFFFF]">{item.label}</span>
+                <span className="flex h-10 w-10 items-center justify-center">{item.icon === "approval" ? <CheckCheck className="h-6 w-6 text-[#37BD6B]" /> : <img src={`/figma/latest/${item.icon}.svg`} alt="" width="24" height="24" />}</span>
+                <span className="h-[30px] text-xs font-bold text-[#1C1C1E]">{item.label}</span>
               </Link>
             ))}
           </div>
@@ -184,16 +187,16 @@ export default function HomePage() {
 
         {/* 6. Drive Today */}
         <section className="space-y-3">
-          <h2 className="section-title text-[#8C939E]">
+          <h2 className="section-title text-[#768190]">
             {isEn ? "Today" : "Hari Ini"} ({todayTrips.length})
           </h2>
 
           {todayTrips.length === 0 ? (
-            <div className="flex min-h-[130px] flex-col items-center justify-center rounded-2xl border border-dashed border-[#282E38] bg-[#15191F]/60 p-4 text-center">
-              <p className="text-sm font-medium text-[#F5F7FA]">
+            <div className="flex min-h-[130px] flex-col items-center justify-center rounded-2xl border border-dashed border-[#E0E5E9] bg-[#FAFAFA]/60 p-4 text-center">
+              <p className="text-sm font-medium text-[#1C1C1E]">
                 {isEn ? "No trips today yet" : "Belum ada perjalanan hari ini"}
               </p>
-              <p className="mt-1 text-xs text-[#929AA5]">
+              <p className="mt-1 text-xs text-[#768190]">
                 {isEn
                   ? "Start tracking to record your first trip."
                   : "Mulai tracking untuk merekam perjalanan pertama Anda."}

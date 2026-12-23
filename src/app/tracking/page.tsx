@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
+  ArrowLeft,
   Navigation,
   Play,
   Pause,
@@ -47,7 +48,7 @@ const LiveTrackingMap = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="h-full w-full animate-pulse bg-[#0B0D10]" />
+      <div className="h-full w-full animate-pulse bg-[#F3F5F7]" />
     ),
   }
 );
@@ -450,7 +451,7 @@ export default function TrackingPage() {
 
           {/* Background Warning */}
           {(tracker.isBackgroundWarning || tracker.wakeLockUnavailable) && (
-            <div className="pointer-events-auto flex items-center justify-between gap-2 rounded-xl border border-amber-400/40 bg-[#15191F]/95 px-3 py-2 text-xs text-amber-200">
+            <div className="pointer-events-auto flex items-center justify-between gap-2 rounded-xl border border-amber-400/40 bg-[#FAFAFA]/95 px-3 py-2 text-xs text-amber-200">
               <div className="flex items-center gap-2">
                 <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-400" />
                 <span>
@@ -461,7 +462,7 @@ export default function TrackingPage() {
               </div>
               <button
                 onClick={tracker.dismissBackgroundWarning}
-                className="p-1 text-[#929AA5] hover:text-[#F5F7FA]"
+                className="p-1 text-[#768190] hover:text-[#1C1C1E]"
                 aria-label="Tutup peringatan"
               >
                 <X className="h-3.5 w-3.5" />
@@ -473,12 +474,12 @@ export default function TrackingPage() {
 
           {/* Recoverable Interrupted Session */}
           {!isTracking && tracker.recoverableTrip && (
-            <div className="pointer-events-auto flex items-center justify-between gap-2 rounded-xl border border-[#B6FF29]/40 bg-[#15191F]/95 px-3.5 py-2.5 text-xs">
+            <div className="pointer-events-auto flex items-center justify-between gap-2 rounded-xl border border-[#37BD6B]/40 bg-[#FAFAFA]/95 px-3.5 py-2.5 text-xs">
               <div className="min-w-0">
-                <p className="font-semibold text-[#F5F7FA] truncate">
+                <p className="font-semibold text-[#1C1C1E] truncate">
                   Sesi sebelumnya ditemukan
                 </p>
-                <p className="text-xs text-[#929AA5]">
+                <p className="text-xs text-[#768190]">
                   {
                     formatDistance(
                       tracker.recoverableTrip.totalDistanceM,
@@ -500,13 +501,13 @@ export default function TrackingPage() {
               <div className="flex shrink-0 items-center gap-1.5">
                 <button
                   onClick={tracker.discardRecoverableSession}
-                  className="rounded-lg border border-[#282E38] px-2.5 py-1.5 text-xs text-[#929AA5] hover:text-[#F5F7FA]"
+                  className="rounded-lg border border-[#E0E5E9] px-2.5 py-1.5 text-xs text-[#768190] hover:text-[#1C1C1E]"
                 >
                   Buang
                 </button>
                 <button
                   onClick={tracker.recoverSession}
-                  className="inline-flex items-center gap-1 rounded-lg bg-[#B6FF29] px-2.5 py-1.5 text-xs font-semibold text-[#0B0D10]"
+                  className="inline-flex items-center gap-1 rounded-lg bg-[#37BD6B] px-2.5 py-1.5 text-xs font-semibold text-white"
                 >
                   <RotateCcw className="h-3 w-3" />
                   <span>Lanjut</span>
@@ -532,10 +533,10 @@ export default function TrackingPage() {
                     placeholder={
                       isEn ? "Search destination..." : "Cari tujuan..."
                     }
-                    className="h-[42px] w-full rounded-3xl border border-[#282E38] bg-[#14181E] pl-[42px] pr-9 text-xs font-normal text-[#FEFFFF] placeholder:text-xs placeholder:font-normal placeholder:text-[#FEFFFF]/70 focus:border-[#B6FF29] focus:outline-none"
+                    className="h-[42px] w-full rounded-3xl border border-[#E0E5E9] bg-[#FAFAFA] pl-[42px] pr-9 text-xs font-normal text-[#1C1C1E] placeholder:text-xs placeholder:font-normal placeholder:text-[#1C1C1E]/70 focus:border-[#37BD6B] focus:outline-none"
                   />
                   {searching ? (
-                    <Loader2 className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-[#B6FF29]" />
+                    <Loader2 className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-[#37BD6B]" />
                   ) : (
                     (searchQuery || confirmedDest) && (
                       <button
@@ -549,7 +550,7 @@ export default function TrackingPage() {
                           setConfirmedDest(null);
                           setPlannedRoute(null);
                         }}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#929AA5] hover:text-[#F5F7FA]"
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#768190] hover:text-[#1C1C1E]"
                         aria-label="Hapus pencarian"
                       >
                         <X className="h-4 w-4" />
@@ -560,7 +561,7 @@ export default function TrackingPage() {
               </form>
 
               {searchResults.length > 0 && (
-                <div className="max-h-48 overflow-y-auto rounded-xl border border-[#282E38] bg-[#15191F] p-1.5">
+                <div className="max-h-48 overflow-y-auto rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] p-1.5">
                   {searchResults.map((place) => {
                     const pLat = parseFloat(place.lat);
                     const pLon = parseFloat(place.lon);
@@ -580,7 +581,7 @@ export default function TrackingPage() {
                     return (
                       <div
                         key={place.place_id}
-                        className="flex items-start gap-1.5 rounded-lg px-2 py-1.5 text-[#F5F7FA] transition-colors hover:bg-[#1C222B]"
+                        className="flex items-start gap-1.5 rounded-lg px-2 py-1.5 text-[#1C1C1E] transition-colors hover:bg-[#E7EAEE]"
                       >
                         <button
                           type="button"
@@ -593,7 +594,7 @@ export default function TrackingPage() {
                               {place.display_name}
                             </span>
                             {distLabel && (
-                              <span className="mt-0.5 inline-block text-xs font-semibold text-[#B6FF29]">
+                              <span className="mt-0.5 inline-block text-xs font-semibold text-[#37BD6B]">
                                 {distLabel.value} {distLabel.unitLabel} dari lokasi Anda
                               </span>
                             )}
@@ -608,8 +609,8 @@ export default function TrackingPage() {
                           }
                           className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors ${
                             saved
-                              ? "text-[#B6FF29]"
-                              : "text-[#929AA5] hover:bg-[#282E38] hover:text-[#F5F7FA]"
+                              ? "text-[#37BD6B]"
+                              : "text-[#768190] hover:bg-[#E0E5E9] hover:text-[#1C1C1E]"
                           }`}
                         >
                           <Bookmark
@@ -655,8 +656,8 @@ export default function TrackingPage() {
                           }}
                           className={`inline-flex h-[42px] max-w-[180px] shrink-0 items-center gap-2 rounded-xl border px-3 text-xs font-normal transition-colors ${
                             isActive
-                              ? "border-[#B6FF29] bg-[#B6FF29]/15 text-[#B6FF29] shadow-[0_0_12px_rgba(182,255,41,0.12)]"
-                              : "border-[#282E38] bg-[#15191F]/95 text-[#D6DAE0] hover:border-[#596273]"
+                              ? "border-[#37BD6B] bg-[#37BD6B]/15 text-[#187542] shadow-[0_0_12px_rgba(55,189,107,0.12)]"
+                              : "border-[#E0E5E9] bg-[#FAFAFA] text-[#343A40] hover:border-[#596273]"
                           }`}
                         >
                           <LocIcon
@@ -672,7 +673,7 @@ export default function TrackingPage() {
                     href="/tracking/addresses"
                     aria-label={isEn ? "Choose an address" : "Pilih Alamat"}
                     title={isEn ? "Choose an address" : "Pilih Alamat"}
-                    className="inline-flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-xl border border-[#282E38] bg-[#15191F] text-[#B6FF29] transition-colors hover:border-[#B6FF29]/60"
+                    className="inline-flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] text-[#37BD6B] transition-colors hover:border-[#37BD6B]/60"
                   >
                     <img src="/figma/tracking-bookmark.svg" alt="" width="24" height="24" />
                   </Link>
@@ -685,9 +686,9 @@ export default function TrackingPage() {
           {isTracking &&
             tracker.tripType === "route" &&
             plannedRoute?.steps[0] && (
-              <div className="pointer-events-auto mx-auto flex w-full max-w-lg items-center gap-2.5 rounded-xl border border-[#282E38] bg-[#15191F]/95 px-3.5 py-2 text-sm">
-                <Navigation className="h-4 w-4 shrink-0 text-[#B6FF29]" />
-                <span className="truncate font-medium text-[#F5F7FA]">
+              <div className="pointer-events-auto mx-auto flex w-full max-w-lg items-center gap-2.5 rounded-xl border border-[#E0E5E9] bg-[#FAFAFA]/95 px-3.5 py-2 text-sm">
+                <Navigation className="h-4 w-4 shrink-0 text-[#37BD6B]" />
+                <span className="truncate font-medium text-[#1C1C1E]">
                   {plannedRoute.steps[0].instruction}
                 </span>
               </div>
@@ -696,7 +697,7 @@ export default function TrackingPage() {
 
         {/* Bottom Control Panel */}
         <div className="page-gutter pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+2rem)] z-[500]">
-          <div className="pointer-events-auto relative mx-auto w-full max-w-lg rounded-[18px] bg-[#14181E] p-3 shadow-xl">
+          <div className="pointer-events-auto relative mx-auto w-full max-w-lg rounded-[18px] bg-[#FAFAFA] p-3 shadow-xl">
             <button
               type="button"
               onClick={() => {
@@ -710,29 +711,28 @@ export default function TrackingPage() {
               title={!tracker.currentPosition
                 ? (isEn ? "Waiting for GPS location" : "Menunggu lokasi GPS")
                 : (isEn ? "Recenter map" : "Pusatkan lokasi")}
-              className="absolute -top-[68px] right-0 flex h-11 w-11 items-center justify-center rounded-xl border border-[#282E38] bg-[#14181E] shadow-lg transition-colors hover:border-[#B6FF29] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#B6FF29] disabled:cursor-wait disabled:opacity-50"
+              className="absolute -top-[68px] right-0 flex h-11 w-11 items-center justify-center rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] shadow-lg transition-colors hover:border-[#37BD6B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#37BD6B] disabled:cursor-wait disabled:opacity-50"
             >
               <img src={followUser ? "/figma/tracking-recenter-active.svg" : "/figma/tracking-recenter.svg"} alt="" width="24" height="24" />
             </button>
             <Link
               href="/home"
               aria-label="Back to Home"
-              title="Back to Home"
-              className="absolute -top-[68px] left-0 flex h-11 w-11 items-center justify-center rounded-xl bg-[#14181E] text-[#929AA5] transition-colors hover:text-[#B6FF29]"
+              className="absolute -top-[68px] left-0 flex h-11 w-11 items-center justify-center rounded-xl bg-[#FAFAFA] text-[#768190] transition-colors hover:text-[#37BD6B]"
             >
-              <img src="/figma/tracking-back.svg" alt="" width="44" height="44" />
+              <ArrowLeft className="h-6 w-6" />
             </Link>
             {!isTracking ? (
               <div className="space-y-[18px]">
                 {/* Thumb-accessible Mode Switcher */}
-                <div className="grid grid-cols-2 gap-[9px] rounded-xl bg-[#1C222B] p-1">
+                <div className="grid grid-cols-2 gap-[9px] rounded-xl bg-[#E7EAEE] p-1">
                   <button
                     type="button"
                     onClick={() => setMode("free_drive")}
                     className={`h-[42px] rounded-xl px-3 text-xs font-bold transition-colors ${
                       mode === "free_drive"
-                        ? "bg-[#B6FF29] text-[#14181E]"
-                        : "text-[#FEFFFF]/70 hover:text-[#FEFFFF]"
+                        ? "bg-[#37BD6B] text-white"
+                        : "text-[#1C1C1E]/70 hover:text-[#1C1C1E]"
                     }`}
                   >
                     {isEn ? "Free Drive" : "Bebas"}
@@ -742,8 +742,8 @@ export default function TrackingPage() {
                     onClick={() => setMode("route")}
                     className={`h-[42px] rounded-xl px-3 text-xs font-bold transition-colors ${
                       mode === "route"
-                        ? "bg-[#B6FF29] text-[#14181E]"
-                        : "text-[#FEFFFF]/70 hover:text-[#FEFFFF]"
+                        ? "bg-[#37BD6B] text-white"
+                        : "text-[#1C1C1E]/70 hover:text-[#1C1C1E]"
                     }`}
                   >
                     {isEn ? "Route" : "Rute"}
@@ -752,7 +752,7 @@ export default function TrackingPage() {
                 {mode === "route" && confirmedDest && plannedRoute ? (
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2 px-0.5">
-                      <span className="truncate text-xs font-semibold text-[#F5F7FA]">
+                      <span className="truncate text-xs font-semibold text-[#1C1C1E]">
                         Tujuan: {confirmedDest.name}
                       </span>
                       <button
@@ -760,8 +760,8 @@ export default function TrackingPage() {
                         onClick={() => void handleSaveConfirmedDest()}
                         className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors ${
                           isLocationSaved(confirmedDest.lat, confirmedDest.lon)
-                            ? "border-[#B6FF29]/40 bg-[#B6FF29]/15 text-[#B6FF29]"
-                            : "border-[#282E38] bg-[#0B0D10] text-[#929AA5] hover:border-[#B6FF29] hover:text-[#F5F7FA]"
+                            ? "border-[#37BD6B]/40 bg-[#37BD6B]/15 text-[#37BD6B]"
+                            : "border-[#E0E5E9] bg-[#F3F5F7] text-[#768190] hover:border-[#37BD6B] hover:text-[#1C1C1E]"
                         }`}
                       >
                         <Bookmark
@@ -781,16 +781,16 @@ export default function TrackingPage() {
                         </span>
                       </button>
                     </div>
-                    <p className="text-xs text-[#929AA5]">
+                    <p className="text-xs text-[#768190]">
                       Estimate at {selectedScooter?.maxSpeedKmh ?? 15} km/h
                       {selectedScooter ? ` · ${selectedScooter.brand} ${selectedScooter.model}` : " · default speed"}
                     </p>
-                    <div className="grid grid-cols-3 divide-x divide-[#282E38] rounded-xl border border-[#282E38] bg-[#0B0D10] py-2.5 text-center">
+                    <div className="grid grid-cols-3 divide-x divide-[#E0E5E9] rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] py-2.5 text-center">
                     <div className="px-2">
-                      <p className="text-xs uppercase tracking-wider text-[#929AA5]">
+                      <p className="text-xs uppercase tracking-wider text-[#768190]">
                         Distance
                       </p>
-                      <p className="mt-0.5 text-sm font-bold text-[#F5F7FA] tabular-nums">
+                      <p className="mt-0.5 text-sm font-bold text-[#1C1C1E] tabular-nums">
                         {
                           formatDistance(
                             plannedRoute.distanceMeters,
@@ -806,25 +806,25 @@ export default function TrackingPage() {
                       </p>
                     </div>
                     <div className="px-2">
-                      <p className="text-xs uppercase tracking-wider text-[#929AA5]">
+                      <p className="text-xs uppercase tracking-wider text-[#768190]">
                         Time
                       </p>
-                      <p className="mt-0.5 text-sm font-bold text-[#F5F7FA] tabular-nums">
+                      <p className="mt-0.5 text-sm font-bold text-[#1C1C1E] tabular-nums">
                         {formatDuration(plannedDurationSeconds)}
                       </p>
                     </div>
                     <div className="px-2">
-                      <p className="text-xs uppercase tracking-wider text-[#929AA5]">
+                      <p className="text-xs uppercase tracking-wider text-[#768190]">
                         ETA
                       </p>
-                      <p className="mt-0.5 text-sm font-bold text-[#B6FF29] tabular-nums">
+                      <p className="mt-0.5 text-sm font-bold text-[#37BD6B] tabular-nums">
                         {plannedEta}
                       </p>
                     </div>
                   </div>
                   </div>
                 ) : (
-                  <p className="text-center text-xs font-normal text-[#FEFFFF]/70">
+                  <p className="text-center text-xs font-normal text-[#1C1C1E]/70">
                     {routingLoading || (pendingRouteTarget && !tracker.currentPosition)
                       ? isEn ? "Preparing your route..." : "Menyiapkan rute Anda..."
                       : mode === "free_drive"
@@ -840,40 +840,40 @@ export default function TrackingPage() {
                 <button
                   onClick={handleStart}
                   disabled={mode === "route" && (!confirmedDest || !plannedRoute || routingLoading)}
-                  className="flex h-[42px] w-full items-center justify-center gap-1 rounded-xl bg-[#B6FF29] px-5 text-xs font-bold text-[#14181E] transition-colors active:bg-[#B6FF29] hover:bg-[#B6FF29] disabled:opacity-50"
+                  className="flex h-[42px] w-full items-center justify-center gap-1 rounded-xl bg-[#37BD6B] px-5 text-xs font-bold text-white transition-colors active:bg-[#37BD6B] hover:bg-[#37BD6B] disabled:opacity-50"
                 >
-                  <img src="/figma/tracking-start.svg" alt="" width="24" height="24" />
+                  <img src="/figma/tracking-start.svg" alt="" width="24" height="24" className="brightness-0 invert" />
                   <span>{isEn ? "Start" : "Mulai"}</span>
                 </button>
               </div>
             ) : (
               <div className="space-y-3">
                 {/* Real-time Telemetry Strip */}
-                <div className="grid grid-cols-3 divide-x divide-[#282E38] rounded-xl border border-[#282E38] bg-[#0B0D10] py-2.5 text-center">
+                <div className="grid grid-cols-3 divide-x divide-[#E0E5E9] rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] py-2.5 text-center">
                   <div className="px-1.5">
-                    <p className="text-xs uppercase tracking-wider text-[#929AA5]">
+                    <p className="text-xs uppercase tracking-wider text-[#768190]">
                       Distance
                     </p>
-                    <p className="mt-0.5 text-base text-lg font-bold tabular-nums text-[#B6FF29]">
+                    <p className="mt-0.5 text-base text-lg font-bold tabular-nums text-[#37BD6B]">
                       {distFmt.value}{" "}
                       <span className="text-xs">{distFmt.unitLabel}</span>
                     </p>
                   </div>
                   <div className="px-1.5">
-                    <p className="text-xs uppercase tracking-wider text-[#929AA5]">
+                    <p className="text-xs uppercase tracking-wider text-[#768190]">
                       Time
                     </p>
-                    <p className="mt-0.5 text-base text-lg font-bold tabular-nums text-[#F5F7FA]">
+                    <p className="mt-0.5 text-base text-lg font-bold tabular-nums text-[#1C1C1E]">
                       {formatDuration(tracker.activeDurationSeconds)}
                     </p>
                   </div>
                   <div className="px-1.5">
-                    <p className="text-xs uppercase tracking-wider text-[#929AA5]">
+                    <p className="text-xs uppercase tracking-wider text-[#768190]">
                       {isEn ? "Speed" : "Kecepatan"}
                     </p>
-                    <p className="mt-0.5 text-base text-lg font-bold tabular-nums text-[#F5F7FA]">
+                    <p className="mt-0.5 text-base text-lg font-bold tabular-nums text-[#1C1C1E]">
                       {currSpeedFmt.value}{" "}
-                      <span className="text-xs text-[#929AA5]">
+                      <span className="text-xs text-[#768190]">
                         {currSpeedFmt.unitLabel}
                       </span>
                     </p>
@@ -881,17 +881,17 @@ export default function TrackingPage() {
                 </div>
 
                 {/* Secondary Telemetry */}
-                <div className="flex items-center justify-between px-1 text-xs text-[#929AA5]">
+                <div className="flex items-center justify-between px-1 text-xs text-[#768190]">
                   <span>
                     {isEn ? "Avg" : "Rata-rata"}{" "}
-                    <strong className="text-[#F5F7FA]">
+                    <strong className="text-[#1C1C1E]">
                       {avgSpeedFmt.value} {avgSpeedFmt.unitLabel}
                     </strong>
                   </span>
                   {tracker.tripType === "route" ? (
                     <span>
                       {isEn ? "Left" : "Sisa"}{" "}
-                      <strong className="text-[#F5F7FA]">
+                      <strong className="text-[#1C1C1E]">
                         {
                           formatDistance(
                             remainingMetrics.remainingM,
@@ -906,14 +906,14 @@ export default function TrackingPage() {
                         }
                       </strong>{" "}
                       • ETA{" "}
-                      <strong className="text-[#B6FF29]">
+                      <strong className="text-[#37BD6B]">
                         {formatEtaTime(remainingMetrics.remainingS)}
                       </strong>
                     </span>
                   ) : (
                     <span>
                       {isEn ? "Max" : "Maks"}{" "}
-                      <strong className="text-[#F5F7FA]">
+                      <strong className="text-[#1C1C1E]">
                         {maxSpeedFmt.value} {maxSpeedFmt.unitLabel}
                       </strong>
                     </span>
@@ -925,7 +925,7 @@ export default function TrackingPage() {
                   {tracker.status === "active" ? (
                     <button
                       onClick={tracker.pauseTracking}
-                      className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#282E38] bg-[#1C222B] py-2.5 text-sm font-semibold text-[#F5F7FA] hover:border-[#B6FF29]/50"
+                      className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#E0E5E9] bg-[#E7EAEE] py-2.5 text-sm font-semibold text-[#1C1C1E] hover:border-[#37BD6B]/50"
                     >
                       <Pause className="h-4 w-4" />
                       <span>{isEn ? "Pause" : "Jeda"}</span>
@@ -933,7 +933,7 @@ export default function TrackingPage() {
                   ) : (
                     <button
                       onClick={tracker.resumeTracking}
-                      className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#B6FF29] py-2.5 text-sm font-semibold text-[#0B0D10] hover:bg-[#B6FF29]"
+                      className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-[#37BD6B] py-2.5 text-sm font-semibold text-white hover:bg-[#37BD6B]"
                     >
                       <Play className="h-4 w-4 fill-current" />
                       <span>{isEn ? "Resume" : "Lanjut"}</span>
@@ -956,11 +956,11 @@ export default function TrackingPage() {
         {/* Stop Confirmation Modal */}
         {showStopConfirm && (
           <div className="page-gutter fixed inset-0 z-[1200] flex items-center justify-center bg-black/75 py-4">
-            <div className="w-full max-w-sm rounded-2xl border border-[#282E38] bg-[#15191F] p-6 space-y-4">
-              <h3 className="text-lg font-bold text-[#F5F7FA]">
+            <div className="w-full max-w-sm rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA] p-6 space-y-4">
+              <h3 className="text-lg font-bold text-[#1C1C1E]">
                 {isEn ? "End Trip?" : "Akhiri Perjalanan?"}
               </h3>
-              <p className="text-sm text-[#929AA5]">
+              <p className="text-sm text-[#768190]">
                 {isEn
                   ? "GPS tracking will stop and your trip will be saved to your history."
                   : "Tracking GPS akan dihentikan dan data perjalanan akan disimpan ke riwayat Anda."}
@@ -968,7 +968,7 @@ export default function TrackingPage() {
               <div className="grid grid-cols-2 gap-3 pt-2">
                 <button
                   onClick={() => setShowStopConfirm(false)}
-                  className="rounded-xl border border-[#282E38] bg-[#1C222B] py-2.5 text-sm font-medium text-[#F5F7FA]"
+                  className="rounded-xl border border-[#E0E5E9] bg-[#E7EAEE] py-2.5 text-sm font-medium text-[#1C1C1E]"
                 >
                   {isEn ? "Cancel" : "Batal"}
                 </button>
@@ -986,19 +986,19 @@ export default function TrackingPage() {
         {/* Trip Summary Modal */}
         {completedSummary && (
           <div className="page-gutter fixed inset-0 z-[1200] flex items-center justify-center bg-black/80 py-4 backdrop-blur-sm">
-            <div className="w-full max-w-[354px] space-y-4 rounded-2xl border border-[#282E38] bg-[#15191F] p-4 shadow-2xl">
+            <div className="w-full max-w-[354px] space-y-4 rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA] p-4 shadow-2xl">
               <header className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#B6FF29]/15 text-[#B6FF29]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#37BD6B]/15 text-[#37BD6B]">
                   <CheckCircle2 className="h-4 w-4" />
                 </span>
-                <h3 className="text-lg font-bold leading-6 text-[#F5F7FA]">
+                <h3 className="text-lg font-bold leading-6 text-[#1C1C1E]">
                   {isEn ? "Trip Completed" : "Perjalanan Selesai"}
                 </h3>
               </header>
 
-              <div className="rounded-xl border border-[#282E38] bg-[#0B0D10] p-3">
-                <p className="text-xs font-medium text-[#929AA5]">{isEn ? "Distance" : "Jarak"}</p>
-                <p className="mt-1 text-2xl font-bold leading-8 text-[#B6FF29] tabular-nums">
+              <div className="rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] p-3">
+                <p className="text-xs font-medium text-[#768190]">{isEn ? "Distance" : "Jarak"}</p>
+                <p className="mt-1 text-2xl font-bold leading-8 text-[#37BD6B] tabular-nums">
                     {
                       formatDistance(
                         completedSummary.total_distance_m,
@@ -1015,13 +1015,13 @@ export default function TrackingPage() {
               </div>
 
               <div className="grid grid-cols-3 gap-2">
-                <div className="min-w-0 rounded-xl border border-[#282E38] bg-[#0B0D10] p-3">
-                  <p className="truncate text-xs leading-4 text-[#929AA5]">{isEn ? "Time" : "Waktu"}</p>
-                  <p className="mt-1 truncate text-xs font-bold text-[#F5F7FA] tabular-nums">{formatDuration(completedSummary.total_duration_seconds)}</p>
+                <div className="min-w-0 rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] p-3">
+                  <p className="truncate text-xs leading-4 text-[#768190]">{isEn ? "Time" : "Waktu"}</p>
+                  <p className="mt-1 truncate text-xs font-bold text-[#1C1C1E] tabular-nums">{formatDuration(completedSummary.total_duration_seconds)}</p>
                 </div>
-                <div className="min-w-0 rounded-xl border border-[#282E38] bg-[#0B0D10] p-3">
-                  <p className="truncate text-xs leading-4 text-[#929AA5]">{isEn ? "Avg Speed" : "Rata-rata"}</p>
-                  <p className="mt-1 truncate text-xs font-bold text-[#F5F7FA] tabular-nums">
+                <div className="min-w-0 rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] p-3">
+                  <p className="truncate text-xs leading-4 text-[#768190]">{isEn ? "Avg Speed" : "Rata-rata"}</p>
+                  <p className="mt-1 truncate text-xs font-bold text-[#1C1C1E] tabular-nums">
                     {
                       formatSpeed(
                         completedSummary.average_speed_kmh,
@@ -1036,9 +1036,9 @@ export default function TrackingPage() {
                     }
                   </p>
                 </div>
-                <div className="min-w-0 rounded-xl border border-[#282E38] bg-[#0B0D10] p-3">
-                  <p className="truncate text-xs leading-4 text-[#929AA5]">{isEn ? "Max Speed" : "Maks"}</p>
-                  <p className="mt-1 truncate text-xs font-bold text-[#F5F7FA] tabular-nums">
+                <div className="min-w-0 rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] p-3">
+                  <p className="truncate text-xs leading-4 text-[#768190]">{isEn ? "Max Speed" : "Maks"}</p>
+                  <p className="mt-1 truncate text-xs font-bold text-[#1C1C1E] tabular-nums">
                     {
                       formatSpeed(
                         completedSummary.max_speed_kmh,
@@ -1055,17 +1055,17 @@ export default function TrackingPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2 border-t border-[#282E38] pt-3">
+              <div className="grid grid-cols-2 gap-2 border-t border-[#E0E5E9] pt-3">
                 <button
                   onClick={() => setCompletedSummary(null)}
-                  className="min-h-11 rounded-xl border border-[#282E38] bg-[#1C222B] text-xs font-semibold text-[#F5F7FA]"
+                  className="min-h-11 rounded-xl border border-[#E0E5E9] bg-[#E7EAEE] text-xs font-semibold text-[#1C1C1E]"
                 >
                   {isEn ? "Close" : "Tutup"}
                 </button>
                 <button
                   type="button"
                   onClick={() => setShareSummaryOpen(true)}
-                  className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-[#B6FF29] text-xs font-bold text-[#0B0D10] hover:bg-[#B6FF29]"
+                  className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-[#37BD6B] text-xs font-bold text-white hover:bg-[#37BD6B]"
                 >
                   <Share2 className="h-3.5 w-3.5" />
                   <span>{isEn ? "Share" : "Bagikan"}</span>

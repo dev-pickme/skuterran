@@ -27,7 +27,7 @@ export default function TripRouteMap({ points, startLat, startLon, endLat, endLo
       if (coords.length > 1) {
         map.addSource("trip", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: coords } } });
         map.addLayer({ id: "trip-border", type: "line", source: "trip", paint: { "line-color": "#0B0D10", "line-width": 7 } });
-        map.addLayer({ id: "trip-line", type: "line", source: "trip", paint: { "line-color": "#B6FF29", "line-width": 4 } });
+        map.addLayer({ id: "trip-line", type: "line", source: "trip", paint: { "line-color": "#37BD6B", "line-width": 4 } });
         const bounds = new LngLatBounds(); coords.forEach(c => bounds.extend(c));
         map.fitBounds(bounds, { padding: 40, maxZoom: 17 });
       }
@@ -45,5 +45,5 @@ export default function TripRouteMap({ points, startLat, startLon, endLat, endLo
     const observer = new ResizeObserver(() => map.resize()); observer.observe(containerRef.current);
     return () => { observer.disconnect(); map.remove(); };
   }, [points, startLat, startLon, endLat, endLon]);
-  return <div ref={containerRef} className={`w-full overflow-hidden rounded-xl border border-[#282E38] ${heightClass}`} />;
+  return <div ref={containerRef} className={`w-full overflow-hidden rounded-xl border border-[#E0E5E9] ${heightClass}`} />;
 }

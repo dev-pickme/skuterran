@@ -11,12 +11,14 @@ export interface ScooterParkingSpot {
   id: string;
   user_id: string;
   username: string;
+  name: string | null;
   address: string;
   latitude: number;
   longitude: number;
   photos: string[];
   charger_available: boolean;
   free_parking: boolean;
+  has_canopy: boolean;
   location_type: "indoor" | "outdoor";
   created_at: string;
 }
@@ -27,6 +29,7 @@ interface SparkParkingMapProps {
   userPosition: { lat: number; lon: number } | null;
   focusCoords: { lat: number; lon: number } | null;
   pickMode?: boolean;
+  explorerStyle?: boolean;
   pickedLocation?: { lat: number; lon: number } | null;
   onSelectSpot: (spot: ScooterParkingSpot) => void;
   onPickLocation?: (lat: number, lon: number) => void;
@@ -34,7 +37,7 @@ interface SparkParkingMapProps {
 }
 
 export default function SparkParkingMap({
-  spots, selectedSpotId, userPosition, focusCoords, pickMode = false,
+  spots, selectedSpotId, userPosition, focusCoords, pickMode = false, explorerStyle = false,
   pickedLocation = null, onSelectSpot, onPickLocation,
   onUserPan,
 }: SparkParkingMapProps) {
@@ -42,6 +45,7 @@ export default function SparkParkingMap({
   const mapRef = useRef<Map | null>(null);
   const spotMarkersRef = useRef<Marker[]>([]);
   const userMarkerRef = useRef<Marker | null>(null);
+  const markerStyleRef = useRef<boolean | null>(null);
   const pickMarkerRef = useRef<Marker | null>(null);
   const initialPosition = useRef(userPosition);
   const pickModeRef = useRef(pickMode);
@@ -96,6 +100,11 @@ export default function SparkParkingMap({
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !userPosition) return;
+    if (markerStyleRef.current !== explorerStyle) {
+      userMarkerRef.current?.remove();
+      userMarkerRef.current = null;
+      markerStyleRef.current = explorerStyle;
+    }
     if (!userMarkerRef.current) {
       const element = document.createElement("div");
       element.className = "tracking-user-marker";
@@ -103,13 +112,15 @@ export default function SparkParkingMap({
       element.style.height = "64px";
       element.style.pointerEvents = "none";
       element.setAttribute("aria-hidden", "true");
-      element.innerHTML = '<div class="tracking-heading"><img src="/user-marker.png" alt="Your location" width="48" height="64" /></div>';
+      element.innerHTML = explorerStyle
+        ? '<div style="position:relative;width:48px;height:64px;background:url(/figma/spark-refresh/heading.svg) center / 48px 64px no-repeat"><img src="/figma/spark-refresh/user.png" alt="" width="48" height="48" style="position:absolute;left:0;bottom:0;object-fit:cover" /></div>'
+        : '<div class="tracking-heading"><img src="/user-marker.png" alt="Your location" width="48" height="64" /></div>';
       userMarkerRef.current = new Marker({ element, rotationAlignment: "map" })
         .setLngLat([userPosition.lon, userPosition.lat]).addTo(map);
     } else {
       userMarkerRef.current.setLngLat([userPosition.lon, userPosition.lat]);
     }
-  }, [userPosition]);
+  }, [userPosition, explorerStyle]);
 
   useEffect(() => {
     if (!focusCoords) return;
@@ -123,8 +134,19 @@ export default function SparkParkingMap({
     pickMarkerRef.current = null;
     if (pickedLocation) {
       const element = document.createElement("div");
-      element.className = "h-5 w-5 rounded-full border-[3px] border-[#0B0D10] bg-[#B6FF29]";
-      pickMarkerRef.current = new Marker({ element })
+      element.setAttribute("aria-hidden", "true");
+      element.style.width = "38px";
+      element.style.height = "51px";
+      element.style.pointerEvents = "none";
+      const image = document.createElement("img");
+      image.src = "/figma/spark-refresh/park-selected.svg";
+      image.alt = "";
+      image.width = 38;
+      image.height = 51;
+      image.draggable = false;
+      image.style.display = "block";
+      element.replaceChildren(image);
+      pickMarkerRef.current = new Marker({ element, anchor: "bottom", offset: [0, 2] })
         .setLngLat([pickedLocation.lon, pickedLocation.lat]).addTo(map);
     }
   }, [pickedLocation]);
@@ -139,26 +161,45 @@ export default function SparkParkingMap({
       element.setAttribute("aria-label", spot.address);
       element.setAttribute("aria-pressed", String(spot.id === selectedSpotId));
       element.className = "h-[51px] w-[38px] cursor-pointer border-0 bg-transparent p-0";
-      const markerImage = spot.id === selectedSpotId ? "/parking-marker-selected.png" : "/parking-marker-unselected.png";
-      element.innerHTML = `<img src="${markerImage}" alt="" width="38" height="51" draggable="false" />`;
+      element.style.width = "38px";
+      element.style.height = "51px";
+      element.style.padding = "0";
+      element.style.border = "0";
+      element.style.background = "transparent";
+      element.style.pointerEvents = "auto";
+      const markerImage = explorerStyle
+        ? (spot.id === selectedSpotId ? "/figma/spark-refresh/park-selected.svg" : "/figma/spark-refresh/park.svg")
+        : (spot.id === selectedSpotId ? "/parking-marker-selected.png" : "/parking-marker-unselected.png");
+      const image = document.createElement("img");
+      image.src = markerImage;
+      image.alt = "";
+      image.width = 38;
+      image.height = 51;
+      image.draggable = false;
+      image.style.display = "block";
+      image.style.width = "38px";
+      image.style.height = "51px";
+      element.replaceChildren(image);
       element.addEventListener("click", event => {
         event.stopPropagation();
         onSelectSpot(spot);
       });
-      return new Marker({ element, anchor: "bottom", offset: [0, 2] })
+      const marker = new Marker({ element, anchor: "bottom", offset: [0, 2] })
         .setLngLat([spot.longitude, spot.latitude]).addTo(map);
+      if (spot.id === selectedSpotId) marker.getElement().style.zIndex = "1000";
+      return marker;
     });
     return () => {
       spotMarkersRef.current.forEach(marker => marker.remove());
       spotMarkersRef.current = [];
     };
-  }, [spots, selectedSpotId, onSelectSpot]);
+  }, [spots, selectedSpotId, onSelectSpot, explorerStyle]);
 
   return (
     <div className="tracking-clean-map relative h-full w-full">
       <div ref={containerRef} className="h-full w-full" />
       {mapError && (
-        <div role="status" className="page-inset-x absolute top-24 z-[500] rounded-xl bg-[#15191F]/95 p-3 text-sm text-[#F5F7FA]">
+        <div role="status" className="page-inset-x absolute top-24 z-[500] rounded-xl bg-[#FAFAFA]/95 p-3 text-sm text-[#1C1C1E]">
           Map unavailable. Check your connection and WebGL support.
         </div>
       )}

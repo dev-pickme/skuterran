@@ -48,7 +48,7 @@ export function AppShell({
   const configured = isSupabaseConfigured();
 
   return (
-    <div className="app-shell flex min-h-dvh flex-col bg-[#0B0D10] text-[#F5F7FA]">
+    <div className="app-shell flex min-h-dvh flex-col bg-[#F3F5F7] text-[#1C1C1E]">
       {/* Main Content */}
       <div
         className={`flex flex-1 min-w-0 flex-col ${
@@ -61,19 +61,19 @@ export function AppShell({
       >
         {!configured && !fullBleed && (
           <div className="page-container mb-2">
-            <div className="rounded-xl border border-[#282E38] bg-[#15191F] px-3.5 py-2 text-xs text-[#929AA5] flex items-center gap-2">
-              <AlertCircle className="h-3.5 w-3.5 text-[#B6FF29] shrink-0" />
+            <div className="rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] px-3.5 py-2 text-xs text-[#768190] flex items-center gap-2">
+              <AlertCircle className="h-3.5 w-3.5 text-[#37BD6B] shrink-0" />
               <span className="truncate">
                 {isEn ? (
                   <>
                     Local mode: Fill{" "}
-                    <code className="text-[#F5F7FA]">.env.local</code> to sync
+                    <code className="text-[#1C1C1E]">.env.local</code> to sync
                     Supabase.
                   </>
                 ) : (
                   <>
                     Mode lokal: Isi{" "}
-                    <code className="text-[#F5F7FA]">.env.local</code> untuk
+                    <code className="text-[#1C1C1E]">.env.local</code> untuk
                     sinkronisasi Supabase.
                   </>
                 )}
@@ -94,14 +94,14 @@ export function AppShell({
 
       {/* Figma navigation with a raised tracking action. */}
       {!hideNav && !hideMobileNav && (
-        <nav aria-label={isEn ? "Main navigation" : "Navigasi utama"} className="pointer-events-none fixed inset-x-0 bottom-0 z-[1100] mx-auto flex w-full max-w-[402px] justify-center bg-gradient-to-b from-transparent to-[#0B0D10] to-[34.135%] px-[10px] pb-[calc(env(safe-area-inset-bottom)+32px)] pt-8">
-          <div className="pointer-events-auto flex h-[66px] w-full max-w-[354px] items-center gap-2 rounded-[60px] border border-[#282E38] bg-[#14181E] p-[6px]">
+        <nav aria-label={isEn ? "Main navigation" : "Navigasi utama"} className="pointer-events-none fixed inset-x-0 bottom-0 z-[1100] mx-auto flex w-full max-w-[402px] justify-center bg-gradient-to-b from-transparent to-[#F3F5F7] to-[34.135%] px-[10px] pb-[calc(env(safe-area-inset-bottom)+32px)] pt-8">
+          <div className="pointer-events-auto flex h-[66px] w-full max-w-[354px] items-center gap-2 rounded-[60px] border border-[#E0E5E9] bg-[#FAFAFA] p-[6px]">
             {navItems.map((item) => {
               const active = pathname.startsWith(item.href) || (item.href === "/akun" && pathname.startsWith("/setting"));
               if (item.href === "/tracking") return (
                 <div key={item.href} className="relative h-[54px] w-[60px] shrink-0">
-                  <Link href={item.href} aria-label={item.label} aria-current={active ? "page" : undefined} className="absolute -top-6 left-0 flex h-[60px] w-[60px] items-center justify-center rounded-[50px] bg-[#B6FF29] focus-visible:outline-2 focus-visible:outline-white">
-                    <img src="/figma/latest/e0dfc15a1b89de04.svg" alt="" width="24" height="24" />
+                    <Link href={item.href} aria-label={item.label} aria-current={active ? "page" : undefined} className="absolute -top-6 left-0 flex h-[60px] w-[60px] items-center justify-center rounded-[50px] bg-[#37BD6B] focus-visible:outline-2 focus-visible:outline-[#37BD6B]">
+                      <span aria-hidden="true" className="h-6 w-6 bg-white" style={{ mask: "url('/figma/latest/e0dfc15a1b89de04.svg') center / contain no-repeat", WebkitMask: "url('/figma/latest/e0dfc15a1b89de04.svg') center / contain no-repeat" }} />
                   </Link>
                 </div>
               );
@@ -113,8 +113,8 @@ export function AppShell({
               };
               return (
                 <Link key={item.href} href={item.href} aria-label={item.label} aria-current={active ? "page" : undefined}
-                  className={`flex h-[54px] min-w-0 flex-1 items-center justify-center overflow-hidden rounded-[50px] transition-colors focus-visible:outline-2 focus-visible:outline-[#B6FF29] ${active ? "bg-[#0C0E12]" : ""}`}>
-                  <img src={`/figma/latest/${icons[item.href][active ? 1 : 0]}`} alt="" width="18" height="18" className={item.href === "/akun" && !active ? "grayscale opacity-60" : ""} />
+                  className={`flex h-[54px] min-w-0 flex-1 items-center justify-center overflow-hidden rounded-[50px] transition-colors focus-visible:outline-2 focus-visible:outline-[#37BD6B] ${active ? "bg-[#E7EAEE]" : ""}`}>
+                  <span aria-hidden="true" className={`h-[18px] w-[18px] ${active ? "bg-[#37BD6B]" : "bg-[#929AA5]"}`} style={{ mask: `url('/figma/latest/${icons[item.href][active ? 1 : 0]}') center / contain no-repeat`, WebkitMask: `url('/figma/latest/${icons[item.href][active ? 1 : 0]}') center / contain no-repeat` }} />
                 </Link>
               );
             })}

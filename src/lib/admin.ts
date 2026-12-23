@@ -21,3 +21,13 @@ export async function deleteTripAsAdmin(tripId: string) {
   if (error) throw new Error(error.message);
   if (status.userId) cacheTrips(status.userId, readCachedTrips(status.userId).filter((trip) => trip.id !== tripId));
 }
+
+export async function deleteOwnTrip(tripId: string) {
+  const status = await getSkuterranAdminStatus();
+  if (!status.userId) throw new Error("Sign in to delete this trip.");
+  const { data, error } = await createClient().from("trips").delete()
+    .eq("id", tripId).eq("user_id", status.userId).select("id").maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data) throw new Error("Trip could not be deleted.");
+  cacheTrips(status.userId, readCachedTrips(status.userId).filter((trip) => trip.id !== tripId));
+}

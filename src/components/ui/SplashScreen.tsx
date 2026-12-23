@@ -19,8 +19,8 @@ export function SplashScreen() {
     }
 
     setVisible(true);
-    const fadeTimer = window.setTimeout(() => setFading(true), 350);
-    const hideTimer = window.setTimeout(() => setVisible(false), 700);
+    const fadeTimer = window.setTimeout(() => setFading(true), 650);
+    const hideTimer = window.setTimeout(() => setVisible(false), 950);
 
     return () => {
       window.clearTimeout(fadeTimer);
@@ -33,23 +33,15 @@ export function SplashScreen() {
   return (
     <div
       aria-hidden="true"
-      style={{ backgroundColor: "#0B0D10" }}
-      className={`fixed inset-0 z-[9999] flex flex-col items-center justify-center transition-opacity duration-300 ${
+      style={{ backgroundColor: "#F3F5F7" }}
+      className={`fixed inset-0 z-[9999] flex flex-col items-center justify-center gap-8 transition-opacity duration-300 ${
         fading ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >
-      <div className="relative flex items-center justify-center">
-        {/* Neon ambient glow */}
-        <div
-          style={{ backgroundColor: "rgba(182, 255, 41, 0.2)" }}
-          className="absolute h-36 w-36 rounded-full blur-3xl animate-pulse"
-        />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/logo.png"
-          alt="SKUTERRAN"
-          className="relative h-24 w-auto object-contain drop-shadow-[0_0_24px_rgba(182,255,41,0.55)] transition-transform duration-500"
-        />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/figma/home-banner.png" alt="SKUTERRAN" className="w-full max-w-[804px] object-contain" />
+      <div className="h-1 w-16 overflow-hidden rounded-full bg-[#DCE6DF]" aria-hidden="true">
+        <div className="h-full w-1/2 animate-pulse rounded-full bg-[#37BD6B]" />
       </div>
     </div>
   );

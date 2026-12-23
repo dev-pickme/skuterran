@@ -15,13 +15,13 @@ export function PageSkeleton({
   if (variant === "map") {
     return (
       <AppShell fullBleed hideNav={hideNav} hideMobileNav={hideMobileNav}>
-        <div className="relative h-dvh w-full overflow-hidden bg-[#0B0D10]">
-          <div className="h-full w-full animate-pulse bg-[#15191F]/60" />
+        <div className="relative h-dvh w-full overflow-hidden bg-[#F3F5F7]">
+          <div className="h-full w-full animate-pulse bg-[#FAFAFA]/60" />
           <div className="page-gutter absolute inset-x-0 top-0 pt-[calc(env(safe-area-inset-top)+2rem)]">
-            <div className="h-7 w-28 animate-pulse rounded-full bg-[#1C222B]" />
+            <div className="h-7 w-28 animate-pulse rounded-full bg-[#E7EAEE]" />
           </div>
           <div className="page-gutter absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+6.75rem)]">
-            <div className="mx-auto h-36 w-full max-w-lg animate-pulse rounded-2xl border border-[#282E38] bg-[#15191F]" />
+            <div className="mx-auto h-36 w-full max-w-lg animate-pulse rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA]" />
           </div>
         </div>
       </AppShell>
@@ -33,18 +33,18 @@ export function PageSkeleton({
       <div className="page-section-stack">
         {/* Header skeleton */}
         <div className="flex items-center justify-between gap-3">
-          <div className="h-7 w-36 animate-pulse rounded-xl bg-[#15191F]" />
-          <div className="h-9 w-9 animate-pulse rounded-xl bg-[#15191F]" />
+          <div className="h-7 w-36 animate-pulse rounded-xl bg-[#FAFAFA]" />
+          <div className="h-9 w-9 animate-pulse rounded-xl bg-[#FAFAFA]" />
         </div>
 
         {variant === "dashboard" && (
           <>
-            <div className="h-24 animate-pulse rounded-2xl border border-[#282E38] bg-[#15191F]" />
+            <div className="h-24 animate-pulse rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA]" />
             <div className="grid grid-cols-2 gap-2.5 grid-cols-4">
               {Array.from({ length: 4 }).map((_, i) => (
                 <div
                   key={i}
-                  className="h-20 animate-pulse rounded-2xl border border-[#282E38] bg-[#15191F]"
+                  className="h-20 animate-pulse rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA]"
                 />
               ))}
             </div>
@@ -52,7 +52,7 @@ export function PageSkeleton({
               {Array.from({ length: 3 }).map((_, i) => (
                 <div
                   key={i}
-                  className="h-16 animate-pulse rounded-2xl border border-[#282E38] bg-[#15191F]"
+                  className="h-16 animate-pulse rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA]"
                 />
               ))}
             </div>
@@ -65,7 +65,7 @@ export function PageSkeleton({
               {Array.from({ length: 4 }).map((_, i) => (
                 <div
                   key={i}
-                  className="h-8 w-16 animate-pulse rounded-full bg-[#15191F]"
+                  className="h-8 w-16 animate-pulse rounded-full bg-[#FAFAFA]"
                 />
               ))}
             </div>
@@ -73,7 +73,7 @@ export function PageSkeleton({
               {Array.from({ length: 5 }).map((_, i) => (
                 <div
                   key={i}
-                  className="h-20 animate-pulse rounded-2xl border border-[#282E38] bg-[#15191F]"
+                  className="h-20 animate-pulse rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA]"
                 />
               ))}
             </div>
@@ -85,7 +85,7 @@ export function PageSkeleton({
             {Array.from({ length: 2 }).map((_, i) => (
               <div
                 key={i}
-                className="h-48 animate-pulse rounded-2xl border border-[#282E38] bg-[#15191F]"
+                className="h-48 animate-pulse rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA]"
               />
             ))}
           </div>

@@ -112,11 +112,11 @@ function drawRoutePath(
 
     ctx.save();
     ctx.globalAlpha = opacity;
-    ctx.strokeStyle = "#B6FF29";
+    ctx.strokeStyle = "#37BD6B";
     ctx.lineWidth = lineWidth;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    ctx.shadowColor = "rgba(182, 255, 41, 0.35)";
+    ctx.shadowColor = "rgba(55,189,107, 0.35)";
     ctx.shadowBlur = 14;
 
     ctx.beginPath();
@@ -131,7 +131,7 @@ function drawRoutePath(
   } else if (usablePoints.length === 1) {
     ctx.save();
     ctx.globalAlpha = opacity;
-    ctx.fillStyle = "#B6FF29";
+    ctx.fillStyle = "#37BD6B";
     ctx.beginPath();
     ctx.arc(
       CANVAS_SIZE / 2,
@@ -166,7 +166,7 @@ function renderSharePng(
     const cx = CANVAS_SIZE / 2;
     const cy = CANVAS_SIZE / 2;
     ctx.save();
-    ctx.strokeStyle = "rgba(182,255,41,0.5)";
+    ctx.strokeStyle = "rgba(55,189,107,0.5)";
     ctx.lineWidth = 3;
     [150, 260, 370].forEach((radius) => {
       ctx.beginPath();
@@ -261,7 +261,7 @@ function renderSharePng(
       const ratios = [0.82, 0.58, 0.71, 0.46];
       ctx.fillStyle = "rgba(255,255,255,0.22)";
       ctx.fillRect(barX, barY, barWidth, 8);
-      ctx.fillStyle = index % 2 === 0 ? "#B6FF29" : "rgba(255,255,255,0.82)";
+      ctx.fillStyle = index % 2 === 0 ? "#37BD6B" : "rgba(255,255,255,0.82)";
       ctx.fillRect(barX, barY, barWidth * ratios[index], 8);
     }
   });
@@ -424,18 +424,18 @@ export function ShareRouteModal({
 
   return (
     <div className="page-gutter fixed inset-0 z-[1300] flex items-center justify-center bg-black/80 py-4 backdrop-blur-sm">
-      <div className="w-full max-w-sm rounded-2xl border border-[#282E38] bg-[#15191F] p-5 shadow-2xl space-y-4">
+      <div className="w-full max-w-sm rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA] p-5 shadow-2xl space-y-4">
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <h3 className="truncate text-base font-bold text-[#F5F7FA]">
+            <h3 className="truncate text-base font-bold text-[#1C1C1E]">
               {isEn ? "Share PNG" : "Bagikan PNG"}
             </h3>
-            {tripTitle && <p className="truncate text-xs text-[#929AA5]">{tripTitle}</p>}
+            {tripTitle && <p className="truncate text-xs text-[#768190]">{tripTitle}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#929AA5] hover:bg-[#1C222B] hover:text-[#F5F7FA]"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[#768190] hover:bg-[#E7EAEE] hover:text-[#1C1C1E]"
             aria-label={isEn ? "Close" : "Tutup"}
           >
             <X className="h-4 w-4" />
@@ -460,20 +460,20 @@ export function ShareRouteModal({
                 type="button"
                 onClick={() => setTemplateStyle(item.style)}
                 aria-pressed={selected}
-                className={`overflow-hidden rounded-xl border p-1.5 text-left ${selected ? "border-[#B6FF29] bg-[#B6FF29]/10" : "border-[#282E38] bg-[#0B0D10]"}`}
+                className={`overflow-hidden rounded-xl border p-1.5 text-left ${selected ? "border-[#37BD6B] bg-[#37BD6B]/10" : "border-[#E0E5E9] bg-[#F3F5F7]"}`}
               >
-                <span className="block aspect-square overflow-hidden rounded-lg bg-[radial-gradient(#282E38_1px,transparent_1px)] [background-size:8px_8px]">
+                <span className="block aspect-square overflow-hidden rounded-lg bg-[radial-gradient(#D5DBE1_1px,transparent_1px)] [background-size:8px_8px]">
                   {thumbnail && <img src={thumbnail} alt="" className="h-full w-full object-contain" />}
                 </span>
-                <span className={`mt-1 block truncate text-center text-[10px] ${selected ? "font-semibold text-[#B6FF29]" : "text-[#929AA5]"}`}>{item.label}</span>
+                <span className={`mt-1 block truncate text-center text-[10px] ${selected ? "font-semibold text-[#37BD6B]" : "text-[#768190]"}`}>{item.label}</span>
               </button>
             );
           })}
         </div>
 
-        <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-2xl border border-[#282E38] bg-[#0B0D10] bg-[radial-gradient(#282E38_1px,transparent_1px)] [background-size:14px_14px]">
+        <div className="relative flex aspect-square w-full items-center justify-center overflow-hidden rounded-2xl border border-[#E0E5E9] bg-[#F3F5F7] bg-[radial-gradient(#D5DBE1_1px,transparent_1px)] [background-size:14px_14px]">
           {loadingPoints ? (
-            <Loader2 className="h-6 w-6 animate-spin text-[#B6FF29]" />
+            <Loader2 className="h-6 w-6 animate-spin text-[#37BD6B]" />
           ) : previewUrl ? (
             <img src={previewUrl} alt="Transparent share preview" className="h-full w-full object-contain" />
           ) : null}
@@ -484,7 +484,7 @@ export function ShareRouteModal({
             type="button"
             onClick={handleDownload}
             disabled={!previewUrl || loadingPoints}
-            className="hidden min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-[#282E38] bg-[#1C222B] text-xs font-semibold text-[#F5F7FA] hover:bg-[#232A35] disabled:opacity-40 sm:flex"
+            className="hidden min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-[#E0E5E9] bg-[#E7EAEE] text-xs font-semibold text-[#1C1C1E] hover:bg-[#E7EAEE] disabled:opacity-40 sm:flex"
           >
             <Download className="h-4 w-4" />
             <span>{isEn ? "Download PNG" : "Unduh PNG"}</span>
@@ -493,7 +493,7 @@ export function ShareRouteModal({
             type="button"
             onClick={() => void handleShare()}
             disabled={!previewUrl || loadingPoints}
-            className="flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-[#B6FF29] text-xs font-bold text-[#0B0D10] hover:bg-[#B6FF29] disabled:opacity-40"
+            className="flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-[#37BD6B] text-xs font-bold text-white hover:bg-[#37BD6B] disabled:opacity-40"
           >
             <Share2 className="h-4 w-4" />
             <span>{isEn ? "Share" : "Bagikan"}</span>

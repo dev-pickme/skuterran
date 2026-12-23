@@ -44,7 +44,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0B0D10",
+  themeColor: "#FFFFFF",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
@@ -58,8 +58,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${montserrat.variable} dark`}>
-      <body className="min-h-screen bg-[#0B0D10] text-[#F5F7FA] antialiased selection:bg-[#B6FF29]/30 selection:text-[#B6FF29]">
+    <html lang="en" className={`${montserrat.variable} light`}>
+      <body className="min-h-screen bg-[#F3F5F7] text-[#1C1C1E] antialiased selection:bg-[#37BD6B]/30 selection:text-[#37BD6B]">
         <div className="portrait-only-overlay" role="status" aria-live="polite">
           <span className="portrait-only-overlay__icon" aria-hidden="true">↻</span>
           <p className="portrait-only-overlay__title">Gunakan mode portrait</p>

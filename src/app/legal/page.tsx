@@ -170,14 +170,14 @@ export default function LegalPage() {
         />
 
         {/* Tab Switcher */}
-        <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-[#282E38] bg-[#15191F] p-1.5">
+        <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA] p-1.5">
           <button
             type="button"
             onClick={() => setActiveTab("privacy")}
             className={`flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-bold transition ${
               activeTab === "privacy"
-                ? "bg-[#B6FF29] text-[#0B0D10]"
-                : "text-[#929AA5] hover:text-[#F5F7FA]"
+                ? "bg-[#37BD6B] text-white"
+                : "text-[#768190] hover:text-[#1C1C1E]"
             }`}
           >
             <Shield className="h-3.5 w-3.5 shrink-0" />
@@ -189,8 +189,8 @@ export default function LegalPage() {
             onClick={() => setActiveTab("terms")}
             className={`flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-bold transition ${
               activeTab === "terms"
-                ? "bg-[#B6FF29] text-[#0B0D10]"
-                : "text-[#929AA5] hover:text-[#F5F7FA]"
+                ? "bg-[#37BD6B] text-white"
+                : "text-[#768190] hover:text-[#1C1C1E]"
             }`}
           >
             <FileText className="h-3.5 w-3.5 shrink-0" />
@@ -199,9 +199,9 @@ export default function LegalPage() {
         </div>
 
         {/* Document Card */}
-        <div className="space-y-4 rounded-2xl border border-[#282E38] bg-[#15191F] p-4">
-          <div className="border-b border-[#282E38] pb-3">
-            <h2 className="text-base font-bold text-[#F5F7FA]">
+        <div className="space-y-4 rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA] p-4">
+          <div className="border-b border-[#E0E5E9] pb-3">
+            <h2 className="text-base font-bold text-[#1C1C1E]">
               {activeTab === "privacy"
                 ? isEn
                   ? "SKUTERRAN Privacy Policy"
@@ -210,7 +210,7 @@ export default function LegalPage() {
                   ? "SKUTERRAN Terms of Service"
                   : "Ketentuan Layanan SKUTERRAN"}
             </h2>
-            <p className="mt-1 text-xs text-[#929AA5]">
+            <p className="mt-1 text-xs text-[#768190]">
               {isEn
                 ? "E-Scooter Kick GPS Tracker • Last updated 2026"
                 : "E-Scooter Kick GPS Tracker • Pembaruan terakhir 2026"}
@@ -220,10 +220,10 @@ export default function LegalPage() {
           <div className="space-y-4">
             {activeSections.map((section) => (
               <section key={section.title} className="space-y-1.5">
-                <h3 className="text-sm font-semibold tracking-wide text-[#B6FF29]">
+                <h3 className="text-sm font-semibold tracking-wide text-[#37BD6B]">
                   {section.title}
                 </h3>
-                <ul className="space-y-1.5 text-sm leading-relaxed text-[#929AA5]">
+                <ul className="space-y-1.5 text-sm leading-relaxed text-[#768190]">
                   {section.body.map((paragraph, idx) => (
                     <li key={idx}>{paragraph}</li>
                   ))}

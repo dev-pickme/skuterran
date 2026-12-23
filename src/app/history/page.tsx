@@ -7,10 +7,9 @@ import { ConfirmDeleteDialog } from "@/components/ui/ConfirmDeleteDialog";
 import { ShareRouteModal } from "@/components/trips/ShareRouteModal";
 import { useTripFeed } from "@/hooks/useTripFeed";
 import { useUserSettings } from "@/hooks/useUserSettings";
-import { useSkuterranAdmin } from "@/hooks/useSkuterranAdmin";
 import { useToast } from "@/components/ui/Toast";
 import { formatDistance } from "@/lib/geo";
-import { deleteTripAsAdmin } from "@/lib/admin";
+import { deleteOwnTrip } from "@/lib/admin";
 import type { Trip } from "@/types/database";
 
 const PAGE_SIZE = 10;
@@ -19,7 +18,6 @@ export default function HistoryPage() {
   const { settings } = useUserSettings();
   const isEn = settings.language === "en";
   const { trips, loading, fetchError } = useTripFeed(isEn);
-  const { isAdmin } = useSkuterranAdmin();
   const { showToast } = useToast();
   const [deletedTripIds, setDeletedTripIds] = useState<Set<string>>(() => new Set());
   const [tab, setTab] = useState<"history" | "ongoing">("history");
@@ -32,7 +30,7 @@ export default function HistoryPage() {
 
   const deleteTrip = async (tripId: string) => {
     try {
-      await deleteTripAsAdmin(tripId);
+      await deleteOwnTrip(tripId);
       setDeletedTripIds((current) => new Set(current).add(tripId));
       setPendingDeleteTripId(null);
       showToast(isEn ? "Trip deleted." : "Perjalanan dihapus.", "success");
@@ -52,7 +50,7 @@ export default function HistoryPage() {
     <AppShell fullBleed>
       <div className="page-container pt-[calc(env(safe-area-inset-top)+24px)] pb-[calc(env(safe-area-inset-bottom)+8rem)]">
         <div className="mb-6 flex h-12 items-center">
-          <h1 className="page-title text-[#FEFFFF]">
+          <h1 className="page-title text-[#1C1C1E]">
             Activity
           </h1>
         </div>
@@ -64,7 +62,7 @@ export default function HistoryPage() {
         )}
 
         <section>
-          <div className="grid w-full grid-cols-2 rounded-xl bg-[#14181E] p-1.5">
+          <div className="grid w-full grid-cols-2 rounded-xl bg-[#FAFAFA] p-1.5">
             {(["history", "ongoing"] as const).map((value) => (
               <button
                 key={value}
@@ -73,8 +71,8 @@ export default function HistoryPage() {
                 aria-pressed={tab === value}
                 className={`h-8 rounded-lg px-4 text-xs font-bold transition-colors ${
                   tab === value
-                    ? "bg-[#B6FF29] text-[#0B0D10]"
-                    : "text-[#929AA5] hover:text-[#F5F7FA]"
+                    ? "bg-[#37BD6B] text-white"
+                    : "text-[#768190] hover:text-[#1C1C1E]"
                 }`}
               >
                 {value === "history" ? "History" : "Ongoing"}
@@ -88,12 +86,12 @@ export default function HistoryPage() {
               {Array.from({ length: 4 }).map((_, i) => (
                 <div
                   key={i}
-                  className="h-[70px] animate-pulse rounded-xl border border-[#282E38] bg-[#14181E]"
+                  className="h-[70px] animate-pulse rounded-xl border border-[#E0E5E9] bg-[#FAFAFA]"
                 />
               ))}
             </div>
           ) : paginatedHistory.length === 0 ? (
-            <div className="rounded-2xl border border-[#282E38] bg-[#15191F] p-6 text-center text-sm text-[#929AA5]">
+            <div className="rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA] p-6 text-center text-sm text-[#768190]">
               {isEn
                 ? "No trips yet."
                 : "Belum ada perjalanan."}
@@ -113,7 +111,7 @@ export default function HistoryPage() {
                 const showDate = index === 0 || new Date(paginatedHistory[index - 1].start_time).toDateString() !== dateKey;
                 return (
                   <React.Fragment key={trip.id}>
-                  {showDate && <h2 className={`${index ? "pt-1" : ""} pb-0 text-xs font-bold text-[#8C939E]`}>{dateLabel}</h2>}
+                  {showDate && <h2 className={`${index ? "pt-1" : ""} pb-0 text-xs font-bold text-[#768190]`}>{dateLabel}</h2>}
                   <TripActivityCard
                     key={trip.id}
                     href={`/home/${trip.id}?from=activity`}
@@ -122,7 +120,8 @@ export default function HistoryPage() {
                     distance={`${d.value} ${d.unitLabel}`}
                     shareLabel={isEn ? "Share trip" : "Bagikan perjalanan"}
                     onShare={() => setShareTrip(trip)}
-                    onDelete={isAdmin && !trip.isDraft ? () => setPendingDeleteTripId(trip.id) : undefined}
+                    onDelete={!trip.isDraft ? () => setPendingDeleteTripId(trip.id) : undefined}
+                    swipeToDelete={!trip.isDraft}
                     deleteLabel={isEn ? "Delete trip" : "Hapus perjalanan"}
                   />
                   </React.Fragment>
@@ -134,17 +133,17 @@ export default function HistoryPage() {
                   <button
                     disabled={page <= 1}
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    className="rounded-xl border border-[#282E38] bg-[#15191F] px-3.5 py-2 text-xs font-medium text-[#F5F7FA] disabled:opacity-40"
+                    className="rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] px-3.5 py-2 text-xs font-medium text-[#1C1C1E] disabled:opacity-40"
                   >
                     {isEn ? "Previous" : "Sebelumnya"}
                   </button>
-                  <span className="text-xs text-[#929AA5]">
+                  <span className="text-xs text-[#768190]">
                     {page} / {totalPages}
                   </span>
                   <button
                     disabled={page >= totalPages}
                     onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    className="rounded-xl border border-[#282E38] bg-[#15191F] px-3.5 py-2 text-xs font-medium text-[#F5F7FA] disabled:opacity-40"
+                    className="rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] px-3.5 py-2 text-xs font-medium text-[#1C1C1E] disabled:opacity-40"
                   >
                     {isEn ? "Next" : "Berikutnya"}
                   </button>

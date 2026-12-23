@@ -2,27 +2,27 @@
 @import "leaflet/dist/leaflet.css";
 
 @theme {
-  --color-bg-base: #0b0d10;
-  --color-surface: #15191f;
-  --color-surface-elevated: #1c222b;
-  --color-primary: #b6ff29;
-  --color-primary-hover: #b6ff29;
-  --color-text-primary: #f5f7fa;
-  --color-text-secondary: #929aa5;
-  --color-border: #282e38;
+  --color-bg-base: #f3f5f7;
+  --color-surface: #fafafa;
+  --color-surface-elevated: #e7eaee;
+  --color-primary: #37bd6b;
+  --color-primary-hover: #37bd6b;
+  --color-text-primary: #1c1c1e;
+  --color-text-secondary: #768190;
+  --color-border: #e0e5e9;
   --color-danger: #f06464;
   --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
-  color-scheme: dark;
-  --bg-base: #0b0d10;
-  --surface: #15191f;
-  --surface-elevated: #1c222b;
-  --primary: #b6ff29;
-  --text-primary: #f5f7fa;
-  --text-secondary: #929aa5;
-  --border: #282e38;
+  color-scheme: light;
+  --bg-base: #f3f5f7;
+  --surface: #fafafa;
+  --surface-elevated: #e7eaee;
+  --primary: #37bd6b;
+  --text-primary: #1c1c1e;
+  --text-secondary: #768190;
+  --border: #e0e5e9;
   --danger: #f06464;
   --page-gutter: 24px;
   --page-search-gutter: 24px;
@@ -51,6 +51,34 @@
 .page-gutter-bleed {
   margin-inline: calc(var(--page-gutter) * -1);
   padding-inline: var(--page-gutter);
+}
+
+.page-header-surface {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  isolation: isolate;
+  margin-top: calc(0px - env(safe-area-inset-top) - 24px);
+  margin-inline: calc(var(--page-gutter) * -1);
+  padding: env(safe-area-inset-top) var(--page-gutter) 0;
+  min-height: calc(env(safe-area-inset-top) + 50px);
+  background-color: #fff;
+}
+
+.page-header-surface::before {
+  position: absolute;
+  z-index: -1;
+  inset: calc(0px - env(safe-area-inset-top) - 24px) calc(0px - var(--page-gutter)) 0;
+  background: #fff;
+  content: "";
+}
+
+.page-header-surface-fullbleed {
+  display: flex;
+  align-items: center;
+  min-height: calc(env(safe-area-inset-top) + 50px);
+  padding: env(safe-area-inset-top) var(--page-gutter) 0;
+  background-color: #fff;
 }
 
 .page-inset-x {
@@ -167,13 +195,13 @@ select {
     justify-content: center;
     gap: 12px;
     padding: 24px;
-    background: #0b0d10;
-    color: #feffff;
+    background: #f3f5f7;
+    color: #1c1c1e;
     text-align: center;
   }
 
   .portrait-only-overlay__icon {
-    color: #b6ff29;
+    color: #37bd6b;
     font-size: 44px;
     line-height: 1;
     transform: rotate(90deg);
@@ -186,7 +214,7 @@ select {
 
   .portrait-only-overlay__body {
     max-width: 280px;
-    color: #929aa5;
+    color: #768190;
     font-size: 13px;
     line-height: 1.5;
   }
@@ -206,14 +234,14 @@ select {
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #0b0d10;
+  background: #f3f5f7;
 }
 ::-webkit-scrollbar-thumb {
-  background: #282e38;
+  background: #d5dbe1;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #3a4250;
+  background: #929aa5;
 }
 
 /* Leaflet overrides */
@@ -230,177 +258,20 @@ select {
 }
 
 .leaflet-control-attribution a {
-  color: #b6ff29 !important;
+  color: #37bd6b !important;
 }
 
-/* Dark theme styling for OpenStreetMap tiles (preserves marker/polyline colors) */
-html.dark .leaflet-container {
-  background: #0b0d10;
-}
-
-html.dark .osm-dark-map .leaflet-tile-pane {
-  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%) saturate(80%);
-}
-
-/* Light theme overrides */
-html.light {
-  color-scheme: light;
-  --bg-base: #f5f7fa;
-  --surface: #ffffff;
-  --surface-elevated: #edf1f5;
-  --primary: #658b23;
-  --text-primary: #15191f;
-  --text-secondary: #58616e;
-  --border: #d7dde5;
-}
-
-html.light body,
-html.light .app-shell,
-html.light .bg-\[\#0B0D10\] {
-  background-color: var(--bg-base) !important;
-}
-
-html.light .bg-\[\#0B0D10\]\/60 {
-  background-color: rgba(245, 247, 250, 0.78) !important;
-}
-
-html.light .bg-\[\#0B0D10\]\/90 {
-  background-color: rgba(245, 247, 250, 0.94) !important;
-}
-
-html.light .bg-\[\#15191F\],
-html.light .bg-\[\#15191F\]\/95,
-html.light .bg-\[\#15191F\]\/90,
-html.light .bg-\[\#15191F\]\/60,
-html.light .bg-\[\#14181E\],
-html.light .bg-\[\#14181E\]\/50 {
-  background-color: var(--surface) !important;
-}
-
-html.light .bg-\[\#1C222B\],
-html.light .bg-\[\#282E38\],
-html.light .bg-\[\#0C0E12\] {
-  background-color: var(--surface-elevated) !important;
-}
-
-html.light [class*="bg-black/"] {
-  background-color: rgba(237, 241, 245, 0.94) !important;
-}
-
-html.light [class*="bg-[#0B0D10]/"] {
-  background-color: rgba(245, 247, 250, 0.9) !important;
-}
-
-html.light [class*="bg-[#F06464]/"] {
-  background-color: rgba(220, 38, 38, 0.08) !important;
-}
-
-html.light .bg-\[\#14181E\]\/95,
-html.light .bg-\[\#15191F\]\/95 {
-  background-color: rgba(255, 255, 255, 0.97) !important;
-}
-
-html.light input,
-html.light textarea,
-html.light select {
-  background-color: #ffffff !important;
-  color: var(--text-primary) !important;
-  border-color: var(--border) !important;
-}
-
-html.light input::placeholder,
-html.light textarea::placeholder {
-  color: #707987 !important;
-  opacity: 1;
-}
-
-html.light .app-shell button:not(.maplibregl-ctrl button) {
-  border-color: var(--border);
-  color: var(--text-primary);
-}
-
-html.light .app-shell button.bg-\[\#B6FF29\],
-html.light .app-shell a.bg-\[\#B6FF29\] {
-  color: #ffffff !important;
-}
-
-html.light .text-\[\#F5F7FA\] {
-  color: var(--text-primary) !important;
-}
-
-html.light .text-\[\#929AA5\] {
-  color: var(--text-secondary) !important;
-}
-
-html.light .border-\[\#282E38\],
-html.light .border-\[\#282E38\]\/90,
-html.light .border-\[\#282E38\]\/60,
-html.light .border-\[\#1C222B\] {
-  border-color: var(--border) !important;
-}
-
-html.light .text-\[\#B6FF29\] {
-  color: #4e7017 !important;
-}
-
-html.light .bg-\[\#B6FF29\] {
-  background-color: var(--primary) !important;
-  color: #ffffff !important;
-}
-
-html.light .bg-\[\#B6FF29\]\/20,
-html.light .bg-\[\#B6FF29\]\/10,
-html.light .bg-\[\#B6FF29\]\/15 {
-  background-color: rgba(101, 139, 35, 0.14) !important;
-}
-
-html.light .border-\[\#B6FF29\] {
-  border-color: var(--primary) !important;
-}
-
-html.light .bg-\[\#0B0D10\] {
-  color: var(--text-primary) !important;
-}
-
-html.light .text-\[\#0B0D10\] {
-  color: #ffffff !important;
-}
-
-html.light .text-\[\#FEFFFF\],
-html.light .text-white {
-  color: var(--text-primary) !important;
-}
-
-html.light .bg-\[\#B6FF29\]\/15,
-html.light .bg-\[\#B6FF29\]\/18,
-html.light .bg-\[\#B6FF29\]\/10,
-html.light .bg-\[\#B6FF29\]\/20 {
-  background-color: rgba(101, 139, 35, 0.12) !important;
-}
-
-html.light .text-amber-300,
-html.light .text-amber-200 {
-  color: #b45309 !important;
-}
-
-html.light .leaflet-container {
-  background: #e5e7eb;
-}
-
-/* Theme-aware app logo switching */
-html.light .logo-for-dark {
-  display: none;
-}
-
-html:not(.light) .logo-for-light {
-  display: none;
-}
+/* The application uses the light palette on every screen. */
+.logo-for-dark { display: none; }
+.leaflet-container { background: #e5e7eb; }
+.leaflet-control-attribution { background: rgba(250, 250, 250, 0.9) !important; color: #596273 !important; }
+.leaflet-control-attribution a { color: #37bd6b !important; }
 
 /* Fixed CSS pixels: marker and field of view do not grow with map zoom. */
 .tracking-user-marker { background: transparent; border: 0; }
 .tracking-heading { position: relative; width: 48px; height: 64px; transform-origin: center; }
 .tracking-heading img { position: relative; width: 48px; height: 64px; object-fit: contain; }
-.tracking-view-cone { display: none; position: absolute; width: 100px; height: 100px; left: -26px; bottom: 32px; background: linear-gradient(to top, #b6ff2988, #b6ff2900); clip-path: polygon(50% 100%, 0 0, 100% 0); pointer-events: none; }
+.tracking-view-cone { display: none; position: absolute; width: 100px; height: 100px; left: -26px; bottom: 32px; background: linear-gradient(to top, #37bd6b88, #37bd6b00); clip-path: polygon(50% 100%, 0 0, 100% 0); pointer-events: none; }
 .has-heading .tracking-view-cone { display: block; }
 
 .tracking-clean-map .maplibregl-ctrl-top-left { top: env(safe-area-inset-top, 0px); }

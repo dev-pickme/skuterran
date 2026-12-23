@@ -14,7 +14,7 @@ export function useTripFeed(isEn: boolean) {
     let disposed = false, owner = "local", generation = 0, fetching = false;
     const supabase = isSupabaseConfigured() ? createClient() : null;
     const updateLocal = () => {
-      if (!disposed) setTrips(mergeLocalTrips(owner, readCachedTrips(owner), navigator.onLine));
+      if (!disposed) setTrips(supabase && owner === "local" ? [] : mergeLocalTrips(owner, readCachedTrips(owner), navigator.onLine));
     };
     const refresh = async () => {
       updateLocal();

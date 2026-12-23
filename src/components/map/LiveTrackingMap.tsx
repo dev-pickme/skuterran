@@ -80,15 +80,15 @@ export default function LiveTrackingMap({
         map.addSource(id, { type: "geojson", data: EMPTY });
       }
       map.addLayer({ id: "accuracy-fill", source: "accuracy", type: "fill",
-        paint: { "fill-color": "#b6ff29", "fill-opacity": 0.12 } });
+        paint: { "fill-color": "#37BD6B", "fill-opacity": 0.12 } });
       map.addLayer({ id: "accuracy-border", source: "accuracy", type: "line",
-        paint: { "line-color": "#b6ff29", "line-width": 1 } });
+        paint: { "line-color": "#37BD6B", "line-width": 1 } });
       map.addLayer({ id: "planned-line", source: "planned", type: "line",
         paint: { "line-color": "#3b82f6", "line-width": 5, "line-dasharray": [2, 1.5] } });
       map.addLayer({ id: "recorded-border", source: "recorded", type: "line",
         paint: { "line-color": "#0b0d10", "line-width": 7 } });
       map.addLayer({ id: "recorded-line", source: "recorded", type: "line",
-        paint: { "line-color": "#B6FF29", "line-width": 4 } });
+        paint: { "line-color": "#37BD6B", "line-width": 4 } });
       setMapError(false);
       setReady(true);
     });
@@ -191,7 +191,7 @@ export default function LiveTrackingMap({
   return (
     <div className="tracking-clean-map relative h-full w-full">
       <div ref={containerRef} className="h-full w-full" />
-      {mapError && <div role="status" className="absolute left-6 bottom-64 z-[500] max-w-64 rounded-xl bg-[#15191F]/95 p-3 text-xs text-[#F5F7FA]">
+      {mapError && <div role="status" className="absolute left-6 bottom-64 z-[500] max-w-64 rounded-xl bg-[#FAFAFA]/95 p-3 text-xs text-[#1C1C1E]">
         Map unavailable. GPS recording can continue. Check your connection and WebGL support.
       </div>}
 
@@ -205,14 +205,14 @@ export default function LiveTrackingMap({
       >
         <button
           onClick={handleZoomIn}
-          className="hidden flex h-11 w-11 items-center justify-center rounded-xl border border-[#282E38] bg-[#15191F]/95 text-[#F5F7FA] active:bg-[#1C222B] hover:bg-[#1C222B]"
+          className="hidden flex h-11 w-11 items-center justify-center rounded-xl border border-[#E0E5E9] bg-[#FAFAFA]/95 text-[#1C1C1E] active:bg-[#E7EAEE] hover:bg-[#E7EAEE]"
           aria-label="Zoom In"
         >
           <Plus className="h-4 w-4" />
         </button>
         <button
           onClick={handleZoomOut}
-          className="hidden flex h-11 w-11 items-center justify-center rounded-xl border border-[#282E38] bg-[#15191F]/95 text-[#F5F7FA] active:bg-[#1C222B] hover:bg-[#1C222B]"
+          className="hidden flex h-11 w-11 items-center justify-center rounded-xl border border-[#E0E5E9] bg-[#FAFAFA]/95 text-[#1C1C1E] active:bg-[#E7EAEE] hover:bg-[#E7EAEE]"
           aria-label="Zoom Out"
         >
           <Minus className="h-4 w-4" />
@@ -221,8 +221,8 @@ export default function LiveTrackingMap({
           onClick={handleRecenter}
           className={`hidden flex h-11 w-11 items-center justify-center rounded-xl border transition-colors ${
             followUser
-              ? "border-[#B6FF29]/50 bg-[#15191F] text-[#B6FF29]"
-              : "border-[#282E38] bg-[#15191F]/95 text-[#F5F7FA] hover:bg-[#1C222B]"
+              ? "border-[#37BD6B]/50 bg-[#FAFAFA] text-[#37BD6B]"
+              : "border-[#E0E5E9] bg-[#FAFAFA]/95 text-[#1C1C1E] hover:bg-[#E7EAEE]"
           }`}
           aria-label="Pusatkan Lokasi"
         >

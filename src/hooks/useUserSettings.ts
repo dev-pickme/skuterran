@@ -9,25 +9,24 @@ let sharedSettingsRequest: Promise<typeof DEFAULT_SETTINGS | null> | null = null
 
 export const DEFAULT_SETTINGS: Omit<
   UserSettings,
-  "id" | "user_id" | "created_at" | "updated_at"
+  "id" | "user_id" | "created_at" | "updated_at" | "auto_save_trip"
 > = {
-  theme: "dark",
+  theme: "light",
   distance_unit: "km",
   speed_unit: "kmh",
   language: "en",
   gps_accuracy_preference: "high",
-  auto_save_trip: true,
   keep_screen_active: true,
   voice_navigation: false,
 };
 
-export function applyThemePreference(theme: ThemePreference) {
+export function applyThemePreference(_theme: ThemePreference) {
   if (typeof window === "undefined") return;
   const root = document.documentElement;
   root.classList.remove("dark", "light");
-  root.classList.add("dark");
-  root.dataset.theme = "dark";
-  root.style.colorScheme = "dark";
+  root.classList.add("light");
+  root.dataset.theme = "light";
+  root.style.colorScheme = "light";
 }
 
 export function readCachedSettings(): typeof DEFAULT_SETTINGS {
@@ -35,7 +34,11 @@ export function readCachedSettings(): typeof DEFAULT_SETTINGS {
   try {
     const raw = localStorage.getItem(LOCAL_SETTINGS_KEY);
     if (!raw) return DEFAULT_SETTINGS;
-    return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+    const cached = JSON.parse(raw) as Record<string, unknown>;
+    const supported = Object.fromEntries(
+      Object.keys(DEFAULT_SETTINGS).filter((key) => key in cached).map((key) => [key, cached[key]])
+    );
+    return { ...DEFAULT_SETTINGS, ...supported, theme: "light" };
   } catch {
     return DEFAULT_SETTINGS;
   }
@@ -58,12 +61,6 @@ export function useUserSettings() {
 
   useEffect(() => {
     applyThemePreference(settings.theme);
-    if (settings.theme !== "system" || typeof window === "undefined") return;
-
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const listener = () => applyThemePreference("system");
-    mq.addEventListener("change", listener);
-    return () => mq.removeEventListener("change", listener);
   }, [settings.theme]);
 
   const loadSettings = useCallback(async () => {
@@ -84,12 +81,11 @@ export function useUserSettings() {
           const { data } = await supabase.from("user_settings").select("*").eq("user_id", session.user.id).single();
           if (!data) return null;
           return {
-            theme: data.theme,
+            theme: "light",
             distance_unit: data.distance_unit,
             speed_unit: data.speed_unit,
             language: data.language,
             gps_accuracy_preference: data.gps_accuracy_preference,
-            auto_save_trip: data.auto_save_trip,
             keep_screen_active: data.keep_screen_active,
             voice_navigation: data.voice_navigation,
           } as typeof DEFAULT_SETTINGS;
@@ -113,7 +109,7 @@ export function useUserSettings() {
 
   const updateSettings = useCallback(
     async (patch: Partial<typeof DEFAULT_SETTINGS>) => {
-      const next = { ...settings, ...patch };
+      const next = { ...settings, ...patch, theme: "light" as const };
       setSettings(next);
       writeCachedSettings(next);
       if (patch.theme) {
