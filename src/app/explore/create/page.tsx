@@ -103,14 +103,14 @@ export default function ExploreCreatePage() {
 
   return (
     <AppShell hideNav>
-      <div className="space-y-5 pb-20">
+      <div className="space-y-5 pb-28">
         <PageHeader
           backHref="/explore"
           backLabel="Back to Explore"
           title="New Post"
         />
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form id="explore-post-form" onSubmit={handleSubmit} className="space-y-4">
           <input
             ref={fileInputRef}
             type="file"
@@ -169,16 +169,19 @@ export default function ExploreCreatePage() {
               className="w-full rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] p-3 text-sm text-[#1C1C1E] placeholder-[#768190] focus:border-[#37BD6B] focus:outline-none"
             />
           </div>
-
-          <button
-            type="submit"
-            disabled={!selectedFile || submitting}
-            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-[#37BD6B] text-sm font-bold text-white transition-opacity disabled:opacity-45"
-          >
-            {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-            <span>{submitting ? "Sharing..." : "Share"}</span>
-          </button>
         </form>
+      </div>
+
+      <div className="page-gutter pointer-events-none fixed inset-x-0 bottom-0 z-40 mx-auto flex w-full max-w-[402px] justify-center bg-gradient-to-b from-[#F3F5F700] to-[#F3F5F7] to-[34.135%] pb-[calc(env(safe-area-inset-bottom)+32px)] pt-8">
+        <button
+          type="submit"
+          form="explore-post-form"
+          disabled={!selectedFile || submitting}
+          className="pointer-events-auto flex min-h-[48px] w-full max-w-[354px] items-center justify-center gap-2 rounded-2xl bg-[#37BD6B] text-sm font-bold text-white shadow-sm transition-opacity disabled:opacity-45"
+        >
+          {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+          <span>{submitting ? "Sharing..." : "Share"}</span>
+        </button>
       </div>
     </AppShell>
   );
