@@ -74,9 +74,12 @@ export default function FriendProfilePage() {
   const params = useParams<{ id: string }>();
   const searchParams = useSearchParams();
   const from = searchParams.get("from");
+  const searchQuery = searchParams.get("q");
   const backHref =
     from === "search"
-      ? "/search"
+      ? searchQuery
+        ? `/search?q=${encodeURIComponent(searchQuery)}`
+        : "/search"
       : from === "notifications"
       ? "/explore/notifications"
       : from === "account"
@@ -209,16 +212,16 @@ export default function FriendProfilePage() {
     return (
       <AppShell hideMobileNav>
         <div className="space-y-4">
-          <div className="h-24 animate-pulse rounded-2xl bg-[#FAFAFA]" />
+          <div className="h-24 animate-pulse rounded-2xl border border-[#E6EAEF] bg-white" />
           <div className="grid grid-cols-3 gap-2.5">
             {Array.from({ length: 3 }).map((_, i) => (
               <div
                 key={i}
-                className="h-20 animate-pulse rounded-2xl bg-[#FAFAFA]"
+                className="h-20 animate-pulse rounded-2xl border border-[#E6EAEF] bg-white"
               />
             ))}
           </div>
-          <div className="h-48 animate-pulse rounded-2xl bg-[#FAFAFA]" />
+          <div className="h-48 animate-pulse rounded-2xl border border-[#E6EAEF] bg-white" />
         </div>
       </AppShell>
     );
@@ -233,7 +236,7 @@ export default function FriendProfilePage() {
             backLabel="Back"
             title="Rider Profile"
           />
-          <div className="rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA] p-8 text-center text-sm text-[#768190]">
+          <div className="rounded-2xl border border-[#E6EAEF] bg-white p-8 text-center text-sm text-[#768190] shadow-[0_2px_10px_rgba(28,28,30,0.03)]">
             {loadError || "Rider profile not found."}
           </div>
         </div>

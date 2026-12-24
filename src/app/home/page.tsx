@@ -21,7 +21,7 @@ import {
 } from "@/lib/geo";
 import type { Trip } from "@/types/database";
 import { deleteTripAsAdmin } from "@/lib/admin";
-import { Bike, CheckCheck, ChevronRight } from "lucide-react";
+import { Bike, CheckCheck, ChevronRight, Search } from "lucide-react";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
 export default function HomePage() {
@@ -134,10 +134,13 @@ export default function HomePage() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/figma/latest/f7d63e74ad5aedd3.png" alt="" />
           </picture>
-          <Link href="/search" className="home-search-link absolute left-1/2 top-[calc(env(safe-area-inset-top)+44px)] flex h-10 w-[min(354px,calc(100%-48px))] -translate-x-1/2 items-center gap-2 rounded-full bg-[#FAFAFA] px-3 text-xs text-[#1C1C1E]/70">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/figma/latest/d7fd8f4a69ed593e.svg" alt="" width="24" height="24" />
-            <span>{isEn ? "Search by username" : "Cari username"}</span>
+          <Link
+            href="/search"
+            prefetch
+            className="home-search-link absolute left-1/2 top-[calc(env(safe-area-inset-top)+44px)] z-20 flex h-11 w-[min(354px,calc(100%-48px))] -translate-x-1/2 items-center gap-2.5 rounded-full border border-white/80 bg-white/95 px-4 text-xs font-medium text-[#768190] shadow-[0_8px_24px_rgba(16,42,27,0.14)] backdrop-blur-md transition-all hover:bg-white active:scale-[0.98]"
+          >
+            <Search className="h-4 w-4 shrink-0 text-[#37BD6B]" />
+            <span className="truncate">{isEn ? "Search by username" : "Cari username"}</span>
           </Link>
         </div>
 

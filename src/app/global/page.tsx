@@ -2,7 +2,6 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import {
   User,
   UserCheck,
@@ -12,8 +11,10 @@ import {
   Loader2,
   Route as RouteIcon,
   LogIn,
+  Search,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
+import { useUserPresence } from "@/components/presence/UserPresenceProvider";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { useUserSettings } from "@/hooks/useUserSettings";
 import { useToast } from "@/components/ui/Toast";
@@ -35,9 +36,9 @@ interface GlobalRider {
 }
 
 export default function GlobalPage() {
-  const isSearchPage = usePathname() === "/search";
   const { settings } = useUserSettings();
   const { showToast } = useToast();
+  const { isUserOnline } = useUserPresence();
   const isEn = settings.language === "en";
 
   const [query, setQuery] = useState("");
@@ -52,9 +53,8 @@ export default function GlobalPage() {
   const requestId = useRef(0);
 
   useEffect(() => {
-    if (isSearchPage) return;
     navigator.geolocation?.getCurrentPosition(p => setPosition({ lat: p.coords.latitude, lon: p.coords.longitude }), () => {}, { enableHighAccuracy: false, timeout: 8000 });
-  }, [isSearchPage]);
+  }, []);
 
   const loadRiders = useCallback(async (search: string) => {
     const request = ++requestId.current;
@@ -85,8 +85,9 @@ export default function GlobalPage() {
       setAuthRequired(false);
       setCurrentUserId(session.user.id);
 
+      const cleanSearch = search.trim().replace(/^@+/, "");
       const { data, error } = await supabase.rpc("search_riders", {
-        search_query: search.trim(),
+        search_query: cleanSearch,
         viewer_lat: position?.lat ?? null,
         viewer_lon: position?.lon ?? null,
       });
@@ -110,19 +111,11 @@ export default function GlobalPage() {
   }, [isEn, position]);
 
   useEffect(() => {
-    if (isSearchPage && !query.trim()) {
-      requestId.current += 1;
-      setRiders([]);
-      setErrorMsg(null);
-      setAuthRequired(false);
-      setLoading(false);
-      return;
-    }
     const timer = setTimeout(() => {
       void loadRiders(query);
     }, 250);
     return () => clearTimeout(timer);
-  }, [query, loadRiders, isSearchPage]);
+  }, [query, loadRiders]);
 
   const handleToggleFollow = async (rider: GlobalRider) => {
     if (!isSupabaseConfigured() || !currentUserId) return;
@@ -189,78 +182,73 @@ export default function GlobalPage() {
   };
 
   return (
-    <AppShell fullBleed={isSearchPage} hideMobileNav={isSearchPage}>
-      <div className={isSearchPage ? "page-container page-container--search min-h-dvh pb-12 pt-[calc(env(safe-area-inset-top)+44px)]" : "page-section-stack"}>
-        {!isSearchPage && <header className="page-header-surface flex items-center justify-between gap-3">
+    <AppShell>
+      <div className="page-section-stack">
+        <header className="page-header-surface flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <h1 className="page-title tracking-tight text-[#1C1C1E]">
               Global
             </h1>
           </div>
-        </header>}
+        </header>
 
         {/* Search by username */}
-        <div className={isSearchPage ? "flex h-[42px] w-full items-stretch gap-3" : "relative mx-1"}>
-          <div className={isSearchPage ? "relative min-w-0 flex-1 rounded-3xl" : "contents"}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={isSearchPage ? "/figma/latest/search-control-icon.svg" : "/figma/search.svg"} alt="" width="24" height="24" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" />
+        <div className="relative mx-1">
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#37BD6B]" />
           <input
             type="text"
-            autoFocus={isSearchPage}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={
-              isSearchPage ? "" : isEn
-                ? "Search by username"
-                : "Cari berdasarkan username"
+              isEn
+                ? "Search by username or name"
+                : "Cari username atau nama"
             }
-            className={`${isSearchPage ? `h-[42px] pl-[42px] pr-3 ${query ? "border-[#E6EAEF]" : "border-[#37BD6B]"}` : "h-[50px] pl-11 pr-9 border-[#E6EAEF]"} w-full rounded-3xl border bg-white text-xs text-[#1C1C1E] placeholder-[#768190]/70 shadow-[0_2px_8px_rgba(28,28,30,0.03)] focus:border-[#37BD6B] focus:outline-none`}
+            className="h-[46px] w-full rounded-full border border-[#E6EAEF] bg-white pl-10 pr-10 text-xs font-medium text-[#1C1C1E] placeholder-[#768190]/75 shadow-[0_2px_8px_rgba(28,28,30,0.03)] focus:border-[#37BD6B] focus:outline-none"
           />
-          {query && !isSearchPage && (
+          {query && (
             <button
               type="button"
               onClick={() => setQuery("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#768190] hover:text-[#1C1C1E]"
+              className="absolute right-3.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full bg-[#F3F5F7] text-[#768190] hover:text-[#1C1C1E]"
               aria-label={isEn ? "Clear search" : "Hapus pencarian"}
             >
-              <X className="h-4 w-4" />
+              <X className="h-3.5 w-3.5" />
             </button>
           )}
-          </div>
-          {isSearchPage && <Link href="/home" className="flex shrink-0 items-center justify-center self-stretch rounded-full border border-[#E0E5E9]/70 px-6 py-2 text-xs font-normal leading-[normal] text-[#1C1C1E]/70">Close</Link>}
         </div>
 
-        {errorMsg && (!isSearchPage || query.trim()) && !authRequired && (
+        {errorMsg && !authRequired && (
           <div className="rounded-2xl border border-[#F06464]/40 bg-[#F06464]/10 p-3.5 text-xs text-[#F06464]">
             {errorMsg}
           </div>
         )}
 
         {/* Riders List */}
-        {isSearchPage && !query.trim() ? null : authRequired && isSearchPage ? (
+        {authRequired ? (
           <section className="mt-3 rounded-2xl border border-[#E6EAEF] bg-white p-5 text-center shadow-[0_2px_10px_rgba(28,28,30,0.03)]">
             <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#E7EAEE] text-[#768190]">
               <Users className="h-5 w-5" />
             </div>
             <p className="mt-3 text-sm font-semibold text-[#1C1C1E]">
-              {isEn ? "Sign in to search riders" : "Login untuk mencari rider"}
+              {isEn ? "Sign in to view riders" : "Login untuk melihat rider"}
             </p>
             <p className="mt-1 text-xs leading-4 text-[#768190]">
               {isEn
                 ? "Please sign in to search and follow riders."
                 : "Silakan login untuk mencari dan mengikuti rider."}
             </p>
-            <Link href={`/login?next=${encodeURIComponent("/search")}`} className="mt-4 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#37BD6B] px-4 text-xs font-bold text-white">
+            <Link href="/login?next=%2Fglobal" className="mt-4 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#37BD6B] px-4 text-xs font-bold text-white">
               <LogIn className="h-4 w-4" />
-              {isEn ? "Login" : "Login"}
+              <span>{isEn ? "Login" : "Login"}</span>
             </Link>
           </section>
         ) : loading ? (
-          <div className={`${isSearchPage ? "mt-10 space-y-3" : "space-y-2.5"}`}>
+          <div className="space-y-2.5">
             {Array.from({ length: 5 }).map((_, i) => (
               <div
                 key={i}
-                className={`${isSearchPage ? "h-[70px] rounded-xl" : "h-20 rounded-2xl"} animate-pulse border border-[#E6EAEF] bg-white`}
+                className="h-20 animate-pulse rounded-2xl border border-[#E6EAEF] bg-white"
               />
             ))}
           </div>
@@ -277,13 +265,14 @@ export default function GlobalPage() {
             </p>
           </div>
         ) : (
-          <div className={isSearchPage ? "mt-10 space-y-3" : "space-y-2.5"}>
+          <div className="space-y-2.5">
             {riders.map((rider) => {
               const dist = formatDistance(
-                Number(isSearchPage ? rider.total_distance_m : rider.monthly_distance_m) || 0,
-                "km"
+                Number(rider.monthly_distance_m) || 0,
+                settings.distance_unit
               );
               const isBusy = togglingId === rider.id;
+              const isOnline = isUserOnline(rider.id);
 
               return (
                 <div
@@ -291,34 +280,43 @@ export default function GlobalPage() {
                   className="flex items-center gap-3 rounded-2xl border border-[#E6EAEF] bg-white p-3.5 shadow-[0_2px_10px_rgba(28,28,30,0.03)] transition-colors hover:border-[#37BD6B]/50"
                 >
                   <Link
-                    href={`/global/${rider.id}?from=${isSearchPage ? "search" : "global"}`}
+                    href={`/global/${rider.id}?from=global`}
                     className="flex flex-1 min-w-0 items-center gap-3"
                   >
-                    {rider.avatar_url ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={rider.avatar_url}
-                        alt={rider.username}
-                        className="h-11 w-11 shrink-0 rounded-full border border-[#E0E5E9] object-cover"
-                      />
-                    ) : isSearchPage ? (
-                      <img src="/figma/latest/search-result-avatar.svg" alt="" width="44" height="44" className="h-11 w-11 shrink-0" />
-                    ) : (
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#E0E5E9] bg-[#E7EAEE] text-[#37BD6B]">
-                        <User className="h-5 w-5" />
-                      </div>
-                    )}
+                    <div className="relative shrink-0">
+                      {rider.avatar_url ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={rider.avatar_url}
+                          alt={rider.username}
+                          className="h-11 w-11 rounded-full border border-[#E6EAEF] object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-11 w-11 items-center justify-center rounded-full border border-[#E6EAEF] bg-[#F3F5F7] text-[#37BD6B]">
+                          <User className="h-5 w-5" />
+                        </div>
+                      )}
+                      {isOnline && (
+                        <span
+                          aria-label="Online"
+                          className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-[#37BD6B] ring-2 ring-white"
+                        />
+                      )}
+                    </div>
 
                     <div className="min-w-0 flex-1 space-y-0.5">
-                      <div className="flex items-center gap-2">
-                        <p className="truncate text-base font-bold text-[#1C1C1E]">
-                          @{rider.username}
+                      <p className="truncate text-sm font-bold text-[#1C1C1E]">
+                        @{rider.username}
+                      </p>
+                      {rider.full_name?.trim() && (
+                        <p className="truncate text-xs font-medium text-[#768190]">
+                          {rider.full_name}
                         </p>
-                      </div>
-                      <div className={`flex flex-wrap items-center text-[#1C1C1E]/70 ${isSearchPage ? "gap-1.5 text-xs" : "gap-1.5 text-xs text-[#768190]"}`}>
+                      )}
+                      <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#768190]">
                         <span className="inline-flex items-center gap-1.5">
-                          {!isSearchPage && <RouteIcon className="h-3 w-3" />}
-                          {isSearchPage ? "Total Distance" : ""} {dist.value} {dist.unitLabel}
+                          <RouteIcon className="h-3 w-3 text-[#37BD6B]" />
+                          {dist.value} {dist.unitLabel}
                         </span>
                       </div>
                     </div>
@@ -328,19 +326,19 @@ export default function GlobalPage() {
                     type="button"
                     disabled={isBusy}
                     onClick={() => void handleToggleFollow(rider)}
-                    className={`inline-flex ${isSearchPage ? "h-[30px]" : "h-8"} shrink-0 items-center gap-1.5 rounded-xl border px-3 text-xs font-normal transition-colors disabled:opacity-50 ${
+                    className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition-colors disabled:opacity-50 ${
                       rider.is_following
-                        ? isSearchPage ? "border-[#E0E5E9]/70 text-[#1C1C1E]/70 hover:border-[#F06464]/50 hover:text-[#F06464]" : "border-[#929AA5] text-[#768190] hover:border-[#F06464]/50 hover:text-[#F06464]"
-                        : "border-[#37BD6B] text-[#37BD6B] hover:bg-[#37BD6B]/10"
+                        ? "border border-[#E6EAEF] bg-[#F3F5F7] text-[#1C1C1E] hover:border-[#F06464]/45 hover:text-[#F06464]"
+                        : "bg-[#37BD6B] text-white hover:bg-[#2EA65D]"
                     }`}
                   >
                     {isBusy ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    ) : !isSearchPage && rider.is_following ? (
+                    ) : rider.is_following ? (
                       <UserCheck className="h-3.5 w-3.5" />
-                    ) : !isSearchPage ? (
+                    ) : (
                       <UserPlus className="h-3.5 w-3.5" />
-                    ) : null}
+                    )}
                     <span>
                       {rider.is_following
                         ? isEn
