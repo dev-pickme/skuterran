@@ -6,6 +6,8 @@ import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { cacheTrips, mergeLocalTrips, readCachedTrips, TRIPS_CHANGED_EVENT, TRIP_SYNCED_EVENT, type TripListEntry } from "@/lib/trip-outbox";
 import type { Trip } from "@/types/database";
 
+let nextChannelId = 0;
+
 /** The same account-scoped, offline-aware feed powers Today and Activity. */
 export function useTripFeed(isEn: boolean) {
   const [trips, setTrips] = useState<TripListEntry[]>([]);
@@ -41,17 +43,31 @@ export function useTripFeed(isEn: boolean) {
       } finally { fetching = false; if (!disposed && request !== generation) void refresh(); }
     };
     const subscribeOwner = (userId?: string) => {
+      if (disposed) return;
       const nextUserId = userId ?? null;
       if (subscribedUserId === nextUserId) return;
       if (channel && supabase) void supabase.removeChannel(channel);
       channel = null;
       subscribedUserId = nextUserId;
       if (!supabase || !nextUserId) return;
-      channel = supabase.channel(`trip-feed-${nextUserId}`).on("postgres_changes", {
-        event: "*", schema: "public", table: "trips", filter: `user_id=eq.${nextUserId}`,
-      }, () => { void refresh(); }).subscribe();
+      channel = supabase
+        .channel(`trip-feed-${nextUserId}-${++nextChannelId}`)
+        .on(
+          "postgres_changes",
+          {
+            event: "*",
+            schema: "public",
+            table: "trips",
+            filter: `user_id=eq.${nextUserId}`,
+          },
+          () => {
+            void refresh();
+          }
+        )
+        .subscribe();
     };
     const setOwner = (userId?: string) => {
+      if (disposed) return;
       const nextOwner = userId ?? "local";
       if (owner !== nextOwner) generation++;
       owner = nextOwner;
