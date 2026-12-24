@@ -117,7 +117,7 @@ export default function MapSettingsPage() {
 
         <section className="overflow-hidden rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA]">
           <Link
-            href="/tracking/addresses"
+            href="/tracking/addresses?from=setting-map"
             className="flex items-center justify-between gap-3 p-4 transition-colors hover:bg-[#F3F5F7]"
           >
             <div className="flex items-center gap-2.5">

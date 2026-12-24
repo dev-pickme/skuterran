@@ -39,6 +39,12 @@ export default function ChooseAddressPage() {
   const { showToast } = useToast();
 
   const isEn = settings.language === "en";
+  const [fromSettingMap, setFromSettingMap] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    setFromSettingMap(params.get("from") === "setting-map");
+  }, []);
 
   // Add new state
   const [showAddForm, setShowAddForm] = useState(false);
@@ -240,8 +246,16 @@ export default function ChooseAddressPage() {
     <AppShell>
       <div className="space-y-6">
         <PageHeader
-          backHref="/tracking"
-          backLabel={isEn ? "Back to Tracking" : "Kembali ke Pelacakan"}
+          backHref={fromSettingMap ? "/setting/map" : "/tracking"}
+          backLabel={
+            fromSettingMap
+              ? isEn
+                ? "Back to Map Settings"
+                : "Kembali ke Pengaturan Peta"
+              : isEn
+                ? "Back to Tracking"
+                : "Kembali ke Pelacakan"
+          }
           title={isEn ? "Choose an address" : "Pilih Alamat"}
           right={
             <button
