@@ -40,19 +40,22 @@ async function compressParkingPhoto(file: File): Promise<Blob> {
     image.onload = async () => {
       URL.revokeObjectURL(objectUrl);
       try {
-        const scale = Math.min(1, 1080 / Math.max(image.width, image.height));
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.max(1, Math.round(image.width * scale));
-        canvas.height = Math.max(1, Math.round(image.height * scale));
-        const context = canvas.getContext("2d");
-        if (!context) throw new Error("Canvas unavailable");
-        context.drawImage(image, 0, 0, canvas.width, canvas.height);
-        const encode = (quality: number) => new Promise<Blob | null>((done) => canvas.toBlob(done, "image/jpeg", quality));
-        for (const quality of [0.82, 0.7, 0.55, 0.4, 0.35]) {
-          const blob = await encode(quality);
-          if (blob && blob.size <= 900 * 1024) {
-            resolve(blob);
-            return;
+        for (const maxSide of [1080, 720, 480]) {
+          const scale = Math.min(1, maxSide / Math.max(image.width, image.height));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(image.width * scale));
+          canvas.height = Math.max(1, Math.round(image.height * scale));
+          const context = canvas.getContext("2d");
+          if (!context) throw new Error("Canvas unavailable");
+          context.drawImage(image, 0, 0, canvas.width, canvas.height);
+          const encode = (quality: number) =>
+            new Promise<Blob | null>((done) => canvas.toBlob(done, "image/jpeg", quality));
+          for (const quality of [0.82, 0.7, 0.55, 0.4, 0.35]) {
+            const blob = await encode(quality);
+            if (blob && blob.size <= 900 * 1024) {
+              resolve(blob.type === "image/jpeg" ? blob : new Blob([blob], { type: "image/jpeg" }));
+              return;
+            }
           }
         }
         throw new Error("Could not compress photo");
@@ -63,12 +66,12 @@ async function compressParkingPhoto(file: File): Promise<Blob> {
   });
 }
 
-function fileToDataUrl(file: File): Promise<string> {
+function blobToDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("Could not read photo"));
     reader.onerror = () => reject(reader.error ?? new Error("Could not read photo"));
-    reader.readAsDataURL(file);
+    reader.readAsDataURL(blob);
   });
 }
 
@@ -112,6 +115,7 @@ export function AddParkingSpotForm() {
   const [hasCanopy, setHasCanopy] = useState(false);
   const [locationType, setLocationType] = useState<"indoor" | "outdoor">("indoor");
   const [submitting, setSubmitting] = useState(false);
+  const [accessGranted, setAccessGranted] = useState(false);
   const photoInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -218,8 +222,13 @@ export function AddParkingSpotForm() {
   useEffect(() => {
     if (loadingEdit) return;
     if (contributor.loading || adminLoading) return;
-    if (editId ? !isAdmin : ((!contributor.enabled && !isAdmin) || !contributor.userId)) router.replace("/spark");
-  }, [adminLoading, contributor.enabled, contributor.loading, contributor.userId, editId, isAdmin, loadingEdit, router]);
+    const allowed = editId ? isAdmin : canAddParking;
+    if (allowed) {
+      setAccessGranted(true);
+    } else {
+      router.replace("/spark");
+    }
+  }, [adminLoading, canAddParking, contributor.loading, editId, isAdmin, loadingEdit, router]);
 
   const handlePhotoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const input = event.currentTarget;
@@ -259,16 +268,16 @@ export function AddParkingSpotForm() {
     setPhotoFeedbackError(false);
   };
 
-  const handlePhotoPickerCancel = () => {
-    setPhotoFeedback(isEn ? "Photo picker closed. No photo was selected." : "Pemilih foto ditutup. Belum ada foto dipilih.");
-    setPhotoFeedbackError(false);
-  };
-
   useEffect(() => {
     const input = photoInputRef.current;
-    input?.addEventListener("cancel", handlePhotoPickerCancel);
-    return () => input?.removeEventListener("cancel", handlePhotoPickerCancel);
-  }, [isEn]);
+    if (!input) return;
+    const onCancel = () => {
+      setPhotoFeedback(isEn ? "Photo picker closed. No photo was selected." : "Pemilih foto ditutup. Belum ada foto dipilih.");
+      setPhotoFeedbackError(false);
+    };
+    input.addEventListener("cancel", onCancel);
+    return () => input.removeEventListener("cancel", onCancel);
+  }, [isEn, accessGranted]);
 
   const requestCurrentLocation = () => {
     if (!navigator.geolocation) {
@@ -293,11 +302,14 @@ export function AddParkingSpotForm() {
 
   const pickOnMap = async () => {
     try {
+      const compressedDataUrls = await Promise.all(
+        photos.map(async (photo) => blobToDataUrl(await compressParkingPhoto(photo.file)))
+      );
       const draft: ParkingDraft = {
         pickedLoc,
         nameInput,
         addressInput,
-        photos: await Promise.all(photos.map((photo) => fileToDataUrl(photo.file))),
+        photos: compressedDataUrls,
         chargerAvailable,
         freeParking,
         hasCanopy,
@@ -408,7 +420,7 @@ export function AddParkingSpotForm() {
     } finally { setCompressingPhoto(false); setSubmitting(false); }
   };
 
-  if (loadingEdit || contributor.loading || adminLoading || (editId ? !isAdmin : !canAddParking)) return <div className="min-h-dvh bg-[#F3F5F7]" />;
+  if (!accessGranted && (loadingEdit || contributor.loading || adminLoading || (editId ? !isAdmin : !canAddParking))) return <div className="min-h-dvh bg-[#F3F5F7]" />;
 
   return (
     <div className="relative h-dvh w-full overflow-hidden bg-[#F3F5F7]">
@@ -449,14 +461,12 @@ export function AddParkingSpotForm() {
                 placeholder={resolvingAddress ? (isEn ? "Fetching address..." : "Mengambil alamat...") : (isEn ? "Parking address from map" : "Alamat parkiran dari peta")}
                 className={`h-[147px] w-full resize-none rounded-lg border border-[#E0E5E9] bg-transparent p-3 text-base leading-[normal] text-[#1C1C1E]/70 placeholder:text-[#1C1C1E]/70 focus:border-[#37BD6B] focus:outline-none ${addressInput.trim() ? "font-normal" : "font-bold"}`}
               />
-              {(locationStatus === "denied" || locationStatus === "unavailable") && (
+              {!pickedLoc && locationStatus !== "loading" && (
                 <div className="flex items-center justify-between gap-3 rounded-lg border border-[#E0E5E9] bg-[#FAFAFA] px-3 py-2 text-xs text-[#1C1C1E]/70">
                   <span>{isEn ? "Allow location or choose a point on the map." : "Izinkan lokasi atau pilih titik di peta."}</span>
-                  {locationStatus === "denied" && (
-                    <button type="button" onClick={requestCurrentLocation} className="shrink-0 font-bold text-[#37BD6B]">
-                      {isEn ? "Retry" : "Coba lagi"}
-                    </button>
-                  )}
+                  <button type="button" onClick={requestCurrentLocation} className="shrink-0 font-bold text-[#37BD6B]">
+                    {locationStatus === "denied" ? (isEn ? "Retry" : "Coba lagi") : (isEn ? "Use GPS" : "Pakai GPS")}
+                  </button>
                 </div>
               )}
             </section>

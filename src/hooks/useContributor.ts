@@ -12,14 +12,20 @@ export function useContributor() {
   const [error, setError] = useState<string | null>(null);
   const request = useRef(0);
   const saveLock = useRef(false);
+  const hasLoaded = useRef(false);
   const reload = useCallback(async () => {
     const id = ++request.current;
-    setLoading(true);
+    if (!hasLoaded.current) setLoading(true);
     try {
       const next = await getContributorStatus();
-      if (id === request.current) { setStatus(next); setError(null); }
+      if (id === request.current) {
+        hasLoaded.current = true;
+        setStatus(next);
+        setError(null);
+      }
     } catch (err) {
       if (id === request.current) {
+        hasLoaded.current = true;
         setStatus({ userId: null, enabled: false, reviewStatus: "not_requested" });
         setError(err instanceof Error ? err.message : "Unable to check Contributor status.");
       }
