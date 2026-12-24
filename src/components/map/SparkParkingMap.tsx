@@ -109,12 +109,12 @@ export default function SparkParkingMap({
       const element = document.createElement("div");
       element.className = "tracking-user-marker";
       element.style.width = "48px";
-      element.style.height = "64px";
+      element.style.height = "48px";
       element.style.pointerEvents = "none";
       element.setAttribute("aria-hidden", "true");
       element.innerHTML = explorerStyle
-        ? '<div style="position:relative;width:48px;height:64px;background:url(/figma/spark-refresh/heading.svg) center / 48px 64px no-repeat"><img src="/figma/spark-refresh/user.png" alt="" width="48" height="48" style="position:absolute;left:0;bottom:0;object-fit:cover" /></div>'
-        : '<div class="tracking-heading"><img src="/user-marker.png" alt="Your location" width="48" height="64" /></div>';
+        ? '<div class="tracking-heading"><img class="tracking-view-cone" src="/figma/spark/view-cone.svg" alt="" width="48" height="64" /><img class="tracking-user-img" src="/figma/spark/user-marker.png" alt="" width="48" height="48" /></div>'
+        : '<div class="tracking-heading"><img class="tracking-user-img" src="/figma/spark/user-marker.png" alt="Your location" width="48" height="48" /></div>';
       userMarkerRef.current = new Marker({ element, rotationAlignment: "map" })
         .setLngLat([userPosition.lon, userPosition.lat]).addTo(map);
     } else {
@@ -123,9 +123,18 @@ export default function SparkParkingMap({
   }, [userPosition, explorerStyle]);
 
   useEffect(() => {
-    if (!focusCoords) return;
-    mapRef.current?.easeTo({ center: [focusCoords.lon, focusCoords.lat], zoom: 16, duration: 300 });
-  }, [focusCoords]);
+    const map = mapRef.current;
+    if (!map || !focusCoords) return;
+    const height = map.getCanvas().clientHeight;
+    map.easeTo({
+      center: [focusCoords.lon, focusCoords.lat],
+      zoom: 16,
+      padding: explorerStyle
+        ? { top: 24, right: 0, bottom: Math.min(480, Math.round(height * 0.52)), left: 0 }
+        : { top: 0, right: 0, bottom: 0, left: 0 },
+      duration: 300,
+    });
+  }, [focusCoords, explorerStyle]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -139,7 +148,7 @@ export default function SparkParkingMap({
       element.style.height = "51px";
       element.style.pointerEvents = "none";
       const image = document.createElement("img");
-      image.src = "/figma/spark-refresh/park-selected.svg";
+      image.src = "/figma/spark/park-pin-selected.svg";
       image.alt = "";
       image.width = 38;
       image.height = 51;
@@ -168,7 +177,7 @@ export default function SparkParkingMap({
       element.style.background = "transparent";
       element.style.pointerEvents = "auto";
       const markerImage = explorerStyle
-        ? (spot.id === selectedSpotId ? "/figma/spark-refresh/park-selected.svg" : "/figma/spark-refresh/park.svg")
+        ? (spot.id === selectedSpotId ? "/figma/spark/park-pin-selected.svg" : "/figma/spark/park-pin.svg")
         : (spot.id === selectedSpotId ? "/parking-marker-selected.png" : "/parking-marker-unselected.png");
       const image = document.createElement("img");
       image.src = markerImage;

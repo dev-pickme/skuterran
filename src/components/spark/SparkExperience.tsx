@@ -254,10 +254,14 @@ export function SparkExperience() {
           </div>
         )}
         {pickMode && (
-          <div className="page-gutter pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+30px)] z-[700]">
-            <div className="pointer-events-auto relative mx-auto w-full max-w-lg">
-              <Link href="/home" aria-label={isEn ? "Back to Home" : "Kembali ke Home"} className="absolute -top-14 left-0 flex h-11 w-11 items-center justify-center rounded-xl shadow-sm"><img src="/figma/spark-refresh/back.svg" alt="" width="52" height="52" className="absolute -left-1 top-0 max-w-none" /></Link>
-              <button type="button" onClick={handleRecenter} aria-label={isEn ? "Recenter map" : "Pusatkan lokasi"} className="absolute -top-14 right-0 flex h-11 w-11 items-center justify-center rounded-xl bg-white shadow-sm"><img src="/figma/tracking-recenter-active.svg" alt="" width="24" height="24" /></button>
+          <div className="pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+32px)] z-[700] flex justify-center">
+            <div className="relative flex w-full sm:max-w-[430px] items-center justify-between px-[24px]">
+              <Link href="/home" aria-label={isEn ? "Back to Home" : "Kembali ke Home"} className="pointer-events-auto relative block h-[52px] w-[52px] shrink-0 transition-transform active:scale-95">
+                <img src="/figma/spark/icon-back.svg" alt="" width={52} height={52} className="pointer-events-none h-[52px] w-[52px] max-w-none" />
+              </Link>
+              <button type="button" onClick={handleRecenter} aria-label={isEn ? "Recenter map" : "Pusatkan lokasi"} className="pointer-events-auto flex h-[44px] w-[44px] items-center justify-center rounded-[50px] bg-[#FEFFFF] shadow-[0px_4px_4px_0px_rgba(146,154,165,0.2)] transition-transform active:scale-95">
+                <img src="/figma/spark/icon-recenter.svg" alt="" width={24} height={24} className="h-6 w-6" />
+              </button>
             </div>
           </div>
         )}
