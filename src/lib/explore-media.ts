@@ -62,6 +62,63 @@ export interface ExploreStoryItem {
   comments: ExploreStoryCommentItem[];
 }
 
+export interface ExploreStoryGroup {
+  user_id: string;
+  username: string;
+  avatar_url: string | null;
+  stories: ExploreStoryItem[];
+  latest_at: string;
+}
+
+export function groupStoriesByUser(
+  stories: ExploreStoryItem[],
+  currentUserId: string | null
+): {
+  myGroup: ExploreStoryGroup | null;
+  otherGroups: ExploreStoryGroup[];
+  allGroups: ExploreStoryGroup[];
+} {
+  const byUser = new Map<string, ExploreStoryItem[]>();
+  for (const story of stories) {
+    const list = byUser.get(story.user_id) ?? [];
+    list.push(story);
+    byUser.set(story.user_id, list);
+  }
+
+  let myGroup: ExploreStoryGroup | null = null;
+  const otherGroups: ExploreStoryGroup[] = [];
+
+  for (const [userId, items] of byUser.entries()) {
+    // Chronological inside each user's stack (oldest -> newest like Instagram)
+    const sorted = items
+      .slice()
+      .sort(
+        (a, b) =>
+          new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+      );
+    const latest = sorted[sorted.length - 1];
+    const group: ExploreStoryGroup = {
+      user_id: userId,
+      username: latest.username,
+      avatar_url: latest.avatar_url,
+      stories: sorted,
+      latest_at: latest.created_at,
+    };
+    if (currentUserId && userId === currentUserId) {
+      myGroup = group;
+    } else {
+      otherGroups.push(group);
+    }
+  }
+
+  otherGroups.sort(
+    (a, b) => new Date(b.latest_at).getTime() - new Date(a.latest_at).getTime()
+  );
+
+  const allGroups = myGroup ? [myGroup, ...otherGroups] : otherGroups;
+  return { myGroup, otherGroups, allGroups };
+}
+
 export function formatRelativeTime(iso: string): string {
   const diffSec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
   if (diffSec < 60) return "Just now";

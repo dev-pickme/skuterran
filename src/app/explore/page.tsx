@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -30,9 +30,11 @@ import { useToast } from "@/components/ui/Toast";
 import {
   formatPostTimestamp,
   getPostImages,
+  groupStoriesByUser,
   type ExploreCommentItem,
   type ExplorePostItem,
   type ExploreStoryCommentItem,
+  type ExploreStoryGroup,
   type ExploreStoryItem,
 } from "@/lib/explore-media";
 
@@ -84,8 +86,38 @@ export default function ExplorePage() {
   const [expandedCaptions, setExpandedCaptions] = useState<Set<string>>(
     () => new Set()
   );
-  const [storyViewerIndex, setStoryViewerIndex] = useState<number | null>(null);
+  const [storyViewerTarget, setStoryViewerTarget] = useState<{
+    groupIndex: number;
+    storyIndex: number;
+  } | null>(null);
+  const [seenStoryIds, setSeenStoryIds] = useState<Set<string>>(() => {
+    if (typeof window === "undefined") return new Set();
+    try {
+      const raw = localStorage.getItem("skuterran_seen_stories");
+      const parsed = raw ? JSON.parse(raw) : [];
+      return new Set(Array.isArray(parsed) ? parsed : []);
+    } catch {
+      return new Set();
+    }
+  });
   const handledDeepLinkRef = useRef(false);
+
+  const markStorySeen = useCallback((storyId: string) => {
+    setSeenStoryIds((prev) => {
+      if (prev.has(storyId)) return prev;
+      const next = new Set(prev);
+      next.add(storyId);
+      try {
+        localStorage.setItem(
+          "skuterran_seen_stories",
+          JSON.stringify(Array.from(next).slice(-200))
+        );
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  }, []);
 
   const loadExplore = useCallback(async () => {
     if (!isSupabaseConfigured()) {
@@ -150,7 +182,7 @@ export default function ExplorePage() {
           .select("*")
           .gt("expires_at", new Date().toISOString())
           .order("created_at", { ascending: false })
-          .limit(40),
+          .limit(120),
         supabase.from("explore_story_likes").select("story_id, user_id"),
         supabase
           .from("explore_story_comments")
@@ -235,6 +267,11 @@ export default function ExplorePage() {
     void loadExplore();
   }, [loadExplore]);
 
+  const { myGroup, otherGroups, allGroups: orderedStoryGroups } = useMemo(
+    () => groupStoriesByUser(stories, currentUserId),
+    [stories, currentUserId]
+  );
+
   // Focus post/comments or story once when opened from notifications or saved posts
   useEffect(() => {
     if (loading || handledDeepLinkRef.current || typeof window === "undefined") return;
@@ -261,12 +298,17 @@ export default function ExplorePage() {
         }
       }
     } else if (storyParam) {
-      const sIdx = stories.findIndex((s) => s.id === storyParam);
-      if (sIdx >= 0) {
-        setStoryViewerIndex(sIdx);
+      for (let gIdx = 0; gIdx < orderedStoryGroups.length; gIdx++) {
+        const sIdx = orderedStoryGroups[gIdx].stories.findIndex(
+          (s) => s.id === storyParam
+        );
+        if (sIdx >= 0) {
+          setStoryViewerTarget({ groupIndex: gIdx, storyIndex: sIdx });
+          break;
+        }
       }
     }
-  }, [loading, posts, stories]);
+  }, [loading, posts, orderedStoryGroups]);
 
   const handleToggleLike = async (post: ExplorePostItem) => {
     if (!currentUserId) return;
@@ -518,18 +560,26 @@ export default function ExplorePage() {
     showToast("Story deleted.", "success");
   };
 
-  const myFirstStoryIdx = stories.findIndex((s) => s.user_id === currentUserId);
-  const otherStoryGroups = (() => {
-    const seen = new Set<string>();
-    const groups: { story: ExploreStoryItem; index: number }[] = [];
-    stories.forEach((story, index) => {
-      if (story.user_id === currentUserId) return;
-      if (seen.has(story.user_id)) return;
-      seen.add(story.user_id);
-      groups.push({ story, index });
-    });
-    return groups;
-  })();
+  const openStoryGroup = useCallback(
+    (group: ExploreStoryGroup) => {
+      const gIdx = orderedStoryGroups.findIndex(
+        (g) => g.user_id === group.user_id
+      );
+      if (gIdx < 0) return;
+      const firstUnseenIdx = group.stories.findIndex(
+        (s) => !seenStoryIds.has(s.id)
+      );
+      setStoryViewerTarget({
+        groupIndex: gIdx,
+        storyIndex: firstUnseenIdx >= 0 ? firstUnseenIdx : 0,
+      });
+    },
+    [orderedStoryGroups, seenStoryIds]
+  );
+
+  const myHasUnseen = Boolean(
+    myGroup && myGroup.stories.some((s) => !seenStoryIds.has(s.id))
+  );
   const activeCommentPost = posts.find((p) => p.id === commentPostId) ?? null;
 
   return (
@@ -599,20 +649,22 @@ export default function ExplorePage() {
           aria-label="Stories"
           className="flex items-start gap-3 overflow-x-auto pb-2 no-scrollbar"
         >
-          {/* Your Story Slot */}
+          {/* Your Story Slot — stacks all active stories from current user into 1 bubble */}
           <div className="flex w-16 shrink-0 flex-col items-center gap-1.5">
             <button
               type="button"
               onClick={() => {
-                if (myFirstStoryIdx >= 0) {
-                  setStoryViewerIndex(myFirstStoryIdx);
+                if (myGroup) {
+                  openStoryGroup(myGroup);
                 } else {
                   router.push("/explore/story");
                 }
               }}
               className={`relative flex h-16 w-16 items-center justify-center rounded-full p-0.5 ${
-                myFirstStoryIdx >= 0
-                  ? "bg-gradient-to-tr from-[#37BD6B] to-[#B6FF29]"
+                myGroup
+                  ? myHasUnseen
+                    ? "bg-gradient-to-tr from-[#37BD6B] to-[#B6FF29]"
+                    : "bg-[#D0D6DD]"
                   : "border-2 border-dashed border-[#D0D6DD]"
               }`}
             >
@@ -642,33 +694,42 @@ export default function ExplorePage() {
             </span>
           </div>
 
-          {/* Other Users' Active Stories (grouped 1 bubble per user; own stories live inside Your Story) */}
-          {otherStoryGroups.map(({ story, index }) => (
-            <button
-              key={story.user_id}
-              type="button"
-              onClick={() => setStoryViewerIndex(index)}
-              className="flex w-16 shrink-0 flex-col items-center gap-1.5"
-            >
-              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-tr from-[#37BD6B] to-[#B6FF29] p-0.5">
-                <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full border-2 border-[#FFFFFF] bg-[#E7EAEE]">
-                  {story.avatar_url ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={story.avatar_url}
-                      alt={story.username}
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <User className="h-6 w-6 text-[#37BD6B]" />
-                  )}
+          {/* Other Users' Active Stories — strictly 1 stacked bubble per user */}
+          {otherGroups.map((group) => {
+            const hasUnseen = group.stories.some((s) => !seenStoryIds.has(s.id));
+            return (
+              <button
+                key={group.user_id}
+                type="button"
+                onClick={() => openStoryGroup(group)}
+                className="flex w-16 shrink-0 flex-col items-center gap-1.5"
+              >
+                <div
+                  className={`flex h-16 w-16 items-center justify-center rounded-full p-0.5 ${
+                    hasUnseen
+                      ? "bg-gradient-to-tr from-[#37BD6B] to-[#B6FF29]"
+                      : "bg-[#D0D6DD]"
+                  }`}
+                >
+                  <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full border-2 border-[#FFFFFF] bg-[#E7EAEE]">
+                    {group.avatar_url ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={group.avatar_url}
+                        alt={group.username}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <User className="h-6 w-6 text-[#37BD6B]" />
+                    )}
+                  </div>
                 </div>
-              </div>
-              <span className="w-full truncate text-center text-[11px] font-medium text-[#1C1C1E]">
-                @{story.username}
-              </span>
-            </button>
-          ))}
+                <span className="w-full truncate text-center text-[11px] font-medium text-[#1C1C1E]">
+                  @{group.username}
+                </span>
+              </button>
+            );
+          })}
         </section>
 
         {/* Feed Posts (full-width edge-to-edge, no left/right margins) */}
@@ -1022,15 +1083,17 @@ export default function ExplorePage() {
       )}
 
       {/* Story Viewer */}
-      {storyViewerIndex !== null && (
+      {storyViewerTarget !== null && orderedStoryGroups.length > 0 && (
         <StoryViewerModal
-          stories={stories}
-          initialIndex={storyViewerIndex}
+          groups={orderedStoryGroups}
+          initialGroupIndex={storyViewerTarget.groupIndex}
+          initialStoryIndex={storyViewerTarget.storyIndex}
           currentUserId={currentUserId}
           onToggleLike={handleToggleStoryLike}
           onAddComment={handleAddStoryComment}
           onDeleteStory={handleDeleteStory}
-          onClose={() => setStoryViewerIndex(null)}
+          onStoryViewed={markStorySeen}
+          onClose={() => setStoryViewerTarget(null)}
         />
       )}
     </AppShell>

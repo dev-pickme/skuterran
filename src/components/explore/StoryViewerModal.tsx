@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -12,42 +12,139 @@ import {
   User,
   X,
 } from "lucide-react";
-import { formatRelativeTime, type ExploreStoryItem } from "@/lib/explore-media";
+import {
+  formatRelativeTime,
+  type ExploreStoryGroup,
+  type ExploreStoryItem,
+} from "@/lib/explore-media";
+
+const STORY_DURATION_MS = 5000;
 
 interface StoryViewerModalProps {
-  stories: ExploreStoryItem[];
-  initialIndex: number;
+  groups: ExploreStoryGroup[];
+  initialGroupIndex: number;
+  initialStoryIndex?: number;
   currentUserId: string | null;
   onToggleLike: (story: ExploreStoryItem) => Promise<void>;
   onAddComment: (storyId: string, body: string) => Promise<boolean>;
   onDeleteStory: (storyId: string) => Promise<void>;
+  onStoryViewed?: (storyId: string) => void;
   onClose: () => void;
 }
 
 export function StoryViewerModal({
-  stories,
-  initialIndex,
+  groups,
+  initialGroupIndex,
+  initialStoryIndex = 0,
   currentUserId,
   onToggleLike,
   onAddComment,
   onDeleteStory,
+  onStoryViewed,
   onClose,
 }: StoryViewerModalProps) {
-  const [index, setIndex] = useState(initialIndex);
+  const [groupIndex, setGroupIndex] = useState(initialGroupIndex);
+  const [storyIndex, setStoryIndex] = useState(initialStoryIndex);
+  const [progress, setProgress] = useState(0);
+  const [isHolding, setIsHolding] = useState(false);
+  const [inputFocused, setInputFocused] = useState(false);
   const [commentText, setCommentText] = useState("");
   const [sending, setSending] = useState(false);
   const [showComments, setShowComments] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
+  // Keep groupIndex & storyIndex valid if a story is deleted
   useEffect(() => {
-    if (index >= stories.length) {
-      if (stories.length === 0) onClose();
-      else setIndex(stories.length - 1);
+    if (groups.length === 0) {
+      onClose();
+      return;
     }
-  }, [index, stories.length, onClose]);
+    if (groupIndex >= groups.length) {
+      const nextG = groups.length - 1;
+      setGroupIndex(nextG);
+      setStoryIndex(Math.max(0, groups[nextG].stories.length - 1));
+      setProgress(0);
+      return;
+    }
+    const currentG = groups[groupIndex];
+    if (storyIndex >= currentG.stories.length) {
+      setStoryIndex(Math.max(0, currentG.stories.length - 1));
+      setProgress(0);
+    }
+  }, [groups, groupIndex, storyIndex, onClose]);
 
-  const story = stories[index];
-  if (!story) return null;
+  const currentGroup = groups[groupIndex];
+  const story = currentGroup?.stories[storyIndex];
+
+  useEffect(() => {
+    if (story?.id) {
+      onStoryViewed?.(story.id);
+    }
+  }, [story?.id, onStoryViewed]);
+
+  const goNext = useCallback(() => {
+    if (!currentGroup) {
+      onClose();
+      return;
+    }
+    if (storyIndex < currentGroup.stories.length - 1) {
+      setStoryIndex((s) => s + 1);
+      setProgress(0);
+      setShowComments(false);
+      return;
+    }
+    if (groupIndex < groups.length - 1) {
+      setGroupIndex((g) => g + 1);
+      setStoryIndex(0);
+      setProgress(0);
+      setShowComments(false);
+      return;
+    }
+    onClose();
+  }, [currentGroup, storyIndex, groupIndex, groups.length, onClose]);
+
+  const goPrev = useCallback(() => {
+    if (storyIndex > 0) {
+      setStoryIndex((s) => s - 1);
+      setProgress(0);
+      setShowComments(false);
+      return;
+    }
+    if (groupIndex > 0) {
+      const prevGroup = groups[groupIndex - 1];
+      setGroupIndex((g) => g - 1);
+      setStoryIndex(Math.max(0, prevGroup.stories.length - 1));
+      setProgress(0);
+      setShowComments(false);
+      return;
+    }
+    setProgress(0);
+  }, [storyIndex, groupIndex, groups]);
+
+  const isPaused = isHolding || inputFocused || showComments || deleting || sending;
+
+  useEffect(() => {
+    if (!story || isPaused) return;
+    const stepMs = 50;
+    const timer = window.setInterval(() => {
+      setProgress((prev) => {
+        const next = prev + (stepMs / STORY_DURATION_MS) * 100;
+        if (next >= 100) {
+          window.clearInterval(timer);
+          window.setTimeout(() => goNext(), 0);
+          return 100;
+        }
+        return next;
+      });
+    }, stepMs);
+    return () => window.clearInterval(timer);
+  }, [story?.id, isPaused, goNext, story]);
+
+  if (!currentGroup || !story) return null;
+
+  const canGoPrev = groupIndex > 0 || storyIndex > 0;
+  const canGoNext =
+    groupIndex < groups.length - 1 || storyIndex < currentGroup.stories.length - 1;
 
   const handleSendComment = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -68,17 +165,23 @@ export function StoryViewerModal({
   return (
     <div className="fixed inset-0 z-[1400] flex items-center justify-center bg-black">
       <div className="relative flex h-dvh w-full max-w-[402px] flex-col overflow-hidden bg-[#0B0D10]">
-        {/* Progress Bars */}
+        {/* Segmented Progress Bars — scoped strictly to current user's stacked stories */}
         <div className="absolute inset-x-3 top-[calc(env(safe-area-inset-top)+14px)] z-30 flex gap-1">
-          {stories.map((s, idx) => (
+          {currentGroup.stories.map((s, idx) => (
             <div
               key={s.id}
               className="h-0.5 flex-1 overflow-hidden rounded-full bg-white/30"
             >
               <div
-                className={`h-full transition-all ${
-                  idx <= index ? "w-full bg-[#B6FF29]" : "w-0"
-                }`}
+                className="h-full bg-[#B6FF29] transition-[width] duration-75 ease-linear"
+                style={{
+                  width:
+                    idx < storyIndex
+                      ? "100%"
+                      : idx === storyIndex
+                      ? `${Math.min(100, progress)}%`
+                      : "0%",
+                }}
               />
             </div>
           ))}
@@ -86,7 +189,7 @@ export function StoryViewerModal({
 
         {/* Header */}
         <div className="absolute inset-x-3 top-[calc(env(safe-area-inset-top)+26px)] z-30 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex min-w-0 items-center gap-2.5">
             {story.avatar_url ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -143,32 +246,63 @@ export function StoryViewerModal({
           </div>
         </div>
 
-        {/* Story Image */}
-        <div className="relative flex-1 flex items-center justify-center bg-black">
+        {/* Story Image + Instagram-style tap zones & hold-to-pause */}
+        <div
+          className="relative flex flex-1 items-center justify-center bg-black select-none"
+          onPointerDown={() => setIsHolding(true)}
+          onPointerUp={() => setIsHolding(false)}
+          onPointerCancel={() => setIsHolding(false)}
+          onPointerLeave={() => setIsHolding(false)}
+        >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={story.image_url}
             alt={`${story.username}'s story`}
-            className="max-h-full w-full object-contain"
+            className="max-h-full w-full object-contain pointer-events-none"
           />
 
-          {/* Tap left / right */}
-          {index > 0 && (
+          {/* Tap zones: left 35% previous, right 65% next */}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              goPrev();
+            }}
+            aria-label="Previous story"
+            className="absolute inset-y-0 left-0 z-20 w-[35%]"
+          />
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              goNext();
+            }}
+            aria-label="Next story"
+            className="absolute inset-y-0 right-0 z-20 w-[65%]"
+          />
+
+          {canGoPrev && (
             <button
               type="button"
-              onClick={() => setIndex((i) => Math.max(0, i - 1))}
-              aria-label="Previous story"
-              className="absolute left-2 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-black/40 text-white"
+              onClick={(e) => {
+                e.stopPropagation();
+                goPrev();
+              }}
+              aria-label="Previous story button"
+              className="pointer-events-auto absolute left-2 top-1/2 z-25 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-black/35 text-white/80 hover:text-white"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
           )}
-          {index < stories.length - 1 && (
+          {canGoNext && (
             <button
               type="button"
-              onClick={() => setIndex((i) => Math.min(stories.length - 1, i + 1))}
-              aria-label="Next story"
-              className="absolute right-2 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-black/40 text-white"
+              onClick={(e) => {
+                e.stopPropagation();
+                goNext();
+              }}
+              aria-label="Next story button"
+              className="pointer-events-auto absolute right-2 top-1/2 z-25 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-black/35 text-white/80 hover:text-white"
             >
               <ChevronRight className="h-5 w-5" />
             </button>
@@ -176,7 +310,7 @@ export function StoryViewerModal({
         </div>
 
         {/* Bottom Caption + Comments Drawer + Like/Reply Bar */}
-        <div className="z-30 bg-gradient-to-t from-black via-black/85 to-transparent px-4 pt-6 pb-[calc(env(safe-area-inset-bottom)+18px)] space-y-2.5">
+        <div className="z-30 space-y-2.5 bg-gradient-to-t from-black via-black/85 to-transparent px-4 pt-6 pb-[calc(env(safe-area-inset-bottom)+18px)]">
           {story.caption && (
             <p className="text-xs leading-relaxed text-white">
               {story.caption}
@@ -184,7 +318,7 @@ export function StoryViewerModal({
           )}
 
           {showComments && (
-            <div className="max-h-40 overflow-y-auto rounded-2xl bg-black/65 border border-white/15 p-3 space-y-2">
+            <div className="max-h-40 space-y-2 overflow-y-auto rounded-2xl border border-white/15 bg-black/65 p-3">
               {story.comments.length === 0 ? (
                 <p className="text-center text-[11px] text-white/60">
                   No comments yet.
@@ -192,7 +326,7 @@ export function StoryViewerModal({
               ) : (
                 story.comments.map((c) => (
                   <div key={c.id} className="text-xs text-white">
-                    <span className="font-bold text-[#B6FF29] mr-1.5">
+                    <span className="mr-1.5 font-bold text-[#B6FF29]">
                       @{c.username}
                     </span>
                     <span className="break-words text-white/90">{c.body}</span>
@@ -207,6 +341,8 @@ export function StoryViewerModal({
               <input
                 type="text"
                 value={commentText}
+                onFocus={() => setInputFocused(true)}
+                onBlur={() => setInputFocused(false)}
                 onChange={(e) => setCommentText(e.target.value)}
                 placeholder="Comment on story..."
                 maxLength={300}
