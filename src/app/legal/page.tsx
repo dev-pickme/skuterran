@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Shield, FileText } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -17,6 +17,15 @@ export default function LegalPage() {
   const { settings } = useUserSettings();
   const isEn = settings.language === "en";
   const [activeTab, setActiveTab] = useState<LegalTab>("privacy");
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("tab") === "terms") {
+      setActiveTab("terms");
+    } else if (params.get("tab") === "privacy") {
+      setActiveTab("privacy");
+    }
+  }, []);
 
   const privacySections: LegalSection[] = isEn
     ? [

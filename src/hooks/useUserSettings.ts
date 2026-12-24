@@ -38,7 +38,7 @@ export function readCachedSettings(): typeof DEFAULT_SETTINGS {
     const supported = Object.fromEntries(
       Object.keys(DEFAULT_SETTINGS).filter((key) => key in cached).map((key) => [key, cached[key]])
     );
-    return { ...DEFAULT_SETTINGS, ...supported, theme: "light" };
+    return { ...DEFAULT_SETTINGS, ...supported, theme: "light", language: "en" };
   } catch {
     return DEFAULT_SETTINGS;
   }
@@ -84,7 +84,7 @@ export function useUserSettings() {
             theme: "light",
             distance_unit: data.distance_unit,
             speed_unit: data.speed_unit,
-            language: data.language,
+            language: "en",
             gps_accuracy_preference: data.gps_accuracy_preference,
             keep_screen_active: data.keep_screen_active,
             voice_navigation: data.voice_navigation,
@@ -109,7 +109,7 @@ export function useUserSettings() {
 
   const updateSettings = useCallback(
     async (patch: Partial<typeof DEFAULT_SETTINGS>) => {
-      const next = { ...settings, ...patch, theme: "light" as const };
+      const next = { ...settings, ...patch, theme: "light" as const, language: "en" as const };
       setSettings(next);
       writeCachedSettings(next);
       if (patch.theme) {

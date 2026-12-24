@@ -1,0 +1,120 @@
+import { createClient } from "@/lib/supabase/client";
+
+export interface ExploreCommentItem {
+  id: string;
+  post_id: string;
+  user_id: string;
+  username: string;
+  avatar_url: string | null;
+  body: string;
+  created_at: string;
+}
+
+export interface ExplorePostItem {
+  id: string;
+  user_id: string;
+  username: string;
+  avatar_url: string | null;
+  image_url: string;
+  caption: string;
+  location_name: string | null;
+  created_at: string;
+  updated_at: string;
+  likes_count: number;
+  liked_by_me: boolean;
+  saved_by_me: boolean;
+  comments: ExploreCommentItem[];
+}
+
+export interface ExploreStoryCommentItem {
+  id: string;
+  story_id: string;
+  user_id: string;
+  username: string;
+  avatar_url: string | null;
+  body: string;
+  created_at: string;
+}
+
+export interface ExploreStoryItem {
+  id: string;
+  user_id: string;
+  username: string;
+  avatar_url: string | null;
+  image_url: string;
+  caption: string;
+  created_at: string;
+  expires_at: string;
+  likes_count: number;
+  liked_by_me: boolean;
+  comments: ExploreStoryCommentItem[];
+}
+
+export function formatRelativeTime(iso: string): string {
+  const diffSec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+  if (diffSec < 60) return "Just now";
+  const mins = Math.floor(diffSec / 60);
+  if (mins < 60) return `${mins}m ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 7) return `${days}d ago`;
+  return new Date(iso).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+  });
+}
+
+export async function compressExplorePhoto(file: File): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = async () => {
+      URL.revokeObjectURL(objectUrl);
+      try {
+        for (const maxSide of [1280, 960, 720]) {
+          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          const ctx = canvas.getContext("2d");
+          if (!ctx) throw new Error("Canvas unavailable");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+          const encode = (q: number) =>
+            new Promise<Blob | null>((done) => canvas.toBlob(done, "image/jpeg", q));
+
+          for (const q of [0.86, 0.76, 0.64, 0.5, 0.38]) {
+            const blob = await encode(q);
+            if (blob && blob.size <= 950 * 1024) {
+              resolve(blob.type === "image/jpeg" ? blob : new Blob([blob], { type: "image/jpeg" }));
+              return;
+            }
+          }
+        }
+        throw new Error("Could not compress photo under 1 MB.");
+      } catch (err) {
+        reject(err);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error("Unsupported image format. Please choose a photo."));
+    };
+    img.src = objectUrl;
+  });
+}
+
+export async function uploadExplorePhoto(userId: string, file: File, folder: "feed" | "story"): Promise<string> {
+  const compressed = await compressExplorePhoto(file);
+  const path = `${userId}/${folder}-${crypto.randomUUID()}.jpg`;
+  const bucket = createClient().storage.from("explore-media");
+  const { error } = await bucket.upload(path, compressed, {
+    contentType: "image/jpeg",
+    upsert: false,
+  });
+  if (error) {
+    throw new Error(`Photo upload failed: ${error.message}`);
+  }
+  return bucket.getPublicUrl(path).data.publicUrl;
+}

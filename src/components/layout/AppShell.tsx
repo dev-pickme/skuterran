@@ -3,21 +3,21 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AlertCircle, LogIn } from "lucide-react";
+import { AlertCircle, Compass, LogIn } from "lucide-react";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { useUserSettings } from "@/hooks/useUserSettings";
 
 const NAV_ITEMS_ID = [
   { href: "/home", label: "Home" },
-  { href: "/peringkat", label: "Peringkat" },
+  { href: "/explore", label: "Explore" },
   { href: "/tracking", label: "Tracking" },
   { href: "/history", label: "Activity" },
-  { href: "/akun", label: "Akun" },
+  { href: "/akun", label: "Account" },
 ];
 
 const NAV_ITEMS_EN = [
   { href: "/home", label: "Home" },
-  { href: "/peringkat", label: "Leaderboard" },
+  { href: "/explore", label: "Explore" },
   { href: "/tracking", label: "Tracking" },
   { href: "/history", label: "Activity" },
   { href: "/akun", label: "Account" },
@@ -41,7 +41,7 @@ export function AppShell({
   const isEn = settings.language === "en";
   const navItems = isEn ? NAV_ITEMS_EN : NAV_ITEMS_ID;
   const configured = isSupabaseConfigured();
-  const protectedPaths = ["/peringkat", "/history", "/akun", "/tracking", "/spark", "/scolist"];
+  const protectedPaths = ["/explore", "/peringkat", "/history", "/akun", "/tracking", "/spark", "/scolist"];
   const requiresLogin = protectedPaths.some((path) => pathname === path || pathname.startsWith(`${path}/`));
   const loginHref = `/login?next=${encodeURIComponent(pathname)}`;
   const [authChecked, setAuthChecked] = useState(() => !configured || cachedLoggedIn !== null);
@@ -163,14 +163,17 @@ export function AppShell({
               );
               const icons: Record<string, [string, string]> = {
                 "/home": ["f51337204afcbd9f.svg", "336622612acbc0fb.svg"],
-                "/peringkat": ["346973b9d85f7bd0.svg", "e6768dc702b1f0ec.svg"],
                 "/history": ["a77f5d64bf275e35.svg", "dc8cbc69ed08e1f5.svg"],
                 "/akun": ["cf6f5135e3598cce.svg", "cf6f5135e3598cce.svg"],
               };
               return (
                 <Link key={item.href} href={item.href} aria-label={item.label} aria-current={active ? "page" : undefined}
                   className={`flex h-[54px] min-w-0 flex-1 items-center justify-center overflow-hidden rounded-[50px] transition-colors focus-visible:outline-2 focus-visible:outline-[#37BD6B] ${active ? "bg-[#E7EAEE]" : ""}`}>
-                  <span aria-hidden="true" className={`h-[18px] w-[18px] ${active ? "bg-[#37BD6B]" : "bg-[#929AA5]"}`} style={{ mask: `url('/figma/latest/${icons[item.href][active ? 1 : 0]}') center / contain no-repeat`, WebkitMask: `url('/figma/latest/${icons[item.href][active ? 1 : 0]}') center / contain no-repeat` }} />
+                  {item.href === "/explore" ? (
+                    <Compass className={`h-[19px] w-[19px] ${active ? "text-[#37BD6B]" : "text-[#929AA5]"}`} />
+                  ) : (
+                    <span aria-hidden="true" className={`h-[18px] w-[18px] ${active ? "bg-[#37BD6B]" : "bg-[#929AA5]"}`} style={{ mask: `url('/figma/latest/${icons[item.href][active ? 1 : 0]}') center / contain no-repeat`, WebkitMask: `url('/figma/latest/${icons[item.href][active ? 1 : 0]}') center / contain no-repeat` }} />
+                  )}
                 </Link>
               );
             })}
