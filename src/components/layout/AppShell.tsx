@@ -23,6 +23,8 @@ const NAV_ITEMS_EN = [
   { href: "/akun", label: "Account" },
 ];
 
+let cachedLoggedIn: boolean | null = null;
+
 export function AppShell({
   children,
   fullBleed = false,
@@ -42,30 +44,49 @@ export function AppShell({
   const protectedPaths = ["/peringkat", "/history", "/akun", "/tracking", "/spark", "/scolist"];
   const requiresLogin = protectedPaths.some((path) => pathname === path || pathname.startsWith(`${path}/`));
   const loginHref = `/login?next=${encodeURIComponent(pathname)}`;
-  const [authChecked, setAuthChecked] = useState(false);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [authChecked, setAuthChecked] = useState(() => !configured || cachedLoggedIn !== null);
+  const [isLoggedIn, setIsLoggedIn] = useState(() => cachedLoggedIn === true);
 
   useEffect(() => {
-    if (!requiresLogin) return;
     if (!configured) {
+      cachedLoggedIn = false;
       setIsLoggedIn(false);
       setAuthChecked(true);
       return;
     }
-    setAuthChecked(false);
+    let cancelled = false;
     const supabase = createClient();
-    void supabase.auth.getSession().then(({ data }) => {
-      setIsLoggedIn(Boolean(data.session?.user));
+    if (cachedLoggedIn === null) {
+      void supabase.auth.getSession().then(({ data }) => {
+        if (cancelled) return;
+        const loggedIn = Boolean(data.session?.user);
+        cachedLoggedIn = loggedIn;
+        setIsLoggedIn(loggedIn);
+        setAuthChecked(true);
+      });
+    } else {
+      setIsLoggedIn(cachedLoggedIn);
       setAuthChecked(true);
-    });
+    }
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setIsLoggedIn(Boolean(session?.user));
-      setAuthChecked(true);
+      const loggedIn = Boolean(session?.user);
+      cachedLoggedIn = loggedIn;
+      if (!cancelled) {
+        setIsLoggedIn(loggedIn);
+        setAuthChecked(true);
+      }
     });
-    return () => subscription.unsubscribe();
-  }, [configured, requiresLogin]);
+    return () => {
+      cancelled = true;
+      subscription.unsubscribe();
+    };
+  }, [configured]);
 
-  if (requiresLogin && (!authChecked || !isLoggedIn)) {
+  if (requiresLogin && !authChecked) {
+    return <div className="app-shell min-h-dvh bg-[#F3F5F7]" />;
+  }
+
+  if (requiresLogin && !isLoggedIn) {
     return (
       <div className="app-shell flex min-h-dvh items-center justify-center bg-[#F3F5F7] px-6 text-[#1C1C1E]">
         <main className="w-full max-w-[354px] rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA] p-5 text-center shadow-sm">
