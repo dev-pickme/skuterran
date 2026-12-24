@@ -231,7 +231,7 @@ export default function EditDataDiriPage() {
           isEn ? "Profile updated." : "Data diri berhasil diperbarui.",
           "success"
         );
-        router.push("/akun");
+        router.push("/setting");
         router.refresh();
         return;
       }
@@ -320,7 +320,7 @@ export default function EditDataDiriPage() {
         isEn ? "Profile updated." : "Data diri berhasil diperbarui.",
         "success"
       );
-      router.push("/akun");
+      router.push("/setting");
       router.refresh();
     } finally {
       setSavingProfile(false);
@@ -372,9 +372,9 @@ export default function EditDataDiriPage() {
     <AppShell hideNav>
       <div className="page-section-stack">
         <PageHeader
-          backHref="/akun"
-          backLabel="Back to Account"
-          title="Edit Profile"
+          backHref="/setting"
+          backLabel="Back to Settings"
+          title="Edit Account"
         />
 
         {loading ? (
