@@ -118,12 +118,13 @@ export default function LiveTrackingMap({
       const element = document.createElement("div");
       element.className = "tracking-user-marker";
       element.style.width = "48px";
-      element.style.height = "64px";
+      element.style.height = "48px";
       element.style.cursor = "pointer";
       element.setAttribute("role", "button");
       element.setAttribute("tabindex", "0");
       element.setAttribute("aria-label", "Center map on your location");
-      element.innerHTML = '<div class="tracking-heading"><span class="tracking-view-cone"></span><img src="/user-marker.png" alt="Your location" width="48" height="64" /></div>';
+      element.innerHTML =
+        '<div class="tracking-heading"><img class="tracking-view-cone" src="/figma/tracking/view-cone.svg" alt="" width="48" height="64" /><img class="tracking-user-img" src="/figma/tracking/user-marker.png" alt="Your location" width="48" height="48" /></div>';
       const recenterFromMarker = (event: Event) => {
         event.stopPropagation();
         recenterRef.current();

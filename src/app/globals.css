@@ -275,10 +275,10 @@ select {
 
 /* Fixed CSS pixels: marker and field of view do not grow with map zoom. */
 .tracking-user-marker { background: transparent; border: 0; }
-.tracking-heading { position: relative; width: 48px; height: 64px; transform-origin: center; }
-.tracking-heading img { position: relative; width: 48px; height: 64px; object-fit: contain; }
-.tracking-view-cone { display: none; position: absolute; width: 100px; height: 100px; left: -26px; bottom: 32px; background: linear-gradient(to top, #37bd6b88, #37bd6b00); clip-path: polygon(50% 100%, 0 0, 100% 0); pointer-events: none; }
-.has-heading .tracking-view-cone { display: block; }
+.tracking-heading { position: relative; width: 48px; height: 48px; transform-origin: center; }
+.tracking-user-img { position: relative; z-index: 2; width: 48px; height: 48px; object-fit: contain; display: block; }
+.tracking-view-cone { display: block; position: absolute; z-index: 1; width: 48px; height: 64px; left: 0; bottom: 24px; object-fit: contain; pointer-events: none; opacity: 0.9; }
+.has-heading .tracking-view-cone { opacity: 1; }
 
 .tracking-clean-map .maplibregl-ctrl-top-left { top: env(safe-area-inset-top, 0px); }
 .maplibregl-ctrl-attrib-button { display: none !important; }

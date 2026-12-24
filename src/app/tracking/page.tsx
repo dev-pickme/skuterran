@@ -4,7 +4,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
-  ArrowLeft,
   Navigation,
   Play,
   Pause,
@@ -450,38 +449,35 @@ export default function TrackingPage() {
             Offline — titik GPS disimpan di perangkat dan disinkronkan saat online kembali.
           </div>
         )}
-        {/* Top Bar: GPS Status + Warnings / Route Search */}
-        <div className="page-gutter pointer-events-none absolute inset-x-0 top-0 z-[500] flex flex-col gap-2.5 pb-2.5 pt-[calc(env(safe-area-inset-top)+44px)]">
-
+        {/* Top Bar: Warnings / Route Search */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-[500] flex flex-col items-center gap-2.5 px-[24px] pb-2.5 pt-[calc(env(safe-area-inset-top)+44px)]">
           {/* Background Warning */}
           {(tracker.isBackgroundWarning || tracker.wakeLockUnavailable) && (
-            <div className="pointer-events-auto flex items-center justify-between gap-2 rounded-xl border border-amber-400/40 bg-[#FAFAFA]/95 px-3 py-2 text-xs text-amber-200">
+            <div className="pointer-events-auto flex w-full max-w-[382px] items-center justify-between gap-2 rounded-xl border border-amber-400/40 bg-[#FAFAFA]/95 px-3 py-2 text-xs text-amber-900 shadow-sm">
               <div className="flex items-center gap-2">
-                <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-400" />
+                <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-500" />
                 <span>
                   {tracker.wakeLockUnavailable
-                    ? "Browser tidak mendukung pengunci layar. Biarkan PWA terbuka dan layar menyala; GPS dapat berhenti saat aplikasi ditangguhkan."
-                    : "GPS dapat berhenti jika layar dikunci atau PWA ditutup. Biarkan PWA terbuka selama berkendara."}
+                    ? "Your browser does not support screen wake lock. Keep this PWA open during your ride so GPS tracking continues."
+                    : "GPS may pause if your screen locks or the PWA is closed. Keep this screen open while riding."}
                 </span>
               </div>
               <button
                 onClick={tracker.dismissBackgroundWarning}
                 className="p-1 text-[#768190] hover:text-[#1C1C1E]"
-                aria-label="Tutup peringatan"
+                aria-label="Dismiss warning"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
             </div>
           )}
 
-          {/* GPS Error */}
-
           {/* Recoverable Interrupted Session */}
           {!isTracking && tracker.recoverableTrip && (
-            <div className="pointer-events-auto flex items-center justify-between gap-2 rounded-xl border border-[#37BD6B]/40 bg-[#FAFAFA]/95 px-3.5 py-2.5 text-xs">
+            <div className="pointer-events-auto flex w-full max-w-[382px] items-center justify-between gap-2 rounded-xl border border-[#37BD6B]/40 bg-[#FEFFFF]/95 px-3.5 py-2.5 text-xs shadow-md">
               <div className="min-w-0">
-                <p className="font-semibold text-[#1C1C1E] truncate">
-                  Sesi sebelumnya ditemukan
+                <p className="truncate font-semibold text-[#1C1C1E]">
+                  {isEn ? "Previous session found" : "Sesi sebelumnya ditemukan"}
                 </p>
                 <p className="text-xs text-[#768190]">
                   {
@@ -507,25 +503,31 @@ export default function TrackingPage() {
                   onClick={tracker.discardRecoverableSession}
                   className="rounded-lg border border-[#E0E5E9] px-2.5 py-1.5 text-xs text-[#768190] hover:text-[#1C1C1E]"
                 >
-                  Buang
+                  {isEn ? "Discard" : "Buang"}
                 </button>
                 <button
                   onClick={tracker.recoverSession}
                   className="inline-flex items-center gap-1 rounded-lg bg-[#37BD6B] px-2.5 py-1.5 text-xs font-semibold text-white"
                 >
                   <RotateCcw className="h-3 w-3" />
-                  <span>Lanjut</span>
+                  <span>{isEn ? "Resume" : "Lanjut"}</span>
                 </button>
               </div>
             </div>
           )}
 
-          {/* Route Search Bar (Idle + Route Mode) */}
+          {/* Floating Search Location Pill (Idle + Route Mode) */}
           {!isTracking && mode === "route" && (
-            <div className="page-search-container pointer-events-auto min-w-0 max-w-lg space-y-3">
+            <div className="pointer-events-auto w-full max-w-[382px] space-y-2">
               <form onSubmit={handleSearch} className="w-full">
                 <div className="relative w-full">
-                  <img src="/figma/search.svg" alt="" width="24" height="24" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" />
+                  <img
+                    src="/figma/tracking/icon-search.svg"
+                    alt=""
+                    width={24}
+                    height={24}
+                    className="pointer-events-none absolute left-[12px] top-1/2 h-6 w-6 -translate-y-1/2"
+                  />
                   <input
                     type="text"
                     enterKeyHint="search"
@@ -537,10 +539,8 @@ export default function TrackingPage() {
                       setPendingRouteTarget(null);
                       setSearchQuery(e.target.value);
                     }}
-                    placeholder={
-                      isEn ? "Search destination..." : "Cari tujuan..."
-                    }
-                    className="h-[42px] w-full rounded-3xl border border-[#E0E5E9] bg-[#FAFAFA] pl-[42px] pr-9 text-xs font-normal text-[#1C1C1E] placeholder:text-xs placeholder:font-normal placeholder:text-[#1C1C1E]/70 focus:border-[#37BD6B] focus:outline-none"
+                    placeholder={isEn ? "Search Location" : "Cari Lokasi"}
+                    className="h-[44px] w-full rounded-[24px] border border-[#F5F7F9] bg-white pl-[44px] pr-9 text-[12px] font-normal text-[#1C1C1E] shadow-[0px_4px_2px_0px_rgba(146,154,165,0.2)] placeholder:text-[12px] placeholder:font-normal placeholder:text-[#8C939E] focus:border-[#37BD6B] focus:outline-none"
                   />
                   {searching ? (
                     <Loader2 className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-[#37BD6B]" />
@@ -557,8 +557,8 @@ export default function TrackingPage() {
                           setConfirmedDest(null);
                           setPlannedRoute(null);
                         }}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#768190] hover:text-[#1C1C1E]"
-                        aria-label="Hapus pencarian"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#768190] hover:text-[#1C1C1E]"
+                        aria-label="Clear search"
                       >
                         <X className="h-4 w-4" />
                       </button>
@@ -568,7 +568,7 @@ export default function TrackingPage() {
               </form>
 
               {searchResults.length > 0 && !confirmedDest && (
-                <div className="max-h-48 overflow-y-auto rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] p-1.5">
+                <div className="max-h-52 overflow-y-auto rounded-[18px] border border-[#E0E5E9] bg-[#FEFFFF] p-1.5 shadow-lg">
                   {searchResults.map((place) => {
                     const pLat = parseFloat(place.lat);
                     const pLon = parseFloat(place.lon);
@@ -588,21 +588,22 @@ export default function TrackingPage() {
                     return (
                       <div
                         key={place.place_id}
-                        className="flex items-start gap-1.5 rounded-lg px-2 py-1.5 text-[#1C1C1E] transition-colors hover:bg-[#E7EAEE]"
+                        className="flex items-start gap-1.5 rounded-xl px-2.5 py-2 text-[#1C1C1E] transition-colors hover:bg-[#F3F5F7]"
                       >
                         <button
                           type="button"
                           onClick={() => handleSelectPlace(place)}
-                          className="flex flex-1 items-start gap-2 text-left text-xs min-w-0"
+                          className="flex min-w-0 flex-1 items-start gap-2 text-left text-xs"
                         >
-                          <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                          <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#37BD6B]" />
                           <div className="min-w-0 flex-1">
                             <span className="line-clamp-2">
                               {place.display_name}
                             </span>
                             {distLabel && (
                               <span className="mt-0.5 inline-block text-xs font-semibold text-[#37BD6B]">
-                                {distLabel.value} {distLabel.unitLabel} dari lokasi Anda
+                                {distLabel.value} {distLabel.unitLabel}{" "}
+                                {isEn ? "from you" : "dari lokasi Anda"}
                               </span>
                             )}
                           </div>
@@ -610,11 +611,11 @@ export default function TrackingPage() {
                         <button
                           type="button"
                           onClick={() => void handleSavePlace(place)}
-                          title={saved ? "Lokasi tersimpan" : "Simpan lokasi"}
+                          title={saved ? "Location saved" : "Save location"}
                           aria-label={
-                            saved ? "Lokasi tersimpan" : "Simpan lokasi"
+                            saved ? "Location saved" : "Save location"
                           }
-                          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors ${
+                          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors ${
                             saved
                               ? "text-[#37BD6B]"
                               : "text-[#768190] hover:bg-[#E0E5E9] hover:text-[#1C1C1E]"
@@ -627,22 +628,88 @@ export default function TrackingPage() {
                       </div>
                     );
                   })}
-
                 </div>
               )}
+            </div>
+          )}
 
-              {/* Saved Locations Quick Access — Filter Chips */}
-              {searchResults.length === 0 && (
-                <div className="flex w-full max-w-full min-w-0 items-center justify-between gap-1.5">
+          {/* Turn-by-turn banner during active Route driving */}
+          {isTracking &&
+            tracker.tripType === "route" &&
+            plannedRoute?.steps[0] && (
+              <div className="pointer-events-auto flex w-full max-w-[382px] items-center gap-2.5 rounded-xl border border-[#E0E5E9] bg-[#FEFFFF]/95 px-3.5 py-2 text-sm shadow-sm">
+                <Navigation className="h-4 w-4 shrink-0 text-[#37BD6B]" />
+                <span className="truncate font-medium text-[#1C1C1E]">
+                  {plannedRoute.steps[0].instruction}
+                </span>
+              </div>
+            )}
+        </div>
+
+        {/* Bottom Sheet Overlay */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[500] flex justify-center">
+          <div className="pointer-events-auto relative w-full sm:max-w-[430px] rounded-tl-[18px] rounded-tr-[18px] bg-[#FEFFFF] px-[24px] pt-[24px] pb-[calc(env(safe-area-inset-bottom)+32px)] shadow-[0_-4px_20px_rgba(28,28,30,0.06)]">
+            {/* Floating Circular Back Button */}
+            <Link
+              href="/home"
+              aria-label="Back to Home"
+              className="absolute bottom-full left-[20px] mb-[16px] block h-[52px] w-[52px] shrink-0 transition-transform active:scale-95"
+            >
+              <img
+                src="/figma/tracking/icon-back.svg"
+                alt=""
+                width={52}
+                height={52}
+                className="pointer-events-none h-[52px] w-[52px] max-w-none"
+              />
+            </Link>
+
+            {/* Floating Circular Recenter Button */}
+            <button
+              type="button"
+              onClick={() => {
+                void requestHeadingPermission();
+                setFollowUser(true);
+                setRecenterRequest((request) => request + 1);
+              }}
+              disabled={!tracker.currentPosition}
+              aria-label={isEn ? "Recenter map" : "Pusatkan lokasi"}
+              aria-pressed={followUser}
+              title={
+                !tracker.currentPosition
+                  ? isEn
+                    ? "Waiting for GPS location"
+                    : "Menunggu lokasi GPS"
+                  : isEn
+                  ? "Recenter map"
+                  : "Pusatkan lokasi"
+              }
+              className={`absolute bottom-full right-[24px] mb-[24px] flex h-[44px] w-[44px] items-center justify-center rounded-[50px] bg-[#FEFFFF] shadow-[0px_4px_4px_0px_rgba(146,154,165,0.2)] transition-all active:scale-95 disabled:cursor-wait disabled:opacity-60 ${
+                followUser ? "ring-2 ring-[#37BD6B]/30" : ""
+              }`}
+            >
+              <img
+                src="/figma/tracking/icon-recenter.svg"
+                alt=""
+                width={24}
+                height={24}
+                className="h-6 w-6"
+              />
+            </button>
+
+            {!isTracking ? (
+              <div className="flex flex-col gap-[18px]">
+                {/* Route Quick Chips (inside bottom sheet, matching Figma 210:175) */}
+                {mode === "route" && (
                   <div
                     onWheel={(e) => {
                       if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
                         e.currentTarget.scrollLeft += e.deltaY;
                       }
                     }}
-                    className="flex min-w-0 flex-1 flex-nowrap items-center gap-1.5 overflow-x-auto touch-pan-x overscroll-x-contain no-scrollbar"
+                    className="-mx-[24px] flex flex-nowrap items-center gap-[8px] overflow-x-auto px-[24px] touch-pan-x overscroll-x-contain no-scrollbar"
                   >
-                    {savedLocations.slice(0, 3).map((loc) => {
+                    {savedLocations.map((loc) => {
                       const isActive =
                         confirmedDest &&
                         Math.abs(confirmedDest.lat - loc.latitude) < 0.0005 &&
@@ -661,85 +728,54 @@ export default function TrackingPage() {
                               loc.name
                             );
                           }}
-                          className={`inline-flex h-[42px] max-w-[180px] shrink-0 items-center gap-2 rounded-xl border px-3 text-xs font-normal transition-colors ${
+                          className={`inline-flex h-[42px] max-w-[200px] shrink-0 items-center gap-[4px] rounded-[50px] border px-[12px] text-[12px] font-normal whitespace-nowrap transition-colors ${
                             isActive
-                              ? "border-[#37BD6B] bg-[#37BD6B]/15 text-[#187542] shadow-[0_0_12px_rgba(55,189,107,0.12)]"
-                              : "border-[#E0E5E9] bg-[#FAFAFA] text-[#343A40] hover:border-[#596273]"
+                              ? "border-[#37BD6B] bg-[#37BD6B] text-[#FEFFFF]"
+                              : "border-[#E0E5E9] bg-[#FEFFFF] text-[#1C1C1E] hover:border-[#37BD6B]"
                           }`}
                         >
-                          <LocIcon
-                            className="h-4 w-4 shrink-0 text-current"
-                          />
+                          {loc.icon === "station" ? (
+                            <img
+                              src="/figma/tracking/chip-transit.svg"
+                              alt=""
+                              width={24}
+                              height={24}
+                              className={`h-6 w-6 shrink-0 ${
+                                isActive ? "brightness-0 invert" : ""
+                              }`}
+                            />
+                          ) : (
+                            <LocIcon
+                              className={`h-[18px] w-[18px] shrink-0 ${
+                                isActive ? "text-[#FEFFFF]" : "text-[#37BD6B]"
+                              }`}
+                            />
+                          )}
                           <span className="truncate">{loc.name}</span>
                         </button>
                       );
                     })}
+
+                    <Link
+                      href="/tracking/addresses"
+                      aria-label={isEn ? "Saved Locations" : "Lokasi Tersimpan"}
+                      className="inline-flex h-[42px] shrink-0 items-center gap-[4px] rounded-[50px] border border-[#E0E5E9] bg-[#FEFFFF] px-[12px] text-[12px] font-normal text-[#1C1C1E] whitespace-nowrap transition-colors hover:border-[#37BD6B]"
+                    >
+                      <Bookmark className="h-[18px] w-[18px] shrink-0 text-[#37BD6B]" />
+                      <span>{savedLocations.length > 0 ? "Saved" : "Saved Locations"}</span>
+                    </Link>
                   </div>
+                )}
 
-                  <Link
-                    href="/tracking/addresses"
-                    aria-label={isEn ? "Choose an address" : "Pilih Alamat"}
-                    title={isEn ? "Choose an address" : "Pilih Alamat"}
-                    className="inline-flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] text-[#37BD6B] transition-colors hover:border-[#37BD6B]/60"
-                  >
-                    <img src="/figma/tracking-bookmark.svg" alt="" width="24" height="24" />
-                  </Link>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Turn-by-turn banner during active Route driving */}
-          {isTracking &&
-            tracker.tripType === "route" &&
-            plannedRoute?.steps[0] && (
-              <div className="pointer-events-auto mx-auto flex w-full max-w-lg items-center gap-2.5 rounded-xl border border-[#E0E5E9] bg-[#FAFAFA]/95 px-3.5 py-2 text-sm">
-                <Navigation className="h-4 w-4 shrink-0 text-[#37BD6B]" />
-                <span className="truncate font-medium text-[#1C1C1E]">
-                  {plannedRoute.steps[0].instruction}
-                </span>
-              </div>
-            )}
-        </div>
-
-        {/* Bottom Control Panel */}
-        <div className="page-gutter pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+2rem)] z-[500]">
-          <div className="pointer-events-auto relative mx-auto w-full max-w-lg rounded-[18px] bg-[#FAFAFA] p-3 shadow-xl">
-            <button
-              type="button"
-              onClick={() => {
-                void requestHeadingPermission();
-                setFollowUser(true);
-                setRecenterRequest((request) => request + 1);
-              }}
-              disabled={!tracker.currentPosition}
-              aria-label={isEn ? "Recenter map" : "Pusatkan lokasi"}
-              aria-pressed={followUser}
-              title={!tracker.currentPosition
-                ? (isEn ? "Waiting for GPS location" : "Menunggu lokasi GPS")
-                : (isEn ? "Recenter map" : "Pusatkan lokasi")}
-              className="absolute -top-[68px] right-0 flex h-11 w-11 items-center justify-center rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] shadow-lg transition-colors hover:border-[#37BD6B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#37BD6B] disabled:cursor-wait disabled:opacity-50"
-            >
-              <img src={followUser ? "/figma/tracking-recenter-active.svg" : "/figma/tracking-recenter.svg"} alt="" width="24" height="24" />
-            </button>
-            <Link
-              href="/home"
-              aria-label="Back to Home"
-              className="absolute -top-[68px] left-0 flex h-11 w-11 items-center justify-center rounded-xl bg-[#FAFAFA] text-[#768190] transition-colors hover:text-[#37BD6B]"
-            >
-              <ArrowLeft className="h-6 w-6" />
-            </Link>
-            {!isTracking ? (
-              <div className="space-y-[18px]">
-                {/* Thumb-accessible Mode Switcher */}
-                <div className="grid grid-cols-2 gap-[9px] rounded-xl bg-[#E7EAEE] p-1">
+                {/* Bordered Mode Switcher */}
+                <div className="grid grid-cols-2 gap-[9px] rounded-[12px] border border-[#E0E5E9] bg-[#FEFFFF] p-[4px]">
                   <button
                     type="button"
                     onClick={() => setMode("free_drive")}
-                    className={`h-[42px] rounded-xl px-3 text-xs font-bold transition-colors ${
+                    className={`h-[42px] rounded-[12px] px-[12px] text-[12px] font-bold transition-colors ${
                       mode === "free_drive"
-                        ? "bg-[#37BD6B] text-white"
-                        : "text-[#1C1C1E]/70 hover:text-[#1C1C1E]"
+                        ? "bg-[#37BD6B] text-[#FEFFFF]"
+                        : "text-[#1C1C1E]"
                     }`}
                   >
                     {isEn ? "Free Drive" : "Bebas"}
@@ -747,32 +783,34 @@ export default function TrackingPage() {
                   <button
                     type="button"
                     onClick={() => setMode("route")}
-                    className={`h-[42px] rounded-xl px-3 text-xs font-bold transition-colors ${
+                    className={`h-[42px] rounded-[12px] px-[12px] text-[12px] font-bold transition-colors ${
                       mode === "route"
-                        ? "bg-[#37BD6B] text-white"
-                        : "text-[#1C1C1E]/70 hover:text-[#1C1C1E]"
+                        ? "bg-[#37BD6B] text-[#FEFFFF]"
+                        : "text-[#1C1C1E]"
                     }`}
                   >
                     {isEn ? "Route" : "Rute"}
                   </button>
                 </div>
+
+                {/* Planned Route Preview (visible once destination selected in Route mode) */}
                 {mode === "route" && confirmedDest && plannedRoute ? (
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2 px-0.5">
                       <span className="truncate text-xs font-semibold text-[#1C1C1E]">
-                        Tujuan: {confirmedDest.name}
+                        {confirmedDest.name}
                       </span>
                       <button
                         type="button"
                         onClick={() => void handleSaveConfirmedDest()}
-                        className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                        className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
                           isLocationSaved(confirmedDest.lat, confirmedDest.lon)
                             ? "border-[#37BD6B]/40 bg-[#37BD6B]/15 text-[#37BD6B]"
                             : "border-[#E0E5E9] bg-[#F3F5F7] text-[#768190] hover:border-[#37BD6B] hover:text-[#1C1C1E]"
                         }`}
                       >
                         <Bookmark
-                          className={`h-4 w-4 ${
+                          className={`h-3.5 w-3.5 ${
                             isLocationSaved(
                               confirmedDest.lat,
                               confirmedDest.lon
@@ -784,72 +822,78 @@ export default function TrackingPage() {
                         <span>
                           {isLocationSaved(confirmedDest.lat, confirmedDest.lon)
                             ? "Saved"
-                            : "Save Location"}
+                            : "Save"}
                         </span>
                       </button>
                     </div>
-                    <p className="text-xs text-[#768190]">
+                    <p className="text-[11px] text-[#768190]">
                       Estimate at {selectedScooter?.maxSpeedKmh ?? 15} km/h
                       {selectedScooter ? ` · ${selectedScooter.brand} ${selectedScooter.model}` : " · default speed"}
                     </p>
                     <div className="grid grid-cols-3 divide-x divide-[#E0E5E9] rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] py-2.5 text-center">
-                    <div className="px-2">
-                      <p className="text-xs uppercase tracking-wider text-[#768190]">
-                        Distance
-                      </p>
-                      <p className="mt-0.5 text-sm font-bold text-[#1C1C1E] tabular-nums">
-                        {
-                          formatDistance(
-                            plannedRoute.distanceMeters,
-                            settings.distance_unit
-                          ).value
-                        }{" "}
-                        {
-                          formatDistance(
-                            plannedRoute.distanceMeters,
-                            settings.distance_unit
-                          ).unitLabel
-                        }
-                      </p>
+                      <div className="px-2">
+                        <p className="text-[11px] uppercase tracking-wider text-[#768190]">
+                          Distance
+                        </p>
+                        <p className="mt-0.5 text-sm font-bold text-[#1C1C1E] tabular-nums">
+                          {
+                            formatDistance(
+                              plannedRoute.distanceMeters,
+                              settings.distance_unit
+                            ).value
+                          }{" "}
+                          {
+                            formatDistance(
+                              plannedRoute.distanceMeters,
+                              settings.distance_unit
+                            ).unitLabel
+                          }
+                        </p>
+                      </div>
+                      <div className="px-2">
+                        <p className="text-[11px] uppercase tracking-wider text-[#768190]">
+                          Time
+                        </p>
+                        <p className="mt-0.5 text-sm font-bold text-[#1C1C1E] tabular-nums">
+                          {formatDuration(plannedDurationSeconds)}
+                        </p>
+                      </div>
+                      <div className="px-2">
+                        <p className="text-[11px] uppercase tracking-wider text-[#768190]">
+                          ETA
+                        </p>
+                        <p className="mt-0.5 text-sm font-bold text-[#37BD6B] tabular-nums">
+                          {plannedEta}
+                        </p>
+                      </div>
                     </div>
-                    <div className="px-2">
-                      <p className="text-xs uppercase tracking-wider text-[#768190]">
-                        Time
-                      </p>
-                      <p className="mt-0.5 text-sm font-bold text-[#1C1C1E] tabular-nums">
-                        {formatDuration(plannedDurationSeconds)}
-                      </p>
-                    </div>
-                    <div className="px-2">
-                      <p className="text-xs uppercase tracking-wider text-[#768190]">
-                        ETA
-                      </p>
-                      <p className="mt-0.5 text-sm font-bold text-[#37BD6B] tabular-nums">
-                        {plannedEta}
-                      </p>
-                    </div>
-                  </div>
                   </div>
                 ) : (
-                  <p className="text-center text-xs font-normal text-[#1C1C1E]/70">
-                    {routingLoading || (pendingRouteTarget && !tracker.currentPosition)
-                      ? isEn ? "Preparing your route..." : "Menyiapkan rute Anda..."
-                      : mode === "free_drive"
-                      ? isEn
-                        ? "Record distance, duration, and route live."
-                        : "Rekam jarak, durasi, dan rute secara langsung."
-                      : isEn
-                        ? "Search above and tap an address to select it."
-                        : "Cari tujuan di atas lalu ketuk alamat untuk memilihnya."}
-                  </p>
+                  mode === "route" &&
+                  (routingLoading ||
+                    (pendingRouteTarget && !tracker.currentPosition)) && (
+                    <p className="text-center text-xs font-normal text-[#768190]">
+                      {isEn ? "Preparing your route..." : "Menyiapkan rute Anda..."}
+                    </p>
+                  )
                 )}
 
+                {/* Start CTA */}
                 <button
                   onClick={handleStart}
-                  disabled={mode === "route" && (!confirmedDest || !plannedRoute || routingLoading)}
-                  className="flex h-[42px] w-full items-center justify-center gap-1 rounded-xl bg-[#37BD6B] px-5 text-xs font-bold text-white transition-colors active:bg-[#37BD6B] hover:bg-[#37BD6B] disabled:opacity-50"
+                  disabled={
+                    mode === "route" &&
+                    (!confirmedDest || !plannedRoute || routingLoading)
+                  }
+                  className="flex h-[42px] w-full items-center justify-center gap-[4px] rounded-[12px] bg-[#37BD6B] px-[24px] py-[10px] text-[12px] font-bold text-[#FEFFFF] transition-opacity active:opacity-90 disabled:opacity-50"
                 >
-                  <img src="/figma/tracking-start.svg" alt="" width="24" height="24" className="brightness-0 invert" />
+                  <img
+                    src="/figma/tracking/icon-start.svg"
+                    alt=""
+                    width={24}
+                    height={24}
+                    className="h-6 w-6 shrink-0"
+                  />
                   <span>{isEn ? "Start" : "Mulai"}</span>
                 </button>
               </div>
