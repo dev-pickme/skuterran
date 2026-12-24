@@ -14,8 +14,6 @@ import {
   Loader2,
   RotateCcw,
   Bookmark,
-  Share2,
-  CheckCircle2,
   ArrowUp,
   CornerUpLeft,
   CornerUpRight,
@@ -27,6 +25,7 @@ import {
 import { AppShell } from "@/components/layout/AppShell";
 import { ConfirmDeleteDialog } from "@/components/ui/ConfirmDeleteDialog";
 import { ShareRouteModal } from "@/components/trips/ShareRouteModal";
+import { TripCompletedModal } from "@/components/trips/TripCompletedModal";
 import { useTracking } from "@/components/tracking/TrackingProvider";
 import { useUserSettings } from "@/hooks/useUserSettings";
 import { useSelectedScooter } from "@/hooks/useSelectedScooter";
@@ -1513,94 +1512,14 @@ export default function TrackingPage() {
 
         {/* Trip Summary Modal */}
         {completedSummary && (
-          <div className="page-gutter fixed inset-0 z-[1200] flex items-center justify-center bg-black/40 py-4 backdrop-blur-[6px]">
-            <div className="w-full max-w-[354px] space-y-4 rounded-[22px] border border-[#E6EAEF] bg-[#FEFFFF] p-4 shadow-[0_20px_50px_rgba(28,28,30,0.16)]">
-              <header className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#37BD6B]/15 text-[#37BD6B]">
-                  <CheckCircle2 className="h-4 w-4" />
-                </span>
-                <h3 className="text-lg font-bold leading-6 text-[#1C1C1E]">
-                  {isEn ? "Trip Completed" : "Perjalanan Selesai"}
-                </h3>
-              </header>
-
-              <div className="rounded-xl border border-[#E6EAEF] bg-[#F3F5F7] p-3">
-                <p className="text-xs font-medium text-[#768190]">{isEn ? "Distance" : "Jarak"}</p>
-                <p className="mt-1 text-2xl font-bold leading-8 text-[#37BD6B] tabular-nums">
-                    {
-                      formatDistance(
-                        completedSummary.total_distance_m,
-                        settings.distance_unit
-                      ).value
-                    }{" "}
-                    {
-                      formatDistance(
-                        completedSummary.total_distance_m,
-                        settings.distance_unit
-                      ).unitLabel
-                    }
-                </p>
-              </div>
-
-              <div className="grid grid-cols-3 gap-2">
-                <div className="min-w-0 rounded-xl border border-[#E6EAEF] bg-[#F3F5F7] p-3">
-                  <p className="truncate text-xs leading-4 text-[#768190]">{isEn ? "Time" : "Waktu"}</p>
-                  <p className="mt-1 truncate text-xs font-bold text-[#1C1C1E] tabular-nums">{formatDuration(completedSummary.total_duration_seconds)}</p>
-                </div>
-                <div className="min-w-0 rounded-xl border border-[#E6EAEF] bg-[#F3F5F7] p-3">
-                  <p className="truncate text-xs leading-4 text-[#768190]">{isEn ? "Avg Speed" : "Rata-rata"}</p>
-                  <p className="mt-1 truncate text-xs font-bold text-[#1C1C1E] tabular-nums">
-                    {
-                      formatSpeed(
-                        completedSummary.average_speed_kmh,
-                        settings.speed_unit
-                      ).value
-                    }{" "}
-                    {
-                      formatSpeed(
-                        completedSummary.average_speed_kmh,
-                        settings.speed_unit
-                      ).unitLabel
-                    }
-                  </p>
-                </div>
-                <div className="min-w-0 rounded-xl border border-[#E6EAEF] bg-[#F3F5F7] p-3">
-                  <p className="truncate text-xs leading-4 text-[#768190]">{isEn ? "Max Speed" : "Maks"}</p>
-                  <p className="mt-1 truncate text-xs font-bold text-[#1C1C1E] tabular-nums">
-                    {
-                      formatSpeed(
-                        completedSummary.max_speed_kmh,
-                        settings.speed_unit
-                      ).value
-                    }{" "}
-                    {
-                      formatSpeed(
-                        completedSummary.max_speed_kmh,
-                        settings.speed_unit
-                      ).unitLabel
-                    }
-                  </p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2 border-t border-[#E6EAEF] pt-3">
-                <button
-                  onClick={() => setCompletedSummary(null)}
-                  className="min-h-11 rounded-xl border border-[#E6EAEF] bg-[#F3F5F7] text-xs font-semibold text-[#1C1C1E] transition-colors hover:bg-[#E7EAEE]"
-                >
-                  {isEn ? "Close" : "Tutup"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShareSummaryOpen(true)}
-                  className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-[#37BD6B] text-xs font-bold text-white transition-colors hover:bg-[#2EA65D]"
-                >
-                  <Share2 className="h-3.5 w-3.5" />
-                  <span>{isEn ? "Share" : "Bagikan"}</span>
-                </button>
-              </div>
-            </div>
-          </div>
+          <TripCompletedModal
+            trip={completedSummary}
+            distanceUnit={settings.distance_unit}
+            speedUnit={settings.speed_unit}
+            isEn={isEn}
+            onShare={() => setShareSummaryOpen(true)}
+            onClose={() => setCompletedSummary(null)}
+          />
         )}
 
         {completedSummary && shareSummaryOpen && (
