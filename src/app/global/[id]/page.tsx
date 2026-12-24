@@ -267,15 +267,15 @@ export default function FriendProfilePage() {
     <AppShell fullBleed hideMobileNav>
       <main className="page-container pb-12 pt-[calc(env(safe-area-inset-top)+24px)]">
         {/* Top Header */}
-        <header className="page-header-surface relative flex items-center justify-center">
+        <header className="page-header-surface grid grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-2">
           <Link
             href={backHref}
             aria-label="Back"
-            className="absolute left-[var(--page-gutter)] flex h-11 w-11 items-center justify-center"
+            className="flex h-11 w-11 items-center justify-center"
           >
             <img src="/figma/user-profile-back.svg" alt="" width="44" height="44" />
           </Link>
-          <h1 className="flex min-w-0 items-center gap-1.5 page-title truncate px-12 text-[#1C1C1E]">
+          <h1 className="flex min-w-0 items-center justify-center gap-1.5 page-title text-[#1C1C1E]">
             <span className="truncate">@{rider.username}</span>
             <span
               aria-label={isOnline ? "Online" : "Offline"}
@@ -285,6 +285,7 @@ export default function FriendProfilePage() {
               }`}
             />
           </h1>
+          <div aria-hidden="true" />
         </header>
 
         {/* Instagram-style Profile Hero: Avatar Left + Posts / Followers / Following Right */}

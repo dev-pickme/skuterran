@@ -342,6 +342,32 @@ function AkunContent() {
 
   return (
     <div className="page-container pt-[calc(env(safe-area-inset-top)+24px)] pb-[calc(env(safe-area-inset-bottom)+8rem)]">
+      {/* Top Sticky Bar: centered @username + right Burger Menu */}
+      <header className="page-header-surface mb-4 grid grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-2">
+        <div aria-hidden="true" />
+        {loading ? (
+          <div className="h-5 w-28 justify-self-center animate-pulse rounded-lg bg-[#F3F5F7]" />
+        ) : (
+          <h1 className="flex min-w-0 items-center justify-center gap-1.5 page-title text-[#1C1C1E]">
+            <span className="truncate">@{displayUsername}</span>
+            <span
+              aria-label={isOnline ? "Online" : "Offline"}
+              title={isOnline ? "Online" : "Offline"}
+              className={`h-2 w-2 shrink-0 rounded-full ${
+                isOnline ? "bg-[#37BD6B]" : "bg-[#68707C]"
+              }`}
+            />
+          </h1>
+        )}
+        <Link
+          href="/setting"
+          aria-label="Open Settings"
+          className="flex h-11 w-11 justify-self-end items-center justify-center rounded-xl text-[#1C1C1E] transition-colors hover:bg-[#FAFAFA] hover:text-[#37BD6B]"
+        >
+          <Menu className="h-6 w-6" />
+        </Link>
+      </header>
+
       {loading ? (
         <div className="space-y-4">
           <div className="h-24 animate-pulse rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA]" />
@@ -350,29 +376,8 @@ function AkunContent() {
         </div>
       ) : (
         <div>
-          {/* Top Bar: centered @username + right Burger Menu */}
-          <div className="relative flex h-12 items-center justify-center">
-            <h1 className="flex max-w-full items-center gap-1.5 px-12 page-title text-[#1C1C1E]">
-              <span className="truncate">@{displayUsername}</span>
-              <span
-                aria-label={isOnline ? "Online" : "Offline"}
-                title={isOnline ? "Online" : "Offline"}
-                className={`h-2 w-2 shrink-0 rounded-full ${
-                  isOnline ? "bg-[#37BD6B]" : "bg-[#68707C]"
-                }`}
-              />
-            </h1>
-            <Link
-              href="/setting"
-              aria-label="Open Settings"
-              className="absolute right-0 flex h-11 w-11 items-center justify-center rounded-xl text-[#1C1C1E] transition-colors hover:bg-[#FAFAFA] hover:text-[#37BD6B]"
-            >
-              <Menu className="h-6 w-6" />
-            </Link>
-          </div>
-
           {/* Instagram-style Profile Hero: Avatar Left + Posts / Followers / Following Right */}
-          <div className="mt-4 flex items-center gap-5">
+          <div className="flex items-center gap-5">
             <div className="relative h-20 w-20 shrink-0">
               {hasActiveStory ? (
                 <button

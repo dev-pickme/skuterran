@@ -59,25 +59,30 @@
   isolation: isolate;
   margin-top: calc(0px - env(safe-area-inset-top) - 24px);
   margin-inline: calc(var(--page-gutter) * -1);
-  padding: calc(env(safe-area-inset-top) + 24px) var(--page-gutter) 0;
-  min-height: calc(env(safe-area-inset-top) + 74px);
+  padding: calc(env(safe-area-inset-top) + 24px) var(--page-gutter) 12px;
+  min-height: calc(env(safe-area-inset-top) + 80px);
   background-color: #fff;
+  border-bottom: 1px solid #f0f2f5;
 }
 
 .page-header-surface::before {
   position: absolute;
   z-index: -1;
-  inset: calc(0px - env(safe-area-inset-top) - 24px) calc(0px - var(--page-gutter)) 0;
+  inset: calc(0px - env(safe-area-inset-top) - 24px) 0 0;
   background: #fff;
   content: "";
 }
 
 .page-header-surface-fullbleed {
+  position: sticky;
+  top: 0;
+  z-index: 30;
   display: flex;
   align-items: center;
-  min-height: calc(env(safe-area-inset-top) + 74px);
-  padding: calc(env(safe-area-inset-top) + 24px) var(--page-gutter) 0;
+  min-height: calc(env(safe-area-inset-top) + 80px);
+  padding: calc(env(safe-area-inset-top) + 24px) var(--page-gutter) 12px;
   background-color: #fff;
+  border-bottom: 1px solid #f0f2f5;
 }
 
 .page-inset-x {
@@ -180,6 +185,7 @@ body {
 html {
   min-height: 100%;
   background: var(--bg-base);
+  overflow-x: clip;
 }
 
 body {
@@ -188,7 +194,13 @@ body {
   margin-inline: auto;
   font-size: var(--body-text-size);
   line-height: var(--body-text-line);
-  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+@media (min-width: 440px) {
+  body {
+    box-shadow: 0 0 0 1px rgba(28, 28, 30, 0.06);
+  }
 }
 
 button,

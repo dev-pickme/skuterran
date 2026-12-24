@@ -42,11 +42,11 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={{ showToast }}>
       {children}
-      <div className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+54px)] z-[9999] flex flex-col items-center gap-2 px-6">
+      <div className="pointer-events-none fixed inset-x-0 top-[calc(env(safe-area-inset-top)+54px)] z-[9999] mx-auto flex w-full max-w-[402px] flex-col items-center gap-2 px-6">
         {toasts.map((t) => (
           <div
             key={t.id}
-            className="pointer-events-auto flex w-full max-w-xs max-w-sm items-center gap-2.5 rounded-full border border-[#E0E5E9]/90 bg-[#FAFAFA]/95 px-4 py-2.5 text-xs font-medium text-[#1C1C1E] shadow-[0_12px_32px_rgba(0,0,0,0.45)] backdrop-blur-xl transition-all"
+            className="pointer-events-auto flex w-full max-w-[354px] items-center gap-2.5 rounded-full border border-[#E0E5E9]/90 bg-[#FAFAFA]/95 px-4 py-2.5 text-xs font-medium text-[#1C1C1E] shadow-[0_12px_32px_rgba(0,0,0,0.45)] backdrop-blur-xl transition-all"
           >
             {t.type === "success" && (
               <CheckCircle2 className="h-4 w-4 shrink-0 text-[#37BD6B]" />

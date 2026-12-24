@@ -118,7 +118,7 @@ export function AppShell({
         className={`flex flex-1 min-w-0 flex-col ${
           fullBleed
             ? ""
-            : hideNav
+            : hideNav || hideMobileNav
               ? "pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-[calc(env(safe-area-inset-bottom)+5.5rem)]"
               : "pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-[calc(env(safe-area-inset-bottom)+8rem)]"
         }`}
@@ -156,11 +156,11 @@ export function AppShell({
         </main>
       </div>
 
-      {/* Figma Navigation Bar (225:439) stretched to fill full screen width */}
+      {/* Figma Navigation Bar (225:439) anchored to the mobile-vertical shell */}
       {!hideNav && !hideMobileNav && (
         <nav
           aria-label={isEn ? "Main navigation" : "Navigasi utama"}
-          className={`pointer-events-none fixed inset-x-0 bottom-0 z-[1100] flex w-full justify-center bg-gradient-to-b from-transparent to-[34.135%] px-[12px] pb-[calc(env(safe-area-inset-bottom)+24px)] pt-8 ${
+          className={`pointer-events-none fixed inset-x-0 bottom-0 z-[1100] mx-auto flex w-full max-w-[402px] justify-center bg-gradient-to-b from-transparent to-[34.135%] px-[12px] pb-[calc(env(safe-area-inset-bottom)+24px)] pt-8 ${
             isWhiteSurface ? "to-[#FFFFFF]" : "to-[#F3F5F7]"
           }`}
         >

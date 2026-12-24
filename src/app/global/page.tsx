@@ -191,13 +191,13 @@ export default function GlobalPage() {
   return (
     <AppShell fullBleed={isSearchPage} hideMobileNav={isSearchPage}>
       <div className={isSearchPage ? "page-container page-container--search min-h-dvh pb-12 pt-[calc(env(safe-area-inset-top)+44px)]" : "page-section-stack"}>
-        {!isSearchPage && <div className="page-header-surface flex items-center justify-between gap-3">
+        {!isSearchPage && <header className="page-header-surface flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <h1 className="page-title tracking-tight text-[#1C1C1E]">
               Global
             </h1>
           </div>
-        </div>}
+        </header>}
 
         {/* Search by username */}
         <div className={isSearchPage ? "flex h-[42px] w-full items-stretch gap-3" : "relative mx-1"}>

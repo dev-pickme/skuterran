@@ -258,7 +258,7 @@ export function SparkExperience() {
         )}
         {pickMode && (
           <div className="pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+32px)] z-[700] flex justify-center">
-            <div className="relative flex w-full sm:max-w-[430px] items-center justify-between px-[24px]">
+            <div className="relative flex w-full max-w-[402px] items-center justify-between px-[24px]">
               <Link href="/home" aria-label={isEn ? "Back to Home" : "Kembali ke Home"} className="pointer-events-auto relative block h-[52px] w-[52px] shrink-0 transition-transform active:scale-95">
                 <img src="/figma/spark/icon-back.svg" alt="" width={52} height={52} className="pointer-events-none h-[52px] w-[52px] max-w-none" />
               </Link>

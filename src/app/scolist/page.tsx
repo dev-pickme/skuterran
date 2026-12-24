@@ -82,7 +82,7 @@ export default function ScolistPage() {
           backLabel={isEn ? "Back to Home" : "Kembali ke Home"}
           title="Scolist"
         />
-        <main className="page-container space-y-4">
+        <div className="space-y-4">
           <label className="flex h-10 items-center gap-2 rounded-full border border-[#E0E5E9] bg-white px-3 text-xs font-normal text-[#768190]"><Search className="h-4 w-4 shrink-0" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={isEn ? "Search scooters" : "Cari skuter"} className="min-w-0 flex-1 bg-transparent text-xs font-normal text-[#1C1C1E] outline-none placeholder:text-[#929AA5]" /></label>
           <div className="grid grid-cols-2 gap-2">
             <label className="relative"><SlidersHorizontal className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#768190]" /><select value={brandFilter} onChange={(event) => setBrandFilter(event.target.value)} className="h-10 w-full appearance-none rounded-full border border-[#E0E5E9] bg-white pl-8 pr-2 text-xs text-[#1C1C1E]"><option value="all">{isEn ? "All brands" : "Semua merek"}</option>{brands.map((brand) => <option value={brand} key={brand}>{brand}</option>)}</select></label>
@@ -120,7 +120,7 @@ export default function ScolistPage() {
               </div>
             </article>;
           })}</div>}
-        </main>
+        </div>
       </div>
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-[402px] bg-[#F3F5F7]/95 px-6 pb-[calc(env(safe-area-inset-bottom)+24px)] pt-3 backdrop-blur-sm">
         <Link href="/scolist/new" className="pointer-events-auto flex h-[42px] w-full items-center justify-center rounded-xl bg-[#37BD6B] text-xs font-bold text-white">

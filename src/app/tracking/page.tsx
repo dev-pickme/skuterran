@@ -648,7 +648,7 @@ export default function TrackingPage() {
 
         {/* Bottom Sheet Overlay */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[500] flex justify-center">
-          <div className="pointer-events-auto relative w-full sm:max-w-[430px] rounded-tl-[18px] rounded-tr-[18px] bg-[#FEFFFF] px-[24px] pt-[24px] pb-[calc(env(safe-area-inset-bottom)+32px)] shadow-[0_-4px_20px_rgba(28,28,30,0.06)]">
+          <div className="pointer-events-auto relative w-full max-w-[402px] rounded-tl-[18px] rounded-tr-[18px] bg-[#FEFFFF] px-[24px] pt-[24px] pb-[calc(env(safe-area-inset-bottom)+32px)] shadow-[0_-4px_20px_rgba(28,28,30,0.06)]">
             {/* Floating Circular Back Button */}
             <Link
               href="/home"

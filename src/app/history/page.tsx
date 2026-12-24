@@ -49,11 +49,11 @@ export default function HistoryPage() {
   return (
     <AppShell fullBleed>
       <div className="page-container pt-[calc(env(safe-area-inset-top)+24px)] pb-[calc(env(safe-area-inset-bottom)+8rem)]">
-        <div className="mb-6 flex h-12 items-center">
+        <header className="page-header-surface mb-6 flex items-center justify-between gap-3">
           <h1 className="page-title text-[#1C1C1E]">
             Activity
           </h1>
-        </div>
+        </header>
 
         {fetchError && (
           <div className="mb-4 rounded-2xl border border-[#F06464]/40 bg-[#F06464]/10 p-3.5 text-xs text-[#F06464]">

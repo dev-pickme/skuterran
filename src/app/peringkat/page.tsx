@@ -105,7 +105,7 @@ export default function PeringkatPage() {
   return (
     <AppShell fullBleed>
       <div className="page-container pb-[calc(env(safe-area-inset-bottom)+8rem)] pt-[calc(env(safe-area-inset-top)+24px)]">
-        <header className="mb-6 flex h-12 items-center">
+        <header className="page-header-surface mb-6 flex items-center justify-between gap-3">
           <h1 className="page-title text-[#1C1C1E]">{isEn ? "Leaderboard" : "Peringkat"}</h1>
         </header>
         <div className="grid grid-cols-2 rounded-xl bg-[#FAFAFA] p-1.5">
