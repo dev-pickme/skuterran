@@ -87,7 +87,7 @@ export default function ExplorePage() {
     () => new Set()
   );
   const [storyViewerTarget, setStoryViewerTarget] = useState<{
-    groupIndex: number;
+    userId: string;
     storyIndex: number;
   } | null>(null);
   const [seenStoryIds, setSeenStoryIds] = useState<Set<string>>(() => {
@@ -298,12 +298,10 @@ export default function ExplorePage() {
         }
       }
     } else if (storyParam) {
-      for (let gIdx = 0; gIdx < orderedStoryGroups.length; gIdx++) {
-        const sIdx = orderedStoryGroups[gIdx].stories.findIndex(
-          (s) => s.id === storyParam
-        );
+      for (const group of orderedStoryGroups) {
+        const sIdx = group.stories.findIndex((s) => s.id === storyParam);
         if (sIdx >= 0) {
-          setStoryViewerTarget({ groupIndex: gIdx, storyIndex: sIdx });
+          setStoryViewerTarget({ userId: group.user_id, storyIndex: sIdx });
           break;
         }
       }
@@ -562,20 +560,24 @@ export default function ExplorePage() {
 
   const openStoryGroup = useCallback(
     (group: ExploreStoryGroup) => {
-      const gIdx = orderedStoryGroups.findIndex(
-        (g) => g.user_id === group.user_id
-      );
-      if (gIdx < 0) return;
       const firstUnseenIdx = group.stories.findIndex(
         (s) => !seenStoryIds.has(s.id)
       );
       setStoryViewerTarget({
-        groupIndex: gIdx,
+        userId: group.user_id,
         storyIndex: firstUnseenIdx >= 0 ? firstUnseenIdx : 0,
       });
     },
-    [orderedStoryGroups, seenStoryIds]
+    [seenStoryIds]
   );
+
+  const activeStoryGroup = useMemo(() => {
+    if (!storyViewerTarget) return null;
+    return (
+      orderedStoryGroups.find((g) => g.user_id === storyViewerTarget.userId) ??
+      null
+    );
+  }, [orderedStoryGroups, storyViewerTarget]);
 
   const myHasUnseen = Boolean(
     myGroup && myGroup.stories.some((s) => !seenStoryIds.has(s.id))
@@ -1082,11 +1084,12 @@ export default function ExplorePage() {
         />
       )}
 
-      {/* Story Viewer */}
-      {storyViewerTarget !== null && orderedStoryGroups.length > 0 && (
+      {/* Story Viewer — strictly isolated to the selected user's story stack */}
+      {storyViewerTarget !== null && activeStoryGroup && (
         <StoryViewerModal
-          groups={orderedStoryGroups}
-          initialGroupIndex={storyViewerTarget.groupIndex}
+          key={activeStoryGroup.user_id}
+          groups={[activeStoryGroup]}
+          initialGroupIndex={0}
           initialStoryIndex={storyViewerTarget.storyIndex}
           currentUserId={currentUserId}
           onToggleLike={handleToggleStoryLike}

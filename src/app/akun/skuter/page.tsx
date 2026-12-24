@@ -3,13 +3,10 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  Battery,
+  Bike,
   Check,
-  Gauge,
   Loader2,
   Search,
-  Weight,
-  Zap,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -65,8 +62,14 @@ export default function PilihSkuterPage() {
       }
       try {
         const supabase = createClient();
-        const { data: rows } = await supabase.from("scooters").select("*").order("brand").order("model");
-        if (rows?.length) setCatalog(rows.map((row) => mapScooterRow(row as Record<string, unknown>)));
+        const { data: rows, error: scootersError } = await supabase
+          .from("scooters")
+          .select("*")
+          .order("brand")
+          .order("model");
+        if (!scootersError && rows) {
+          setCatalog(rows.map((row) => mapScooterRow(row as Record<string, unknown>)));
+        }
         const {
           data: { session },
         } = await supabase.auth.getSession();
@@ -174,7 +177,7 @@ export default function PilihSkuterPage() {
 
   return (
     <AppShell hideNav>
-      <div className="page-section-stack min-w-0 pb-20">
+      <div className="page-section-stack min-w-0 pb-24">
         <PageHeader
           backHref="/akun"
           backLabel={isEn ? "Back to Account" : "Kembali ke Akun"}
@@ -245,9 +248,17 @@ export default function PilihSkuterPage() {
             </p>
           </div>
         ) : (
-          <div className="space-y-2.5">
+          <div className="space-y-3">
             {filtered.map((scooter) => {
               const isSelected = scooter.id === selectedId;
+              const details = [
+                { label: isEn ? "Speed" : "Kecepatan", value: `${scooter.maxSpeedKmh} km/h` },
+                { label: isEn ? "Range" : "Jarak", value: `${scooter.rangeKm} km` },
+                { label: "Motor", value: scooter.motorPower },
+                { label: isEn ? "Battery" : "Baterai", value: scooter.battery },
+                { label: isEn ? "Weight" : "Berat", value: `${scooter.weightKg} kg` },
+                { label: isEn ? "Tire" : "Ban", value: scooter.tire },
+              ];
               return (
                 <div
                   key={scooter.id}
@@ -260,80 +271,82 @@ export default function PilihSkuterPage() {
                       setSelectedId(scooter.id);
                     }
                   }}
-                  className={`w-full cursor-pointer rounded-2xl border p-4 text-left transition-colors ${
+                  className={`w-full cursor-pointer rounded-2xl border p-3 text-left transition-colors ${
                     isSelected
                       ? "border-[#37BD6B] bg-[#37BD6B]/10"
-                      : "border-[#E0E5E9] bg-[#FAFAFA] hover:border-[#3A4250]"
+                      : "border-[#E0E5E9] bg-[#FFFFFF] hover:border-[#37BD6B]/50"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="rounded-md bg-[#E7EAEE] px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-[#37BD6B]">
-                          {scooter.brand}
-                        </span>
-                        <span className="text-xs text-[#768190]">
-                          {scooter.category}
-                        </span>
-                      </div>
-                      <p className="mt-1 text-sm text-base font-bold text-[#1C1C1E]">
+                      <h2 className="line-clamp-2 text-sm font-bold leading-[18px] text-[#1C1C1E]">
                         {scooter.model}
+                      </h2>
+                      <p className="mt-0.5 truncate text-[11px] leading-4 text-[#37BD6B]">
+                        {scooter.brand} · {scooter.category}
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      {isSelected && (
-                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#37BD6B] text-white">
-                          <Check className="h-3.5 w-3.5" />
-                        </span>
-                      )}
-                    </div>
+                    {isSelected && (
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#37BD6B] text-white">
+                        <Check className="h-3.5 w-3.5" />
+                      </span>
+                    )}
                   </div>
 
-              <div className="mt-2.5 flex items-center gap-3">
-                {scooter.imageUrl && <img src={scooter.imageUrl} alt={scooter.model} className="h-16 w-24 shrink-0 rounded-lg bg-[#F3F5F7] object-contain" />}
-                <div className="grid min-w-0 flex-1 grid-cols-2 gap-3 text-xs text-[#768190]">
-                    <span className="inline-flex items-center gap-1">
-                      <Gauge className="h-3 w-3 text-[#37BD6B]" />
-                      {scooter.maxSpeedKmh} km/h
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <Zap className="h-3 w-3 text-[#37BD6B]" />
-                      {scooter.rangeKm} km
-                    </span>
-                    <span className="inline-flex items-center gap-1 truncate">
-                      <Battery className="h-3 w-3 shrink-0 text-[#37BD6B]" />
-                      <span className="truncate">{scooter.motorPower}</span>
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <Weight className="h-3 w-3 text-[#37BD6B]" />
-                      {scooter.weightKg} kg
-                    </span>
-                </div>
-              </div>
+                  <div className="mt-2 flex min-h-[112px] items-center gap-2.5 rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] p-2">
+                    <div className="flex aspect-square w-[80px] shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white">
+                      {scooter.imageUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={scooter.imageUrl}
+                          alt={`${scooter.brand} ${scooter.model}`}
+                          className="h-full w-full object-contain"
+                        />
+                      ) : (
+                        <Bike className="h-8 w-8 text-[#929AA5]" />
+                      )}
+                    </div>
+                    <dl className="min-w-0 flex-1 space-y-0.5">
+                      {details.map((detail) => (
+                        <div
+                          key={detail.label}
+                          className="flex min-w-0 items-baseline gap-1 text-[10px] leading-[14px]"
+                        >
+                          <dt className="shrink-0 text-[#768190]">
+                            {detail.label}
+                          </dt>
+                          <dd
+                            className="min-w-0 truncate font-semibold text-[#1C1C1E]"
+                            title={detail.value}
+                          >
+                            {detail.value}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
                 </div>
               );
             })}
           </div>
         )}
 
-        {/* Fixed Save Changes Button at bottom */}
-        <div className="page-gutter pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+1.5rem)] z-[550]">
-          <div className="pointer-events-auto mx-auto w-full max-w-4xl">
-                        <button
-              type="button"
-              disabled={!selectedScooter || selectedId === initialSelectedId || saving}
-              onClick={() => void handleConfirmSave()}
-              className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-[#37BD6B] px-5 py-3 text-sm font-bold text-white shadow-xl transition-colors hover:bg-[#37BD6B] disabled:cursor-not-allowed disabled:bg-[#E7EAEE] disabled:text-[#1C1C1E] disabled:opacity-100"
-            >
-              {saving ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Check className="h-4 w-4" />
-              )}
-              <span>{isEn ? "Save Changes" : "Simpan Perubahan"}</span>
-            </button>
-          </div>
+        {/* Fixed Save Changes Button — matched to screen/container width */}
+        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[550] mx-auto w-full max-w-[402px] bg-[#F3F5F7]/95 px-[var(--page-gutter)] pb-[calc(env(safe-area-inset-bottom)+24px)] pt-3 backdrop-blur-sm">
+          <button
+            type="button"
+            disabled={!selectedScooter || selectedId === initialSelectedId || saving}
+            onClick={() => void handleConfirmSave()}
+            className="pointer-events-auto flex h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-[#37BD6B] px-5 text-xs font-bold text-white shadow-sm transition-colors disabled:cursor-not-allowed disabled:bg-[#E7EAEE] disabled:text-[#768190]"
+          >
+            {saving ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Check className="h-4 w-4" />
+            )}
+            <span>{isEn ? "Save Changes" : "Simpan Perubahan"}</span>
+          </button>
         </div>
       </div>
 
