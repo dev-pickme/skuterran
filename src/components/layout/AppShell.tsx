@@ -30,11 +30,13 @@ export function AppShell({
   fullBleed = false,
   hideNav = false,
   hideMobileNav = false,
+  surface = "default",
 }: {
   children: React.ReactNode;
   fullBleed?: boolean;
   hideNav?: boolean;
   hideMobileNav?: boolean;
+  surface?: "default" | "white";
 }) {
   const pathname = usePathname();
   const { settings } = useUserSettings();
@@ -103,8 +105,14 @@ export function AppShell({
     );
   }
 
+  const isWhiteSurface = surface === "white";
+
   return (
-    <div className="app-shell flex min-h-dvh flex-col bg-[#F3F5F7] text-[#1C1C1E]">
+    <div
+      className={`app-shell flex min-h-dvh flex-col text-[#1C1C1E] ${
+        isWhiteSurface ? "bg-[#FFFFFF]" : "bg-[#F3F5F7]"
+      }`}
+    >
       {/* Main Content */}
       <div
         className={`flex flex-1 min-w-0 flex-col ${
@@ -150,7 +158,12 @@ export function AppShell({
 
       {/* Figma navigation with a raised tracking action. */}
       {!hideNav && !hideMobileNav && (
-        <nav aria-label={isEn ? "Main navigation" : "Navigasi utama"} className="pointer-events-none fixed inset-x-0 bottom-0 z-[1100] mx-auto flex w-full max-w-[402px] justify-center bg-gradient-to-b from-transparent to-[#F3F5F7] to-[34.135%] px-[10px] pb-[calc(env(safe-area-inset-bottom)+32px)] pt-8">
+        <nav
+          aria-label={isEn ? "Main navigation" : "Navigasi utama"}
+          className={`pointer-events-none fixed inset-x-0 bottom-0 z-[1100] mx-auto flex w-full max-w-[402px] justify-center bg-gradient-to-b from-transparent to-[34.135%] px-[10px] pb-[calc(env(safe-area-inset-bottom)+32px)] pt-8 ${
+            isWhiteSurface ? "to-[#FFFFFF]" : "to-[#F3F5F7]"
+          }`}
+        >
           <div className="pointer-events-auto flex h-[66px] w-full max-w-[354px] items-center gap-2 rounded-[60px] border border-[#E0E5E9] bg-[#FAFAFA] p-[6px]">
             {navItems.map((item) => {
               const active = pathname.startsWith(item.href) || (item.href === "/akun" && pathname.startsWith("/setting"));

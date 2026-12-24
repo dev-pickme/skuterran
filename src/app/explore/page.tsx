@@ -533,9 +533,9 @@ export default function ExplorePage() {
   const activeCommentPost = posts.find((p) => p.id === commentPostId) ?? null;
 
   return (
-    <AppShell>
+    <AppShell surface="white">
       <div
-        className="space-y-4"
+        className="space-y-4 bg-[#FFFFFF]"
         onClick={() => {
           if (openMenuPostId) setOpenMenuPostId(null);
           if (showCreateChooser) setShowCreateChooser(false);
@@ -616,7 +616,7 @@ export default function ExplorePage() {
                   : "border-2 border-dashed border-[#D0D6DD]"
               }`}
             >
-              <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full border-2 border-[#FAFAFA] bg-[#E7EAEE]">
+              <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full border-2 border-[#FFFFFF] bg-[#E7EAEE]">
                 {myAvatarUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -632,7 +632,7 @@ export default function ExplorePage() {
                 href="/explore/story"
                 onClick={(e) => e.stopPropagation()}
                 aria-label="Add story"
-                className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-[#F3F5F7] bg-[#37BD6B] text-white"
+                className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-[#FFFFFF] bg-[#37BD6B] text-white"
               >
                 <Plus className="h-3 w-3" />
               </Link>
@@ -651,7 +651,7 @@ export default function ExplorePage() {
               className="flex w-16 shrink-0 flex-col items-center gap-1.5"
             >
               <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-tr from-[#37BD6B] to-[#B6FF29] p-0.5">
-                <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full border-2 border-[#FAFAFA] bg-[#E7EAEE]">
+                <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full border-2 border-[#FFFFFF] bg-[#E7EAEE]">
                   {story.avatar_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -673,11 +673,11 @@ export default function ExplorePage() {
 
         {/* Feed Posts (full-width edge-to-edge, no left/right margins) */}
         {loading ? (
-          <div className="-mx-[24px] divide-y divide-[#E0E5E9]">
+          <div className="-mx-[24px] divide-y divide-[#E0E5E9] bg-[#FFFFFF]">
             {Array.from({ length: 2 }).map((_, i) => (
               <div
                 key={i}
-                className="h-96 animate-pulse bg-[#FFFFFF]"
+                className="h-96 animate-pulse bg-[#F3F5F7]"
               />
             ))}
           </div>
