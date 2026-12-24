@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Bookmark,
   Heart,
@@ -16,7 +17,6 @@ import {
   Sparkles,
   Trash2,
   User,
-  X,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { CommentBottomSheet } from "@/components/explore/CommentBottomSheet";
@@ -55,6 +55,7 @@ interface RawStoryRow {
 }
 
 export default function ExplorePage() {
+  const router = useRouter();
   const { showToast } = useToast();
 
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
@@ -460,34 +461,60 @@ export default function ExplorePage() {
         className="space-y-4"
         onClick={() => {
           if (openMenuPostId) setOpenMenuPostId(null);
+          if (showCreateChooser) setShowCreateChooser(false);
         }}
       >
-        {/* Top Sticky Header: + on top-left, Explore centered, Love notifications */}
+        {/* Top Sticky Header: + tooltip chooser on top-left, Explore centered, Love notifications on top-right */}
         <header className="page-header-surface flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1">
+          <div
+            className="relative"
+            onClick={(e) => e.stopPropagation()}
+          >
             <button
               type="button"
-              onClick={() => setShowCreateChooser(true)}
+              onClick={() => setShowCreateChooser((v) => !v)}
               aria-label="Create post or story"
+              aria-expanded={showCreateChooser}
               className="flex h-11 w-11 items-center justify-center rounded-xl text-[#1C1C1E] transition-colors hover:bg-[#F3F5F7] hover:text-[#37BD6B]"
             >
               <Plus className="h-6 w-6" />
             </button>
-            <Link
-              href="/explore/notifications"
-              aria-label="Activity notifications"
-              className="relative flex h-11 w-11 items-center justify-center rounded-xl text-[#1C1C1E] transition-colors hover:bg-[#F3F5F7] hover:text-[#37BD6B]"
-            >
-              <Heart className="h-5 w-5" />
-              {hasNotifications && (
-                <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-[#F06464]" />
-              )}
-            </Link>
+
+            {showCreateChooser && (
+              <div className="absolute left-0 top-12 z-40 w-40 rounded-2xl border border-[#E0E5E9] bg-[#FFFFFF] p-1.5 shadow-xl">
+                <div className="absolute -top-1.5 left-4 h-3 w-3 rotate-45 border-l border-t border-[#E0E5E9] bg-[#FFFFFF]" />
+                <Link
+                  href="/explore/create?type=feed"
+                  onClick={() => setShowCreateChooser(false)}
+                  className="relative flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-bold text-[#1C1C1E] transition-colors hover:bg-[#F3F5F7]"
+                >
+                  <ImagePlus className="h-4 w-4 text-[#37BD6B]" />
+                  <span>Feed</span>
+                </Link>
+                <Link
+                  href="/explore/story"
+                  onClick={() => setShowCreateChooser(false)}
+                  className="relative flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-bold text-[#1C1C1E] transition-colors hover:bg-[#F3F5F7]"
+                >
+                  <Sparkles className="h-4 w-4 text-[#37BD6B]" />
+                  <span>Story</span>
+                </Link>
+              </div>
+            )}
           </div>
 
           <h1 className="page-title text-[#1C1C1E]">Explore</h1>
 
-          <div className="w-[88px]" aria-hidden="true" />
+          <Link
+            href="/explore/notifications"
+            aria-label="Activity notifications"
+            className="relative flex h-11 w-11 items-center justify-center rounded-xl text-[#1C1C1E] transition-colors hover:bg-[#F3F5F7] hover:text-[#37BD6B]"
+          >
+            <Heart className="h-5 w-5" />
+            {hasNotifications && (
+              <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-[#F06464]" />
+            )}
+          </Link>
         </header>
 
         {/* Stories Strip */}
@@ -503,7 +530,7 @@ export default function ExplorePage() {
                 if (myFirstStoryIdx >= 0) {
                   setStoryViewerIndex(myFirstStoryIdx);
                 } else {
-                  setShowCreateChooser(true);
+                  router.push("/explore/story");
                 }
               }}
               className={`relative flex h-16 w-16 items-center justify-center rounded-full p-0.5 ${
@@ -525,7 +552,7 @@ export default function ExplorePage() {
                 )}
               </div>
               <Link
-                href="/explore/create?type=story"
+                href="/explore/story"
                 onClick={(e) => e.stopPropagation()}
                 aria-label="Add story"
                 className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-[#F3F5F7] bg-[#37BD6B] text-white"
@@ -814,60 +841,6 @@ export default function ExplorePage() {
           </div>
         )}
       </div>
-
-      {/* Create Chooser Modal (Feed vs Story) */}
-      {showCreateChooser && (
-        <div
-          className="fixed inset-0 z-[1300] flex items-end sm:items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
-          onClick={() => setShowCreateChooser(false)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm rounded-3xl border border-[#E0E5E9] bg-[#FAFAFA] p-5 shadow-2xl space-y-3"
-          >
-            <div className="flex items-center justify-between">
-              <h2 className="text-base font-bold text-[#1C1C1E]">
-                Create on Explore
-              </h2>
-              <button
-                type="button"
-                onClick={() => setShowCreateChooser(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-full text-[#768190] hover:bg-[#E7EAEE]"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <p className="text-xs text-[#768190]">
-              Choose what you want to share (photos only in Phase 1).
-            </p>
-            <div className="grid grid-cols-2 gap-3 pt-1">
-              <Link
-                href="/explore/create?type=feed"
-                onClick={() => setShowCreateChooser(false)}
-                className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-[#E0E5E9] bg-[#FFFFFF] p-4 text-center transition-colors hover:border-[#37BD6B]"
-              >
-                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#37BD6B]/15 text-[#37BD6B]">
-                  <ImagePlus className="h-5 w-5" />
-                </div>
-                <span className="text-xs font-bold text-[#1C1C1E]">
-                  Feed Post
-                </span>
-              </Link>
-
-              <Link
-                href="/explore/create?type=story"
-                onClick={() => setShowCreateChooser(false)}
-                className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-[#E0E5E9] bg-[#FFFFFF] p-4 text-center transition-colors hover:border-[#37BD6B]"
-              >
-                <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#37BD6B]/15 text-[#37BD6B]">
-                  <Sparkles className="h-5 w-5" />
-                </div>
-                <span className="text-xs font-bold text-[#1C1C1E]">Story</span>
-              </Link>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Delete Post Confirmation Popup */}
       {deleteTargetPost && (
