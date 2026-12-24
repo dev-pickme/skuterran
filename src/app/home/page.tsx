@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/layout/AppShell";
+import { LeaderboardBanner } from "@/components/home/LeaderboardBanner";
 import { getTodayLocalStr, isSameLocalDate } from "@/components/trips/StatusBadge";
 import { TripActivityCard } from "@/components/trips/TripActivityCard";
 import { ConfirmDeleteDialog } from "@/components/ui/ConfirmDeleteDialog";
@@ -222,6 +223,9 @@ export default function HomePage() {
             ))}
           </div>
         </section>
+
+        {/* Skuterran Leaderboard Banner (below MENU) */}
+        <LeaderboardBanner isEn={isEn} />
 
         {/* 6. Drive Today */}
         <section className="space-y-3">

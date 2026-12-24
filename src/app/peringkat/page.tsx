@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Trophy } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { useUserSettings } from "@/hooks/useUserSettings";
 import { formatDistance, formatDuration } from "@/lib/geo";
@@ -103,11 +104,14 @@ export default function PeringkatPage() {
   }, [loadLeaderboard]);
 
   return (
-    <AppShell fullBleed>
-      <div className="page-container pb-[calc(env(safe-area-inset-bottom)+8rem)] pt-[calc(env(safe-area-inset-top)+24px)]">
-        <header className="page-header-surface mb-6 flex items-center justify-between gap-3">
-          <h1 className="page-title text-[#1C1C1E]">{isEn ? "Leaderboard" : "Peringkat"}</h1>
-        </header>
+    <AppShell hideNav>
+      <div className="page-section-stack pb-[calc(env(safe-area-inset-bottom)+24px)]">
+        <PageHeader
+          backHref="/home"
+          backLabel={isEn ? "Back to Home" : "Kembali ke Home"}
+          title={isEn ? "Leaderboard" : "Peringkat"}
+        />
+        <div>
         <div className="grid grid-cols-2 rounded-xl bg-[#FAFAFA] p-1.5">
           {(["current", "previous"] as const).map(value => (
             <button key={value} type="button" onClick={() => setScope(value)} aria-pressed={scope === value}
@@ -152,6 +156,7 @@ export default function PeringkatPage() {
               })}
             </div>
           )}
+        </div>
       </div>
     </AppShell>
   );
