@@ -137,10 +137,10 @@ export default function HomePage() {
           <Link
             href="/search"
             prefetch
-            className="home-search-link absolute left-1/2 top-[calc(env(safe-area-inset-top)+24px)] z-20 flex h-11 w-[min(354px,calc(100%-48px))] -translate-x-1/2 items-center gap-2.5 rounded-full border border-white/80 bg-white/95 px-4 text-xs font-medium text-[#768190] shadow-[0_8px_24px_rgba(16,42,27,0.14)] backdrop-blur-md transition-all hover:bg-white active:scale-[0.98]"
+            className="home-search-link absolute left-1/2 top-[calc(env(safe-area-inset-top)+24px)] z-20 flex h-11 w-[min(354px,calc(100%-48px))] -translate-x-1/2 items-center gap-2.5 rounded-full border border-white/80 bg-white/95 px-4 text-[13px] font-medium text-[#768190]/80 shadow-[0_8px_24px_rgba(16,42,27,0.14)] backdrop-blur-md transition-all hover:bg-white active:scale-[0.98]"
           >
             <Search className="h-4 w-4 shrink-0 text-[#37BD6B]" />
-            <span className="truncate">{isEn ? "Search by username" : "Cari username"}</span>
+            <span className="truncate">{isEn ? "Search by username or name..." : "Cari username atau nama..."}</span>
           </Link>
         </div>
 
