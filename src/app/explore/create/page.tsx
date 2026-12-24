@@ -2,46 +2,77 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ImagePlus, Loader2, X } from "lucide-react";
+import { ImagePlus, Loader2, Plus, X } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { uploadExplorePhoto } from "@/lib/explore-media";
 import { useToast } from "@/components/ui/Toast";
 
+interface SelectedPhoto {
+  file: File;
+  previewUrl: string;
+}
+
+const MAX_PHOTOS = 10;
+
 export default function ExploreCreatePage() {
   const router = useRouter();
   const { showToast } = useToast();
 
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [photos, setPhotos] = useState<SelectedPhoto[]>([]);
   const [caption, setCaption] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const photosRef = useRef<SelectedPhoto[]>([]);
+  photosRef.current = photos;
 
   useEffect(() => {
     return () => {
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      photosRef.current.forEach((p) => URL.revokeObjectURL(p.previewUrl));
     };
-  }, [previewUrl]);
+  }, []);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+    const incoming = Array.from(e.target.files ?? []);
     e.target.value = "";
-    if (!file) return;
-    if (file.type && !file.type.startsWith("image/")) {
-      showToast("Please choose an image file from gallery.", "error");
+    if (incoming.length === 0) return;
+
+    const remaining = MAX_PHOTOS - photos.length;
+    if (remaining <= 0) {
+      showToast(`Maximum ${MAX_PHOTOS} photos per post.`, "info");
       return;
     }
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
-    setSelectedFile(file);
-    setPreviewUrl(URL.createObjectURL(file));
+
+    const valid = incoming
+      .filter((f) => !f.type || f.type.startsWith("image/"))
+      .slice(0, remaining);
+
+    if (valid.length === 0) {
+      showToast("Please choose image files from gallery.", "error");
+      return;
+    }
+
+    const mapped = valid.map((file) => ({
+      file,
+      previewUrl: URL.createObjectURL(file),
+    }));
+
+    setPhotos((prev) => [...prev, ...mapped].slice(0, MAX_PHOTOS));
+  };
+
+  const handleRemovePhoto = (idx: number) => {
+    setPhotos((prev) => {
+      const target = prev[idx];
+      if (target) URL.revokeObjectURL(target.previewUrl);
+      return prev.filter((_, i) => i !== idx);
+    });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedFile) {
-      showToast("Please select a photo from gallery.", "error");
+    if (photos.length === 0) {
+      showToast("Please select at least 1 photo from gallery.", "error");
       return;
     }
     if (!isSupabaseConfigured()) {
@@ -74,13 +105,18 @@ export default function ExploreCreatePage() {
         "Rider";
       const avatarUrl = prof?.avatar_url ?? null;
 
-      const imageUrl = await uploadExplorePhoto(user.id, selectedFile, "feed");
+      const uploadedUrls: string[] = [];
+      for (const item of photos) {
+        const url = await uploadExplorePhoto(user.id, item.file, "feed");
+        uploadedUrls.push(url);
+      }
 
       const { error } = await supabase.from("explore_posts").insert({
         user_id: user.id,
         username,
         avatar_url: avatarUrl,
-        image_url: imageUrl,
+        image_url: uploadedUrls[0],
+        image_urls: uploadedUrls,
         caption: caption.trim(),
       });
       if (error) {
@@ -115,32 +151,12 @@ export default function ExploreCreatePage() {
             ref={fileInputRef}
             type="file"
             accept="image/*"
+            multiple
             onChange={handleFileChange}
             className="hidden"
           />
 
-          {previewUrl ? (
-            <div className="relative overflow-hidden rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={previewUrl}
-                alt="Selected photo"
-                className="max-h-96 w-full object-cover"
-              />
-              <button
-                type="button"
-                onClick={() => {
-                  if (previewUrl) URL.revokeObjectURL(previewUrl);
-                  setPreviewUrl(null);
-                  setSelectedFile(null);
-                }}
-                aria-label="Remove photo"
-                className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/65 text-white"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-          ) : (
+          {photos.length === 0 ? (
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
@@ -148,12 +164,56 @@ export default function ExploreCreatePage() {
             >
               <ImagePlus className="h-8 w-8" />
               <span className="text-sm font-bold text-[#1C1C1E]">
-                Choose Photo from Gallery
+                Choose Photos from Gallery
               </span>
               <span className="text-xs text-[#768190]">
-                Select an image to share on Explore
+                Select 1 or more photos to share on Explore
               </span>
             </button>
+          ) : (
+            <div className="space-y-2.5">
+              {/* Horizontal Swipe Preview */}
+              <div className="flex gap-2.5 overflow-x-auto snap-x snap-mandatory pb-1 no-scrollbar">
+                {photos.map((photo, idx) => (
+                  <div
+                    key={`${photo.previewUrl}-${idx}`}
+                    className="relative h-72 w-[82%] shrink-0 snap-center overflow-hidden rounded-2xl border border-[#E0E5E9] bg-[#E7EAEE]"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={photo.previewUrl}
+                      alt={`Selected photo ${idx + 1}`}
+                      className="h-full w-full object-cover"
+                    />
+                    <span className="absolute left-3 top-3 rounded-full bg-black/65 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                      {idx + 1}/{photos.length}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleRemovePhoto(idx)}
+                      aria-label={`Remove photo ${idx + 1}`}
+                      className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/65 text-white"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                ))}
+
+                {photos.length < MAX_PHOTOS && (
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="flex h-72 w-32 shrink-0 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#D0D6DD] bg-[#FAFAFA] text-[#768190] transition-colors hover:border-[#37BD6B] hover:text-[#37BD6B]"
+                  >
+                    <Plus className="h-6 w-6" />
+                    <span className="text-xs font-bold">Add Photo</span>
+                  </button>
+                )}
+              </div>
+              <p className="text-[11px] text-[#768190]">
+                {photos.length}/{MAX_PHOTOS} photos selected • Swipe to preview
+              </p>
+            </div>
           )}
 
           <div className="space-y-1.5">
@@ -176,7 +236,7 @@ export default function ExploreCreatePage() {
         <button
           type="submit"
           form="explore-post-form"
-          disabled={!selectedFile || submitting}
+          disabled={photos.length === 0 || submitting}
           className="pointer-events-auto flex min-h-[48px] w-full max-w-[354px] items-center justify-center gap-2 rounded-2xl bg-[#37BD6B] text-sm font-bold text-white shadow-sm transition-opacity disabled:opacity-45"
         >
           {submitting && <Loader2 className="h-4 w-4 animate-spin" />}

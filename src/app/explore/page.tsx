@@ -20,11 +20,13 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { CommentBottomSheet } from "@/components/explore/CommentBottomSheet";
+import { PostPhotoCarousel } from "@/components/explore/PostPhotoCarousel";
 import { StoryViewerModal } from "@/components/explore/StoryViewerModal";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { useToast } from "@/components/ui/Toast";
 import {
   formatRelativeTime,
+  getPostImages,
   type ExploreCommentItem,
   type ExplorePostItem,
   type ExploreStoryCommentItem,
@@ -37,6 +39,7 @@ interface RawPostRow {
   username: string;
   avatar_url: string | null;
   image_url: string;
+  image_urls?: string[] | null;
   caption: string;
   location_name: string | null;
   created_at: string;
@@ -174,6 +177,7 @@ export default function ExplorePage() {
         const likeUsers = likesByPost.get(p.id) ?? new Set<string>();
         return {
           ...p,
+          image_urls: getPostImages(p),
           likes_count: likeUsers.size,
           liked_by_me: Boolean(userId && likeUsers.has(userId)),
           saved_by_me: savedPostIds.has(p.id),
@@ -694,20 +698,14 @@ export default function ExplorePage() {
                     )}
                   </div>
 
-                  {/* Post Photo */}
-                  <div
+                  {/* Post Photos (swipeable carousel if multiple) */}
+                  <PostPhotoCarousel
+                    images={getPostImages(post)}
+                    alt={post.caption || `Post by ${post.username}`}
                     onDoubleClick={() => {
                       if (!post.liked_by_me) void handleToggleLike(post);
                     }}
-                    className="relative w-full bg-[#E7EAEE]"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={post.image_url}
-                      alt={post.caption || `Post by ${post.username}`}
-                      className="max-h-[440px] w-full object-cover"
-                    />
-                  </div>
+                  />
 
                   {/* Actions Row: Love, Comment, Share & Save */}
                   <div className="px-3.5 pt-3 pb-3.5 space-y-2">

@@ -16,6 +16,7 @@ export interface ExplorePostItem {
   username: string;
   avatar_url: string | null;
   image_url: string;
+  image_urls?: string[];
   caption: string;
   location_name: string | null;
   created_at: string;
@@ -24,6 +25,16 @@ export interface ExplorePostItem {
   liked_by_me: boolean;
   saved_by_me: boolean;
   comments: ExploreCommentItem[];
+}
+
+export function getPostImages(post: {
+  image_url?: string | null;
+  image_urls?: string[] | null;
+}): string[] {
+  if (Array.isArray(post.image_urls) && post.image_urls.length > 0) {
+    return post.image_urls.filter((u): u is string => Boolean(u));
+  }
+  return post.image_url ? [post.image_url] : [];
 }
 
 export interface ExploreStoryCommentItem {

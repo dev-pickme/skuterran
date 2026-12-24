@@ -2,12 +2,19 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { Camera, Check, Loader2, MapPin } from "lucide-react";
+import { Check, Loader2, Plus, X } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
-import { uploadExplorePhoto } from "@/lib/explore-media";
+import { getPostImages, uploadExplorePhoto } from "@/lib/explore-media";
 import { useToast } from "@/components/ui/Toast";
+
+interface NewPhotoItem {
+  file: File;
+  previewUrl: string;
+}
+
+const MAX_PHOTOS = 10;
 
 export default function EditExplorePostPage() {
   const params = useParams<{ id: string }>();
@@ -17,12 +24,12 @@ export default function EditExplorePostPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
-  const [imageUrl, setImageUrl] = useState<string>("");
-  const [newFile, setNewFile] = useState<File | null>(null);
-  const [newPreviewUrl, setNewPreviewUrl] = useState<string | null>(null);
+  const [existingUrls, setExistingUrls] = useState<string[]>([]);
+  const [newPhotos, setNewPhotos] = useState<NewPhotoItem[]>([]);
   const [caption, setCaption] = useState("");
-  const [locationName, setLocationName] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const newPhotosRef = useRef<NewPhotoItem[]>([]);
+  newPhotosRef.current = newPhotos;
 
   useEffect(() => {
     const loadPost = async () => {
@@ -50,9 +57,8 @@ export default function EditExplorePostPage() {
           return;
         }
 
-        setImageUrl(data.image_url);
+        setExistingUrls(getPostImages(data));
         setCaption(data.caption || "");
-        setLocationName(data.location_name || "");
       } finally {
         setLoading(false);
       }
@@ -62,40 +68,64 @@ export default function EditExplorePostPage() {
 
   useEffect(() => {
     return () => {
-      if (newPreviewUrl) URL.revokeObjectURL(newPreviewUrl);
+      newPhotosRef.current.forEach((p) => URL.revokeObjectURL(p.previewUrl));
     };
-  }, [newPreviewUrl]);
+  }, []);
+
+  const totalCount = existingUrls.length + newPhotos.length;
 
   const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (file.type && !file.type.startsWith("image/")) {
-      showToast("Phase 1 only supports photo uploads.", "error");
+    const incoming = Array.from(e.target.files ?? []);
+    e.target.value = "";
+    if (incoming.length === 0) return;
+
+    const remaining = MAX_PHOTOS - totalCount;
+    if (remaining <= 0) {
+      showToast(`Maximum ${MAX_PHOTOS} photos per post.`, "info");
       return;
     }
-    if (newPreviewUrl) URL.revokeObjectURL(newPreviewUrl);
-    setNewFile(file);
-    setNewPreviewUrl(URL.createObjectURL(file));
-    e.target.value = "";
+
+    const valid = incoming
+      .filter((f) => !f.type || f.type.startsWith("image/"))
+      .slice(0, remaining);
+    if (valid.length === 0) {
+      showToast("Please choose image files.", "error");
+      return;
+    }
+
+    setNewPhotos((prev) => [
+      ...prev,
+      ...valid.map((file) => ({
+        file,
+        previewUrl: URL.createObjectURL(file),
+      })),
+    ]);
   };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!userId || !params?.id || saving) return;
+    if (totalCount === 0) {
+      showToast("Post must have at least 1 photo.", "error");
+      return;
+    }
 
     setSaving(true);
     try {
-      let nextImageUrl = imageUrl;
-      if (newFile) {
-        nextImageUrl = await uploadExplorePhoto(userId, newFile, "feed");
+      const uploadedNewUrls: string[] = [];
+      for (const item of newPhotos) {
+        const url = await uploadExplorePhoto(userId, item.file, "feed");
+        uploadedNewUrls.push(url);
       }
+
+      const finalUrls = [...existingUrls, ...uploadedNewUrls];
 
       const { error } = await createClient()
         .from("explore_posts")
         .update({
-          image_url: nextImageUrl,
+          image_url: finalUrls[0],
+          image_urls: finalUrls,
           caption: caption.trim(),
-          location_name: locationName.trim() || null,
           updated_at: new Date().toISOString(),
         })
         .eq("id", params.id)
@@ -121,7 +151,7 @@ export default function EditExplorePostPage() {
 
   return (
     <AppShell hideNav>
-      <div className="space-y-5 pb-20">
+      <div className="space-y-5 pb-28">
         <PageHeader
           backHref="/explore"
           backLabel="Back to Explore"
@@ -134,30 +164,79 @@ export default function EditExplorePostPage() {
             <div className="h-24 animate-pulse rounded-2xl bg-[#FAFAFA]" />
           </div>
         ) : (
-          <form onSubmit={handleSave} className="space-y-4">
+          <form id="edit-post-form" onSubmit={handleSave} className="space-y-4">
             <input
               ref={fileInputRef}
               type="file"
               accept="image/*"
+              multiple
               onChange={handlePhotoChange}
               className="hidden"
             />
 
-            <div className="relative overflow-hidden rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={newPreviewUrl || imageUrl}
-                alt="Post photo"
-                className="max-h-96 w-full object-cover"
-              />
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-xl bg-black/70 px-3 py-2 text-xs font-semibold text-white"
-              >
-                <Camera className="h-3.5 w-3.5" />
-                <span>Change Photo</span>
-              </button>
+            <div className="flex gap-2.5 overflow-x-auto snap-x snap-mandatory pb-1 no-scrollbar">
+              {existingUrls.map((url, idx) => (
+                <div
+                  key={`existing-${url}-${idx}`}
+                  className="relative h-72 w-[82%] shrink-0 snap-center overflow-hidden rounded-2xl border border-[#E0E5E9] bg-[#E7EAEE]"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={url}
+                    alt={`Post photo ${idx + 1}`}
+                    className="h-full w-full object-cover"
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setExistingUrls((prev) => prev.filter((_, i) => i !== idx))
+                    }
+                    aria-label={`Remove photo ${idx + 1}`}
+                    className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/65 text-white"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              ))}
+
+              {newPhotos.map((item, idx) => (
+                <div
+                  key={`new-${item.previewUrl}-${idx}`}
+                  className="relative h-72 w-[82%] shrink-0 snap-center overflow-hidden rounded-2xl border border-[#E0E5E9] bg-[#E7EAEE]"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={item.previewUrl}
+                    alt={`New photo ${idx + 1}`}
+                    className="h-full w-full object-cover"
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setNewPhotos((prev) => {
+                        const target = prev[idx];
+                        if (target) URL.revokeObjectURL(target.previewUrl);
+                        return prev.filter((_, i) => i !== idx);
+                      })
+                    }
+                    aria-label="Remove photo"
+                    className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/65 text-white"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              ))}
+
+              {totalCount < MAX_PHOTOS && (
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="flex h-72 w-32 shrink-0 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#D0D6DD] bg-[#FAFAFA] text-[#768190] transition-colors hover:border-[#37BD6B] hover:text-[#37BD6B]"
+                >
+                  <Plus className="h-6 w-6" />
+                  <span className="text-xs font-bold">Add Photo</span>
+                </button>
+              )}
             </div>
 
             <div className="space-y-1.5">
@@ -173,37 +252,27 @@ export default function EditExplorePostPage() {
                 className="w-full rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] p-3 text-sm text-[#1C1C1E] placeholder-[#768190] focus:border-[#37BD6B] focus:outline-none"
               />
             </div>
-
-            <div className="space-y-1.5">
-              <label className="flex items-center gap-1 text-xs font-medium text-[#768190]">
-                <MapPin className="h-3.5 w-3.5 text-[#37BD6B]" />
-                <span>Location (optional)</span>
-              </label>
-              <input
-                type="text"
-                value={locationName}
-                onChange={(e) => setLocationName(e.target.value)}
-                maxLength={80}
-                placeholder="e.g. Senopati, South Jakarta"
-                className="h-11 w-full rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] px-3 text-sm text-[#1C1C1E] placeholder-[#768190] focus:border-[#37BD6B] focus:outline-none"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={saving}
-              className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-[#37BD6B] text-sm font-bold text-white transition-opacity disabled:opacity-50"
-            >
-              {saving ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Check className="h-4 w-4" />
-              )}
-              <span>{saving ? "Saving..." : "Save Changes"}</span>
-            </button>
           </form>
         )}
       </div>
+
+      {!loading && (
+        <div className="page-gutter pointer-events-none fixed inset-x-0 bottom-0 z-40 mx-auto flex w-full max-w-[402px] justify-center bg-gradient-to-b from-[#F3F5F700] to-[#F3F5F7] to-[34.135%] pb-[calc(env(safe-area-inset-bottom)+32px)] pt-8">
+          <button
+            type="submit"
+            form="edit-post-form"
+            disabled={saving || totalCount === 0}
+            className="pointer-events-auto flex min-h-[48px] w-full max-w-[354px] items-center justify-center gap-2 rounded-2xl bg-[#37BD6B] text-sm font-bold text-white shadow-sm transition-opacity disabled:opacity-45"
+          >
+            {saving ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Check className="h-4 w-4" />
+            )}
+            <span>{saving ? "Saving..." : "Save Changes"}</span>
+          </button>
+        </div>
+      )}
     </AppShell>
   );
 }
