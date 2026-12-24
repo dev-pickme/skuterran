@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { Shield, Trash2 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { ConfirmDeleteDialog } from "@/components/ui/ConfirmDeleteDialog";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { useToast } from "@/components/ui/Toast";
 
@@ -80,35 +81,15 @@ export default function PrivacyLocationSettingsPage() {
           )}
         </section>
 
-        {canDeleteHistory && confirmDeleteHistory && (
-          <div className="page-gutter fixed inset-0 z-[1200] flex items-center justify-center bg-black/75 py-4">
-            <div className="w-full max-w-sm rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA] p-6 space-y-4">
-              <h3 className="text-lg font-bold text-[#1C1C1E]">
-                Delete All History?
-              </h3>
-              <p className="text-sm text-[#768190]">
-                This action will permanently delete all your trip history and
-                cannot be undone.
-              </p>
-              <div className="grid grid-cols-2 gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setConfirmDeleteHistory(false)}
-                  className="rounded-xl border border-[#E0E5E9] bg-[#E7EAEE] py-2.5 text-sm font-medium text-[#1C1C1E]"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void handleDeleteHistory()}
-                  className="rounded-xl bg-[#F06464] py-2.5 text-sm font-semibold text-white"
-                >
-                  Delete All
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+        <ConfirmDeleteDialog
+          open={Boolean(canDeleteHistory && confirmDeleteHistory)}
+          title="Delete All History?"
+          message="This action will permanently delete all your trip history and cannot be undone."
+          cancelLabel="Cancel"
+          confirmLabel="Delete All"
+          onCancel={() => setConfirmDeleteHistory(false)}
+          onConfirm={() => void handleDeleteHistory()}
+        />
       </div>
     </AppShell>
   );

@@ -25,6 +25,7 @@ import {
   Maximize2,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
+import { ConfirmDeleteDialog } from "@/components/ui/ConfirmDeleteDialog";
 import { ShareRouteModal } from "@/components/trips/ShareRouteModal";
 import { useTracking } from "@/components/tracking/TrackingProvider";
 import { useUserSettings } from "@/hooks/useUserSettings";
@@ -1496,34 +1497,19 @@ export default function TrackingPage() {
         </div>
 
         {/* Stop Confirmation Modal */}
-        {showStopConfirm && (
-          <div className="page-gutter fixed inset-0 z-[1200] flex items-center justify-center bg-black/75 py-4">
-            <div className="w-full max-w-sm rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA] p-6 space-y-4">
-              <h3 className="text-lg font-bold text-[#1C1C1E]">
-                {isEn ? "End Trip?" : "Akhiri Perjalanan?"}
-              </h3>
-              <p className="text-sm text-[#768190]">
-                {isEn
-                  ? "GPS tracking will stop and your trip will be saved to your history."
-                  : "Tracking GPS akan dihentikan dan data perjalanan akan disimpan ke riwayat Anda."}
-              </p>
-              <div className="grid grid-cols-2 gap-3 pt-2">
-                <button
-                  onClick={() => setShowStopConfirm(false)}
-                  className="rounded-xl border border-[#E0E5E9] bg-[#E7EAEE] py-2.5 text-sm font-medium text-[#1C1C1E]"
-                >
-                  {isEn ? "Cancel" : "Batal"}
-                </button>
-                <button
-                  onClick={handleConfirmStop}
-                  className="rounded-xl bg-[#F06464] py-2.5 text-sm font-semibold text-white"
-                >
-                  {isEn ? "Yes, End Trip" : "Ya, Akhiri"}
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+        <ConfirmDeleteDialog
+          open={showStopConfirm}
+          title={isEn ? "End Trip?" : "Akhiri Perjalanan?"}
+          message={
+            isEn
+              ? "GPS tracking will stop and your trip will be saved to your history."
+              : "Tracking GPS akan dihentikan dan data perjalanan akan disimpan ke riwayat Anda."
+          }
+          cancelLabel={isEn ? "Cancel" : "Batal"}
+          confirmLabel={isEn ? "End Trip" : "Ya, Akhiri"}
+          onCancel={() => setShowStopConfirm(false)}
+          onConfirm={handleConfirmStop}
+        />
 
         {/* Trip Summary Modal */}
         {completedSummary && (

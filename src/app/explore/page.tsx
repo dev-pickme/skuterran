@@ -7,7 +7,6 @@ import {
   Bookmark,
   Heart,
   ImagePlus,
-  Loader2,
   MapPin,
   MessageCircle,
   MoreHorizontal,
@@ -25,6 +24,7 @@ import {
 } from "@/components/explore/CommentBottomSheet";
 import { PostPhotoCarousel } from "@/components/explore/PostPhotoCarousel";
 import { StoryViewerModal } from "@/components/explore/StoryViewerModal";
+import { ConfirmDeleteDialog } from "@/components/ui/ConfirmDeleteDialog";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { useToast } from "@/components/ui/Toast";
 import {
@@ -1060,36 +1060,18 @@ export default function ExplorePage() {
       </div>
 
       {/* Delete Post Confirmation Popup */}
-      {deleteTargetPost && (
-        <div className="fixed inset-0 z-[1350] flex items-center justify-center bg-black/65 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-sm rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA] p-5 shadow-2xl space-y-4">
-            <h3 className="text-base font-bold text-[#1C1C1E]">Delete Post?</h3>
-            <p className="text-xs leading-relaxed text-[#768190]">
-              This action cannot be undone. Your post, likes, and comments will
-              be permanently removed.
-            </p>
-            <div className="grid grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                disabled={deletingPost}
-                onClick={() => setDeleteTargetPost(null)}
-                className="min-h-[42px] rounded-xl border border-[#E0E5E9] bg-[#E7EAEE] text-xs font-semibold text-[#1C1C1E]"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                disabled={deletingPost}
-                onClick={() => void handleConfirmDeletePost()}
-                className="flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-[#F06464] text-xs font-bold text-white"
-              >
-                {deletingPost && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                <span>Delete</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <ConfirmDeleteDialog
+        open={Boolean(deleteTargetPost)}
+        title="Delete Post?"
+        message="This action cannot be undone. Your post, likes, and comments will be permanently removed."
+        cancelLabel="Cancel"
+        confirmLabel="Delete"
+        busy={deletingPost}
+        onCancel={() => {
+          if (!deletingPost) setDeleteTargetPost(null);
+        }}
+        onConfirm={() => void handleConfirmDeletePost()}
+      />
 
       {/* Comment Bottom Sheet */}
       {activeCommentPost && (

@@ -21,7 +21,7 @@ import {
 } from "@/lib/geo";
 import type { Trip } from "@/types/database";
 import { deleteTripAsAdmin } from "@/lib/admin";
-import { Bike, CheckCheck } from "lucide-react";
+import { Bike, CheckCheck, ChevronRight } from "lucide-react";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
 export default function HomePage() {
@@ -150,46 +150,78 @@ export default function HomePage() {
         )}
 
         {/* 1-5: Distance, Time, Total Trips, Avg Speed, Max Speed */}
-        <section className="space-y-3">
+        <section className="space-y-2.5">
           {loading ? (
-            <div className="space-y-3">
-              <div className="h-[76px] animate-pulse rounded-xl border border-[#E0E5E9] bg-[#FAFAFA]" />
-              <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-2.5">
+              <div className="h-[88px] animate-pulse rounded-2xl border border-[#E6EAEF] bg-white" />
+              <div className="grid grid-cols-2 gap-2.5">
                 {Array.from({ length: 4 }).map((_, i) => (
                   <div
                     key={i}
-                    className="h-[76px] animate-pulse rounded-xl border border-[#E0E5E9] bg-[#FAFAFA]"
+                    className="h-[82px] animate-pulse rounded-2xl border border-[#E6EAEF] bg-white"
                   />
                 ))}
               </div>
             </div>
           ) : (
-            <div className="space-y-3">
-              <div className="flex h-[76px] flex-col justify-between rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] p-3">
-                <div className="flex items-center gap-1.5 text-xs text-[#1C1C1E]/70">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/figma/latest/ccf366c63c7ee42b.svg" alt="" width="12" height="12" />
-                  <span>{isEn ? "Distance" : "Jarak"}</span>
+            <div className="space-y-2.5">
+              {/* Featured Distance Card */}
+              <div className="rounded-2xl border border-[#E6EAEF] bg-white p-4 shadow-[0_6px_20px_rgba(28,28,30,0.05)]">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-[#37BD6B]/12">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src="/figma/latest/ccf366c63c7ee42b.svg" alt="" width="14" height="14" />
+                    </span>
+                    <span className="text-xs font-semibold text-[#768190]">
+                      {isEn ? "Distance" : "Jarak"}
+                    </span>
+                  </div>
+                  <span className="rounded-full bg-[#37BD6B]/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#248A4D]">
+                    {isEn ? "Today" : "Hari Ini"}
+                  </span>
                 </div>
-                <div className="flex items-end gap-1.5">
-                  <span className="text-[28px] leading-7 font-bold tabular-nums text-[#1C1C1E]">{distFormatted.value}</span>
-                  <span className="text-base font-bold leading-none text-[#37BD6B]/70">{distFormatted.unitLabel}</span>
+                <div className="mt-3 flex items-baseline gap-1.5">
+                  <span className="text-[32px] font-bold leading-none tracking-tight tabular-nums text-[#1C1C1E]">
+                    {distFormatted.value}
+                  </span>
+                  <span className="text-sm font-bold text-[#37BD6B]">
+                    {distFormatted.unitLabel}
+                  </span>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              {/* 2x2 Bento Mini-Metrics */}
+              <div className="grid grid-cols-2 gap-2.5">
                 {[
                   { label: isEn ? "Time" : "Waktu", value: formatDuration(dailySummary.totalDurS), unit: "", icon: "54ba612519cb0f8a" },
                   { label: isEn ? "Total Trips" : "Total Perjalanan", value: String(dailySummary.tripCount), unit: "", icon: "78b5e85fa7c540c1" },
                   { label: isEn ? "Avg Speed" : "Kecepatan Rata-rata", value: avgFormatted.value, unit: avgFormatted.unitLabel, icon: "61bc22b254ef40f2" },
                   { label: isEn ? "Max Speed" : "Kecepatan Maks", value: maxFormatted.value, unit: maxFormatted.unitLabel, icon: "fc1ab02c5ea45ca0" },
                 ].map((stat) => (
-                  <div key={stat.icon} className="flex h-[76px] min-w-0 flex-col justify-between rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] p-3">
-                    <div className="flex items-center gap-2 text-xs text-[#1C1C1E]/70">
-                      <img src={`/figma/latest/${stat.icon}.svg`} alt="" width="12" height="12" />
-                      <span className="min-w-0 leading-[normal]">{stat.label}</span>
+                  <div
+                    key={stat.icon}
+                    className="flex min-w-0 flex-col justify-between rounded-2xl border border-[#E6EAEF] bg-white p-3.5 shadow-[0_2px_10px_rgba(28,28,30,0.03)]"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="min-w-0 truncate text-[11px] font-semibold text-[#768190]">
+                        {stat.label}
+                      </span>
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[#F3F5F7]">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={`/figma/latest/${stat.icon}.svg`} alt="" width="13" height="13" />
+                      </span>
                     </div>
-                    <div className="flex items-baseline flex-wrap gap-x-1 gap-y-1"><span className="text-lg font-bold leading-6 tabular-nums">{stat.value}</span>{stat.unit && <span className="text-xs text-[#37BD6B]/70">{stat.unit}</span>}</div>
+                    <div className="mt-2.5 flex flex-wrap items-baseline gap-x-1">
+                      <span className="text-[19px] font-bold leading-none tabular-nums text-[#1C1C1E]">
+                        {stat.value}
+                      </span>
+                      {stat.unit && (
+                        <span className="text-[11px] font-bold text-[#37BD6B]">
+                          {stat.unit}
+                        </span>
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>
@@ -199,29 +231,96 @@ export default function HomePage() {
 
         <section className="space-y-3">
           <h2 className="section-title text-[#768190]">MENU</h2>
-          <div className="grid h-[120px] grid-cols-4 gap-3">
-            {[
-              { href: "/spark", label: "Spark", icon: "45cac4c5774e750d" },
-              ...(isAdmin ? [{ href: "/scolist", label: "Scolist", icon: "scolist" }] : []),
-              isAdmin
-                ? { href: "/approval", label: isEn ? "Approval" : "Persetujuan", icon: "approval" }
-                : { href: "/charger", label: "Charger", icon: "9b3f03780b14e9bf" },
-              { href: "/competition", label: isEn ? "Competition" : "Kompetisi", icon: "15ec5a977acc96e2" },
-            ].filter((item) => isAdmin ? item.href !== "/competition" : item.href !== "/charger" && item.href !== "/competition").map((item) => (
-              <Link key={item.href} href={item.href} prefetch={item.href === "/spark" || item.href === "/scolist"} onPointerEnter={item.href === "/spark" ? preloadSpark : undefined} onFocus={item.href === "/spark" ? preloadSpark : undefined} onTouchStart={item.href === "/spark" ? preloadSpark : undefined} aria-disabled={item.href !== "/spark" && item.href !== "/approval" && item.href !== "/scolist"} tabIndex={item.href !== "/spark" && item.href !== "/approval" && item.href !== "/scolist" ? -1 : undefined} onClick={item.href !== "/spark" && item.href !== "/approval" && item.href !== "/scolist" ? (event) => event.preventDefault() : undefined} className={`flex h-full flex-col items-center justify-center gap-1.5 rounded-xl text-center ${item.href === "/competition" || item.href === "/charger" ? "cursor-default opacity-50" : "active:bg-[#FAFAFA]"}`}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <span className="relative flex h-10 w-10 items-center justify-center">
-                  {item.icon === "approval" ? <CheckCheck className="h-6 w-6 text-[#37BD6B]" /> : item.icon === "scolist" ? <Bike className="h-6 w-6 text-[#37BD6B]" /> : <img src={`/figma/latest/${item.icon}.svg`} alt="" width="24" height="24" />}
-                  {item.icon === "approval" && pendingApprovalCount > 0 && (
-                    <span aria-label={`${pendingApprovalCount} pending approvals`} className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-[#F3F5F7] bg-[#F06464] px-0.5 text-[9px] font-bold leading-none text-white">
-                      {pendingApprovalCount > 9 ? "9+" : pendingApprovalCount}
+          {(() => {
+            const menuItems = [
+              {
+                href: "/spark",
+                label: "Spark",
+                subtitle: isEn ? "Scooter parking spots nearby" : "Lokasi parkir skuter terdekat",
+                icon: "45cac4c5774e750d",
+              },
+              ...(isAdmin
+                ? [
+                    {
+                      href: "/scolist",
+                      label: "Scolist",
+                      subtitle: isEn ? "Manage scooter catalog" : "Kelola katalog skuter",
+                      icon: "scolist",
+                    },
+                    {
+                      href: "/approval",
+                      label: isEn ? "Approval" : "Persetujuan",
+                      subtitle: isEn ? "Review submissions" : "Tinjau pengajuan",
+                      icon: "approval",
+                    },
+                  ]
+                : []),
+            ];
+
+            if (menuItems.length === 1) {
+              const item = menuItems[0];
+              return (
+                <Link
+                  href={item.href}
+                  prefetch
+                  onPointerEnter={preloadSpark}
+                  onFocus={preloadSpark}
+                  onTouchStart={preloadSpark}
+                  className="flex items-center justify-between gap-3 rounded-2xl border border-[#E6EAEF] bg-white p-3.5 shadow-[0_2px_10px_rgba(28,28,30,0.03)] transition-transform active:scale-[0.99]"
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#37BD6B]/12">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={`/figma/latest/${item.icon}.svg`} alt="" width="22" height="22" />
                     </span>
-                  )}
-                </span>
-                <span className="h-[30px] text-xs font-bold text-[#1C1C1E]">{item.label}</span>
-              </Link>
-            ))}
-          </div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-[#1C1C1E]">{item.label}</p>
+                      <p className="truncate text-[11px] text-[#768190]">{item.subtitle}</p>
+                    </div>
+                  </div>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-[#929AA5]" />
+                </Link>
+              );
+            }
+
+            return (
+              <div className="grid grid-cols-3 gap-2.5">
+                {menuItems.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    prefetch={item.href === "/spark" || item.href === "/scolist"}
+                    onPointerEnter={item.href === "/spark" ? preloadSpark : undefined}
+                    onFocus={item.href === "/spark" ? preloadSpark : undefined}
+                    onTouchStart={item.href === "/spark" ? preloadSpark : undefined}
+                    className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-[#E6EAEF] bg-white px-2.5 py-3.5 text-center shadow-[0_2px_10px_rgba(28,28,30,0.03)] transition-transform active:scale-[0.98]"
+                  >
+                    <span className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-[#37BD6B]/12">
+                      {item.icon === "approval" ? (
+                        <CheckCheck className="h-[22px] w-[22px] text-[#37BD6B]" />
+                      ) : item.icon === "scolist" ? (
+                        <Bike className="h-[22px] w-[22px] text-[#37BD6B]" />
+                      ) : (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={`/figma/latest/${item.icon}.svg`} alt="" width="22" height="22" />
+                      )}
+                      {item.icon === "approval" && pendingApprovalCount > 0 && (
+                        <span
+                          aria-label={`${pendingApprovalCount} pending approvals`}
+                          className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-white bg-[#FF3B30] px-1 text-[9px] font-bold leading-none text-white"
+                        >
+                          {pendingApprovalCount > 9 ? "9+" : pendingApprovalCount}
+                        </span>
+                      )}
+                    </span>
+                    <span className="text-xs font-bold leading-tight text-[#1C1C1E]">
+                      {item.label}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            );
+          })()}
         </section>
 
         {/* Skuterran Leaderboard Banner (below MENU) */}
