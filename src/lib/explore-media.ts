@@ -119,6 +119,82 @@ export function groupStoriesByUser(
   return { myGroup, otherGroups, allGroups };
 }
 
+export async function loadUserActiveStoryGroup(
+  supabase: ReturnType<typeof createClient>,
+  targetUserId: string,
+  viewerUserId: string | null
+): Promise<ExploreStoryGroup | null> {
+  try {
+    const { data: rows, error } = await supabase
+      .from("explore_stories")
+      .select("*")
+      .eq("user_id", targetUserId)
+      .gt("expires_at", new Date().toISOString())
+      .order("created_at", { ascending: true })
+      .limit(40);
+
+    if (error || !rows || rows.length === 0) return null;
+
+    const storyIds = rows.map((r) => r.id as string);
+    const [likesRes, commentsRes] = await Promise.all([
+      supabase
+        .from("explore_story_likes")
+        .select("story_id, user_id")
+        .in("story_id", storyIds),
+      supabase
+        .from("explore_story_comments")
+        .select("*")
+        .in("story_id", storyIds)
+        .order("created_at", { ascending: true }),
+    ]);
+
+    const likesMap = new Map<string, Set<string>>();
+    for (const row of (likesRes.data ?? []) as {
+      story_id: string;
+      user_id: string;
+    }[]) {
+      const set = likesMap.get(row.story_id) ?? new Set<string>();
+      set.add(row.user_id);
+      likesMap.set(row.story_id, set);
+    }
+
+    const commentsMap = new Map<string, ExploreStoryCommentItem[]>();
+    for (const row of (commentsRes.data ?? []) as ExploreStoryCommentItem[]) {
+      const list = commentsMap.get(row.story_id) ?? [];
+      list.push(row);
+      commentsMap.set(row.story_id, list);
+    }
+
+    const stories: ExploreStoryItem[] = rows.map((r) => {
+      const likeUsers = likesMap.get(r.id as string) ?? new Set<string>();
+      return {
+        id: r.id as string,
+        user_id: r.user_id as string,
+        username: (r.username as string) || "Rider",
+        avatar_url: (r.avatar_url as string | null) ?? null,
+        image_url: r.image_url as string,
+        caption: (r.caption as string) || "",
+        created_at: r.created_at as string,
+        expires_at: r.expires_at as string,
+        likes_count: likeUsers.size,
+        liked_by_me: Boolean(viewerUserId && likeUsers.has(viewerUserId)),
+        comments: commentsMap.get(r.id as string) ?? [],
+      };
+    });
+
+    const latest = stories[stories.length - 1];
+    return {
+      user_id: targetUserId,
+      username: latest.username,
+      avatar_url: latest.avatar_url,
+      stories,
+      latest_at: latest.created_at,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export function formatRelativeTime(iso: string): string {
   const diffSec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
   if (diffSec < 60) return "Just now";

@@ -20,10 +20,17 @@ import { getAchievements } from "@/lib/achievements";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { useUserSettings } from "@/hooks/useUserSettings";
 import { AvatarCropModal } from "@/components/akun/AvatarCropModal";
+import { StoryViewerModal } from "@/components/explore/StoryViewerModal";
 import { ProfileStatsGrid } from "@/components/profile/ProfileStatsGrid";
 import { useToast } from "@/components/ui/Toast";
 import { useUserPresence } from "@/components/presence/UserPresenceProvider";
 import { fetchUserWeekRank } from "@/lib/eco-stats";
+import {
+  loadUserActiveStoryGroup,
+  type ExploreStoryCommentItem,
+  type ExploreStoryGroup,
+  type ExploreStoryItem,
+} from "@/lib/explore-media";
 import {
   calculateAverageSpeedKmh,
   formatDistance,
@@ -39,14 +46,20 @@ function AkunContent() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [email, setEmail] = useState<string>("");
   const [localUsername, setLocalUsername] = useState<string>("Rider Lokal");
+  const [localFullName, setLocalFullName] = useState<string>("");
   const [localScooterId, setLocalScooterId] = useState<string | null>(null);
   const [localAvatarUrl, setLocalAvatarUrl] = useState<string | null>(null);
   const [authMetaUsername, setAuthMetaUsername] = useState<string>("");
+  const [authMetaFullName, setAuthMetaFullName] = useState<string>("");
   const [userId, setUserId] = useState<string | null>(null);
   const [trips, setTrips] = useState<Trip[]>([]);
   const [myPosts, setMyPosts] = useState<
     { id: string; image_url: string; caption: string }[]
   >([]);
+  const [myStoryGroup, setMyStoryGroup] = useState<ExploreStoryGroup | null>(
+    null
+  );
+  const [showStoryViewer, setShowStoryViewer] = useState(false);
   const [activeTab, setActiveTab] = useState<
     "posts" | "stats" | "achievements" | "scooter"
   >("posts");
@@ -65,6 +78,8 @@ function AkunContent() {
       if (savedScooter) setLocalScooterId(savedScooter);
       const savedName = localStorage.getItem("skuterran_local_username");
       if (savedName) setLocalUsername(savedName);
+      const savedFullName = localStorage.getItem("skuterran_local_fullname");
+      if (savedFullName) setLocalFullName(savedFullName);
       const savedAvatar = localStorage.getItem("skuterran_local_avatar");
       if (savedAvatar) setLocalAvatarUrl(savedAvatar);
     } catch {
@@ -91,25 +106,36 @@ function AkunContent() {
         if (typeof user.user_metadata?.username === "string") {
           setAuthMetaUsername(user.user_metadata.username.trim());
         }
+        if (typeof user.user_metadata?.full_name === "string") {
+          setAuthMetaFullName(user.user_metadata.full_name.trim());
+        }
 
-        const [{ data: prof }, { data: tripData }, followRes, postsRes, computedWeekRank] =
-          await Promise.all([
-            supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
-            supabase
-              .from("trips")
-              .select("*")
-              .eq("user_id", user.id)
-              .eq("status", "completed"),
-            supabase.rpc("get_my_follow_counts"),
-            supabase
-              .from("explore_posts")
-              .select("id, image_url, caption")
-              .eq("user_id", user.id)
-              .order("created_at", { ascending: false })
-              .limit(60),
-            fetchUserWeekRank(supabase, user.id),
-          ]);
+        const [
+          { data: prof },
+          { data: tripData },
+          followRes,
+          postsRes,
+          computedWeekRank,
+          activeStoryGroup,
+        ] = await Promise.all([
+          supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
+          supabase
+            .from("trips")
+            .select("*")
+            .eq("user_id", user.id)
+            .eq("status", "completed"),
+          supabase.rpc("get_my_follow_counts"),
+          supabase
+            .from("explore_posts")
+            .select("id, image_url, caption")
+            .eq("user_id", user.id)
+            .order("created_at", { ascending: false })
+            .limit(60),
+          fetchUserWeekRank(supabase, user.id),
+          loadUserActiveStoryGroup(supabase, user.id, user.id),
+        ]);
         setWeekRank(computedWeekRank);
+        setMyStoryGroup(activeStoryGroup);
 
         if (prof) {
           const typedProf = prof as Profile;
@@ -287,7 +313,13 @@ function AkunContent() {
     authMetaUsername ||
     (email ? email.split("@")[0] : localUsername) ||
     "Rider";
+  const displayName =
+    profile?.full_name?.trim() ||
+    authMetaFullName ||
+    localFullName ||
+    displayUsername;
   const displayAvatarUrl = profile?.avatar_url || localAvatarUrl || null;
+  const hasActiveStory = Boolean(myStoryGroup && myStoryGroup.stories.length > 0);
   const isOnline = Boolean(userId && isUserOnline(userId));
   const catalogScooter = useSelectedScooter();
   const activeScooter = catalogScooter ?? getScooterById(profile?.scooter_id ?? localScooterId);
@@ -318,9 +350,9 @@ function AkunContent() {
         </div>
       ) : (
         <div>
-          {/* Top Bar: @username + Burger Menu */}
-          <div className="flex h-12 items-center justify-between gap-2">
-            <h1 className="flex min-w-0 items-center gap-1.5 page-title text-[#1C1C1E]">
+          {/* Top Bar: centered @username + right Burger Menu */}
+          <div className="relative flex h-12 items-center justify-center">
+            <h1 className="flex max-w-full items-center gap-1.5 px-12 page-title text-[#1C1C1E]">
               <span className="truncate">@{displayUsername}</span>
               <span
                 aria-label={isOnline ? "Online" : "Offline"}
@@ -333,7 +365,7 @@ function AkunContent() {
             <Link
               href="/setting"
               aria-label="Open Settings"
-              className="flex h-11 w-11 items-center justify-center rounded-xl text-[#1C1C1E] transition-colors hover:bg-[#FAFAFA] hover:text-[#37BD6B]"
+              className="absolute right-0 flex h-11 w-11 items-center justify-center rounded-xl text-[#1C1C1E] transition-colors hover:bg-[#FAFAFA] hover:text-[#37BD6B]"
             >
               <Menu className="h-6 w-6" />
             </Link>
@@ -342,15 +374,35 @@ function AkunContent() {
           {/* Instagram-style Profile Hero: Avatar Left + Posts / Followers / Following Right */}
           <div className="mt-4 flex items-center gap-5">
             <div className="relative h-20 w-20 shrink-0">
-              {displayAvatarUrl ? (
+              {hasActiveStory ? (
+                <button
+                  type="button"
+                  onClick={() => setShowStoryViewer(true)}
+                  aria-label="View your story"
+                  className="flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-tr from-[#37BD6B] to-[#B6FF29] p-[2.5px]"
+                >
+                  <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full border-2 border-[#F3F5F7] bg-[#E7EAEE]">
+                    {displayAvatarUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={displayAvatarUrl}
+                        alt="Avatar"
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <User className="h-8 w-8 text-[#37BD6B]" />
+                    )}
+                  </div>
+                </button>
+              ) : displayAvatarUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={displayAvatarUrl}
                   alt="Avatar"
-                  className="h-20 w-20 rounded-full border-2 border-[#37BD6B] object-cover"
+                  className="h-20 w-20 rounded-full border border-[#E0E5E9] object-cover"
                 />
               ) : (
-                <div className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-[#37BD6B] bg-[#E7EAEE] text-[#37BD6B]">
+                <div className="flex h-20 w-20 items-center justify-center rounded-full border border-[#E0E5E9] bg-[#E7EAEE] text-[#37BD6B]">
                   <User className="h-8 w-8" />
                 </div>
               )}
@@ -405,7 +457,7 @@ function AkunContent() {
           {/* Bio / Name */}
           <div className="mt-3 space-y-0.5">
             <h2 className="truncate text-sm font-bold text-[#1C1C1E]">
-              {profile?.full_name?.trim() || displayUsername}
+              {displayName}
             </h2>
             <p className="text-xs text-[#768190]">
               {trips.length} {trips.length === 1 ? "trip" : "trips"} •{" "}
@@ -694,6 +746,102 @@ function AkunContent() {
             if (!uploading) setPendingAvatarFile(null);
           }}
           onConfirm={handleCroppedAvatarUpload}
+        />
+      )}
+
+      {showStoryViewer && myStoryGroup && (
+        <StoryViewerModal
+          key={myStoryGroup.user_id}
+          groups={[myStoryGroup]}
+          initialGroupIndex={0}
+          currentUserId={userId}
+          onToggleLike={async (story: ExploreStoryItem) => {
+            if (!userId) return;
+            const supabase = createClient();
+            const nextLiked = !story.liked_by_me;
+            setMyStoryGroup((prev) =>
+              prev
+                ? {
+                    ...prev,
+                    stories: prev.stories.map((s) =>
+                      s.id === story.id
+                        ? {
+                            ...s,
+                            liked_by_me: nextLiked,
+                            likes_count: Math.max(
+                              0,
+                              s.likes_count + (nextLiked ? 1 : -1)
+                            ),
+                          }
+                        : s
+                    ),
+                  }
+                : null
+            );
+            if (nextLiked) {
+              await supabase
+                .from("explore_story_likes")
+                .insert({ story_id: story.id, user_id: userId });
+            } else {
+              await supabase
+                .from("explore_story_likes")
+                .delete()
+                .eq("story_id", story.id)
+                .eq("user_id", userId);
+            }
+          }}
+          onAddComment={async (storyId: string, body: string) => {
+            if (!userId) return false;
+            const { data, error } = await createClient()
+              .from("explore_story_comments")
+              .insert({
+                story_id: storyId,
+                user_id: userId,
+                username: displayUsername,
+                avatar_url: displayAvatarUrl,
+                body,
+              })
+              .select("*")
+              .single();
+            if (error || !data) return false;
+            const created = data as ExploreStoryCommentItem;
+            setMyStoryGroup((prev) =>
+              prev
+                ? {
+                    ...prev,
+                    stories: prev.stories.map((s) =>
+                      s.id === storyId
+                        ? { ...s, comments: [...s.comments, created] }
+                        : s
+                    ),
+                  }
+                : null
+            );
+            return true;
+          }}
+          onDeleteStory={async (storyId: string) => {
+            if (!userId) return;
+            const { error } = await createClient()
+              .from("explore_stories")
+              .delete()
+              .eq("id", storyId)
+              .eq("user_id", userId);
+            if (error) {
+              showToast(error.message, "error");
+              return;
+            }
+            setMyStoryGroup((prev) => {
+              if (!prev) return null;
+              const remaining = prev.stories.filter((s) => s.id !== storyId);
+              if (remaining.length === 0) {
+                setShowStoryViewer(false);
+                return null;
+              }
+              return { ...prev, stories: remaining };
+            });
+            showToast("Story deleted.", "success");
+          }}
+          onClose={() => setShowStoryViewer(false)}
         />
       )}
     </div>

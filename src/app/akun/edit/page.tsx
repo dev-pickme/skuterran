@@ -74,6 +74,10 @@ export default function EditDataDiriPage() {
           typeof user.user_metadata?.username === "string"
             ? user.user_metadata.username.trim()
             : "";
+        const metaFullName =
+          typeof user.user_metadata?.full_name === "string"
+            ? user.user_metadata.full_name.trim()
+            : "";
         const fallbackName = user.email ? user.email.split("@")[0] : "Rider";
 
         const { data: prof, error: profErr } = await supabase
@@ -100,7 +104,7 @@ export default function EditDataDiriPage() {
           if ("created_at" in resolvedProf && typeof resolvedProf.created_at === "string") setJoinedAt(resolvedProf.created_at);
           const resolvedUsername =
             resolvedProf.username?.trim() || metaUsername || fallbackName;
-          const resolvedFullName = resolvedProf.full_name ?? "";
+          const resolvedFullName = resolvedProf.full_name?.trim() || metaFullName;
           setUsername(resolvedUsername);
           setInitialUsername(resolvedUsername);
           setFullName(resolvedFullName);
@@ -109,7 +113,8 @@ export default function EditDataDiriPage() {
           const resolvedUsername = metaUsername || fallbackName;
           setUsername(resolvedUsername);
           setInitialUsername(resolvedUsername);
-          setInitialFullName("");
+          setFullName(metaFullName);
+          setInitialFullName(metaFullName);
         }
       } finally {
         setLoading(false);
@@ -305,7 +310,10 @@ export default function EditDataDiriPage() {
       }
 
       await supabase.auth.updateUser({
-        data: { username: trimmedUsername },
+        data: {
+          username: trimmedUsername,
+          full_name: trimmedFullName || null,
+        },
       });
 
       showToast(
@@ -365,22 +373,33 @@ export default function EditDataDiriPage() {
       <div className="page-section-stack">
         <PageHeader
           backHref="/akun"
-          backLabel="Kembali ke Akun"
-          title="Ubah Data Diri"
+          backLabel="Back to Account"
+          title="Edit Profile"
         />
 
         {loading ? (
           <div className="h-56 animate-pulse rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA]" />
         ) : (
           <div className="space-y-4">
-            {/* Data Diri Card */}
+            {/* Profile Info Card */}
             <form
               onSubmit={handleSaveProfile}
               className="rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA] p-4 space-y-4"
             >
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#37BD6B]">
                 <User className="h-3.5 w-3.5" />
-                <span>Data Diri</span>
+                <span>Profile Details</span>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs text-[#768190]">Name</label>
+                <input
+                  type="text"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="Your display name"
+                  className="w-full rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] px-3.5 py-2.5 text-sm text-[#1C1C1E] focus:border-[#37BD6B] focus:outline-none"
+                />
               </div>
 
               <div className="space-y-1.5">
@@ -389,85 +408,56 @@ export default function EditDataDiriPage() {
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  placeholder={
-                    isEn
-                      ? "Enter username (min. 3 characters)"
-                      : "Masukkan username (min. 3 karakter)"
-                  }
-                  className="w-full rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] px-3.5 py-2.5 text-base text-sm text-[#1C1C1E] focus:border-[#37BD6B] focus:outline-none"
+                  placeholder="Enter username (min. 3 characters)"
+                  className="w-full rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] px-3.5 py-2.5 text-sm text-[#1C1C1E] focus:border-[#37BD6B] focus:outline-none"
                 />
                 {usernameStatus === "checking" && (
                   <p className="flex items-center gap-1.5 text-xs text-[#768190]">
                     <Loader2 className="h-3 w-3 animate-spin" />
-                    <span>
-                      {isEn
-                        ? "Checking username availability..."
-                        : "Memeriksa ketersediaan username..."}
-                    </span>
+                    <span>Checking username availability...</span>
                   </p>
                 )}
                 {usernameStatus === "available" && (
                   <p className="flex items-center gap-1.5 text-xs text-[#37BD6B]">
                     <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-                    <span>
-                      {isEn
-                        ? "Username is available."
-                        : "Username tersedia dan dapat digunakan."}
-                    </span>
+                    <span>Username is available.</span>
                   </p>
                 )}
                 {usernameStatus === "taken" && (
                   <p className="flex items-center gap-1.5 text-xs text-[#F06464]">
                     <AlertCircle className="h-3.5 w-3.5 shrink-0" />
-                    <span>
-                      {isEn
-                        ? "Username is already taken."
-                        : "Username sudah terdaftar, gunakan username lain."}
-                    </span>
+                    <span>Username is already taken.</span>
                   </p>
                 )}
                 {usernameStatus === "too_short" && (
-                  <p className="text-xs text-[#768190]">
-                    {isEn
-                      ? "Minimum 3 characters."
-                      : "Minimal 3 karakter."}
-                  </p>
+                  <p className="text-xs text-[#768190]">Minimum 3 characters.</p>
                 )}
                 {usernameStatus === "current" && (
-                  <p className="text-xs text-[#768190]">
-                    {isEn
-                      ? "Your current username."
-                      : "Username Anda saat ini."}
-                  </p>
+                  <p className="text-xs text-[#768190]">Your current username.</p>
                 )}
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-xs text-[#768190]">
-                  Nama Lengkap (Opsional)
-                </label>
-                <input
-                  type="text"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Nama lengkap Anda"
-                  className="w-full rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] px-3.5 py-2.5 text-base text-sm text-[#1C1C1E] focus:border-[#37BD6B] focus:outline-none"
-                />
               </div>
 
               <div className="space-y-1.5">
                 <label className="text-xs text-[#768190]">Email</label>
                 <input
                   type="email"
-                  value={email || "Mode Lokal"}
+                  value={email || "Local Mode"}
                   disabled
-                  className="w-full rounded-xl border border-[#E0E5E9] bg-[#F3F5F7]/60 px-3.5 py-2.5 text-base text-sm text-[#768190] opacity-75"
+                  className="w-full rounded-xl border border-[#E0E5E9] bg-[#F3F5F7]/60 px-3.5 py-2.5 text-sm text-[#768190] opacity-75"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs text-[#768190]">{isEn ? "Joined" : "Bergabung"}</label>
-                <p className="w-full rounded-xl border border-[#E0E5E9] bg-[#F3F5F7]/60 px-3.5 py-2.5 text-sm text-[#768190]">{joinedAt ? new Date(joinedAt).toLocaleDateString(isEn ? "en-US" : "id-ID", { day: "numeric", month: "long", year: "numeric" }) : "—"}</p>
+                <label className="text-xs text-[#768190]">Joined</label>
+                <p className="w-full rounded-xl border border-[#E0E5E9] bg-[#F3F5F7]/60 px-3.5 py-2.5 text-sm text-[#768190]">
+                  {joinedAt
+                    ? new Date(joinedAt).toLocaleDateString("en-US", {
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric",
+                      })
+                    : "—"}
+                </p>
               </div>
 
               <button
@@ -481,15 +471,7 @@ export default function EditDataDiriPage() {
                 }
                 className="flex min-h-[44px] w-full items-center justify-center rounded-xl bg-[#37BD6B] py-2.5 text-xs font-bold text-white hover:bg-[#37BD6B] disabled:opacity-40"
               >
-                <span>
-                  {savingProfile
-                    ? isEn
-                      ? "Saving..."
-                      : "Menyimpan..."
-                    : isEn
-                      ? "Save Profile"
-                      : "Simpan Data Diri"}
-                </span>
+                <span>{savingProfile ? "Saving..." : "Save Profile"}</span>
               </button>
             </form>
 
@@ -500,38 +482,38 @@ export default function EditDataDiriPage() {
             >
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#37BD6B]">
                 <KeyRound className="h-3.5 w-3.5" />
-                <span>Ubah Password</span>
+                <span>Change Password</span>
               </div>
 
               {!supabaseReady && (
                 <p className="text-xs text-[#768190]">
-                  Ubah password hanya tersedia saat terhubung dengan Supabase.
+                  Password changes are only available when connected to Supabase.
                 </p>
               )}
 
               <div className="space-y-1.5">
-                <label className="text-xs text-[#768190]">Password Baru</label>
+                <label className="text-xs text-[#768190]">New Password</label>
                 <input
                   type="password"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   disabled={!supabaseReady}
-                  placeholder="Minimal 6 karakter"
-                  className="w-full rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] px-3.5 py-2.5 text-base text-sm text-[#1C1C1E] focus:border-[#37BD6B] focus:outline-none disabled:opacity-50"
+                  placeholder="Minimum 6 characters"
+                  className="w-full rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] px-3.5 py-2.5 text-sm text-[#1C1C1E] focus:border-[#37BD6B] focus:outline-none disabled:opacity-50"
                 />
               </div>
 
               <div className="space-y-1.5">
                 <label className="text-xs text-[#768190]">
-                  Konfirmasi Password Baru
+                  Confirm New Password
                 </label>
                 <input
                   type="password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   disabled={!supabaseReady}
-                  placeholder="Ulangi password baru"
-                  className="w-full rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] px-3.5 py-2.5 text-base text-sm text-[#1C1C1E] focus:border-[#37BD6B] focus:outline-none disabled:opacity-50"
+                  placeholder="Repeat new password"
+                  className="w-full rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] px-3.5 py-2.5 text-sm text-[#1C1C1E] focus:border-[#37BD6B] focus:outline-none disabled:opacity-50"
                 />
               </div>
 

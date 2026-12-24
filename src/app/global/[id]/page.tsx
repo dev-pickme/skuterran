@@ -18,10 +18,17 @@ import { useUserSettings } from "@/hooks/useUserSettings";
 import { useToast } from "@/components/ui/Toast";
 import { useUserPresence } from "@/components/presence/UserPresenceProvider";
 import { getScooterById } from "@/data/scooters";
+import { StoryViewerModal } from "@/components/explore/StoryViewerModal";
 import { ProfileStatsGrid } from "@/components/profile/ProfileStatsGrid";
 import { getAchievements } from "@/lib/achievements";
 import { fetchUserWeekRank } from "@/lib/eco-stats";
-import { getPostImages } from "@/lib/explore-media";
+import {
+  getPostImages,
+  loadUserActiveStoryGroup,
+  type ExploreStoryCommentItem,
+  type ExploreStoryGroup,
+  type ExploreStoryItem,
+} from "@/lib/explore-media";
 import {
   calculateAverageSpeedKmh,
   formatDistance,
@@ -93,6 +100,9 @@ export default function FriendProfilePage() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [toggling, setToggling] = useState(false);
   const [weekRank, setWeekRank] = useState<number | null>(null);
+  const [riderStoryGroup, setRiderStoryGroup] =
+    useState<ExploreStoryGroup | null>(null);
+  const [showStoryViewer, setShowStoryViewer] = useState(false);
 
   const loadProfileData = useCallback(async () => {
     if (!isSupabaseConfigured() || !params?.id) {
@@ -115,7 +125,8 @@ export default function FriendProfilePage() {
       }
       setLoading(false);
 
-      const [tripsRes, postsRes, computedWeekRank] = await Promise.all([
+      const viewerId = session?.user.id ?? null;
+      const [tripsRes, postsRes, computedWeekRank, activeStoryGroup] = await Promise.all([
         supabase.rpc("get_rider_trips", { target_user_id: params.id }),
         supabase
           .from("explore_posts")
@@ -124,8 +135,10 @@ export default function FriendProfilePage() {
           .order("created_at", { ascending: false })
           .limit(60),
         fetchUserWeekRank(supabase, params.id),
+        loadUserActiveStoryGroup(supabase, params.id, viewerId),
       ]);
       setWeekRank(computedWeekRank);
+      setRiderStoryGroup(activeStoryGroup);
       if (tripsRes.data) setTrips(tripsRes.data as RiderTrip[]);
       if (postsRes.data) setPosts(postsRes.data as RiderPost[]);
     } catch (error) {
@@ -277,15 +290,35 @@ export default function FriendProfilePage() {
         {/* Instagram-style Profile Hero: Avatar Left + Posts / Followers / Following Right */}
         <section className="mt-4 space-y-3">
           <div className="flex items-center gap-5">
-            {rider.avatar_url ? (
+            {riderStoryGroup && riderStoryGroup.stories.length > 0 ? (
+              <button
+                type="button"
+                onClick={() => setShowStoryViewer(true)}
+                aria-label={`View @${rider.username}'s story`}
+                className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-[#37BD6B] to-[#B6FF29] p-[2.5px]"
+              >
+                <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full border-2 border-[#F3F5F7] bg-[#E7EAEE]">
+                  {rider.avatar_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={rider.avatar_url}
+                      alt={rider.username}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <User className="h-8 w-8 text-[#37BD6B]" />
+                  )}
+                </div>
+              </button>
+            ) : rider.avatar_url ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={rider.avatar_url}
                 alt={rider.username}
-                className="h-20 w-20 shrink-0 rounded-full border-2 border-[#37BD6B] object-cover"
+                className="h-20 w-20 shrink-0 rounded-full border border-[#E0E5E9] object-cover"
               />
             ) : (
-              <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full border-2 border-[#37BD6B] bg-[#E7EAEE] text-[#37BD6B]">
+              <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full border border-[#E0E5E9] bg-[#E7EAEE] text-[#37BD6B]">
                 <User className="h-8 w-8" />
               </div>
             )}
@@ -631,6 +664,108 @@ export default function FriendProfilePage() {
           </section>
         )}
       </main>
+
+      {showStoryViewer && riderStoryGroup && (
+        <StoryViewerModal
+          key={riderStoryGroup.user_id}
+          groups={[riderStoryGroup]}
+          initialGroupIndex={0}
+          currentUserId={currentUserId}
+          onToggleLike={async (story: ExploreStoryItem) => {
+            if (!currentUserId) return;
+            const supabase = createClient();
+            const nextLiked = !story.liked_by_me;
+            setRiderStoryGroup((prev) =>
+              prev
+                ? {
+                    ...prev,
+                    stories: prev.stories.map((s) =>
+                      s.id === story.id
+                        ? {
+                            ...s,
+                            liked_by_me: nextLiked,
+                            likes_count: Math.max(
+                              0,
+                              s.likes_count + (nextLiked ? 1 : -1)
+                            ),
+                          }
+                        : s
+                    ),
+                  }
+                : null
+            );
+            if (nextLiked) {
+              await supabase
+                .from("explore_story_likes")
+                .insert({ story_id: story.id, user_id: currentUserId });
+            } else {
+              await supabase
+                .from("explore_story_likes")
+                .delete()
+                .eq("story_id", story.id)
+                .eq("user_id", currentUserId);
+            }
+          }}
+          onAddComment={async (storyId: string, body: string) => {
+            if (!currentUserId) return false;
+            const supabase = createClient();
+            const { data: myProf } = await supabase
+              .from("profiles")
+              .select("username, avatar_url")
+              .eq("id", currentUserId)
+              .maybeSingle();
+            const { data, error } = await supabase
+              .from("explore_story_comments")
+              .insert({
+                story_id: storyId,
+                user_id: currentUserId,
+                username: myProf?.username || "Rider",
+                avatar_url: myProf?.avatar_url || null,
+                body,
+              })
+              .select("*")
+              .single();
+            if (error || !data) return false;
+            const created = data as ExploreStoryCommentItem;
+            setRiderStoryGroup((prev) =>
+              prev
+                ? {
+                    ...prev,
+                    stories: prev.stories.map((s) =>
+                      s.id === storyId
+                        ? { ...s, comments: [...s.comments, created] }
+                        : s
+                    ),
+                  }
+                : null
+            );
+            return true;
+          }}
+          onDeleteStory={async (storyId: string) => {
+            if (!currentUserId) return;
+            const { error } = await createClient()
+              .from("explore_stories")
+              .delete()
+              .eq("id", storyId)
+              .eq("user_id", currentUserId);
+            if (error) {
+              showToast(error.message, "error");
+              return;
+            }
+            setRiderStoryGroup((prev) => {
+              if (!prev) return null;
+              const remaining = prev.stories.filter((s) => s.id !== storyId);
+              if (remaining.length === 0) {
+                setShowStoryViewer(false);
+                return null;
+              }
+              return { ...prev, stories: remaining };
+            });
+            showToast("Story deleted.", "success");
+          }}
+          onClose={() => setShowStoryViewer(false)}
+        />
+      )}
     </AppShell>
   );
 }

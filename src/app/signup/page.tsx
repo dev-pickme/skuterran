@@ -14,6 +14,7 @@ export default function SignUpPage() {
   const router = useRouter();
   const { showToast } = useToast();
 
+  const [fullName, setFullName] = useState("");
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -34,22 +35,35 @@ export default function SignUpPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (username.trim().length < 3) {
-      showToast("Username minimal 3 karakter.", "error");
+    const trimmedName = fullName.trim();
+    const trimmedUsername = username.trim();
+
+    if (trimmedName.length < 2) {
+      showToast("Name must be at least 2 characters.", "error");
+      return;
+    }
+    if (trimmedUsername.length < 3) {
+      showToast("Username must be at least 3 characters.", "error");
       return;
     }
     if (password.length < 6) {
-      showToast("Password minimal 6 karakter.", "error");
+      showToast("Password must be at least 6 characters.", "error");
       return;
     }
     if (password !== confirmPassword) {
-      showToast("Konfirmasi password tidak cocok.", "error");
+      showToast("Passwords do not match.", "error");
       return;
     }
 
     if (!isSupabaseConfigured()) {
+      try {
+        localStorage.setItem("skuterran_local_fullname", trimmedName);
+        localStorage.setItem("skuterran_local_username", trimmedUsername);
+      } catch {
+        // Ignore
+      }
       showToast(
-        "Supabase belum dikonfigurasi di .env.local. Membuka mode preview.",
+        "Supabase is not configured in .env.local. Opening preview mode.",
         "info"
       );
       router.push("/home");
@@ -64,7 +78,8 @@ export default function SignUpPage() {
         password,
         options: {
           data: {
-            username: username.trim(),
+            username: trimmedUsername,
+            full_name: trimmedName,
           },
           emailRedirectTo: `${window.location.origin}/auth/callback`,
         },
@@ -75,19 +90,29 @@ export default function SignUpPage() {
         return;
       }
 
-      if (data.session) {
-        showToast("Akun berhasil dibuat!", "success");
+      if (data.session?.user) {
+        await supabase
+          .from("profiles")
+          .upsert(
+            {
+              id: data.session.user.id,
+              username: trimmedUsername,
+              full_name: trimmedName,
+            },
+            { onConflict: "id" }
+          );
+        showToast("Account created!", "success");
         router.push("/home");
         router.refresh();
       } else {
         showToast(
-          "Akun dibuat! Silakan cek email Anda untuk verifikasi sebelum login.",
+          "Account created! Check your email to verify before logging in.",
           "success"
         );
         router.push("/login");
       }
     } catch {
-      showToast("Gagal membuat akun.", "error");
+      showToast("Failed to create account.", "error");
     } finally {
       setLoading(false);
     }
@@ -99,10 +124,10 @@ export default function SignUpPage() {
         <div className="flex flex-col items-center text-center">
           <AppLogo className="mb-3 h-14 w-14 object-contain" />
           <h1 className="page-title tracking-tight text-[#1C1C1E]">
-            Buat Akun SKUTERRAN
+            Create SKUTERRAN Account
           </h1>
           <p className="mt-1 text-sm text-[#768190]">
-            Simpan riwayat perjalanan dan pantau statistik berkendara Anda.
+            Save your ride history and track your riding stats.
           </p>
         </div>
 
@@ -110,6 +135,23 @@ export default function SignUpPage() {
           onSubmit={handleSubmit}
           className="space-y-4 rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA] p-5"
         >
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium uppercase tracking-wider text-[#768190]">
+              Name
+            </label>
+            <div className="relative">
+              <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#768190]" />
+              <input
+                type="text"
+                required
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="Your display name"
+                className="w-full rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] py-2.5 pl-10 pr-4 text-sm text-[#1C1C1E] placeholder-[#768190]/60 focus:border-[#37BD6B] focus:outline-none"
+              />
+            </div>
+          </div>
+
           <div className="space-y-1.5">
             <label className="text-xs font-medium uppercase tracking-wider text-[#768190]">
               Username
@@ -122,7 +164,7 @@ export default function SignUpPage() {
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="rider_skuterran"
-                className="w-full rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] py-2.5 pl-10 pr-4 text-base text-sm text-[#1C1C1E] placeholder-[#768190]/60 focus:border-[#37BD6B] focus:outline-none"
+                className="w-full rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] py-2.5 pl-10 pr-4 text-sm text-[#1C1C1E] placeholder-[#768190]/60 focus:border-[#37BD6B] focus:outline-none"
               />
             </div>
           </div>
@@ -138,8 +180,8 @@ export default function SignUpPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="nama@email.com"
-                className="w-full rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] py-2.5 pl-10 pr-4 text-base text-sm text-[#1C1C1E] placeholder-[#768190]/60 focus:border-[#37BD6B] focus:outline-none"
+                placeholder="name@email.com"
+                className="w-full rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] py-2.5 pl-10 pr-4 text-sm text-[#1C1C1E] placeholder-[#768190]/60 focus:border-[#37BD6B] focus:outline-none"
               />
             </div>
           </div>
@@ -155,15 +197,15 @@ export default function SignUpPage() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Minimal 6 karakter"
-                className="w-full rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] py-2.5 pl-10 pr-4 text-base text-sm text-[#1C1C1E] placeholder-[#768190]/60 focus:border-[#37BD6B] focus:outline-none"
+                placeholder="Minimum 6 characters"
+                className="w-full rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] py-2.5 pl-10 pr-4 text-sm text-[#1C1C1E] placeholder-[#768190]/60 focus:border-[#37BD6B] focus:outline-none"
               />
             </div>
           </div>
 
           <div className="space-y-1.5">
             <label className="text-xs font-medium uppercase tracking-wider text-[#768190]">
-              Konfirmasi Password
+              Confirm Password
             </label>
             <div className="relative">
               <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#768190]" />
@@ -172,8 +214,8 @@ export default function SignUpPage() {
                 required
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="Ulangi password"
-                className="w-full rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] py-2.5 pl-10 pr-4 text-base text-sm text-[#1C1C1E] placeholder-[#768190]/60 focus:border-[#37BD6B] focus:outline-none"
+                placeholder="Repeat password"
+                className="w-full rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] py-2.5 pl-10 pr-4 text-sm text-[#1C1C1E] placeholder-[#768190]/60 focus:border-[#37BD6B] focus:outline-none"
               />
             </div>
           </div>
@@ -187,7 +229,7 @@ export default function SignUpPage() {
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
               <>
-                <span>Buat Akun</span>
+                <span>Create Account</span>
                 <ArrowRight className="h-4 w-4" />
               </>
             )}
@@ -196,7 +238,7 @@ export default function SignUpPage() {
           <div className="relative flex items-center py-1">
             <div className="flex-1 border-t border-[#E0E5E9]" />
             <span className="px-3 text-xs uppercase tracking-wider text-[#768190]">
-              atau
+              or
             </span>
             <div className="flex-1 border-t border-[#E0E5E9]" />
           </div>

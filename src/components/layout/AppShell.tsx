@@ -156,15 +156,15 @@ export function AppShell({
         </main>
       </div>
 
-      {/* Figma Navigation Bar (225:439) with raised Tracking center action */}
+      {/* Figma Navigation Bar (225:439) stretched to fill full screen width */}
       {!hideNav && !hideMobileNav && (
         <nav
           aria-label={isEn ? "Main navigation" : "Navigasi utama"}
-          className={`pointer-events-none fixed inset-x-0 bottom-0 z-[1100] mx-auto flex w-full max-w-[402px] justify-center bg-gradient-to-b from-transparent to-[34.135%] px-[24px] pb-[calc(env(safe-area-inset-bottom)+32px)] pt-8 ${
+          className={`pointer-events-none fixed inset-x-0 bottom-0 z-[1100] flex w-full justify-center bg-gradient-to-b from-transparent to-[34.135%] px-[12px] pb-[calc(env(safe-area-inset-bottom)+24px)] pt-8 ${
             isWhiteSurface ? "to-[#FFFFFF]" : "to-[#F3F5F7]"
           }`}
         >
-          <div className="pointer-events-auto flex h-[66px] w-full max-w-[354px] items-center gap-[8px] rounded-[60px] border border-[#F5F7F9] bg-[#FEFEFE] p-[6px] drop-shadow-[0px_4px_2px_rgba(146,154,165,0.2)]">
+          <div className="pointer-events-auto flex h-[66px] w-full items-center gap-[8px] rounded-[60px] border border-[#F5F7F9] bg-[#FEFEFE] p-[6px] drop-shadow-[0px_4px_2px_rgba(146,154,165,0.2)]">
             {navItems.map((item) => {
               const active = pathname.startsWith(item.href) || (item.href === "/akun" && pathname.startsWith("/setting"));
               if (item.href === "/tracking") {
