@@ -59,8 +59,8 @@
   isolation: isolate;
   margin-top: calc(0px - env(safe-area-inset-top) - 24px);
   margin-inline: calc(var(--page-gutter) * -1);
-  padding: env(safe-area-inset-top) var(--page-gutter) 0;
-  min-height: calc(env(safe-area-inset-top) + 50px);
+  padding: calc(env(safe-area-inset-top) + 24px) var(--page-gutter) 0;
+  min-height: calc(env(safe-area-inset-top) + 74px);
   background-color: #fff;
 }
 
@@ -75,8 +75,8 @@
 .page-header-surface-fullbleed {
   display: flex;
   align-items: center;
-  min-height: calc(env(safe-area-inset-top) + 50px);
-  padding: env(safe-area-inset-top) var(--page-gutter) 0;
+  min-height: calc(env(safe-area-inset-top) + 74px);
+  padding: calc(env(safe-area-inset-top) + 24px) var(--page-gutter) 0;
   background-color: #fff;
 }
 

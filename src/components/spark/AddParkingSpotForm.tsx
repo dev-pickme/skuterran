@@ -30,7 +30,7 @@ const PARKING_DRAFT_KEY = "skuterran_spark_add_draft_v1";
 const IMAGE_FILE_EXTENSION = /\.(avif|bmp|gif|heic|heif|jpe?g|png|webp)$/i;
 
 function isImageFile(file: File) {
-  return file.type.startsWith("image/") || IMAGE_FILE_EXTENSION.test(file.name);
+  return !file.type || file.type.startsWith("image/") || IMAGE_FILE_EXTENSION.test(file.name);
 }
 
 async function compressParkingPhoto(file: File): Promise<Blob> {
@@ -224,26 +224,37 @@ export function AddParkingSpotForm() {
   const handlePhotoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const input = event.currentTarget;
     const files = Array.from(input.files ?? []);
-    input.value = "";
     if (!files.length) {
+      input.value = "";
       setPhotoFeedback(isEn ? "No photo selected." : "Belum ada foto dipilih.");
       setPhotoFeedbackError(false);
       return;
     }
     const remaining = 3 - existingPhotos.length - photos.length;
     if (remaining <= 0) {
-      setPhotoFeedback(isEn ? "Maximum 3 photos allowed." : "Maksimal 3 foto.");
+      input.value = "";
+      const msg = isEn ? "Maximum 3 photos allowed." : "Maksimal 3 foto.";
+      setPhotoFeedback(msg);
       setPhotoFeedbackError(true);
+      showToast(msg, "info");
       return;
     }
     const selected = files.slice(0, remaining).filter(isImageFile);
     if (!selected.length) {
-      setPhotoFeedback(isEn ? "Choose an image file." : "Pilih file gambar.");
+      input.value = "";
+      const msg = isEn ? "Choose an image file." : "Pilih file gambar.";
+      setPhotoFeedback(msg);
       setPhotoFeedbackError(true);
+      showToast(msg, "error");
       return;
     }
-    setPhotos((current) => [...current, ...selected.map((file) => ({ file, previewUrl: URL.createObjectURL(file) }))].slice(0, 3));
-    const total = Math.min(existingPhotos.length + photos.length + selected.length, 3);
+    const nextPhotos = selected.map((file) => ({
+      file,
+      previewUrl: URL.createObjectURL(file),
+    }));
+    input.value = "";
+    setPhotos((current) => [...current, ...nextPhotos].slice(0, 3));
+    const total = Math.min(existingPhotos.length + photos.length + nextPhotos.length, 3);
     setPhotoFeedback(isEn ? `${total}/3 photos selected. Photos are compressed when you save.` : `${total}/3 foto dipilih. Foto dikompres saat disimpan.`);
     setPhotoFeedbackError(false);
   };
@@ -454,12 +465,29 @@ export function AddParkingSpotForm() {
               <p className="text-xs leading-[normal] text-[#1C1C1E]/70">{isEn ? "Location Photos *" : "Foto Lokasi *"}</p>
               <div className="flex items-center gap-3 overflow-x-auto">
                 <div className="flex min-w-0 items-center gap-3">
+                  <input
+                    id="parking-photo-input"
+                    ref={photoInputRef}
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    disabled={compressingPhoto || submitting}
+                    aria-label={isEn ? "Add parking photos" : "Tambah foto parkiran"}
+                    onChange={handlePhotoUpload}
+                    className="hidden"
+                  />
                   {existingPhotos.length + photos.length < 3 && (
-                    <div className="relative flex h-[113px] w-[113px] shrink-0 flex-col items-center justify-center gap-1.5 overflow-hidden rounded-xl border-2 border-dashed border-[#E0E5E9]">
+                    <button
+                      type="button"
+                      disabled={compressingPhoto || submitting}
+                      onClick={() => photoInputRef.current?.click()}
+                      className="flex h-[113px] w-[113px] shrink-0 flex-col items-center justify-center gap-1.5 overflow-hidden rounded-xl border-2 border-dashed border-[#E0E5E9] transition-colors hover:border-[#37BD6B] disabled:cursor-not-allowed disabled:opacity-50"
+                    >
                       <img src="/figma/latest/add-parking-icon-1.svg" alt="" width="24" height="24" />
-                      <span className="text-xs font-bold leading-[normal] text-[#1C1C1E]/70">{isEn ? "Required" : "Wajib"}</span>
-                      <input id="parking-photo-input" ref={photoInputRef} type="file" accept="image/*" multiple disabled={compressingPhoto || submitting} aria-label={isEn ? "Add parking photos" : "Tambah foto parkiran"} onChange={handlePhotoUpload} className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed" />
-                    </div>
+                      <span className="text-xs font-bold leading-[normal] text-[#1C1C1E]/70">
+                        {existingPhotos.length + photos.length === 0 ? (isEn ? "Required" : "Wajib") : (isEn ? "Add Photo" : "Tambah")}
+                      </span>
+                    </button>
                   )}
                   {existingPhotos.map((photoUrl, index) => (
                     <div key={`existing-${photoUrl}-${index}`} className="relative h-[113px] w-[113px] shrink-0 overflow-hidden rounded-xl">
@@ -481,7 +509,7 @@ export function AddParkingSpotForm() {
                   ))}
                 </div>
               </div>
-              <p role="status" aria-live="polite" className={`sr-only ${photoFeedbackError ? "text-[#F06464]" : "text-[#768190]"}`}>
+              <p role="status" aria-live="polite" className={photoFeedbackError ? "text-xs text-[#F06464]" : "sr-only text-[#768190]"}>
                 {compressingPhoto ? (isEn ? "Preparing selected photos…" : "Menyiapkan foto yang dipilih…") : photoFeedback || (isEn ? `${existingPhotos.length + photos.length}/3 photos selected` : `${existingPhotos.length + photos.length}/3 foto dipilih`)}
               </p>
             </section>
