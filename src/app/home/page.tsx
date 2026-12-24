@@ -261,6 +261,7 @@ export default function HomePage() {
                     shareLabel={isEn ? "Share trip" : "Bagikan perjalanan"}
                     onShare={() => setShareTrip(trip)}
                     onDelete={isAdmin && !trip.isDraft ? () => setPendingDeleteTripId(trip.id) : undefined}
+                    swipeToDelete={isAdmin && !trip.isDraft}
                     deleteLabel={isEn ? "Delete trip" : "Hapus perjalanan"}
                   />
                 );
