@@ -38,7 +38,6 @@ import {
   type ExploreStoryGroup,
   type ExploreStoryItem,
 } from "@/lib/explore-media";
-import { setPendingFeedFiles } from "@/lib/pending-explore-upload";
 
 interface RawPostRow {
   id: string;
@@ -627,26 +626,14 @@ export default function ExplorePage() {
             {showCreateChooser && (
               <div className="absolute left-0 top-12 z-40 w-40 rounded-2xl border border-[#E0E5E9] bg-[#FFFFFF] p-1.5 shadow-xl">
                 <div className="absolute -top-1.5 left-4 h-3 w-3 rotate-45 border-l border-t border-[#E0E5E9] bg-[#FFFFFF]" />
-                <label className="relative flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-bold text-[#1C1C1E] transition-colors hover:bg-[#F3F5F7]">
+                <Link
+                  href="/explore/create?type=feed"
+                  onClick={() => setShowCreateChooser(false)}
+                  className="relative flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-bold text-[#1C1C1E] transition-colors hover:bg-[#F3F5F7]"
+                >
                   <ImagePlus className="h-4 w-4 text-[#37BD6B]" />
                   <span>Feed</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    onChange={(e) => {
-                      const files = Array.from(e.target.files ?? []).filter(
-                        (f) => !f.type || f.type.startsWith("image/")
-                      );
-                      e.target.value = "";
-                      setShowCreateChooser(false);
-                      if (files.length === 0) return;
-                      setPendingFeedFiles(files);
-                      router.push("/explore/create?type=feed");
-                    }}
-                    className="hidden"
-                  />
-                </label>
+                </Link>
                 <Link
                   href="/explore/story"
                   onClick={() => setShowCreateChooser(false)}
