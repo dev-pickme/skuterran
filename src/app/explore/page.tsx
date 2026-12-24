@@ -19,13 +19,16 @@ import {
   User,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
-import { CommentBottomSheet } from "@/components/explore/CommentBottomSheet";
+import {
+  CommentBottomSheet,
+  type ReplyTarget,
+} from "@/components/explore/CommentBottomSheet";
 import { PostPhotoCarousel } from "@/components/explore/PostPhotoCarousel";
 import { StoryViewerModal } from "@/components/explore/StoryViewerModal";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { useToast } from "@/components/ui/Toast";
 import {
-  formatRelativeTime,
+  formatPostTimestamp,
   getPostImages,
   type ExploreCommentItem,
   type ExplorePostItem,
@@ -76,6 +79,11 @@ export default function ExplorePage() {
     useState<ExplorePostItem | null>(null);
   const [deletingPost, setDeletingPost] = useState(false);
   const [commentPostId, setCommentPostId] = useState<string | null>(null);
+  const [commentReplyTarget, setCommentReplyTarget] =
+    useState<ReplyTarget | null>(null);
+  const [expandedCaptions, setExpandedCaptions] = useState<Set<string>>(
+    () => new Set()
+  );
   const [storyViewerIndex, setStoryViewerIndex] = useState<number | null>(null);
 
   const loadExplore = useCallback(async () => {
@@ -340,18 +348,33 @@ export default function ExplorePage() {
     }
   };
 
-  const handleAddComment = async (postId: string, body: string) => {
+  const handleAddComment = async (
+    postId: string,
+    body: string,
+    parentId?: string | null
+  ) => {
     if (!currentUserId) return false;
     const supabase = createClient();
+    const payload: {
+      post_id: string;
+      user_id: string;
+      username: string;
+      avatar_url: string | null;
+      body: string;
+      parent_id?: string | null;
+    } = {
+      post_id: postId,
+      user_id: currentUserId,
+      username: myUsername,
+      avatar_url: myAvatarUrl,
+      body,
+    };
+    if (parentId) {
+      payload.parent_id = parentId;
+    }
     const { data, error } = await supabase
       .from("explore_post_comments")
-      .insert({
-        post_id: postId,
-        user_id: currentUserId,
-        username: myUsername,
-        avatar_url: myAvatarUrl,
-        body,
-      })
+      .insert(payload)
       .select("*")
       .single();
     if (error || !data) {
@@ -381,7 +404,12 @@ export default function ExplorePage() {
     setPosts((prev) =>
       prev.map((p) =>
         p.id === postId
-          ? { ...p, comments: p.comments.filter((c) => c.id !== commentId) }
+          ? {
+              ...p,
+              comments: p.comments.filter(
+                (c) => c.id !== commentId && c.parent_id !== commentId
+              ),
+            }
           : p
       )
     );
@@ -609,31 +637,36 @@ export default function ExplorePage() {
           ))}
         </section>
 
-        {/* Feed Posts */}
+        {/* Feed Posts (full-width edge-to-edge, no left/right margins) */}
         {loading ? (
-          <div className="space-y-4">
+          <div className="-mx-[24px] divide-y divide-[#E0E5E9]">
             {Array.from({ length: 2 }).map((_, i) => (
               <div
                 key={i}
-                className="h-96 animate-pulse rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA]"
+                className="h-96 animate-pulse bg-[#FFFFFF]"
               />
             ))}
           </div>
         ) : posts.length === 0 ? null : (
-          <div className="space-y-5">
+          <div className="-mx-[24px] divide-y divide-[#E0E5E9] border-t border-[#E0E5E9] bg-[#FFFFFF]">
             {posts.map((post) => {
               const isOwner = currentUserId === post.user_id;
-              const previewComments = post.comments.slice(0, 3);
+              const topLevelComments = post.comments.filter((c) => !c.parent_id);
+              const previewComments = (
+                topLevelComments.length > 0 ? topLevelComments : post.comments
+              ).slice(0, 3);
               const menuOpen = openMenuPostId === post.id;
+              const isCaptionExpanded = expandedCaptions.has(post.id);
+              const isLongCaption = post.caption.length > 90;
 
               return (
                 <article
                   key={post.id}
                   id={`post-${post.id}`}
-                  className="overflow-hidden rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA]"
+                  className="bg-[#FFFFFF]"
                 >
                   {/* Post Header */}
-                  <div className="relative flex items-center justify-between gap-3 px-3.5 py-3">
+                  <div className="relative flex items-center justify-between gap-3 px-3.5 py-2.5">
                     <Link
                       href={`/global/${post.user_id}`}
                       className="flex min-w-0 items-center gap-2.5"
@@ -643,26 +676,23 @@ export default function ExplorePage() {
                         <img
                           src={post.avatar_url}
                           alt={post.username}
-                          className="h-9 w-9 shrink-0 rounded-full border border-[#37BD6B] object-cover"
+                          className="h-8 w-8 shrink-0 rounded-full border border-[#E0E5E9] object-cover"
                         />
                       ) : (
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#37BD6B] bg-[#E7EAEE] text-[#37BD6B]">
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#E0E5E9] bg-[#E7EAEE] text-[#37BD6B]">
                           <User className="h-4 w-4" />
                         </div>
                       )}
                       <div className="min-w-0">
-                        <p className="truncate text-xs font-bold text-[#1C1C1E]">
-                          @{post.username}
+                        <p className="truncate text-[13px] font-bold text-[#1C1C1E]">
+                          {post.username}
                         </p>
-                        <p className="truncate text-[11px] text-[#768190]">
-                          {post.location_name ? (
-                            <span className="inline-flex items-center gap-0.5">
-                              <MapPin className="h-2.5 w-2.5" />
-                              {post.location_name} •{" "}
-                            </span>
-                          ) : null}
-                          {formatRelativeTime(post.created_at)}
-                        </p>
+                        {post.location_name && (
+                          <p className="inline-flex max-w-full items-center gap-0.5 truncate text-[11px] text-[#768190]">
+                            <MapPin className="h-2.5 w-2.5 shrink-0" />
+                            <span className="truncate">{post.location_name}</span>
+                          </p>
+                        )}
                       </div>
                     </Link>
 
@@ -675,7 +705,7 @@ export default function ExplorePage() {
                             setOpenMenuPostId(menuOpen ? null : post.id);
                           }}
                           aria-label="Post options"
-                          className="flex h-9 w-9 items-center justify-center rounded-full text-[#768190] hover:bg-[#E7EAEE] hover:text-[#1C1C1E]"
+                          className="flex h-9 w-9 items-center justify-center rounded-full text-[#1C1C1E] hover:bg-[#F3F5F7]"
                         >
                           <MoreHorizontal className="h-5 w-5" />
                         </button>
@@ -709,7 +739,7 @@ export default function ExplorePage() {
                     )}
                   </div>
 
-                  {/* Post Photos (swipeable carousel if multiple) */}
+                  {/* Post Photos (edge-to-edge full width) */}
                   <PostPhotoCarousel
                     images={getPostImages(post)}
                     alt={post.caption || `Post by ${post.username}`}
@@ -719,21 +749,21 @@ export default function ExplorePage() {
                   />
 
                   {/* Actions Row: Love, Comment, Share & Save */}
-                  <div className="px-3.5 pt-3 pb-3.5 space-y-2">
+                  <div className="space-y-1.5 px-3.5 pt-2.5 pb-3.5">
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3.5">
+                      <div className="flex items-center gap-4">
                         <button
                           type="button"
                           onClick={() => void handleToggleLike(post)}
                           aria-label={post.liked_by_me ? "Unlike" : "Like"}
-                          className={`flex items-center gap-1 transition-colors ${
+                          className={`flex items-center gap-1.5 transition-colors ${
                             post.liked_by_me
                               ? "text-[#F06464]"
                               : "text-[#1C1C1E] hover:text-[#F06464]"
                           }`}
                         >
                           <Heart
-                            className={`h-5 w-5 ${
+                            className={`h-6 w-6 ${
                               post.liked_by_me ? "fill-current" : ""
                             }`}
                           />
@@ -741,11 +771,19 @@ export default function ExplorePage() {
 
                         <button
                           type="button"
-                          onClick={() => setCommentPostId(post.id)}
+                          onClick={() => {
+                            setCommentReplyTarget(null);
+                            setCommentPostId(post.id);
+                          }}
                           aria-label="Comments"
-                          className="flex items-center gap-1 text-[#1C1C1E] hover:text-[#37BD6B]"
+                          className="flex items-center gap-1.5 text-[#1C1C1E] hover:text-[#37BD6B]"
                         >
-                          <MessageCircle className="h-5 w-5" />
+                          <MessageCircle className="h-6 w-6" />
+                          {post.comments.length > 0 && (
+                            <span className="text-[13px] font-semibold tabular-nums">
+                              {post.comments.length}
+                            </span>
+                          )}
                         </button>
 
                         <button
@@ -754,7 +792,7 @@ export default function ExplorePage() {
                           aria-label="Share post"
                           className="flex items-center gap-1 text-[#1C1C1E] hover:text-[#37BD6B]"
                         >
-                          <Share2 className="h-5 w-5" />
+                          <Share2 className="h-6 w-6" />
                         </button>
                       </div>
 
@@ -769,7 +807,7 @@ export default function ExplorePage() {
                         }`}
                       >
                         <Bookmark
-                          className={`h-5 w-5 ${
+                          className={`h-6 w-6 ${
                             post.saved_by_me ? "fill-current" : ""
                           }`}
                         />
@@ -777,27 +815,47 @@ export default function ExplorePage() {
                     </div>
 
                     {/* Likes count */}
-                    <p className="text-xs font-bold text-[#1C1C1E]">
+                    <p className="text-[13px] font-bold text-[#1C1C1E]">
                       {post.likes_count}{" "}
                       {post.likes_count === 1 ? "like" : "likes"}
                     </p>
 
                     {/* Caption */}
                     {post.caption && (
-                      <p className="text-xs leading-relaxed text-[#1C1C1E]">
-                        <span className="mr-1.5 font-bold">@{post.username}</span>
+                      <p className="text-[13px] leading-snug text-[#1C1C1E]">
+                        <span className="mr-1.5 font-bold">{post.username}</span>
                         <span className="whitespace-pre-wrap break-words">
-                          {post.caption}
+                          {isLongCaption && !isCaptionExpanded
+                            ? `${post.caption.slice(0, 90)}...`
+                            : post.caption}
                         </span>
+                        {isLongCaption && !isCaptionExpanded && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setExpandedCaptions((prev) => {
+                                const next = new Set(prev);
+                                next.add(post.id);
+                                return next;
+                              })
+                            }
+                            className="ml-1 font-normal text-[#768190]"
+                          >
+                            more
+                          </button>
+                        )}
                       </p>
                     )}
 
-                    {/* Comments Preview: 3 latest or "Add 1st comment" */}
+                    {/* Comments Preview: 3 latest or "Add 1st comment", tap Reply or comment to open sheet */}
                     {post.comments.length === 0 ? (
                       <button
                         type="button"
-                        onClick={() => setCommentPostId(post.id)}
-                        className="text-xs font-medium text-[#768190] hover:text-[#37BD6B]"
+                        onClick={() => {
+                          setCommentReplyTarget(null);
+                          setCommentPostId(post.id);
+                        }}
+                        className="block text-xs font-normal text-[#768190] hover:text-[#37BD6B]"
                       >
                         Add 1st comment
                       </button>
@@ -806,25 +864,69 @@ export default function ExplorePage() {
                         {post.comments.length > 3 && (
                           <button
                             type="button"
-                            onClick={() => setCommentPostId(post.id)}
-                            className="text-xs font-medium text-[#768190] hover:text-[#1C1C1E]"
+                            onClick={() => {
+                              setCommentReplyTarget(null);
+                              setCommentPostId(post.id);
+                            }}
+                            className="block text-xs font-normal text-[#768190] hover:text-[#1C1C1E]"
                           >
                             View all {post.comments.length} comments
                           </button>
                         )}
-                        {previewComments.map((c) => (
-                          <p
-                            key={c.id}
-                            className="text-xs leading-snug text-[#1C1C1E]"
-                          >
-                            <span className="mr-1.5 font-bold">
-                              @{c.username}
-                            </span>
-                            <span className="break-words">{c.body}</span>
-                          </p>
-                        ))}
+                        {previewComments.map((c) => {
+                          const replyCount = post.comments.filter(
+                            (r) => r.parent_id === c.id
+                          ).length;
+                          return (
+                            <div
+                              key={c.id}
+                              className="flex items-baseline justify-between gap-2 text-xs leading-snug text-[#1C1C1E]"
+                            >
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setCommentReplyTarget({
+                                    parentId: c.parent_id || c.id,
+                                    username: c.username,
+                                  });
+                                  setCommentPostId(post.id);
+                                }}
+                                className="min-w-0 flex-1 text-left"
+                              >
+                                <span className="mr-1.5 font-bold">
+                                  {c.username}
+                                </span>
+                                <span className="break-words">{c.body}</span>
+                                {replyCount > 0 && (
+                                  <span className="ml-1.5 text-[11px] text-[#768190]">
+                                    · {replyCount}{" "}
+                                    {replyCount === 1 ? "reply" : "replies"}
+                                  </span>
+                                )}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setCommentReplyTarget({
+                                    parentId: c.parent_id || c.id,
+                                    username: c.username,
+                                  });
+                                  setCommentPostId(post.id);
+                                }}
+                                className="shrink-0 text-[11px] font-semibold text-[#768190] hover:text-[#37BD6B]"
+                              >
+                                Reply
+                              </button>
+                            </div>
+                          );
+                        })}
                       </div>
                     )}
+
+                    {/* Post Timestamp */}
+                    <p className="pt-0.5 text-[11px] text-[#768190]">
+                      {formatPostTimestamp(post.created_at)}
+                    </p>
                   </div>
                 </article>
               );
@@ -871,11 +973,17 @@ export default function ExplorePage() {
           postTitle={`@${activeCommentPost.username}`}
           comments={activeCommentPost.comments}
           currentUserId={currentUserId}
-          onAddComment={(text) => handleAddComment(activeCommentPost.id, text)}
+          initialReplyTarget={commentReplyTarget}
+          onAddComment={(text, parentId) =>
+            handleAddComment(activeCommentPost.id, text, parentId)
+          }
           onDeleteComment={(cid) =>
             handleDeleteComment(activeCommentPost.id, cid)
           }
-          onClose={() => setCommentPostId(null)}
+          onClose={() => {
+            setCommentPostId(null);
+            setCommentReplyTarget(null);
+          }}
         />
       )}
 

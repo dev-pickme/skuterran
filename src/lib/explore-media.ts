@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/client";
 export interface ExploreCommentItem {
   id: string;
   post_id: string;
+  parent_id?: string | null;
   user_id: string;
   username: string;
   avatar_url: string | null;
@@ -73,6 +74,24 @@ export function formatRelativeTime(iso: string): string {
   return new Date(iso).toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
+  });
+}
+
+export function formatPostTimestamp(iso: string): string {
+  const date = new Date(iso);
+  const diffSec = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000));
+  if (diffSec < 60) return "Just now";
+  const mins = Math.floor(diffSec / 60);
+  if (mins < 60) return `${mins} ${mins === 1 ? "minute" : "minutes"} ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours} ${hours === 1 ? "hour" : "hours"} ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 7) return `${days} ${days === 1 ? "day" : "days"} ago`;
+  const sameYear = date.getFullYear() === new Date().getFullYear();
+  return date.toLocaleDateString("en-US", {
+    month: "long",
+    day: "numeric",
+    ...(sameYear ? {} : { year: "numeric" }),
   });
 }
 

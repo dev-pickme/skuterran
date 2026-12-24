@@ -10,7 +10,7 @@ import { formatRelativeTime } from "@/lib/explore-media";
 
 interface ExploreNotificationRow {
   activity_id: string;
-  activity_type: "post_like" | "post_comment" | "story_like" | "story_comment";
+  activity_type: "post_like" | "post_comment" | "post_reply" | "story_like" | "story_comment";
   actor_id: string;
   actor_username: string;
   actor_avatar_url: string | null;
@@ -46,6 +46,8 @@ export default function ExploreNotificationsPage() {
         return "liked your post.";
       case "post_comment":
         return `commented on your post: "${item.comment_body ?? ""}"`;
+      case "post_reply":
+        return `replied to your comment: "${item.comment_body ?? ""}"`;
       case "story_like":
         return "liked your story.";
       case "story_comment":
@@ -86,6 +88,7 @@ export default function ExploreNotificationsPage() {
             {items.map((item) => {
               const isComment =
                 item.activity_type === "post_comment" ||
+                item.activity_type === "post_reply" ||
                 item.activity_type === "story_comment";
               return (
                 <Link
