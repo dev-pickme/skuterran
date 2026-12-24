@@ -457,6 +457,17 @@ export default function ExplorePage() {
   };
 
   const myFirstStoryIdx = stories.findIndex((s) => s.user_id === currentUserId);
+  const otherStoryGroups = (() => {
+    const seen = new Set<string>();
+    const groups: { story: ExploreStoryItem; index: number }[] = [];
+    stories.forEach((story, index) => {
+      if (story.user_id === currentUserId) return;
+      if (seen.has(story.user_id)) return;
+      seen.add(story.user_id);
+      groups.push({ story, index });
+    });
+    return groups;
+  })();
   const activeCommentPost = posts.find((p) => p.id === commentPostId) ?? null;
 
   return (
@@ -569,12 +580,12 @@ export default function ExplorePage() {
             </span>
           </div>
 
-          {/* Active Stories */}
-          {stories.map((story, idx) => (
+          {/* Other Users' Active Stories (grouped 1 bubble per user; own stories live inside Your Story) */}
+          {otherStoryGroups.map(({ story, index }) => (
             <button
-              key={story.id}
+              key={story.user_id}
               type="button"
-              onClick={() => setStoryViewerIndex(idx)}
+              onClick={() => setStoryViewerIndex(index)}
               className="flex w-16 shrink-0 flex-col items-center gap-1.5"
             >
               <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-tr from-[#37BD6B] to-[#B6FF29] p-0.5">
