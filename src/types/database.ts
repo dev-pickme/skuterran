@@ -85,13 +85,17 @@ export interface RouteStep {
   distance_m: number;
   duration_s: number;
   name: string;
+  type?: string;
+  modifier?: string;
+  location?: [number, number]; // [lat, lon]
 }
 
 export interface OSRMRoute {
-  coordinates: [number, number][]; // [lat, lon] for Leaflet
+  coordinates: [number, number][]; // [lat, lon]
   distanceMeters: number;
   durationSeconds: number;
   steps: RouteStep[];
+  alternatives?: OSRMRoute[];
 }
 
 export interface LeaderboardEntry {

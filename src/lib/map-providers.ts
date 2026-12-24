@@ -75,39 +75,98 @@ export async function searchDestination(
     .slice(0, 6);
 }
 
-interface OSRMApiResponse {
-  code: string;
-  routes?: Array<{
-    distance: number;
-    duration: number;
-    geometry: {
-      coordinates: [number, number][]; // [lon, lat]
-    };
-    legs?: Array<{
-      steps?: Array<{
-        distance: number;
-        duration: number;
-        name: string;
-        maneuver?: {
-          type?: string;
-          modifier?: string;
-        };
-      }>;
+interface OSRMApiRoute {
+  distance: number;
+  duration: number;
+  geometry: {
+    coordinates: [number, number][]; // [lon, lat]
+  };
+  legs?: Array<{
+    steps?: Array<{
+      distance: number;
+      duration: number;
+      name: string;
+      maneuver?: {
+        type?: string;
+        modifier?: string;
+        location?: [number, number]; // [lon, lat]
+      };
     }>;
   }>;
 }
 
-function formatManeuver(type?: string, modifier?: string, name?: string): string {
-  const road = name ? ` ke ${name}` : "";
+interface OSRMApiResponse {
+  code: string;
+  routes?: OSRMApiRoute[];
+}
+
+export function formatRouteManeuver(
+  type?: string,
+  modifier?: string,
+  name?: string,
+  isEn = true
+): string {
+  const street = name?.trim() || "";
+  if (isEn) {
+    const onto = street ? ` onto ${street}` : "";
+    if (type === "depart") return street ? `Head out on ${street}` : "Start ride";
+    if (type === "arrive") return "Arrive at destination";
+    if (type === "roundabout" || type === "rotary") {
+      return `Enter roundabout${onto}`;
+    }
+    if (modifier === "uturn") return `Make a U-turn${onto}`;
+    if (type === "turn" || type === "end of road" || type === "fork" || type === "on ramp" || type === "off ramp" || type === "merge") {
+      if (modifier === "sharp left") return `Sharp left${onto}`;
+      if (modifier === "slight left") return `Keep left${onto}`;
+      if (modifier?.includes("left")) return `Turn left${onto}`;
+      if (modifier === "sharp right") return `Sharp right${onto}`;
+      if (modifier === "slight right") return `Keep right${onto}`;
+      if (modifier?.includes("right")) return `Turn right${onto}`;
+    }
+    return street ? `Continue on ${street}` : "Continue straight";
+  }
+
+  const road = street ? ` ke ${street}` : "";
   if (type === "depart") return `Mulai perjalanan${road}`;
   if (type === "arrive") return "Tiba di tujuan";
+  if (type === "roundabout" || type === "rotary") return `Masuk bundaran${road}`;
+  if (modifier === "uturn") return `Putar balik${road}`;
   if (type === "turn" || type === "end of road" || type === "fork") {
     if (modifier?.includes("left")) return `Belok kiri${road}`;
     if (modifier?.includes("right")) return `Belok kanan${road}`;
-    if (modifier === "uturn") return `Putar balik${road}`;
   }
-  if (type === "roundabout") return `Masuk bundaran${road}`;
-  return name ? `Lurus mengikuti ${name}` : "Lanjutkan perjalanan";
+  return street ? `Lurus mengikuti ${street}` : "Lanjutkan perjalanan";
+}
+
+function mapOsrmRoute(raw: OSRMApiRoute, isEn: boolean): OSRMRoute {
+  const coordinates: [number, number][] = raw.geometry.coordinates.map(
+    ([lon, lat]) => [lat, lon]
+  );
+
+  const steps: RouteStep[] = (raw.legs?.[0]?.steps || []).map((s) => ({
+    instruction: formatRouteManeuver(
+      s.maneuver?.type,
+      s.maneuver?.modifier,
+      s.name,
+      isEn
+    ),
+    distance_m: s.distance,
+    duration_s: s.duration,
+    name: s.name || "",
+    type: s.maneuver?.type,
+    modifier: s.maneuver?.modifier,
+    location:
+      Array.isArray(s.maneuver?.location) && s.maneuver.location.length >= 2
+        ? [s.maneuver.location[1], s.maneuver.location[0]]
+        : undefined,
+  }));
+
+  return {
+    coordinates,
+    distanceMeters: raw.distance,
+    durationSeconds: raw.duration,
+    steps,
+  };
 }
 
 export async function fetchRoute(
@@ -115,9 +174,14 @@ export async function fetchRoute(
   startLon: number,
   endLat: number,
   endLon: number,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  options?: { alternatives?: boolean; isEn?: boolean }
 ): Promise<OSRMRoute> {
-  const url = `${OSRM_BASE}/route/v1/driving/${startLon},${startLat};${endLon},${endLat}?overview=full&geometries=geojson&steps=true`;
+  const withAlternatives = options?.alternatives !== false;
+  const isEn = options?.isEn ?? true;
+  const url = `${OSRM_BASE}/route/v1/driving/${startLon},${startLat};${endLon},${endLat}?overview=full&geometries=geojson&steps=true&alternatives=${
+    withAlternatives ? "true" : "false"
+  }`;
 
   const res = await fetch(url, {
     signal,
@@ -130,26 +194,56 @@ export async function fetchRoute(
 
   const data = (await res.json()) as OSRMApiResponse;
   if (data.code !== "Ok" || !data.routes || data.routes.length === 0) {
-    throw new Error("Rute tidak ditemukan untuk tujuan ini.");
+    throw new Error(
+      isEn ? "No route found for this destination." : "Rute tidak ditemukan untuk tujuan ini."
+    );
   }
 
-  const route = data.routes[0];
-  // Convert GeoJSON [lon, lat] -> Leaflet [lat, lon]
-  const coordinates: [number, number][] = route.geometry.coordinates.map(
-    ([lon, lat]) => [lat, lon]
-  );
-
-  const steps: RouteStep[] = (route.legs?.[0]?.steps || []).map((s) => ({
-    instruction: formatManeuver(s.maneuver?.type, s.maneuver?.modifier, s.name),
-    distance_m: s.distance,
-    duration_s: s.duration,
-    name: s.name || "",
-  }));
+  const primary = mapOsrmRoute(data.routes[0], isEn);
+  const alternatives = data.routes
+    .slice(1, 3)
+    .map((alt) => mapOsrmRoute(alt, isEn));
 
   return {
-    coordinates,
-    distanceMeters: route.distance,
-    durationSeconds: route.duration,
-    steps,
+    ...primary,
+    alternatives,
   };
+}
+
+export async function reverseGeocodeDestination(
+  lat: number,
+  lon: number,
+  signal?: AbortSignal
+): Promise<string> {
+  const fallback = `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+  try {
+    const url = `${NOMINATIM_BASE}/reverse?format=json&lat=${lat}&lon=${lon}&zoom=18`;
+    const res = await fetch(url, {
+      signal,
+      headers: { Accept: "application/json" },
+    });
+    if (!res.ok) return fallback;
+    const data = (await res.json()) as {
+      name?: string;
+      display_name?: string;
+      address?: {
+        road?: string;
+        pedestrian?: string;
+        amenity?: string;
+        suburb?: string;
+        neighbourhood?: string;
+      };
+    };
+    const shortName =
+      data.name?.trim() ||
+      data.address?.amenity?.trim() ||
+      data.address?.road?.trim() ||
+      data.address?.pedestrian?.trim() ||
+      data.address?.neighbourhood?.trim() ||
+      data.address?.suburb?.trim() ||
+      data.display_name?.split(",")[0]?.trim();
+    return shortName || fallback;
+  } catch {
+    return fallback;
+  }
 }

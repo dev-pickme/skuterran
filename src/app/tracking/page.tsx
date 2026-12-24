@@ -16,13 +16,20 @@ import {
   Bookmark,
   Share2,
   CheckCircle2,
+  ArrowUp,
+  CornerUpLeft,
+  CornerUpRight,
+  Flag,
+  Volume2,
+  VolumeX,
+  Maximize2,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { ShareRouteModal } from "@/components/trips/ShareRouteModal";
 import { useTracking } from "@/components/tracking/TrackingProvider";
 import { useUserSettings } from "@/hooks/useUserSettings";
 import { useSelectedScooter } from "@/hooks/useSelectedScooter";
-import { estimateTripSeconds, remainingRouteMeters } from "@/lib/trip-estimate";
+import { estimateTripSeconds } from "@/lib/trip-estimate";
 import { useSavedLocations } from "@/hooks/useSavedLocations";
 import { useToast } from "@/components/ui/Toast";
 import {
@@ -32,11 +39,18 @@ import {
   formatEtaTime,
   formatSpeed,
   haversineDistanceMeters,
+  projectPointOntoRoute,
 } from "@/lib/geo";
-import { fetchRoute, searchDestination } from "@/lib/map-providers";
+import {
+  fetchRoute,
+  reverseGeocodeDestination,
+  searchDestination,
+} from "@/lib/map-providers";
 import { getLocationIcon } from "@/lib/location-icons";
 import type {
   NominatimPlace,
+  OSRMRoute,
+  RouteStep,
   Trip,
 } from "@/types/database";
 
@@ -52,8 +66,28 @@ const LiveTrackingMap = dynamic(
   }
 );
 
+function formatManeuverDistance(meters: number, unit: "km" | "miles"): string {
+  const safe = Math.max(0, meters);
+  if (unit === "miles") {
+    const feet = safe * 3.28084;
+    if (feet < 500) return `${Math.max(10, Math.round(feet / 10) * 10)} ft`;
+    return `${(safe / 1609.344).toFixed(1)} mi`;
+  }
+  if (safe < 950) return `${Math.max(10, Math.round(safe / 10) * 10)} m`;
+  return `${(safe / 1000).toFixed(1)} km`;
+}
+
+function renderManeuverIcon(step: RouteStep | null, className = "h-7 w-7") {
+  if (!step) return <ArrowUp className={className} />;
+  if (step.type === "arrive") return <Flag className={className} />;
+  if (step.modifier === "uturn") return <RotateCcw className={className} />;
+  if (step.modifier?.includes("left")) return <CornerUpLeft className={className} />;
+  if (step.modifier?.includes("right")) return <CornerUpRight className={className} />;
+  return <ArrowUp className={className} />;
+}
+
 export default function TrackingPage() {
-  const { settings } = useUserSettings();
+  const { settings, updateSettings } = useUserSettings();
   const selectedScooter = useSelectedScooter();
   const [estimateClock, setEstimateClock] = useState(Date.now());
   useEffect(() => {
@@ -82,6 +116,7 @@ export default function TrackingPage() {
   const isEn = settings.language === "en";
 
   const [followUser, setFollowUser] = useState(true);
+  const [overviewMode, setOverviewMode] = useState(false);
   const [recenterRequest, setRecenterRequest] = useState(0);
   const [shareSummaryOpen, setShareSummaryOpen] = useState(false);
 
@@ -90,10 +125,38 @@ export default function TrackingPage() {
   const [searchResults, setSearchResults] = useState<NominatimPlace[]>([]);
   const [searching, setSearching] = useState(false);
   const [routingLoading, setRoutingLoading] = useState(false);
+  const [rerouting, setRerouting] = useState(false);
+  const [arrivedAtDest, setArrivedAtDest] = useState(false);
+  const [routeOptions, setRouteOptions] = useState<OSRMRoute[]>(() =>
+    plannedRoute ? [plannedRoute, ...(plannedRoute.alternatives ?? [])] : []
+  );
+  const [selectedRouteIdx, setSelectedRouteIdx] = useState(0);
+  const [activeStepIdx, setActiveStepIdx] = useState(1);
+
   const routeRequestRef = useRef(0);
   useEffect(() => () => { routeRequestRef.current += 1; }, []);
   const lastRerouteAtRef = useRef<number>(0);
+  const offRouteSinceRef = useRef<number | null>(null);
+  const lastSpokenKeyRef = useRef<string>("");
   const skipNextAutoSearchRef = useRef(false);
+
+  const speakGuidance = useCallback(
+    (text: string) => {
+      if (!settings.voice_navigation || typeof window === "undefined" || !("speechSynthesis" in window)) {
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = settings.language === "en" ? "en-US" : "id-ID";
+        utterance.rate = 1.02;
+        window.speechSynthesis.speak(utterance);
+      } catch {
+        // Ignore speech synthesis errors on restricted mobile WebViews.
+      }
+    },
+    [settings.voice_navigation, settings.language]
+  );
 
   // Spark's Route Here link carries exact parking coordinates. Enter route mode
   // and wait for the live GPS fix; the pending-route effect below calculates it.
@@ -208,39 +271,131 @@ export default function TrackingPage() {
     }
   };
 
+  const clearDestination = useCallback(() => {
+    routeRequestRef.current += 1;
+    setRoutingLoading(false);
+    setRerouting(false);
+    setConfirmedDest(null);
+    setPlannedRoute(null);
+    setPendingRouteTarget(null);
+    setRouteOptions([]);
+    setSelectedRouteIdx(0);
+    setActiveStepIdx(1);
+    setSearchQuery("");
+    setSearchResults([]);
+    setArrivedAtDest(false);
+    setOverviewMode(false);
+    setFollowUser(true);
+    setRecenterRequest((r) => r + 1);
+  }, [setConfirmedDest, setPendingRouteTarget, setPlannedRoute]);
+
   const calculateRouteTo = useCallback(
-    async (destLat: number, destLon: number, destName: string) => {
+    async (
+      destLat: number,
+      destLon: number,
+      destName: string,
+      options?: { preserveFollow?: boolean; isReroute?: boolean }
+    ) => {
       if (!tracker.currentPosition) {
         showToast(
-          "Menunggu posisi GPS saat ini untuk menghitung rute.",
+          isEn
+            ? "Waiting for current GPS position to calculate route."
+            : "Menunggu posisi GPS saat ini untuk menghitung rute.",
           "info"
         );
         return;
       }
       const requestId = ++routeRequestRef.current;
-      setRoutingLoading(true);
+      if (options?.isReroute) {
+        setRerouting(true);
+      } else {
+        setRoutingLoading(true);
+      }
       try {
         const route = await fetchRoute(
           tracker.currentPosition.lat,
           tracker.currentPosition.lon,
           destLat,
-          destLon
+          destLon,
+          undefined,
+          { alternatives: !options?.isReroute, isEn }
         );
         if (requestId !== routeRequestRef.current) return;
+        const allOptions = [route, ...(route.alternatives ?? [])];
+        setRouteOptions(allOptions);
+        setSelectedRouteIdx(0);
+        setActiveStepIdx(route.steps.length > 1 ? 1 : 0);
+        lastSpokenKeyRef.current = "";
+        setArrivedAtDest(false);
         setPlannedRoute(route);
         setConfirmedDest({ lat: destLat, lon: destLon, name: destName });
-        setFollowUser(false);
+        if (!options?.preserveFollow) {
+          setOverviewMode(false);
+          setFollowUser(false);
+        }
       } catch (err) {
         if (requestId !== routeRequestRef.current) return;
-        showToast(
-          err instanceof Error ? err.message : "Gagal menghitung rute OSRM.",
-          "error"
-        );
+        if (!options?.isReroute) {
+          showToast(
+            err instanceof Error
+              ? err.message
+              : isEn
+                ? "Failed to calculate route."
+                : "Gagal menghitung rute OSRM.",
+            "error"
+          );
+        }
       } finally {
-        if (requestId === routeRequestRef.current) setRoutingLoading(false);
+        if (requestId === routeRequestRef.current) {
+          setRoutingLoading(false);
+          setRerouting(false);
+        }
       }
     },
-    [tracker.currentPosition, showToast]
+    [
+      tracker.currentPosition,
+      isEn,
+      showToast,
+      setConfirmedDest,
+      setPlannedRoute,
+    ]
+  );
+
+  const handleSelectAlternative = useCallback(
+    (index: number) => {
+      const chosen = routeOptions[index];
+      if (!chosen) return;
+      setSelectedRouteIdx(index);
+      setActiveStepIdx(chosen.steps.length > 1 ? 1 : 0);
+      setPlannedRoute(chosen);
+    },
+    [routeOptions, setPlannedRoute]
+  );
+
+  const handleMapTap = useCallback(
+    (lat: number, lon: number) => {
+      if (mode !== "route" || tracker.status === "active" || tracker.status === "paused") {
+        return;
+      }
+      const fallbackName = `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+      skipNextAutoSearchRef.current = true;
+      setSearchQuery(fallbackName);
+      setSearchResults([]);
+      setConfirmedDest({ lat, lon, name: fallbackName });
+      const tapRequestBeforeRoute = routeRequestRef.current + 1;
+      void calculateRouteTo(lat, lon, fallbackName);
+      void reverseGeocodeDestination(lat, lon).then((resolved) => {
+        if (routeRequestRef.current !== tapRequestBeforeRoute) return;
+        skipNextAutoSearchRef.current = true;
+        setSearchQuery(resolved);
+        setConfirmedDest((prev) =>
+          prev && Math.abs(prev.lat - lat) < 0.0001 && Math.abs(prev.lon - lon) < 0.0001
+            ? { ...prev, name: resolved }
+            : prev
+        );
+      });
+    },
+    [mode, tracker.status, setConfirmedDest, calculateRouteTo]
   );
 
   const handleSelectPlace = (place: NominatimPlace) => {
@@ -307,7 +462,119 @@ export default function TrackingPage() {
     }
   };
 
-  // Automatic off-route recalculation (> 55m off planned route)
+  const routeProjection = useMemo(() => {
+    if (!plannedRoute || !tracker.currentPosition) return null;
+    return projectPointOntoRoute(
+      tracker.currentPosition.lat,
+      tracker.currentPosition.lon,
+      plannedRoute.coordinates
+    );
+  }, [plannedRoute, tracker.currentPosition]);
+
+  const stepRemainingDistances = useMemo(() => {
+    if (!plannedRoute || plannedRoute.coordinates.length < 2) return [];
+    return plannedRoute.steps.map((step) => {
+      if (!step.location) return 0;
+      return (
+        projectPointOntoRoute(
+          step.location[0],
+          step.location[1],
+          plannedRoute.coordinates
+        )?.remainingMeters ?? 0
+      );
+    });
+  }, [plannedRoute]);
+
+  // Advance turn-by-turn maneuver index monotonically as rider progresses along route
+  useEffect(() => {
+    if (
+      tracker.status !== "active" ||
+      tracker.tripType !== "route" ||
+      !plannedRoute ||
+      !routeProjection
+    ) {
+      return;
+    }
+    const totalSteps = plannedRoute.steps.length;
+    if (totalSteps <= 1) return;
+
+    let nextIdx = activeStepIdx;
+    while (nextIdx < totalSteps - 1) {
+      const maneuverRemainingM = stepRemainingDistances[nextIdx] ?? 0;
+      if (routeProjection.remainingMeters < maneuverRemainingM - 15) {
+        nextIdx += 1;
+      } else {
+        break;
+      }
+    }
+    if (nextIdx !== activeStepIdx) {
+      setActiveStepIdx(nextIdx);
+    }
+  }, [
+    tracker.status,
+    tracker.tripType,
+    plannedRoute,
+    routeProjection,
+    stepRemainingDistances,
+    activeStepIdx,
+  ]);
+
+  const currentStep = useMemo(() => {
+    if (!plannedRoute || plannedRoute.steps.length === 0) return null;
+    return (
+      plannedRoute.steps[Math.min(activeStepIdx, plannedRoute.steps.length - 1)] ??
+      plannedRoute.steps[0]
+    );
+  }, [plannedRoute, activeStepIdx]);
+
+  const nextStep = useMemo(() => {
+    if (!plannedRoute || activeStepIdx + 1 >= plannedRoute.steps.length) {
+      return null;
+    }
+    return plannedRoute.steps[activeStepIdx + 1];
+  }, [plannedRoute, activeStepIdx]);
+
+  const distanceToTurnM = useMemo(() => {
+    if (!plannedRoute || !currentStep) return 0;
+    const stepRem = stepRemainingDistances[Math.min(activeStepIdx, stepRemainingDistances.length - 1)] ?? 0;
+    const riderRem = routeProjection?.remainingMeters ?? plannedRoute.distanceMeters;
+    return Math.max(0, riderRem - stepRem);
+  }, [plannedRoute, currentStep, stepRemainingDistances, activeStepIdx, routeProjection]);
+
+  // Voice announcement when entering a new turn maneuver
+  useEffect(() => {
+    if (
+      tracker.status !== "active" ||
+      tracker.tripType !== "route" ||
+      !currentStep ||
+      arrivedAtDest
+    ) {
+      return;
+    }
+    const spokenKey = `${activeStepIdx}:${currentStep.instruction}`;
+    if (lastSpokenKeyRef.current === spokenKey) return;
+    lastSpokenKeyRef.current = spokenKey;
+    const distLabel = formatManeuverDistance(distanceToTurnM, settings.distance_unit);
+    const spoken =
+      currentStep.type === "arrive" || distanceToTurnM < 30
+        ? currentStep.instruction
+        : isEn
+          ? `In ${distLabel}, ${currentStep.instruction}`
+          : `Dalam ${distLabel}, ${currentStep.instruction}`;
+    speakGuidance(spoken);
+  }, [
+    tracker.status,
+    tracker.tripType,
+    currentStep,
+    activeStepIdx,
+    arrivedAtDest,
+    distanceToTurnM,
+    settings.distance_unit,
+    isEn,
+    speakGuidance,
+  ]);
+
+  // Smart off-route recalculation & arrival detection (Google Maps behavior)
   useEffect(() => {
     if (
       tracker.status !== "active" ||
@@ -316,25 +583,61 @@ export default function TrackingPage() {
       !plannedRoute ||
       !tracker.currentPosition
     ) {
+      offRouteSinceRef.current = null;
+      return;
+    }
+
+    const pos = tracker.currentPosition;
+    const destDist = haversineDistanceMeters(
+      pos.lat,
+      pos.lon,
+      confirmedDest.lat,
+      confirmedDest.lon
+    );
+
+    if (!arrivedAtDest && destDist <= 30 && (routeProjection?.remainingMeters ?? destDist) <= 45) {
+      setArrivedAtDest(true);
+      offRouteSinceRef.current = null;
+      const msg = isEn
+        ? `You have arrived at ${confirmedDest.name}`
+        : `Anda tiba di ${confirmedDest.name}`;
+      showToast(msg, "success");
+      speakGuidance(msg);
+      return;
+    }
+
+    if (arrivedAtDest || pos.accuracyM > 45 || !navigator.onLine) {
+      offRouteSinceRef.current = null;
+      return;
+    }
+
+    const offRouteDist =
+      routeProjection?.distanceToRouteM ??
+      distanceToRouteMeters(pos.lat, pos.lon, plannedRoute.coordinates);
+
+    if (offRouteDist <= 45) {
+      offRouteSinceRef.current = null;
       return;
     }
 
     const now = Date.now();
-    if (now - lastRerouteAtRef.current < 15000) return;
-
-    const offRouteDist = distanceToRouteMeters(
-      tracker.currentPosition.lat,
-      tracker.currentPosition.lon,
-      plannedRoute.coordinates
-    );
-
-    if (offRouteDist > 55) {
+    if (offRouteSinceRef.current === null) {
+      offRouteSinceRef.current = now;
+    }
+    const deviatedMs = now - offRouteSinceRef.current;
+    if ((deviatedMs >= 2500 || offRouteDist > 75) && now - lastRerouteAtRef.current >= 7000) {
       lastRerouteAtRef.current = now;
-      showToast("Keluar jalur — menghitung ulang rute...", "info");
+      offRouteSinceRef.current = null;
+      showToast(
+        isEn ? "Off route — rerouting..." : "Keluar jalur — menghitung ulang rute...",
+        "info"
+      );
+      speakGuidance(isEn ? "Rerouting" : "Menghitung ulang rute");
       void calculateRouteTo(
         confirmedDest.lat,
         confirmedDest.lon,
-        confirmedDest.name
+        confirmedDest.name,
+        { preserveFollow: true, isReroute: true }
       );
     }
   }, [
@@ -343,36 +646,87 @@ export default function TrackingPage() {
     tracker.currentPosition,
     confirmedDest,
     plannedRoute,
+    routeProjection,
+    arrivedAtDest,
+    isEn,
     calculateRouteTo,
     showToast,
+    speakGuidance,
   ]);
 
   const plannedDurationSeconds = estimateTripSeconds(
     plannedRoute?.distanceMeters ?? 0, selectedScooter?.maxSpeedKmh
   );
   const remainingMetrics = useMemo(() => {
-    const remainingM = plannedRoute && tracker.currentPosition
-      ? remainingRouteMeters(plannedRoute.coordinates, tracker.currentPosition)
-      : plannedRoute?.distanceMeters ?? 0;
+    const remainingM =
+      routeProjection?.remainingMeters ?? plannedRoute?.distanceMeters ?? 0;
     return {
       remainingM,
       remainingS: estimateTripSeconds(remainingM, selectedScooter?.maxSpeedKmh,
         tracker.averageSpeedKmh, tracker.activeDurationSeconds),
     };
-  }, [plannedRoute, tracker.currentPosition, selectedScooter?.maxSpeedKmh,
+  }, [routeProjection, plannedRoute, selectedScooter?.maxSpeedKmh,
     tracker.averageSpeedKmh, tracker.activeDurationSeconds]);
   const plannedEta = new Date(estimateClock + plannedDurationSeconds * 1000)
     .toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
-  const heading = useDeviceHeading();
+  const deviceHeading = useDeviceHeading();
+  const isMoving =
+    (tracker.currentPosition?.speedKmh ?? tracker.currentSpeedKmh) >= 2.5;
+  const heading = isMoving
+    ? tracker.currentPosition?.heading ?? deviceHeading
+    : deviceHeading ?? tracker.currentPosition?.heading ?? null;
+
+  const { traveledRouteCoords, activePlannedRouteCoords } = useMemo(() => {
+    if (!plannedRoute) {
+      return {
+        traveledRouteCoords: [] as [number, number][],
+        activePlannedRouteCoords: [] as [number, number][],
+      };
+    }
+    if (
+      tracker.status === "idle" ||
+      tracker.tripType !== "route" ||
+      !routeProjection ||
+      routeProjection.distanceToRouteM > 65 ||
+      plannedRoute.coordinates.length < 2
+    ) {
+      return {
+        traveledRouteCoords: [] as [number, number][],
+        activePlannedRouteCoords: plannedRoute.coordinates,
+      };
+    }
+    const { segmentIndex, snappedLat, snappedLon } = routeProjection;
+    const snapPt: [number, number] = [snappedLat, snappedLon];
+    return {
+      traveledRouteCoords: [...plannedRoute.coordinates.slice(0, segmentIndex + 1), snapPt],
+      activePlannedRouteCoords: [snapPt, ...plannedRoute.coordinates.slice(segmentIndex + 1)],
+    };
+  }, [plannedRoute, tracker.status, tracker.tripType, routeProjection]);
+
+  const alternativeRouteOverlays = useMemo(() => {
+    if (tracker.status !== "idle" || mode !== "route" || routeOptions.length <= 1) {
+      return [];
+    }
+    return routeOptions
+      .map((r, index) => ({ index, coordinates: r.coordinates }))
+      .filter((item) => item.index !== selectedRouteIdx);
+  }, [tracker.status, mode, routeOptions, selectedRouteIdx]);
 
   const handleStart = async () => {
     void requestHeadingPermission();
     if (mode === "route" && !confirmedDest) {
-      showToast("Pilih dan konfirmasi lokasi tujuan terlebih dahulu.", "info");
+      showToast(
+        isEn
+          ? "Select and confirm a destination first."
+          : "Pilih dan konfirmasi lokasi tujuan terlebih dahulu.",
+        "info"
+      );
       return;
     }
+    setOverviewMode(false);
     setFollowUser(true);
+    setArrivedAtDest(false);
     await tracker.startTracking(
       mode,
       mode === "route" ? confirmedDest?.name : null
@@ -381,13 +735,7 @@ export default function TrackingPage() {
 
   const handleConfirmStop = async () => {
     setShowStopConfirm(false);
-    routeRequestRef.current += 1;
-    setPlannedRoute(null);
-    setConfirmedDest(null);
-    setPendingRouteTarget(null);
-    setSearchQuery("");
-    setSearchResults([]);
-    setSearching(false);
+    clearDestination();
     const result = await tracker.stopTracking();
     if (result.trip) {
       setCompletedSummary(result.trip);
@@ -429,19 +777,31 @@ export default function TrackingPage() {
           currentPosition={tracker.currentPosition}
           destination={mode === "route" ? confirmedDest : null}
           plannedRouteCoords={
-            mode === "route" && plannedRoute ? plannedRoute.coordinates : []
+            mode === "route" ? activePlannedRouteCoords : []
           }
+          traveledRouteCoords={
+            mode === "route" ? traveledRouteCoords : []
+          }
+          alternativeRoutes={alternativeRouteOverlays}
           heading={heading}
-          isDriving={tracker.status === "active" && tracker.tripType === "route"}
+          isDriving={tracker.status === "active"}
+          allowTapDestination={!isTracking && mode === "route"}
           recordedPoints={isTracking ? tracker.points : []}
           followUser={followUser}
+          overviewMode={overviewMode}
           recenterRequest={recenterRequest}
-          shiftControlsDown={!isTracking && mode === "route"}
-          onUserPan={() => setFollowUser(false)}
+          onUserPan={() => {
+            setFollowUser(false);
+            setOverviewMode(false);
+          }}
           onRecenter={() => {
             void requestHeadingPermission();
+            setOverviewMode(false);
             setFollowUser(true);
+            setRecenterRequest((r) => r + 1);
           }}
+          onMapTap={handleMapTap}
+          onSelectAlternative={handleSelectAlternative}
         />
 
         {!tracker.isOnline && isTracking && (
@@ -537,6 +897,8 @@ export default function TrackingPage() {
                       setConfirmedDest(null);
                       setPlannedRoute(null);
                       setPendingRouteTarget(null);
+                      setRouteOptions([]);
+                      setSelectedRouteIdx(0);
                       setSearchQuery(e.target.value);
                     }}
                     placeholder={isEn ? "Search Location" : "Cari Lokasi"}
@@ -548,15 +910,7 @@ export default function TrackingPage() {
                     (searchQuery || confirmedDest) && (
                       <button
                         type="button"
-                        onClick={() => {
-                          routeRequestRef.current += 1;
-                          setRoutingLoading(false);
-                          setSearchQuery("");
-                          setSearchResults([]);
-                          setPendingRouteTarget(null);
-                          setConfirmedDest(null);
-                          setPlannedRoute(null);
-                        }}
+                        onClick={clearDestination}
                         className="absolute right-3 top-1/2 -translate-y-1/2 text-[#768190] hover:text-[#1C1C1E]"
                         aria-label="Clear search"
                       >
@@ -633,15 +987,88 @@ export default function TrackingPage() {
             </div>
           )}
 
-          {/* Turn-by-turn banner during active Route driving */}
+          {/* Google Maps Turn-by-turn HUD during active Route driving */}
           {isTracking &&
             tracker.tripType === "route" &&
-            plannedRoute?.steps[0] && (
-              <div className="pointer-events-auto flex w-full max-w-[382px] items-center gap-2.5 rounded-xl border border-[#E0E5E9] bg-[#FEFFFF]/95 px-3.5 py-2 text-sm shadow-sm">
-                <Navigation className="h-4 w-4 shrink-0 text-[#37BD6B]" />
-                <span className="truncate font-medium text-[#1C1C1E]">
-                  {plannedRoute.steps[0].instruction}
-                </span>
+            plannedRoute && (
+              <div className="pointer-events-auto w-full max-w-[382px] overflow-hidden rounded-2xl shadow-[0_8px_24px_rgba(24,125,68,0.28)]">
+                {arrivedAtDest && confirmedDest ? (
+                  <div className="flex items-center justify-between gap-3 bg-[#1F8E4B] px-4 py-3 text-white">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <Flag className="h-7 w-7 shrink-0" />
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-white/80">
+                          {isEn ? "Arrived" : "Tiba di Tujuan"}
+                        </p>
+                        <p className="truncate text-sm font-bold">{confirmedDest.name}</p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowStopConfirm(true)}
+                      className="shrink-0 rounded-xl bg-white px-3 py-1.5 text-xs font-bold text-[#1F8E4B]"
+                    >
+                      {isEn ? "Finish" : "Selesai"}
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <div className="flex items-center justify-between gap-3 bg-[#1F8E4B] px-4 py-3 text-white">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15">
+                          {renderManeuverIcon(currentStep, "h-6 w-6")}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="text-base font-bold tabular-nums leading-tight">
+                              {formatManeuverDistance(distanceToTurnM, settings.distance_unit)}
+                            </span>
+                            {rerouting && (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-semibold">
+                                <Loader2 className="h-3 w-3 animate-spin" />
+                                {isEn ? "Rerouting..." : "Rute ulang..."}
+                              </span>
+                            )}
+                          </div>
+                          <p className="line-clamp-2 text-xs font-medium leading-snug text-white/95">
+                            {currentStep?.instruction}
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void updateSettings({
+                            voice_navigation: !settings.voice_navigation,
+                          })
+                        }
+                        aria-label={
+                          settings.voice_navigation
+                            ? "Mute voice navigation"
+                            : "Enable voice navigation"
+                        }
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/25"
+                      >
+                        {settings.voice_navigation ? (
+                          <Volume2 className="h-4 w-4" />
+                        ) : (
+                          <VolumeX className="h-4 w-4" />
+                        )}
+                      </button>
+                    </div>
+                    {nextStep && (
+                      <div className="flex items-center gap-2 bg-[#166E3A] px-4 py-1.5 text-[11px] text-white/90">
+                        <span className="shrink-0 font-semibold text-white/75">
+                          {isEn ? "Then" : "Lalu"}
+                        </span>
+                        {renderManeuverIcon(nextStep, "h-3.5 w-3.5 shrink-0")}
+                        <span className="truncate font-medium">
+                          {nextStep.instruction}
+                        </span>
+                      </div>
+                    )}
+                  </>
+                )}
               </div>
             )}
         </div>
@@ -664,38 +1091,66 @@ export default function TrackingPage() {
               />
             </Link>
 
-            {/* Floating Circular Recenter Button */}
-            <button
-              type="button"
-              onClick={() => {
-                void requestHeadingPermission();
-                setFollowUser(true);
-                setRecenterRequest((request) => request + 1);
-              }}
-              disabled={!tracker.currentPosition}
-              aria-label={isEn ? "Recenter map" : "Pusatkan lokasi"}
-              aria-pressed={followUser}
-              title={
-                !tracker.currentPosition
-                  ? isEn
-                    ? "Waiting for GPS location"
-                    : "Menunggu lokasi GPS"
-                  : isEn
-                  ? "Recenter map"
-                  : "Pusatkan lokasi"
-              }
-              className={`absolute bottom-full right-[24px] mb-[24px] flex h-[44px] w-[44px] items-center justify-center rounded-[50px] bg-[#FEFFFF] shadow-[0px_4px_4px_0px_rgba(146,154,165,0.2)] transition-all active:scale-95 disabled:cursor-wait disabled:opacity-60 ${
-                followUser ? "ring-2 ring-[#37BD6B]/30" : ""
-              }`}
-            >
-              <img
-                src="/figma/tracking/icon-recenter.svg"
-                alt=""
-                width={24}
-                height={24}
-                className="h-6 w-6"
-              />
-            </button>
+            {/* Floating Recenter / Overview Controls */}
+            <div className="absolute bottom-full right-[24px] mb-[24px] flex items-center gap-2">
+              {isTracking && tracker.tripType === "route" && plannedRoute && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const nextOverview = !overviewMode;
+                    setOverviewMode(nextOverview);
+                    if (nextOverview) {
+                      setFollowUser(false);
+                    } else {
+                      void requestHeadingPermission();
+                      setFollowUser(true);
+                      setRecenterRequest((r) => r + 1);
+                    }
+                  }}
+                  aria-label={overviewMode ? "Return to navigation" : "Route overview"}
+                  className={`flex h-[44px] items-center gap-1.5 rounded-[50px] px-3.5 text-xs font-bold shadow-[0px_4px_4px_0px_rgba(146,154,165,0.2)] transition-all active:scale-95 ${
+                    overviewMode
+                      ? "bg-[#37BD6B] text-white"
+                      : "bg-[#FEFFFF] text-[#1C1C1E]"
+                  }`}
+                >
+                  <Maximize2 className="h-3.5 w-3.5" />
+                  <span>{overviewMode ? (isEn ? "Resume" : "Lanjut") : (isEn ? "Overview" : "Ringkasan")}</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  void requestHeadingPermission();
+                  setOverviewMode(false);
+                  setFollowUser(true);
+                  setRecenterRequest((request) => request + 1);
+                }}
+                disabled={!tracker.currentPosition}
+                aria-label={isEn ? "Recenter map" : "Pusatkan lokasi"}
+                aria-pressed={followUser && !overviewMode}
+                title={
+                  !tracker.currentPosition
+                    ? isEn
+                      ? "Waiting for GPS location"
+                      : "Menunggu lokasi GPS"
+                    : isEn
+                    ? "Recenter map"
+                    : "Pusatkan lokasi"
+                }
+                className={`flex h-[44px] w-[44px] items-center justify-center rounded-[50px] bg-[#FEFFFF] shadow-[0px_4px_4px_0px_rgba(146,154,165,0.2)] transition-all active:scale-95 disabled:cursor-wait disabled:opacity-60 ${
+                  followUser && !overviewMode ? "ring-2 ring-[#37BD6B]/30" : "ring-2 ring-[#4285F4]/40"
+                }`}
+              >
+                <img
+                  src="/figma/tracking/icon-recenter.svg"
+                  alt=""
+                  width={24}
+                  height={24}
+                  className="h-6 w-6"
+                />
+              </button>
+            </div>
 
             {!isTracking ? (
               <div className="flex flex-col gap-[18px]">
@@ -719,9 +1174,15 @@ export default function TrackingPage() {
                         <button
                           key={loc.id}
                           type="button"
+                          aria-pressed={Boolean(isActive)}
                           onClick={() => {
+                            if (isActive) {
+                              clearDestination();
+                              return;
+                            }
                             skipNextAutoSearchRef.current = true;
                             setSearchQuery(loc.name);
+                            setSearchResults([]);
                             void calculateRouteTo(
                               loc.latitude,
                               loc.longitude,
@@ -771,7 +1232,10 @@ export default function TrackingPage() {
                 <div className="grid grid-cols-2 gap-[9px] rounded-[12px] border border-[#E0E5E9] bg-[#FEFFFF] p-[4px]">
                   <button
                     type="button"
-                    onClick={() => setMode("free_drive")}
+                    onClick={() => {
+                      setOverviewMode(false);
+                      setMode("free_drive");
+                    }}
                     className={`h-[42px] rounded-[12px] px-[12px] text-[12px] font-bold transition-colors ${
                       mode === "free_drive"
                         ? "bg-[#37BD6B] text-[#FEFFFF]"
@@ -830,6 +1294,33 @@ export default function TrackingPage() {
                       Estimate at {selectedScooter?.maxSpeedKmh ?? 15} km/h
                       {selectedScooter ? ` · ${selectedScooter.brand} ${selectedScooter.model}` : " · default speed"}
                     </p>
+                    {routeOptions.length > 1 && (
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {routeOptions.map((opt, idx) => {
+                          const optDist = formatDistance(opt.distanceMeters, settings.distance_unit);
+                          const optSec = estimateTripSeconds(opt.distanceMeters, selectedScooter?.maxSpeedKmh);
+                          const activeAlt = idx === selectedRouteIdx;
+                          return (
+                            <button
+                              key={`route-opt-${idx}`}
+                              type="button"
+                              onClick={() => handleSelectAlternative(idx)}
+                              aria-pressed={activeAlt}
+                              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                                activeAlt
+                                  ? "border-[#4285F4] bg-[#4285F4]/10 text-[#1A73E8]"
+                                  : "border-[#E0E5E9] bg-white text-[#768190] hover:border-[#4285F4]/50"
+                              }`}
+                            >
+                              <span>{idx === 0 ? (isEn ? "Fastest" : "Utama") : (isEn ? `Alt ${idx}` : `Alt ${idx}`)}</span>
+                              <span>·</span>
+                              <span className="tabular-nums">{formatDuration(optSec)}</span>
+                              <span>({optDist.value} {optDist.unitLabel})</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
                     <div className="grid grid-cols-3 divide-x divide-[#E0E5E9] rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] py-2.5 text-center">
                       <div className="px-2">
                         <p className="text-[11px] uppercase tracking-wider text-[#768190]">

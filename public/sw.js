@@ -1,4 +1,4 @@
-const CACHE_NAME = "skuterran-static-v4";
+const CACHE_NAME = "skuterran-static-v5";
 const PRECACHE_URLS = [
   "/icons/icon-192.png",
   "/icons/icon-512.png",
@@ -36,6 +36,12 @@ self.addEventListener("fetch", (event) => {
   // Cache static assets only. Navigations and page data can contain private,
   // changing content and should always go to the network.
   if (url.origin !== self.location.origin) return;
+  if (
+    (self.location.hostname === "localhost" || self.location.hostname === "127.0.0.1") &&
+    url.pathname.startsWith("/_next/")
+  ) {
+    return;
+  }
   if (request.mode === "navigate" || url.pathname.startsWith("/api/") || url.pathname.startsWith("/auth/")) return;
   if (!/\.(?:css|js|mjs|woff2?|ttf|otf|png|jpe?g|gif|svg|webp|ico)$/i.test(url.pathname) &&
       !url.pathname.startsWith("/_next/static/")) return;

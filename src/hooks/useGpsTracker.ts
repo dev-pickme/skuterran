@@ -4,8 +4,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { queueCompletedTrip, uploadCompletedTrip, flushTripOutbox, notifyTripsChanged } from "@/lib/trip-outbox";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import {
+  bearingDegrees,
   calculateAverageSpeedKmh,
   evaluateGpsSample,
+  haversineDistanceMeters,
   type GpsSample,
 } from "@/lib/geo";
 import type {
@@ -51,6 +53,47 @@ export interface PersistedTripState {
 
 const STORAGE_KEY = "skuterran_active_trip_v1";
 
+function resolveGpsFix(
+  pos: GeolocationPosition,
+  maxAccuracyM: number,
+  prevFixRef: React.MutableRefObject<{ lat: number; lon: number; heading: number | null } | null>,
+  requireGoodAccuracy = false
+): { lat: number; lon: number; accuracyM: number; heading: number | null; speedKmh: number } {
+  const acc = pos.coords.accuracy ?? 999;
+  const lat = pos.coords.latitude;
+  const lon = pos.coords.longitude;
+  const speedKmh =
+    typeof pos.coords.speed === "number" && Number.isFinite(pos.coords.speed) && pos.coords.speed >= 0
+      ? Math.min(pos.coords.speed * 3.6, 100)
+      : 0;
+  let heading: number | null =
+    typeof pos.coords.heading === "number" &&
+    Number.isFinite(pos.coords.heading) &&
+    pos.coords.heading >= 0 &&
+    speedKmh >= 2.5
+      ? pos.coords.heading % 360
+      : prevFixRef.current?.heading ?? null;
+
+  const prev = prevFixRef.current;
+  if (!prev) {
+    prevFixRef.current = { lat, lon, heading };
+  } else if (
+    haversineDistanceMeters(prev.lat, prev.lon, lat, lon) >= 3 &&
+    (!requireGoodAccuracy || acc <= maxAccuracyM)
+  ) {
+    if (
+      pos.coords.heading === null ||
+      !Number.isFinite(pos.coords.heading) ||
+      speedKmh < 2.5
+    ) {
+      heading = bearingDegrees(prev.lat, prev.lon, lat, lon);
+    }
+    prevFixRef.current = { lat, lon, heading };
+  }
+
+  return { lat, lon, accuracyM: acc, heading, speedKmh };
+}
+
 interface UseGpsTrackerOptions {
   accuracyPreference?: GpsAccuracyPreference;
   keepScreenActive?: boolean;
@@ -74,6 +117,8 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
     lat: number;
     lon: number;
     accuracyM: number;
+    heading?: number | null;
+    speedKmh?: number;
   } | null>(null);
   const [gpsStatus, setGpsStatus] = useState<GpsSignalStatus>("idle");
   const [gpsError, setGpsError] = useState<string | null>(null);
@@ -94,6 +139,7 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
   const watchIdRef = useRef<number | null>(null);
   const previewWatchIdRef = useRef<number | null>(null);
   const lastSampleRef = useRef<GpsSample | null>(null);
+  const lastCourseFixRef = useRef<{ lat: number; lon: number; heading: number | null } | null>(null);
   const statusRef = useRef<TripStatus | "idle">("idle");
   const pointsRef = useRef<TrackedPoint[]>([]);
   const lastSyncedPointIdxRef = useRef<number>(0);
@@ -397,13 +443,9 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
 
     previewWatchIdRef.current = navigator.geolocation.watchPosition(
       (pos) => {
-        const acc = pos.coords.accuracy ?? 999;
-        setCurrentPosition({
-          lat: pos.coords.latitude,
-          lon: pos.coords.longitude,
-          accuracyM: acc,
-        });
-        setGpsStatus(acc <= maxAccuracyM ? "active" : "weak");
+        const fix = resolveGpsFix(pos, maxAccuracyM, lastCourseFixRef, false);
+        setCurrentPosition(fix);
+        setGpsStatus(fix.accuracyM <= maxAccuracyM ? "active" : "weak");
         setGpsError(null);
       },
       (err) => {
@@ -439,11 +481,10 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
     watchIdRef.current = navigator.geolocation.watchPosition(
       (pos) => {
         resetSignalTimeout();
-        const acc = pos.coords.accuracy ?? 999;
-        const lat = pos.coords.latitude;
-        const lon = pos.coords.longitude;
+        const fix = resolveGpsFix(pos, maxAccuracyM, lastCourseFixRef, true);
+        const { lat, lon, accuracyM: acc } = fix;
 
-        setCurrentPosition({ lat, lon, accuracyM: acc });
+        setCurrentPosition(fix);
         setGpsError(null);
 
         if (acc > maxAccuracyM) {
