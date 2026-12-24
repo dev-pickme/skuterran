@@ -1,16 +1,32 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronRight, MapPin, Navigation } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { useUserSettings } from "@/hooks/useUserSettings";
 import { useToast } from "@/components/ui/Toast";
+import {
+  readLockScreenKeepAlive,
+  writeLockScreenKeepAlive,
+} from "@/lib/background-keepalive";
 
 export default function MapSettingsPage() {
   const { settings, updateSettings } = useUserSettings();
   const { showToast } = useToast();
+  const [lockKeepAlive, setLockKeepAlive] = useState(true);
+
+  useEffect(() => {
+    setLockKeepAlive(readLockScreenKeepAlive());
+  }, []);
+
+  const handleToggleLockKeepAlive = () => {
+    const next = !lockKeepAlive;
+    setLockKeepAlive(next);
+    writeLockScreenKeepAlive(next);
+    showToast("Settings saved.", "success");
+  };
 
   const handleToggle = async (
     key: "keep_screen_active" | "voice_navigation",
@@ -112,6 +128,34 @@ export default function MapSettingsPage() {
                 </button>
               );
             })}
+
+            <button
+              type="button"
+              role="switch"
+              aria-checked={lockKeepAlive}
+              onClick={handleToggleLockKeepAlive}
+              className="flex w-full items-center justify-between gap-4 rounded-xl border border-[#E6EAEF] bg-[#F3F5F7] p-3.5 text-left transition-colors active:bg-[#E7EAEE]"
+            >
+              <div>
+                <p className="text-sm font-medium text-[#1C1C1E]">
+                  Lock-Screen Keep-Alive
+                </p>
+                <p className="text-xs text-[#768190]">
+                  Run a silent media session during rides to keep tracking alive on Android/desktop when the screen locks (may pause other music). On iOS Safari, keeping the screen unlocked helps prevent OS GPS sleep.
+                </p>
+              </div>
+              <span
+                className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
+                  lockKeepAlive ? "bg-[#37BD6B]" : "bg-[#D0D6DD]"
+                }`}
+              >
+                <span
+                  className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-xs transition-transform ${
+                    lockKeepAlive ? "translate-x-6" : "translate-x-1"
+                  }`}
+                />
+              </span>
+            </button>
           </div>
         </section>
 

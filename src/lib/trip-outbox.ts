@@ -1,4 +1,5 @@
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import { computeElapsedActiveSeconds } from "@/lib/geo";
 import type { TrackedPoint } from "@/hooks/useGpsTracker";
 import type { Trip } from "@/types/database";
 
@@ -46,12 +47,25 @@ export function readActiveTrip(userId: string): PendingTrip | null {
     if (!state?.tripId || (state.userId ?? "local") !== userId || !["active", "paused"].includes(state.status)) return null;
     const points: TrackedPoint[] = state.points || [];
     const first = points[0], last = points[points.length - 1];
+    const accumulatedMs =
+      typeof state.accumulatedActiveMs === "number"
+        ? state.accumulatedActiveMs
+        : (Number(state.activeDurationSeconds) || 0) * 1000;
+    const segmentStartedAtMs =
+      typeof state.activeSegmentStartedAtMs === "number"
+        ? state.activeSegmentStartedAtMs
+        : null;
+    const elapsedSeconds = computeElapsedActiveSeconds(
+      accumulatedMs,
+      segmentStartedAtMs,
+      state.status === "active"
+    );
     return { points, trip: {
       id: state.tripId, user_id: userId, trip_type: state.tripType, status: state.status,
       start_time: state.startTime, end_time: null, created_at: state.startTime,
       destination_name: state.destinationName, total_distance_m: state.totalDistanceM,
-      total_duration_seconds: state.activeDurationSeconds, max_speed_kmh: state.maxSpeedKmh,
-      average_speed_kmh: state.activeDurationSeconds > 0 ? state.totalDistanceM / state.activeDurationSeconds * 3.6 : 0,
+      total_duration_seconds: elapsedSeconds, max_speed_kmh: state.maxSpeedKmh,
+      average_speed_kmh: elapsedSeconds > 0 ? state.totalDistanceM / elapsedSeconds * 3.6 : 0,
       start_latitude: first?.latitude ?? null, start_longitude: first?.longitude ?? null,
       end_latitude: last?.latitude ?? null, end_longitude: last?.longitude ?? null,
     } };

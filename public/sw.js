@@ -1,4 +1,4 @@
-const CACHE_NAME = "skuterran-static-v5";
+const CACHE_NAME = "skuterran-static-v6";
 const PRECACHE_URLS = [
   "/icons/icon-192.png",
   "/icons/icon-512.png",
@@ -98,4 +98,22 @@ self.addEventListener("notificationclick", (event) => {
       return self.clients.openWindow(target);
     })
   );
+});
+
+self.addEventListener("sync", (event) => {
+  if (event.tag === "skuterran-trip-sync") {
+    event.waitUntil(
+      self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
+        clients.forEach((client) => {
+          client.postMessage({ type: "TRIP_SYNC_REQUEST" });
+        });
+      })
+    );
+  }
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data?.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
 });

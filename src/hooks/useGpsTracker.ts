@@ -6,10 +6,18 @@ import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import {
   bearingDegrees,
   calculateAverageSpeedKmh,
+  computeElapsedActiveSeconds,
   evaluateGpsSample,
   haversineDistanceMeters,
   type GpsSample,
 } from "@/lib/geo";
+import {
+  LOCK_SCREEN_KEEP_ALIVE_EVENT,
+  pauseBackgroundKeepAlive,
+  readLockScreenKeepAlive,
+  startBackgroundKeepAlive,
+  stopBackgroundKeepAlive,
+} from "@/lib/background-keepalive";
 import type {
   GpsAccuracyPreference,
   Trip,
@@ -46,6 +54,9 @@ export interface PersistedTripState {
   destinationName: string | null;
   totalDistanceM: number;
   activeDurationSeconds: number;
+  accumulatedActiveMs?: number;
+  activeSegmentStartedAtMs?: number | null;
+  lastPersistedAtMs?: number;
   maxSpeedKmh: number;
   points: TrackedPoint[];
   lastSample: GpsSample | null;
@@ -124,6 +135,8 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
   const [gpsError, setGpsError] = useState<string | null>(null);
   const [isBackgroundWarning, setIsBackgroundWarning] = useState(false);
   const [wakeLockUnavailable, setWakeLockUnavailable] = useState(false);
+  const [lockKeepAliveEnabled, setLockKeepAliveEnabled] = useState<boolean>(true);
+  const [lockKeepAliveActive, setLockKeepAliveActive] = useState(false);
 
   const [totalDistanceM, setTotalDistanceM] = useState(0);
   const [activeDurationSeconds, setActiveDurationSeconds] = useState(0);
@@ -145,14 +158,53 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
   const lastSyncedPointIdxRef = useRef<number>(0);
   const wakeLockRef = useRef<WakeLockSentinel | null>(null);
   const signalTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const accumulatedActiveMsRef = useRef<number>(0);
+  const activeSegmentStartedAtMsRef = useRef<number | null>(null);
+  const totalDistanceMRef = useRef<number>(0);
+  const maxSpeedKmhRef = useRef<number>(0);
+  const lockKeepAliveActiveRef = useRef<boolean>(false);
+  const pauseCallbackRef = useRef<() => void>(() => {});
+  const resumeCallbackRef = useRef<() => void>(() => {});
 
   statusRef.current = status;
   pointsRef.current = points;
+  lockKeepAliveActiveRef.current = lockKeepAliveActive;
+
+  const computeCurrentElapsedSeconds = useCallback((nowMs = Date.now()) => {
+    return computeElapsedActiveSeconds(
+      accumulatedActiveMsRef.current,
+      activeSegmentStartedAtMsRef.current,
+      statusRef.current === "active",
+      nowMs
+    );
+  }, []);
 
   const averageSpeedKmh = calculateAverageSpeedKmh(
     totalDistanceM,
     activeDurationSeconds
   );
+
+  // Sync Lock-Screen Keep-Alive preference
+  useEffect(() => {
+    const syncPreference = () => {
+      const enabled = readLockScreenKeepAlive();
+      setLockKeepAliveEnabled(enabled);
+      if (!enabled) {
+        stopBackgroundKeepAlive();
+        setLockKeepAliveActive(false);
+      } else if (statusRef.current === "active") {
+        void startBackgroundKeepAlive({
+          onPlay: () => resumeCallbackRef.current(),
+          onPause: () => pauseCallbackRef.current(),
+        }).then(setLockKeepAliveActive);
+      }
+    };
+    syncPreference();
+    window.addEventListener(LOCK_SCREEN_KEEP_ALIVE_EVENT, syncPreference);
+    return () => {
+      window.removeEventListener(LOCK_SCREEN_KEEP_ALIVE_EVENT, syncPreference);
+    };
+  }, []);
 
   // Check for interrupted trip in localStorage on mount
   useEffect(() => {
@@ -161,7 +213,26 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
       if (raw) {
         const parsed = JSON.parse(raw) as PersistedTripState;
         if (parsed && (parsed.status === "active" || parsed.status === "paused")) {
-          setRecoverableTrip(parsed);
+          const baseAccumulatedMs =
+            typeof parsed.accumulatedActiveMs === "number"
+              ? parsed.accumulatedActiveMs
+              : (Number(parsed.activeDurationSeconds) || 0) * 1000;
+          const persistedEndMs = parsed.lastPersistedAtMs ?? Date.now();
+          const reconciledAccumulatedMs =
+            parsed.status === "active" &&
+            typeof parsed.activeSegmentStartedAtMs === "number" &&
+            persistedEndMs > parsed.activeSegmentStartedAtMs
+              ? baseAccumulatedMs + (persistedEndMs - parsed.activeSegmentStartedAtMs)
+              : baseAccumulatedMs;
+          const reconciledSeconds = Math.max(
+            parsed.activeDurationSeconds || 0,
+            Math.floor(reconciledAccumulatedMs / 1000)
+          );
+          setRecoverableTrip({
+            ...parsed,
+            accumulatedActiveMs: reconciledAccumulatedMs,
+            activeDurationSeconds: reconciledSeconds,
+          });
         }
       }
     } catch {
@@ -177,18 +248,27 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
         return;
       }
       try {
+        const nowMs = Date.now();
+        const elapsedSeconds =
+          override?.activeDurationSeconds ?? computeCurrentElapsedSeconds(nowMs);
         const state: PersistedTripState = {
           userId: userIdRef.current,
           lastSyncedPointIdx: lastSyncedPointIdxRef.current,
           tripId: override && "tripId" in override ? override.tripId! : tripId,
           tripType: override?.tripType ?? tripType,
           status: (override?.status ?? statusRef.current) as TripStatus,
-          startTime: override?.startTime ?? startTime ?? new Date().toISOString(),
+          startTime: override?.startTime ?? startTime ?? new Date(nowMs).toISOString(),
           destinationName: override && "destinationName" in override ? override.destinationName! : destinationName,
-          totalDistanceM: override?.totalDistanceM ?? totalDistanceM,
-          activeDurationSeconds:
-            override?.activeDurationSeconds ?? activeDurationSeconds,
-          maxSpeedKmh: override?.maxSpeedKmh ?? maxSpeedKmh,
+          totalDistanceM: override?.totalDistanceM ?? totalDistanceMRef.current,
+          activeDurationSeconds: elapsedSeconds,
+          accumulatedActiveMs:
+            override?.accumulatedActiveMs ?? accumulatedActiveMsRef.current,
+          activeSegmentStartedAtMs:
+            override && "activeSegmentStartedAtMs" in override
+              ? override.activeSegmentStartedAtMs
+              : activeSegmentStartedAtMsRef.current,
+          lastPersistedAtMs: nowMs,
+          maxSpeedKmh: override?.maxSpeedKmh ?? maxSpeedKmhRef.current,
           points: override?.points ?? pointsRef.current,
           lastSample: override && "lastSample" in override ? override.lastSample! : lastSampleRef.current,
         };
@@ -198,40 +278,18 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
         setGpsError("Penyimpanan log lokal penuh atau tidak tersedia. Jangan tutup halaman perjalanan.");
       }
     },
-    [
-      tripId,
-      tripType,
-      startTime,
-      destinationName,
-      totalDistanceM,
-      activeDurationSeconds,
-      maxSpeedKmh,
-    ]
+    [computeCurrentElapsedSeconds, tripId, tripType, startTime, destinationName]
   );
 
-  // Active driving timer (only ticks while status === "active")
+  // Active driving timer using wall-clock timestamps so duration catches up after screen lock
   useEffect(() => {
     if (status !== "active") return;
+    setActiveDurationSeconds(computeCurrentElapsedSeconds());
     const interval = setInterval(() => {
-      setActiveDurationSeconds((prev) => prev + 1);
+      setActiveDurationSeconds(computeCurrentElapsedSeconds());
     }, 1000);
     return () => clearInterval(interval);
-  }, [status]);
-
-  // Warn user if browser tab goes to background during active tracking
-  useEffect(() => {
-    const handleVisibility = () => {
-      if (
-        document.visibilityState === "hidden" &&
-        statusRef.current === "active"
-      ) {
-        setIsBackgroundWarning(true);
-      }
-    };
-    document.addEventListener("visibilitychange", handleVisibility);
-    return () =>
-      document.removeEventListener("visibilitychange", handleVisibility);
-  }, []);
+  }, [status, computeCurrentElapsedSeconds]);
 
   // Keep the screen awake while riding and reacquire the lock when the app
   // returns to the foreground (the browser releases it when hidden).
@@ -372,28 +430,49 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
   syncLatestRef.current = () => {
     persistLocal();
     void flushTripOutbox();
+    const currentDistM = totalDistanceMRef.current;
+    const currentDurSec = computeCurrentElapsedSeconds();
+    const currentMaxKmh = maxSpeedKmhRef.current;
+    const currentAvgKmh = calculateAverageSpeedKmh(currentDistM, currentDurSec);
     if (tripId && (statusRef.current === "active" || statusRef.current === "paused")) {
-      void syncProgressToSupabase(tripId, totalDistanceM, activeDurationSeconds,
-        averageSpeedKmh, maxSpeedKmh, statusRef.current);
+      void syncProgressToSupabase(
+        tripId,
+        currentDistM,
+        currentDurSec,
+        currentAvgKmh,
+        currentMaxKmh,
+        statusRef.current
+      );
     }
   };
   useEffect(() => {
     const online = () => { setIsOnline(true); syncLatestRef.current(); };
     const offline = () => { setIsOnline(false); syncLatestRef.current(); };
     const pageLeaving = () => syncLatestRef.current();
+    const onSwMessage = (event: MessageEvent) => {
+      if (event.data?.type === "TRIP_SYNC_REQUEST") {
+        syncLatestRef.current();
+      }
+    };
     setIsOnline(navigator.onLine);
     void flushTripOutbox();
     window.addEventListener("online", online);
     window.addEventListener("offline", offline);
     window.addEventListener("pagehide", pageLeaving);
+    window.addEventListener("beforeunload", pageLeaving);
+    document.addEventListener("freeze", pageLeaving);
+    navigator.serviceWorker?.addEventListener("message", onSwMessage);
     const interval = setInterval(() => syncLatestRef.current(), 15000);
     return () => {
       clearInterval(interval);
       window.removeEventListener("online", online);
       window.removeEventListener("offline", offline);
       window.removeEventListener("pagehide", pageLeaving);
+      window.removeEventListener("beforeunload", pageLeaving);
+      document.removeEventListener("freeze", pageLeaving);
+      navigator.serviceWorker?.removeEventListener("message", onSwMessage);
     };
-  }, []);
+  }, [computeCurrentElapsedSeconds]);
   useEffect(() => {
     if (status === "active" || status === "paused") persistLocal();
   }, [points, status, persistLocal]);
@@ -423,8 +502,63 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
       if (statusRef.current === "active") {
         setGpsStatus("lost");
       }
-    }, 15000);
+    }, 20000);
   }, []);
+
+  const handleIncomingPosition = useCallback(
+    (pos: GeolocationPosition) => {
+      resetSignalTimeout();
+      const fix = resolveGpsFix(pos, maxAccuracyM, lastCourseFixRef, true);
+      const { lat, lon, accuracyM: acc } = fix;
+
+      setCurrentPosition(fix);
+      setGpsError(null);
+      setGpsStatus(acc > maxAccuracyM ? "weak" : "active");
+
+      // Only accumulate distance/points while active (not paused)
+      if (statusRef.current !== "active") return;
+
+      // Catch up wall-clock elapsed time on every GPS sample (crucial after lock sleep)
+      setActiveDurationSeconds(computeCurrentElapsedSeconds(pos.timestamp || Date.now()));
+
+      const sample: GpsSample = {
+        latitude: lat,
+        longitude: lon,
+        accuracyM: acc,
+        speedMs: pos.coords.speed,
+        timestamp: pos.timestamp || Date.now(),
+      };
+
+      const evaluation = evaluateGpsSample(
+        sample,
+        lastSampleRef.current,
+        maxAccuracyM
+      );
+
+      if (!evaluation.accepted) return;
+
+      lastSampleRef.current = sample;
+      setCurrentSpeedKmh(evaluation.speedKmh);
+      maxSpeedKmhRef.current = Math.max(maxSpeedKmhRef.current, evaluation.speedKmh);
+      setMaxSpeedKmh(maxSpeedKmhRef.current);
+
+      if (evaluation.deltaMeters > 0 || pointsRef.current.length === 0) {
+        totalDistanceMRef.current += evaluation.deltaMeters;
+        setTotalDistanceM(totalDistanceMRef.current);
+        const newPt: TrackedPoint = {
+          clientPointId: crypto.randomUUID(),
+          latitude: lat,
+          longitude: lon,
+          speedKmh: evaluation.speedKmh,
+          accuracyM: acc,
+          recordedAt: new Date(sample.timestamp).toISOString(),
+        };
+        pointsRef.current = [...pointsRef.current, newPt];
+        setPoints(pointsRef.current);
+      }
+    },
+    [computeCurrentElapsedSeconds, maxAccuracyM, resetSignalTimeout]
+  );
 
   // Preview GPS position before starting a trip
   const startLocationPreview = useCallback(() => {
@@ -479,57 +613,7 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
     resetSignalTimeout();
 
     watchIdRef.current = navigator.geolocation.watchPosition(
-      (pos) => {
-        resetSignalTimeout();
-        const fix = resolveGpsFix(pos, maxAccuracyM, lastCourseFixRef, true);
-        const { lat, lon, accuracyM: acc } = fix;
-
-        setCurrentPosition(fix);
-        setGpsError(null);
-
-        if (acc > maxAccuracyM) {
-          setGpsStatus("weak");
-        } else {
-          setGpsStatus("active");
-        }
-
-        // Only accumulate distance/points while active (not paused)
-        if (statusRef.current !== "active") return;
-
-        const sample: GpsSample = {
-          latitude: lat,
-          longitude: lon,
-          accuracyM: acc,
-          speedMs: pos.coords.speed,
-          timestamp: pos.timestamp || Date.now(),
-        };
-
-        const evaluation = evaluateGpsSample(
-          sample,
-          lastSampleRef.current,
-          maxAccuracyM
-        );
-
-        if (!evaluation.accepted) return;
-
-        lastSampleRef.current = sample;
-        setCurrentSpeedKmh(evaluation.speedKmh);
-        setMaxSpeedKmh((prev) => Math.max(prev, evaluation.speedKmh));
-
-        if (evaluation.deltaMeters > 0 || pointsRef.current.length === 0) {
-          setTotalDistanceM((prev) => prev + evaluation.deltaMeters);
-          const newPt: TrackedPoint = {
-            clientPointId: crypto.randomUUID(),
-            latitude: lat,
-            longitude: lon,
-            speedKmh: evaluation.speedKmh,
-            accuracyM: acc,
-            recordedAt: new Date(sample.timestamp).toISOString(),
-          };
-          pointsRef.current = [...pointsRef.current, newPt];
-          setPoints(pointsRef.current);
-        }
-      },
+      handleIncomingPosition,
       (err) => {
         if (err.code === err.PERMISSION_DENIED) {
           setGpsStatus("denied");
@@ -544,14 +628,98 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
       {
         enableHighAccuracy: accuracyPreference === "high",
         maximumAge: 1000,
-        timeout: 12000,
+        timeout: 15000,
       }
     );
-  }, [accuracyPreference, clearWatches, maxAccuracyM, resetSignalTimeout]);
+  }, [accuracyPreference, clearWatches, handleIncomingPosition, resetSignalTimeout]);
+
+  // Keep screen-lock continuity & force GPS + timer catch-up immediately on unlock/wake
+  useEffect(() => {
+    const onHideOrFreeze = () => {
+      if (statusRef.current === "active" || statusRef.current === "paused") {
+        persistLocal();
+      }
+      if (statusRef.current === "active" && !lockKeepAliveActiveRef.current) {
+        setIsBackgroundWarning(true);
+      }
+    };
+
+    const onWakeOrVisible = () => {
+      if (document.visibilityState === "hidden") {
+        onHideOrFreeze();
+        return;
+      }
+      if (statusRef.current !== "active" && statusRef.current !== "paused") {
+        return;
+      }
+
+      setActiveDurationSeconds(computeCurrentElapsedSeconds());
+
+      if (statusRef.current === "active") {
+        setIsBackgroundWarning(false);
+        if (readLockScreenKeepAlive()) {
+          void startBackgroundKeepAlive({
+            onPlay: () => resumeCallbackRef.current(),
+            onPause: () => pauseCallbackRef.current(),
+          }).then(setLockKeepAliveActive);
+        }
+        // Refresh watchPosition (mobile OS often drops old watches after lock screen)
+        beginWatch();
+        if (typeof navigator !== "undefined" && "geolocation" in navigator) {
+          navigator.geolocation.getCurrentPosition(
+            handleIncomingPosition,
+            () => {},
+            {
+              enableHighAccuracy: accuracyPreference === "high",
+              maximumAge: 0,
+              timeout: 10000,
+            }
+          );
+        }
+      }
+      syncLatestRef.current();
+    };
+
+    document.addEventListener("visibilitychange", onWakeOrVisible);
+    document.addEventListener("resume", onWakeOrVisible);
+    document.addEventListener("freeze", onHideOrFreeze);
+    window.addEventListener("pageshow", onWakeOrVisible);
+    return () => {
+      document.removeEventListener("visibilitychange", onWakeOrVisible);
+      document.removeEventListener("resume", onWakeOrVisible);
+      document.removeEventListener("freeze", onHideOrFreeze);
+      window.removeEventListener("pageshow", onWakeOrVisible);
+    };
+  }, [
+    accuracyPreference,
+    beginWatch,
+    computeCurrentElapsedSeconds,
+    handleIncomingPosition,
+    persistLocal,
+  ]);
 
   const startTracking = useCallback(
     async (type: TripType, destName?: string | null) => {
-      const nowIso = new Date().toISOString();
+      const nowMs = Date.now();
+      const nowIso = new Date(nowMs).toISOString();
+
+      // Trigger silent media keep-alive synchronously inside the user Start tap
+      // so mobile browsers preserve background priority when screen locks.
+      if (readLockScreenKeepAlive()) {
+        void startBackgroundKeepAlive({
+          onPlay: () => resumeCallbackRef.current(),
+          onPause: () => pauseCallbackRef.current(),
+        }).then(setLockKeepAliveActive);
+      } else {
+        stopBackgroundKeepAlive();
+        setLockKeepAliveActive(false);
+      }
+
+      accumulatedActiveMsRef.current = 0;
+      activeSegmentStartedAtMsRef.current = nowMs;
+      totalDistanceMRef.current = 0;
+      maxSpeedKmhRef.current = 0;
+
       setTripType(type);
       setDestinationName(destName ?? null);
       setStartTime(nowIso);
@@ -588,6 +756,8 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
         destinationName: destName ?? null,
         totalDistanceM: 0,
         activeDurationSeconds: 0,
+        accumulatedActiveMs: 0,
+        activeSegmentStartedAtMs: nowMs,
         maxSpeedKmh: 0,
         points: [],
         lastSample: null,
@@ -595,73 +765,124 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
 
       beginWatch();
     },
-    [beginWatch, currentPosition, persistLocal]
+    [beginWatch, persistLocal]
   );
 
   const pauseTracking = useCallback(async () => {
     if (statusRef.current !== "active") return;
+    const nowMs = Date.now();
+    if (activeSegmentStartedAtMsRef.current !== null) {
+      accumulatedActiveMsRef.current += Math.max(
+        0,
+        nowMs - activeSegmentStartedAtMsRef.current
+      );
+      activeSegmentStartedAtMsRef.current = null;
+    }
+    const elapsedSec = computeElapsedActiveSeconds(
+      accumulatedActiveMsRef.current,
+      null,
+      false,
+      nowMs
+    );
+    const distM = totalDistanceMRef.current;
+    const maxKmh = maxSpeedKmhRef.current;
+    const avgKmh = calculateAverageSpeedKmh(distM, elapsedSec);
+
+    pauseBackgroundKeepAlive();
+    setLockKeepAliveActive(false);
+    setActiveDurationSeconds(elapsedSec);
     setStatus("paused");
     statusRef.current = "paused";
     setCurrentSpeedKmh(0);
-    persistLocal({ status: "paused" });
+    persistLocal({
+      status: "paused",
+      activeDurationSeconds: elapsedSec,
+      accumulatedActiveMs: accumulatedActiveMsRef.current,
+      activeSegmentStartedAtMs: null,
+    });
     if (tripId) {
       await syncProgressToSupabase(
         tripId,
-        totalDistanceM,
-        activeDurationSeconds,
-        averageSpeedKmh,
-        maxSpeedKmh,
+        distM,
+        elapsedSec,
+        avgKmh,
+        maxKmh,
         "paused"
       );
     }
-  }, [
-    tripId,
-    totalDistanceM,
-    activeDurationSeconds,
-    averageSpeedKmh,
-    maxSpeedKmh,
-    persistLocal,
-    syncProgressToSupabase,
-  ]);
+  }, [tripId, persistLocal, syncProgressToSupabase]);
 
   const resumeTracking = useCallback(async () => {
     if (statusRef.current !== "paused") return;
+    const nowMs = Date.now();
+    if (readLockScreenKeepAlive()) {
+      void startBackgroundKeepAlive({
+        onPlay: () => resumeCallbackRef.current(),
+        onPause: () => pauseCallbackRef.current(),
+      }).then(setLockKeepAliveActive);
+    }
+
     // Reset lastSample timestamp gap so resume doesn't compute weird speed
     lastSampleRef.current = null;
+    activeSegmentStartedAtMsRef.current = nowMs;
+    const elapsedSec = computeElapsedActiveSeconds(
+      accumulatedActiveMsRef.current,
+      nowMs,
+      true,
+      nowMs
+    );
+    const distM = totalDistanceMRef.current;
+    const maxKmh = maxSpeedKmhRef.current;
+    const avgKmh = calculateAverageSpeedKmh(distM, elapsedSec);
+
+    setActiveDurationSeconds(elapsedSec);
     setStatus("active");
     statusRef.current = "active";
-    persistLocal({ status: "active" });
+    persistLocal({
+      status: "active",
+      activeDurationSeconds: elapsedSec,
+      accumulatedActiveMs: accumulatedActiveMsRef.current,
+      activeSegmentStartedAtMs: nowMs,
+    });
+    beginWatch();
     if (tripId) {
       await syncProgressToSupabase(
         tripId,
-        totalDistanceM,
-        activeDurationSeconds,
-        averageSpeedKmh,
-        maxSpeedKmh,
+        distM,
+        elapsedSec,
+        avgKmh,
+        maxKmh,
         "active"
       );
     }
-  }, [
-    tripId,
-    totalDistanceM,
-    activeDurationSeconds,
-    averageSpeedKmh,
-    maxSpeedKmh,
-    persistLocal,
-    syncProgressToSupabase,
-  ]);
+  }, [beginWatch, tripId, persistLocal, syncProgressToSupabase]);
+
+  pauseCallbackRef.current = () => {
+    void pauseTracking();
+  };
+  resumeCallbackRef.current = () => {
+    void resumeTracking();
+  };
 
   const stopTracking = useCallback(async (): Promise<{
     trip: Trip | null;
     savedToCloud: boolean;
     errorMessage: string | null;
   }> => {
+    const nowMs = Date.now();
+    const finalDurSec = computeCurrentElapsedSeconds(nowMs);
+    const finalDistM = totalDistanceMRef.current;
+    const finalMaxKmh = maxSpeedKmhRef.current;
+    const finalAvg = calculateAverageSpeedKmh(finalDistM, finalDurSec);
+
+    accumulatedActiveMsRef.current = 0;
+    activeSegmentStartedAtMsRef.current = null;
+    stopBackgroundKeepAlive();
+    setLockKeepAliveActive(false);
     clearWatches();
-    const endIso = new Date().toISOString();
-    const finalAvg = calculateAverageSpeedKmh(
-      totalDistanceM,
-      activeDurationSeconds
-    );
+    setActiveDurationSeconds(finalDurSec);
+
+    const endIso = new Date(nowMs).toISOString();
     const pts = pointsRef.current;
     const firstPt = pts[0];
     const lastPt = pts[pts.length - 1];
@@ -673,10 +894,10 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
       status: "completed",
       start_time: startTime ?? endIso,
       end_time: endIso,
-      total_distance_m: totalDistanceM,
-      total_duration_seconds: activeDurationSeconds,
+      total_distance_m: finalDistM,
+      total_duration_seconds: finalDurSec,
       average_speed_kmh: finalAvg,
-      max_speed_kmh: maxSpeedKmh,
+      max_speed_kmh: finalMaxKmh,
       start_latitude: firstPt?.latitude ?? currentPosition?.lat ?? null,
       start_longitude: firstPt?.longitude ?? currentPosition?.lon ?? null,
       end_latitude: lastPt?.latitude ?? currentPosition?.lat ?? null,
@@ -704,13 +925,40 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
     const savedToCloud = await uploadCompletedTrip(entry);
     if (!savedToCloud && !errorMessage) {
       errorMessage = "Trip saved locally on device and will sync when back online.";
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.ready
+          .then((reg) => {
+            const syncManager = (reg as ServiceWorkerRegistration & {
+              sync?: { register: (tag: string) => Promise<void> };
+            }).sync;
+            return syncManager?.register("skuterran-trip-sync");
+          })
+          .catch(() => {});
+      }
     }
     return { trip: savedTrip, savedToCloud, errorMessage };
-  }, [clearWatches, totalDistanceM, activeDurationSeconds, maxSpeedKmh,
-    tripId, tripType, startTime, destinationName, currentPosition]);
+  }, [
+    clearWatches,
+    computeCurrentElapsedSeconds,
+    tripId,
+    tripType,
+    startTime,
+    destinationName,
+    currentPosition,
+  ]);
 
   const recoverSession = useCallback(() => {
     if (!recoverableTrip) return;
+    const restoredAccumulatedMs =
+      typeof recoverableTrip.accumulatedActiveMs === "number"
+        ? recoverableTrip.accumulatedActiveMs
+        : (Number(recoverableTrip.activeDurationSeconds) || 0) * 1000;
+
+    accumulatedActiveMsRef.current = restoredAccumulatedMs;
+    activeSegmentStartedAtMsRef.current = null;
+    totalDistanceMRef.current = recoverableTrip.totalDistanceM;
+    maxSpeedKmhRef.current = recoverableTrip.maxSpeedKmh;
+
     userIdRef.current = recoverableTrip.userId;
     setTripId(recoverableTrip.tripId);
     setTripType(recoverableTrip.tripType);
@@ -731,6 +979,8 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
   }, [recoverableTrip, beginWatch]);
 
   const discardRecoverableSession = useCallback(async () => {
+    stopBackgroundKeepAlive();
+    setLockKeepAliveActive(false);
     if (recoverableTrip?.tripId && isSupabaseConfigured()) {
       const supabase = createClient();
       await supabase
@@ -749,6 +999,7 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
 
   useEffect(() => {
     return () => {
+      stopBackgroundKeepAlive();
       clearWatches();
     };
   }, [clearWatches]);
@@ -765,6 +1016,8 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
     gpsError,
     isBackgroundWarning,
     wakeLockUnavailable,
+    lockKeepAliveEnabled,
+    lockKeepAliveActive,
     dismissBackgroundWarning: () => {
       setIsBackgroundWarning(false);
       setWakeLockUnavailable(false);

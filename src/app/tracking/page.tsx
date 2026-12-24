@@ -812,14 +812,15 @@ export default function TrackingPage() {
         {/* Top Bar: Warnings / Route Search */}
         <div className="pointer-events-none absolute inset-x-0 top-0 z-[500] flex flex-col items-center gap-2.5 px-[24px] pb-2.5 pt-[calc(env(safe-area-inset-top)+44px)]">
           {/* Background Warning */}
-          {(tracker.isBackgroundWarning || tracker.wakeLockUnavailable) && (
+          {(tracker.isBackgroundWarning ||
+            (tracker.wakeLockUnavailable && !tracker.lockKeepAliveActive)) && (
             <div className="pointer-events-auto flex w-full max-w-[382px] items-center justify-between gap-2 rounded-xl border border-amber-400/40 bg-[#FAFAFA]/95 px-3 py-2 text-xs text-amber-900 shadow-sm">
               <div className="flex items-center gap-2">
                 <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-500" />
                 <span>
                   {tracker.wakeLockUnavailable
-                    ? "Your browser does not support screen wake lock. Keep this PWA open during your ride so GPS tracking continues."
-                    : "GPS may pause if your screen locks or the PWA is closed. Keep this screen open while riding."}
+                    ? "Screen wake lock is unavailable here. Lock-Screen Keep-Alive works best on Chrome Android; on iOS, keep this screen open while riding."
+                    : "Background power limits may pause GPS when locked. Turn on Lock-Screen Keep-Alive in Map Settings or keep this screen open."}
                 </span>
               </div>
               <button
@@ -1423,13 +1424,21 @@ export default function TrackingPage() {
                 </div>
 
                 {/* Secondary Telemetry */}
-                <div className="flex items-center justify-between px-1 text-xs text-[#768190]">
-                  <span>
-                    {isEn ? "Avg" : "Rata-rata"}{" "}
-                    <strong className="text-[#1C1C1E]">
-                      {avgSpeedFmt.value} {avgSpeedFmt.unitLabel}
-                    </strong>
-                  </span>
+                <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-[#768190]">
+                  <div className="flex items-center gap-2">
+                    <span>
+                      {isEn ? "Avg" : "Rata-rata"}{" "}
+                      <strong className="text-[#1C1C1E]">
+                        {avgSpeedFmt.value} {avgSpeedFmt.unitLabel}
+                      </strong>
+                    </span>
+                    {tracker.lockKeepAliveActive && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#37BD6B]/12 px-2 py-0.5 text-[10px] font-bold text-[#248A4D]">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#37BD6B]" />
+                        {isEn ? "Lock-Screen Keep-Alive" : "Mode Layar Terkunci"}
+                      </span>
+                    )}
+                  </div>
                   {tracker.tripType === "route" ? (
                     <span>
                       {isEn ? "Left" : "Sisa"}{" "}

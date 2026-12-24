@@ -12,6 +12,7 @@ import { Navigation, ChevronRight } from "lucide-react";
 import { useGpsTracker } from "@/hooks/useGpsTracker";
 import { useUserSettings } from "@/hooks/useUserSettings";
 import { formatDistance, formatDuration, formatSpeed } from "@/lib/geo";
+import { updateBackgroundKeepAliveMetadata } from "@/lib/background-keepalive";
 import type { OSRMRoute, TripType } from "@/types/database";
 
 type GpsTrackerReturn = ReturnType<typeof useGpsTracker>;
@@ -78,7 +79,7 @@ export function TrackingProvider({
   );
   const speedFmt = formatSpeed(tracker.currentSpeedKmh, settings.speed_unit);
 
-  // Reflect live tracking status in browser tab title
+  // Reflect live tracking status in browser tab title and Lock-Screen Media Session
   useEffect(() => {
     if (typeof document === "undefined") return;
     if (tracker.status === "active") {
@@ -88,7 +89,36 @@ export function TrackingProvider({
     } else {
       document.title = "SKUTERRAN — E-Scooter Kick GPS Tracker";
     }
-  }, [tracker.status, distFmt.value, distFmt.unitLabel]);
+
+    if (
+      tracker.lockKeepAliveActive &&
+      (tracker.status === "active" || tracker.status === "paused")
+    ) {
+      const rideLabel =
+        tracker.tripType === "route" && tracker.destinationName
+          ? tracker.destinationName
+          : "Free Drive";
+      const statusSuffix =
+        tracker.status === "active" ? "Riding" : "Paused";
+      updateBackgroundKeepAliveMetadata({
+        title: `${rideLabel} · ${statusSuffix}`,
+        subtitle: `${distFmt.value} ${distFmt.unitLabel} • ${formatDuration(
+          tracker.activeDurationSeconds
+        )} • ${speedFmt.value} ${speedFmt.unitLabel}`,
+        isActive: tracker.status === "active",
+      });
+    }
+  }, [
+    tracker.status,
+    tracker.lockKeepAliveActive,
+    tracker.tripType,
+    tracker.destinationName,
+    tracker.activeDurationSeconds,
+    distFmt.value,
+    distFmt.unitLabel,
+    speedFmt.value,
+    speedFmt.unitLabel,
+  ]);
 
   return (
     <TrackingContext.Provider

@@ -62,6 +62,11 @@ export function evaluateGpsSample(
     };
   }
 
+  // Reject stale / out-of-order cached fixes delivered when waking from lock screen
+  if (next.timestamp <= prev.timestamp) {
+    return { accepted: false, deltaMeters: 0, speedKmh: 0 };
+  }
+
   const dtSeconds = Math.max((next.timestamp - prev.timestamp) / 1000, 0.5);
   const distM = haversineDistanceMeters(
     prev.latitude,
@@ -103,6 +108,23 @@ export function calculateAverageSpeedKmh(
 ): number {
   if (durationSeconds <= 0 || distanceMeters <= 0) return 0;
   return (distanceMeters / 1000) / (durationSeconds / 3600);
+}
+
+/**
+ * Computes wall-clock active duration in whole seconds, keeping timing accurate
+ * even when timers pause during screen lock or background suspension.
+ */
+export function computeElapsedActiveSeconds(
+  accumulatedMs: number,
+  segmentStartedAtMs: number | null,
+  isActive: boolean,
+  nowMs = Date.now()
+): number {
+  const segmentMs =
+    isActive && segmentStartedAtMs !== null
+      ? Math.max(0, nowMs - segmentStartedAtMs)
+      : 0;
+  return Math.max(0, Math.floor((Math.max(0, accumulatedMs) + segmentMs) / 1000));
 }
 
 export function formatDistance(
