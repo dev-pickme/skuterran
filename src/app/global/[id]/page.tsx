@@ -4,7 +4,12 @@ import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import {
+  Award,
+  BarChart3,
+  Grid3X3,
   Loader2,
+  User,
+  Zap,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -12,7 +17,15 @@ import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { useUserSettings } from "@/hooks/useUserSettings";
 import { useToast } from "@/components/ui/Toast";
 import { useUserPresence } from "@/components/presence/UserPresenceProvider";
-import { calculateAverageSpeedKmh, formatDistance, formatDuration, formatSpeed } from "@/lib/geo";
+import { getScooterById } from "@/data/scooters";
+import { getAchievements } from "@/lib/achievements";
+import { getPostImages } from "@/lib/explore-media";
+import {
+  calculateAverageSpeedKmh,
+  formatDistance,
+  formatDuration,
+  formatSpeed,
+} from "@/lib/geo";
 
 interface RiderProfile {
   id: string;
@@ -41,6 +54,13 @@ interface RiderTrip {
   max_speed_kmh: number;
 }
 
+interface RiderPost {
+  id: string;
+  image_url: string;
+  image_urls?: string[] | null;
+  caption: string;
+}
+
 export default function FriendProfilePage() {
   const params = useParams<{ id: string }>();
   const searchParams = useSearchParams();
@@ -48,11 +68,14 @@ export default function FriendProfilePage() {
   const { settings } = useUserSettings();
   const { showToast } = useToast();
   const { isUserOnline } = useUserPresence();
-  const isEn = settings.language === "en";
 
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [rider, setRider] = useState<RiderProfile | null>(null);
   const [trips, setTrips] = useState<RiderTrip[]>([]);
+  const [posts, setPosts] = useState<RiderPost[]>([]);
+  const [activeTab, setActiveTab] = useState<
+    "posts" | "stats" | "achievements" | "scooter"
+  >("posts");
   const [loading, setLoading] = useState(true);
   const [detailsLoading, setDetailsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -78,10 +101,22 @@ export default function FriendProfilePage() {
         setRider(profRows[0]);
       }
       setLoading(false);
-      const tripsRes = await supabase.rpc("get_rider_trips", { target_user_id: params.id });
+
+      const [tripsRes, postsRes] = await Promise.all([
+        supabase.rpc("get_rider_trips", { target_user_id: params.id }),
+        supabase
+          .from("explore_posts")
+          .select("id, image_url, image_urls, caption")
+          .eq("user_id", params.id)
+          .order("created_at", { ascending: false })
+          .limit(60),
+      ]);
       if (tripsRes.data) setTrips(tripsRes.data as RiderTrip[]);
+      if (postsRes.data) setPosts(postsRes.data as RiderPost[]);
     } catch (error) {
-      setLoadError(error instanceof Error ? error.message : "Gagal memuat profil rider.");
+      setLoadError(
+        error instanceof Error ? error.message : "Failed to load rider profile."
+      );
     } finally {
       setLoading(false);
       setDetailsLoading(false);
@@ -116,12 +151,7 @@ export default function FriendProfilePage() {
               }
             : null
         );
-        showToast(
-          isEn
-            ? `Unfollowed @${rider.username}`
-            : `Berhenti mengikuti @${rider.username}`,
-          "info"
-        );
+        showToast(`Unfollowed @${rider.username}`, "info");
       } else {
         const { error } = await supabase.from("user_follows").insert({
           follower_id: currentUserId,
@@ -140,12 +170,7 @@ export default function FriendProfilePage() {
               }
             : null
         );
-        showToast(
-          isEn
-            ? `Following @${rider.username}`
-            : `Mengikuti @${rider.username}`,
-          "success"
-        );
+        showToast(`Following @${rider.username}`, "success");
       }
     } finally {
       setToggling(false);
@@ -177,134 +202,468 @@ export default function FriendProfilePage() {
         <div className="space-y-4">
           <PageHeader
             backHref={backHref}
-            backLabel={isEn ? "Back" : "Kembali"}
-            title={isEn ? "Rider Profile" : "Profil Rider"}
+            backLabel="Back"
+            title="Rider Profile"
           />
           <div className="rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA] p-8 text-center text-sm text-[#768190]">
-            {loadError || (isEn ? "Rider profile not found." : "Profil rider tidak ditemukan.")}
+            {loadError || "Rider profile not found."}
           </div>
         </div>
       </AppShell>
     );
   }
 
-  const distFmt = formatDistance(
-    Number(rider.total_distance_m) || 0,
-    settings.distance_unit
-  );
+  const totalDistM = Number(rider.total_distance_m) || 0;
+  const totalDurS = Number(rider.total_duration_seconds) || 0;
+  const distFmt = formatDistance(totalDistM, settings.distance_unit);
   const maxSpeedKmh = trips.reduce(
     (max, trip) => Math.max(max, Number(trip.max_speed_kmh) || 0),
     0
   );
-  const calculatedAverageKmh = calculateAverageSpeedKmh(
-    Number(rider.total_distance_m) || 0,
-    Number(rider.total_duration_seconds) || 0
+  const calculatedAverageKmh = calculateAverageSpeedKmh(totalDistM, totalDurS);
+  const avgFmt = formatSpeed(
+    maxSpeedKmh > 0
+      ? Math.min(calculatedAverageKmh, maxSpeedKmh)
+      : calculatedAverageKmh,
+    settings.speed_unit
   );
-  const avgFmt = formatSpeed(maxSpeedKmh > 0 ? Math.min(calculatedAverageKmh, maxSpeedKmh) : calculatedAverageKmh, settings.speed_unit);
   const maxFmt = formatSpeed(maxSpeedKmh, settings.speed_unit);
   const isMe = currentUserId === rider.id;
   const isOnline = isUserOnline(rider.id);
-
-  const handleShareProfile = async () => {
-    const url = `${window.location.origin}/global/${rider.id}`;
-    try {
-      if (navigator.share) await navigator.share({ title: `@${rider.username}`, url });
-      else {
-        await navigator.clipboard.writeText(url);
-        showToast(isEn ? "Profile link copied." : "Tautan profil disalin.", "success");
-      }
-    } catch (error) {
-      if (error instanceof Error && error.name !== "AbortError") showToast(isEn ? "Could not share profile." : "Gagal membagikan profil.", "error");
-    }
-  };
+  const activeScooter = getScooterById(rider.scooter_id);
+  const achievements = getAchievements({
+    totalDistM,
+    totalDurS,
+    tripCount: Number(rider.total_trips) || 0,
+    maxSpeedKmh,
+    isEn: true,
+  });
+  const unlockedCount = achievements.filter((a) => a.unlocked).length;
 
   return (
     <AppShell fullBleed hideMobileNav>
       <main className="page-container pb-12 pt-[calc(env(safe-area-inset-top)+24px)]">
+        {/* Top Header */}
         <header className="page-header-surface relative flex items-center justify-center">
-          <Link href={backHref} aria-label={isEn ? "Back" : "Kembali"} className="absolute left-[var(--page-gutter)] flex h-11 w-11 items-center justify-center"><img src="/figma/user-profile-back.svg" alt="" width="44" height="44" /></Link>
-          <h1 className="page-title truncate px-12 text-[#1C1C1E]">@{rider.username}</h1>
-          <button type="button" onClick={() => void handleShareProfile()} aria-label={isEn ? "Share profile" : "Bagikan profil"} className="absolute right-[var(--page-gutter)] flex h-10 w-10 items-center justify-center"><img src="/figma/user-profile-share.svg" alt="" width="20" height="20" /></button>
+          <Link
+            href={backHref}
+            aria-label="Back"
+            className="absolute left-[var(--page-gutter)] flex h-11 w-11 items-center justify-center"
+          >
+            <img src="/figma/user-profile-back.svg" alt="" width="44" height="44" />
+          </Link>
+          <h1 className="flex min-w-0 items-center gap-1.5 page-title truncate px-12 text-[#1C1C1E]">
+            <span className="truncate">@{rider.username}</span>
+            <span
+              aria-label={isOnline ? "Online" : "Offline"}
+              title={isOnline ? "Online" : "Offline"}
+              className={`h-2 w-2 shrink-0 rounded-full ${
+                isOnline ? "bg-[#37BD6B]" : "bg-[#68707C]"
+              }`}
+            />
+          </h1>
         </header>
 
-        <section className="mt-6 space-y-4">
-          <div className="flex items-center gap-3.5">
+        {/* Instagram-style Profile Hero: Avatar Left + Posts / Followers / Following Right */}
+        <section className="mt-4 space-y-3">
+          <div className="flex items-center gap-5">
             {rider.avatar_url ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={rider.avatar_url} alt={rider.username} className="h-[65px] w-[65px] shrink-0 rounded-full border border-[#37BD6B] object-cover" />
+              <img
+                src={rider.avatar_url}
+                alt={rider.username}
+                className="h-20 w-20 shrink-0 rounded-full border-2 border-[#37BD6B] object-cover"
+              />
             ) : (
-              <img src="/figma/user-profile-avatar.svg" alt="" width="65" height="65" className="shrink-0" />
-            )}
-            <div className="min-w-0 flex-1">
-              <div className="flex min-w-0 items-center gap-1.5">
-                <h2 className="truncate text-sm font-bold leading-5 text-[#1C1C1E]">{rider.username}</h2>
-                <span aria-label={isOnline ? "Online" : "Offline"} title={isOnline ? "Online" : "Offline"} className={`h-2 w-2 shrink-0 rounded-full ${isOnline ? "bg-[#37BD6B]" : "bg-[#68707C]"}`} />
+              <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full border-2 border-[#37BD6B] bg-[#E7EAEE] text-[#37BD6B]">
+                <User className="h-8 w-8" />
               </div>
-              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs leading-4 text-[#596273]">
-                <span className="flex items-center gap-1"><strong className="text-xs text-[#1C1C1E]">{rider.total_trips}</strong>{isEn ? "Total Trips" : "Total Perjalanan"}</span>
-                <span className="flex items-center gap-1"><strong className="text-xs text-[#1C1C1E]">{rider.followers_count}</strong>{isEn ? "Followers" : "Pengikut"}</span>
-                <span className="flex items-center gap-1"><strong className="text-xs text-[#1C1C1E]">{rider.following_count}</strong>{isEn ? "Following" : "Mengikuti"}</span>
+            )}
+
+            <div className="grid flex-1 grid-cols-3 text-center">
+              <button
+                type="button"
+                onClick={() => setActiveTab("posts")}
+                className="py-1"
+              >
+                <p className="text-base font-bold tabular-nums text-[#1C1C1E]">
+                  {posts.length}
+                </p>
+                <p className="text-xs text-[#768190]">Posts</p>
+              </button>
+              <div className="py-1">
+                <p className="text-base font-bold tabular-nums text-[#1C1C1E]">
+                  {rider.followers_count}
+                </p>
+                <p className="text-xs text-[#768190]">Followers</p>
+              </div>
+              <div className="py-1">
+                <p className="text-base font-bold tabular-nums text-[#1C1C1E]">
+                  {rider.following_count}
+                </p>
+                <p className="text-xs text-[#768190]">Following</p>
               </div>
             </div>
           </div>
 
-          {!isMe && <button type="button" disabled={toggling} onClick={() => void handleToggleFollow()} className={`flex h-11 w-full items-center justify-center gap-1 rounded-lg border px-3 text-sm font-medium disabled:opacity-50 ${rider.is_following ? "border-[#E0E5E9] bg-[#E0E5E9] text-[#1C1C1E]" : "border-[#37BD6B] bg-[#37BD6B] font-semibold text-white"}`}>
-            {toggling ? <Loader2 className="h-[18px] w-[18px] animate-spin" /> : <img src="/figma/user-profile-following.svg" alt="" width="18" height="18" />}
-            {rider.is_following ? (isEn ? "Following" : "Mengikuti") : (isEn ? "Follow" : "Ikuti")}
-          </button>}
-        </section>
-
-        <section className="mt-6">
-          <h2 className="section-title mb-3 text-[#768190]">{isEn ? "Total Stats" : "Statistik Total"}</h2>
-          <div className="grid grid-cols-2 gap-3">
-            {[
-              { label: isEn ? "Distance" : "Jarak", value: distFmt.value, unit: distFmt.unitLabel, icon: "stat-distance" },
-              { label: isEn ? "Avg Speed" : "Rata-rata", value: avgFmt.value, unit: avgFmt.unitLabel, icon: "stat-avg" },
-              { label: isEn ? "Total Time" : "Total Waktu", value: formatDuration(Number(rider.total_duration_seconds) || 0), unit: "", icon: "stat-time" },
-              { label: isEn ? "Max Speed" : "Kecepatan Maks", value: maxFmt.value, unit: maxFmt.unitLabel, icon: "stat-max" },
-            ].map((stat) => (
-              <div key={stat.icon} className="flex min-h-[78px] min-w-0 flex-col justify-between gap-2 rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] p-3">
-                <div className="flex items-center justify-between gap-2 text-xs leading-4 text-[#1C1C1E]/70"><span>{stat.label}</span><img src={`/figma/${stat.icon}.svg`} alt="" width="12" height="12" /></div>
-                <div className="flex min-w-0 flex-wrap items-baseline gap-x-1 gap-y-1 leading-none"><span className="text-lg font-bold tabular-nums text-[#1C1C1E]">{stat.value}</span>{stat.unit && <span className="text-xs text-[#37BD6B]/70">{stat.unit}</span>}</div>
-              </div>
-            ))}
+          <div className="space-y-0.5">
+            <h2 className="truncate text-sm font-bold text-[#1C1C1E]">
+              {rider.full_name?.trim() || rider.username}
+            </h2>
+            <p className="text-xs text-[#768190]">
+              {rider.total_trips}{" "}
+              {Number(rider.total_trips) === 1 ? "trip" : "trips"} •{" "}
+              {distFmt.value} {distFmt.unitLabel}
+            </p>
           </div>
+
+          {!isMe && (
+            <button
+              type="button"
+              disabled={toggling}
+              onClick={() => void handleToggleFollow()}
+              className={`flex h-10 w-full items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition-colors disabled:opacity-50 ${
+                rider.is_following
+                  ? "border-[#E0E5E9] bg-[#E0E5E9] text-[#1C1C1E]"
+                  : "border-[#37BD6B] bg-[#37BD6B] text-white"
+              }`}
+            >
+              {toggling && <Loader2 className="h-4 w-4 animate-spin" />}
+              <span>{rider.is_following ? "Following" : "Follow"}</span>
+            </button>
+          )}
         </section>
 
-        <section className="mt-6 space-y-3">
-          <h2 className="section-title text-[#768190]">Activity</h2>
-          {detailsLoading ? (
-            <div className="h-20 animate-pulse rounded-xl border border-[#E0E5E9] bg-[#FAFAFA]" />
-          ) : trips.length === 0 ? (
-            <div className="rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] p-3 text-xs text-[#1C1C1E]/70">{isEn ? "No completed trips yet." : "Belum ada perjalanan selesai."}</div>
-          ) : (
-              <div className="space-y-3">
-              {trips.map((trip) => {
-                const distance = formatDistance(trip.total_distance_m, settings.distance_unit);
-                const tripMaxKmh = Number(trip.max_speed_kmh) || 0;
-                const tripAvgKmh = Number(trip.average_speed_kmh) || 0;
-                const avg = formatSpeed(tripMaxKmh > 0 ? Math.min(tripAvgKmh, tripMaxKmh) : tripAvgKmh, settings.speed_unit);
-                const max = formatSpeed(tripMaxKmh, settings.speed_unit);
-                const date = new Date(trip.start_time);
-                const title = trip.trip_type === "route" && trip.destination_name ? trip.destination_name : "Free Drive";
+        {/* Icon-only Tab Bar: Posting, Stats, Achievement, Scooter */}
+        <div
+          role="tablist"
+          aria-label="Rider sections"
+          className="mt-5 grid grid-cols-4 border-y border-[#E0E5E9]"
+        >
+          {(
+            [
+              { id: "posts" as const, label: "Posting", Icon: Grid3X3 },
+              { id: "stats" as const, label: "Stats", Icon: BarChart3 },
+              {
+                id: "achievements" as const,
+                label: "Achievements",
+                Icon: Award,
+              },
+              { id: "scooter" as const, label: "Scooter", Icon: Zap },
+            ] as const
+          ).map(({ id, label, Icon }) => {
+            const active = activeTab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                aria-label={label}
+                title={label}
+                onClick={() => setActiveTab(id)}
+                className={`flex h-11 items-center justify-center border-b-2 transition-colors ${
+                  active
+                    ? "border-[#1C1C1E] text-[#1C1C1E]"
+                    : "border-transparent text-[#929AA5] hover:text-[#1C1C1E]"
+                }`}
+              >
+                <Icon className="h-5 w-5" />
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Tab 1: Posting Grid */}
+        {activeTab === "posts" && posts.length > 0 && (
+          <section className="mt-3">
+            <div className="grid grid-cols-3 gap-1">
+              {posts.map((post) => {
+                const imgs = getPostImages(post);
+                const thumb = imgs[0] || post.image_url;
                 return (
-                  <article key={trip.id} className="rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] p-3.5">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0 space-y-2">
-                        <p className="text-xs leading-4 text-[#1C1C1E]/70">{date.toLocaleString(isEn ? "en-US" : "id-ID", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: true })}</p>
-                        <p className="truncate text-sm font-bold leading-5 text-[#1C1C1E]">{title}</p>
-                      </div>
-                      <div className="shrink-0 text-right">
-                        <p className="whitespace-nowrap text-base font-bold leading-5 text-[#1C1C1E]">{distance.value} <span className="text-xs text-[#37BD6B]">{distance.unitLabel}</span></p>
-                      </div>
-                    </div>
-                    <p className="mt-1 flex flex-wrap gap-x-1 text-xs leading-4 text-[#1C1C1E]/70"><span>Avg {avg.value} {avg.unitLabel}</span><span>- Max {max.value} {max.unitLabel}</span></p>
-                  </article>
+                  <Link
+                    key={post.id}
+                    href={`/explore#post-${post.id}`}
+                    className="aspect-square overflow-hidden bg-[#E7EAEE]"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={thumb}
+                      alt={post.caption || "Post"}
+                      className="h-full w-full object-cover"
+                    />
+                  </Link>
                 );
               })}
             </div>
-          )}
-        </section>
+          </section>
+        )}
+
+        {/* Tab 2: Stats & Activity */}
+        {activeTab === "stats" && (
+          <div className="mt-4 space-y-6">
+            <section>
+              <div className="grid grid-cols-2 gap-3">
+                {[
+                  {
+                    label: "Distance",
+                    value: distFmt.value,
+                    unit: distFmt.unitLabel,
+                    icon: "stat-distance",
+                  },
+                  {
+                    label: "Avg Speed",
+                    value: avgFmt.value,
+                    unit: avgFmt.unitLabel,
+                    icon: "stat-avg",
+                  },
+                  {
+                    label: "Total Time",
+                    value: formatDuration(totalDurS),
+                    unit: "",
+                    icon: "stat-time",
+                  },
+                  {
+                    label: "Max Speed",
+                    value: maxFmt.value,
+                    unit: maxFmt.unitLabel,
+                    icon: "stat-max",
+                  },
+                ].map((stat) => (
+                  <div
+                    key={stat.icon}
+                    className="flex min-h-[78px] min-w-0 flex-col justify-between gap-2 rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] p-3"
+                  >
+                    <div className="flex items-center justify-between gap-2 text-xs leading-4 text-[#1C1C1E]/70">
+                      <span>{stat.label}</span>
+                      <img
+                        src={`/figma/${stat.icon}.svg`}
+                        alt=""
+                        width="12"
+                        height="12"
+                      />
+                    </div>
+                    <div className="flex min-w-0 flex-wrap items-baseline gap-x-1 gap-y-1 leading-none">
+                      <span className="text-lg font-bold tabular-nums text-[#1C1C1E]">
+                        {stat.value}
+                      </span>
+                      {stat.unit && (
+                        <span className="text-xs text-[#37BD6B]/70">
+                          {stat.unit}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <section className="space-y-3">
+              <h2 className="section-title text-[#768190]">Activity</h2>
+              {detailsLoading ? (
+                <div className="h-20 animate-pulse rounded-xl border border-[#E0E5E9] bg-[#FAFAFA]" />
+              ) : trips.length === 0 ? (
+                <div className="rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] p-3 text-xs text-[#1C1C1E]/70">
+                  No completed trips yet.
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {trips.map((trip) => {
+                    const distance = formatDistance(
+                      trip.total_distance_m,
+                      settings.distance_unit
+                    );
+                    const tripMaxKmh = Number(trip.max_speed_kmh) || 0;
+                    const tripAvgKmh = Number(trip.average_speed_kmh) || 0;
+                    const avg = formatSpeed(
+                      tripMaxKmh > 0
+                        ? Math.min(tripAvgKmh, tripMaxKmh)
+                        : tripAvgKmh,
+                      settings.speed_unit
+                    );
+                    const max = formatSpeed(tripMaxKmh, settings.speed_unit);
+                    const date = new Date(trip.start_time);
+                    const title =
+                      trip.trip_type === "route" && trip.destination_name
+                        ? trip.destination_name
+                        : "Free Drive";
+                    return (
+                      <article
+                        key={trip.id}
+                        className="rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] p-3.5"
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0 space-y-2">
+                            <p className="text-xs leading-4 text-[#1C1C1E]/70">
+                              {date.toLocaleString("en-US", {
+                                month: "short",
+                                day: "numeric",
+                                hour: "2-digit",
+                                minute: "2-digit",
+                                hour12: true,
+                              })}
+                            </p>
+                            <p className="truncate text-sm font-bold leading-5 text-[#1C1C1E]">
+                              {title}
+                            </p>
+                          </div>
+                          <div className="shrink-0 text-right">
+                            <p className="whitespace-nowrap text-base font-bold leading-5 text-[#1C1C1E]">
+                              {distance.value}{" "}
+                              <span className="text-xs text-[#37BD6B]">
+                                {distance.unitLabel}
+                              </span>
+                            </p>
+                          </div>
+                        </div>
+                        <p className="mt-1 flex flex-wrap gap-x-1 text-xs leading-4 text-[#1C1C1E]/70">
+                          <span>
+                            Avg {avg.value} {avg.unitLabel}
+                          </span>
+                          <span>
+                            - Max {max.value} {max.unitLabel}
+                          </span>
+                        </p>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+          </div>
+        )}
+
+        {/* Tab 3: Achievements */}
+        {activeTab === "achievements" && (
+          <section className="mt-4 space-y-3">
+            <div className="flex items-center gap-2">
+              <h2 className="section-title text-[#768190]">Achievements</h2>
+              <span className="text-xs font-semibold text-[#768190]">
+                ({unlockedCount}/{achievements.length})
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              {achievements.map((ach) => (
+                <div
+                  key={ach.id}
+                  className={`flex min-h-[100px] min-w-0 flex-col items-start gap-2 rounded-xl border p-3 ${
+                    ach.unlocked
+                      ? "border-[#37BD6B] bg-[#E8F5ED]"
+                      : "border-[#E0E5E9] bg-[#FAFAFA] opacity-60"
+                  }`}
+                >
+                  <img
+                    src={
+                      ach.unlocked
+                        ? "/figma/achievement.svg"
+                        : "/figma/achievement-disabled.svg"
+                    }
+                    alt=""
+                    width="24"
+                    height="24"
+                  />
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold leading-4 text-[#1C1C1E]">
+                      {ach.title}
+                    </p>
+                    <p className="text-xs leading-4 text-[#768190]">
+                      {ach.desc}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Tab 4: Scooter */}
+        {activeTab === "scooter" && (
+          <section className="mt-4 space-y-3">
+            {activeScooter ? (
+              <div className="rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] p-3.5">
+                {activeScooter.imageUrl && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={activeScooter.imageUrl}
+                    alt={activeScooter.model}
+                    className="mb-3 h-28 w-full rounded-xl bg-[#F3F5F7] object-contain"
+                  />
+                )}
+                <div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="rounded-md bg-[#37BD6B]/15 px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-[#37BD6B]">
+                      {activeScooter.brand}
+                    </span>
+                    {activeScooter.isCustom && (
+                      <span className="rounded-md bg-[#37BD6B] px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-white">
+                        Custom
+                      </span>
+                    )}
+                    <span className="text-xs text-[#768190]">
+                      {activeScooter.category}
+                    </span>
+                  </div>
+                  <h3 className="mt-1 text-base font-bold leading-5 text-[#1C1C1E]">
+                    {activeScooter.model}
+                  </h3>
+                </div>
+
+                <div className="mt-4 grid grid-cols-2 gap-2.5">
+                  <div className="rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] p-3">
+                    <p className="flex items-center gap-1 text-xs text-[#768190]">
+                      <img src="/figma/stat-avg.svg" alt="" width="12" height="12" />
+                      Speed
+                    </p>
+                    <p className="mt-0.5 text-xs font-bold text-[#1C1C1E]">
+                      {activeScooter.maxSpeedKmh} km/h
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] p-3">
+                    <p className="flex items-center gap-1 text-xs text-[#768190]">
+                      <img src="/figma/scooter-range.svg" alt="" width="12" height="12" />
+                      Range
+                    </p>
+                    <p className="mt-0.5 text-xs font-bold text-[#1C1C1E]">
+                      {activeScooter.rangeKm} km
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] p-3">
+                    <p className="flex items-center gap-1 text-xs text-[#768190]">
+                      <img src="/figma/scooter-weight.svg" alt="" width="12" height="12" />
+                      Weight
+                    </p>
+                    <p className="mt-0.5 text-xs font-bold text-[#1C1C1E]">
+                      {activeScooter.weightKg} kg
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] p-3">
+                    <p className="flex items-center gap-1 text-xs text-[#768190]">
+                      <img src="/figma/scooter-motor.svg" alt="" width="12" height="12" />
+                      Motor
+                    </p>
+                    <p className="mt-0.5 text-xs font-semibold leading-4 text-[#1C1C1E]">
+                      {activeScooter.motorPower}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] p-3">
+                    <p className="flex items-center gap-1 text-xs text-[#768190]">
+                      <img src="/figma/scooter-battery.svg" alt="" width="12" height="12" />
+                      Battery
+                    </p>
+                    <p className="mt-0.5 text-xs font-semibold leading-4 text-[#1C1C1E]">
+                      {activeScooter.battery}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] p-4 text-center text-xs text-[#768190]">
+                No scooter selected yet.
+              </div>
+            )}
+          </section>
+        )}
       </main>
     </AppShell>
   );

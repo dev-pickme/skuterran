@@ -170,7 +170,7 @@ export function AppShell({
                 <Link key={item.href} href={item.href} aria-label={item.label} aria-current={active ? "page" : undefined}
                   className={`flex h-[54px] min-w-0 flex-1 items-center justify-center overflow-hidden rounded-[50px] transition-colors focus-visible:outline-2 focus-visible:outline-[#37BD6B] ${active ? "bg-[#E7EAEE]" : ""}`}>
                   {item.href === "/explore" ? (
-                    <Compass className={`h-[19px] w-[19px] ${active ? "text-[#37BD6B]" : "text-[#929AA5]"}`} />
+                    <Compass className={`h-[18px] w-[18px] ${active ? "text-[#37BD6B]" : "text-[#929AA5]"}`} />
                   ) : (
                     <span aria-hidden="true" className={`h-[18px] w-[18px] ${active ? "bg-[#37BD6B]" : "bg-[#929AA5]"}`} style={{ mask: `url('/figma/latest/${icons[item.href][active ? 1 : 0]}') center / contain no-repeat`, WebkitMask: `url('/figma/latest/${icons[item.href][active ? 1 : 0]}') center / contain no-repeat` }} />
                   )}
