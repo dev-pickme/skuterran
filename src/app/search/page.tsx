@@ -9,13 +9,13 @@ import {
   LogIn,
   Route as RouteIcon,
   Search,
-  User,
   UserCheck,
   UserPlus,
   Users,
   X,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import { useUserPresence } from "@/components/presence/UserPresenceProvider";
 import { useToast } from "@/components/ui/Toast";
 import { useUserSettings } from "@/hooks/useUserSettings";
@@ -543,18 +543,13 @@ export default function SearchPage() {
                             className="flex min-w-0 flex-1 items-center gap-3 text-left"
                           >
                             <div className="relative shrink-0">
-                              {rider.avatar_url ? (
-                                // eslint-disable-next-line @next/next/no-img-element
-                                <img
-                                  src={rider.avatar_url}
-                                  alt={rider.username}
-                                  className="h-11 w-11 rounded-full border border-[#E6EAEF] object-cover"
-                                />
-                              ) : (
-                                <div className="flex h-11 w-11 items-center justify-center rounded-full border border-[#E6EAEF] bg-[#F3F5F7] text-[#37BD6B]">
-                                  <User className="h-5 w-5" />
-                                </div>
-                              )}
+                              <UserAvatar
+                                src={rider.avatar_url}
+                                alt={rider.username}
+                                className="h-11 w-11 rounded-full border border-[#E6EAEF] object-cover"
+                                fallbackClassName="flex h-11 w-11 items-center justify-center rounded-full border border-[#E6EAEF] bg-[#F3F5F7] text-[#37BD6B]"
+                                iconClassName="h-5 w-5"
+                              />
                               {isOnline && (
                                 <span
                                   aria-label="Online"

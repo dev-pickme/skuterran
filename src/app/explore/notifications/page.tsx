@@ -2,9 +2,10 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Heart, MessageCircle, User } from "lucide-react";
+import { Heart, MessageCircle } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { formatRelativeTime, markNotificationsSeen } from "@/lib/explore-media";
 
@@ -112,18 +113,13 @@ export default function ExploreNotificationsPage() {
                   className="flex items-center gap-3 rounded-2xl border border-[#E6EAEF] bg-white p-3 shadow-[0_2px_10px_rgba(28,28,30,0.03)] transition-colors hover:border-[#37BD6B]/50"
                 >
                   <div className="relative shrink-0">
-                    {item.actor_avatar_url ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={item.actor_avatar_url}
-                        alt={item.actor_username}
-                        className="h-11 w-11 rounded-full border border-[#E6EAEF] object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-11 w-11 items-center justify-center rounded-full border border-[#E6EAEF] bg-[#F3F5F7] text-[#37BD6B]">
-                        <User className="h-5 w-5" />
-                      </div>
-                    )}
+                    <UserAvatar
+                      src={item.actor_avatar_url}
+                      alt={item.actor_username}
+                      className="h-11 w-11 rounded-full border border-[#E6EAEF] object-cover"
+                      fallbackClassName="flex h-11 w-11 items-center justify-center rounded-full border border-[#E6EAEF] bg-[#F3F5F7] text-[#37BD6B]"
+                      iconClassName="h-5 w-5"
+                    />
                     <span
                       className={`absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white text-white ${
                         isComment ? "bg-[#37BD6B]" : "bg-[#F06464]"

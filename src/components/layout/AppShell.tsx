@@ -5,7 +5,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AlertCircle, LogIn } from "lucide-react";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import { syncUserAvatarToSocialTables } from "@/lib/explore-media";
 import { useUserSettings } from "@/hooks/useUserSettings";
+
+const syncedOAuthProfileUsers = new Set<string>();
 
 const NAV_ITEMS_ID = [
   { href: "/home", label: "Home" },
@@ -58,6 +61,42 @@ export function AppShell({
     }
     let cancelled = false;
     const supabase = createClient();
+    const syncOAuthProfileIfNeeded = async (sessionUser: {
+      id: string;
+      user_metadata?: Record<string, unknown>;
+    } | null | undefined) => {
+      if (!sessionUser || syncedOAuthProfileUsers.has(sessionUser.id)) return;
+      syncedOAuthProfileUsers.add(sessionUser.id);
+      const meta = sessionUser.user_metadata ?? {};
+      const oauthAvatar =
+        (typeof meta.avatar_url === "string" && meta.avatar_url.trim()) ||
+        (typeof meta.picture === "string" && meta.picture.trim()) ||
+        "";
+      const oauthFullName =
+        (typeof meta.full_name === "string" && meta.full_name.trim()) ||
+        (typeof meta.name === "string" && meta.name.trim()) ||
+        "";
+      if (!oauthAvatar && !oauthFullName) return;
+      try {
+        const { data: prof } = await supabase
+          .from("profiles")
+          .select("avatar_url, full_name")
+          .eq("id", sessionUser.id)
+          .maybeSingle();
+        const patch: { avatar_url?: string; full_name?: string } = {};
+        if (oauthAvatar && !prof?.avatar_url) patch.avatar_url = oauthAvatar;
+        if (oauthFullName && !prof?.full_name) patch.full_name = oauthFullName;
+        if (Object.keys(patch).length > 0) {
+          await supabase.from("profiles").update(patch).eq("id", sessionUser.id);
+          if (patch.avatar_url) {
+            await syncUserAvatarToSocialTables(supabase, sessionUser.id, patch.avatar_url);
+          }
+        }
+      } catch {
+        // Non-blocking profile sync
+      }
+    };
+
     if (cachedLoggedIn === null) {
       void supabase.auth.getSession().then(({ data }) => {
         if (cancelled) return;
@@ -65,10 +104,14 @@ export function AppShell({
         cachedLoggedIn = loggedIn;
         setIsLoggedIn(loggedIn);
         setAuthChecked(true);
+        void syncOAuthProfileIfNeeded(data.session?.user);
       });
     } else {
       setIsLoggedIn(cachedLoggedIn);
       setAuthChecked(true);
+      void supabase.auth.getSession().then(({ data }) => {
+        if (!cancelled) void syncOAuthProfileIfNeeded(data.session?.user);
+      });
     }
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       const loggedIn = Boolean(session?.user);
@@ -76,6 +119,7 @@ export function AppShell({
       if (!cancelled) {
         setIsLoggedIn(loggedIn);
         setAuthChecked(true);
+        void syncOAuthProfileIfNeeded(session?.user);
       }
     });
     return () => {

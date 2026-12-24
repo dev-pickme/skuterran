@@ -119,6 +119,90 @@ export function groupStoriesByUser(
   return { myGroup, otherGroups, allGroups };
 }
 
+export interface PublicProfileSummary {
+  id: string;
+  username: string;
+  avatar_url: string | null;
+}
+
+export async function fetchPublicProfilesMap(
+  supabase: ReturnType<typeof createClient>,
+  userIds: string[]
+): Promise<Map<string, PublicProfileSummary>> {
+  const uniqueIds = Array.from(new Set(userIds.filter(Boolean))).slice(0, 80);
+  const map = new Map<string, PublicProfileSummary>();
+  if (uniqueIds.length === 0) return map;
+
+  try {
+    const { data, error } = await supabase.rpc("get_public_profiles", {
+      p_user_ids: uniqueIds,
+    });
+    if (!error && Array.isArray(data)) {
+      for (const row of data as PublicProfileSummary[]) {
+        if (row?.id) {
+          map.set(row.id, {
+            id: row.id,
+            username: row.username?.trim() || "Rider",
+            avatar_url: row.avatar_url || null,
+          });
+        }
+      }
+      return map;
+    }
+  } catch {
+    // Fallback below if migration 0028 hasn't been applied yet
+  }
+
+  try {
+    const results = await Promise.all(
+      uniqueIds.slice(0, 20).map((uid) =>
+        supabase.rpc("get_rider_profile", { target_user_id: uid })
+      )
+    );
+    for (const res of results) {
+      const row = Array.isArray(res.data)
+        ? (res.data[0] as PublicProfileSummary | undefined)
+        : undefined;
+      if (row?.id) {
+        map.set(row.id, {
+          id: row.id,
+          username: row.username?.trim() || "Rider",
+          avatar_url: row.avatar_url || null,
+        });
+      }
+    }
+  } catch {
+    // Keep existing denormalized avatars if RPC lookup is unavailable
+  }
+
+  return map;
+}
+
+export async function syncUserAvatarToSocialTables(
+  supabase: ReturnType<typeof createClient>,
+  userId: string,
+  avatarUrl: string
+): Promise<void> {
+  await Promise.allSettled([
+    supabase
+      .from("explore_posts")
+      .update({ avatar_url: avatarUrl })
+      .eq("user_id", userId),
+    supabase
+      .from("explore_stories")
+      .update({ avatar_url: avatarUrl })
+      .eq("user_id", userId),
+    supabase
+      .from("explore_post_comments")
+      .update({ avatar_url: avatarUrl })
+      .eq("user_id", userId),
+    supabase
+      .from("explore_story_comments")
+      .update({ avatar_url: avatarUrl })
+      .eq("user_id", userId),
+  ]);
+}
+
 export async function loadUserActiveStoryGroup(
   supabase: ReturnType<typeof createClient>,
   targetUserId: string,
@@ -136,6 +220,7 @@ export async function loadUserActiveStoryGroup(
     if (error || !rows || rows.length === 0) return null;
 
     const storyIds = rows.map((r) => r.id as string);
+    const commenterIds = [] as string[];
     const [likesRes, commentsRes] = await Promise.all([
       supabase
         .from("explore_story_likes")
@@ -146,6 +231,14 @@ export async function loadUserActiveStoryGroup(
         .select("*")
         .in("story_id", storyIds)
         .order("created_at", { ascending: true }),
+    ]);
+
+    for (const row of (commentsRes.data ?? []) as ExploreStoryCommentItem[]) {
+      if (row.user_id) commenterIds.push(row.user_id);
+    }
+    const profileMap = await fetchPublicProfilesMap(supabase, [
+      targetUserId,
+      ...commenterIds,
     ]);
 
     const likesMap = new Map<string, Set<string>>();
@@ -160,18 +253,25 @@ export async function loadUserActiveStoryGroup(
 
     const commentsMap = new Map<string, ExploreStoryCommentItem[]>();
     for (const row of (commentsRes.data ?? []) as ExploreStoryCommentItem[]) {
+      const freshProf = profileMap.get(row.user_id);
+      const hydrated: ExploreStoryCommentItem = {
+        ...row,
+        username: freshProf?.username || row.username,
+        avatar_url: freshProf?.avatar_url ?? row.avatar_url ?? null,
+      };
       const list = commentsMap.get(row.story_id) ?? [];
-      list.push(row);
+      list.push(hydrated);
       commentsMap.set(row.story_id, list);
     }
 
+    const ownerProf = profileMap.get(targetUserId);
     const stories: ExploreStoryItem[] = rows.map((r) => {
       const likeUsers = likesMap.get(r.id as string) ?? new Set<string>();
       return {
         id: r.id as string,
         user_id: r.user_id as string,
-        username: (r.username as string) || "Rider",
-        avatar_url: (r.avatar_url as string | null) ?? null,
+        username: ownerProf?.username || (r.username as string) || "Rider",
+        avatar_url: ownerProf?.avatar_url ?? (r.avatar_url as string | null) ?? null,
         image_url: r.image_url as string,
         caption: (r.caption as string) || "",
         created_at: r.created_at as string,

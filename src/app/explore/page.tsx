@@ -15,7 +15,6 @@ import {
   Share2,
   Sparkles,
   Trash2,
-  User,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import {
@@ -25,9 +24,11 @@ import {
 import { PostPhotoCarousel } from "@/components/explore/PostPhotoCarousel";
 import { StoryViewerModal } from "@/components/explore/StoryViewerModal";
 import { ConfirmDeleteDialog } from "@/components/ui/ConfirmDeleteDialog";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { useToast } from "@/components/ui/Toast";
 import {
+  fetchPublicProfilesMap,
   formatPostTimestamp,
   getNotificationsSeenMs,
   getPostImages,
@@ -197,6 +198,23 @@ export default function ExplorePage() {
           .limit(200),
       ]);
 
+      const rawPosts = (postsRes.data ?? []) as RawPostRow[];
+      const rawComments = (commentsRes.data ?? []) as ExploreCommentItem[];
+      const rawStories = (storiesRes.data ?? []) as RawStoryRow[];
+      const rawStoryComments = (storyCommentsRes.data ??
+        []) as ExploreStoryCommentItem[];
+
+      const participantIds = [
+        ...rawPosts.map((p) => p.user_id),
+        ...rawComments.map((c) => c.user_id),
+        ...rawStories.map((s) => s.user_id),
+        ...rawStoryComments.map((sc) => sc.user_id),
+      ];
+      const publicProfiles = await fetchPublicProfilesMap(
+        supabase,
+        participantIds
+      );
+
       const likesByPost = new Map<string, Set<string>>();
       for (const row of (likesRes.data ?? []) as {
         post_id: string;
@@ -208,9 +226,15 @@ export default function ExplorePage() {
       }
 
       const commentsByPost = new Map<string, ExploreCommentItem[]>();
-      for (const row of (commentsRes.data ?? []) as ExploreCommentItem[]) {
+      for (const row of rawComments) {
+        const prof = publicProfiles.get(row.user_id);
+        const hydrated: ExploreCommentItem = {
+          ...row,
+          username: prof?.username || row.username,
+          avatar_url: prof?.avatar_url ?? row.avatar_url ?? null,
+        };
         const list = commentsByPost.get(row.post_id) ?? [];
-        list.push(row);
+        list.push(hydrated);
         commentsByPost.set(row.post_id, list);
       }
 
@@ -218,12 +242,13 @@ export default function ExplorePage() {
         ((savesRes.data ?? []) as { post_id: string }[]).map((r) => r.post_id)
       );
 
-      const formattedPosts: ExplorePostItem[] = (
-        (postsRes.data ?? []) as RawPostRow[]
-      ).map((p) => {
+      const formattedPosts: ExplorePostItem[] = rawPosts.map((p) => {
         const likeUsers = likesByPost.get(p.id) ?? new Set<string>();
+        const prof = publicProfiles.get(p.user_id);
         return {
           ...p,
+          username: prof?.username || p.username,
+          avatar_url: prof?.avatar_url ?? p.avatar_url ?? null,
           image_urls: getPostImages(p),
           likes_count: likeUsers.size,
           liked_by_me: Boolean(userId && likeUsers.has(userId)),
@@ -243,19 +268,25 @@ export default function ExplorePage() {
       }
 
       const storyCommentsMap = new Map<string, ExploreStoryCommentItem[]>();
-      for (const row of (storyCommentsRes.data ??
-        []) as ExploreStoryCommentItem[]) {
+      for (const row of rawStoryComments) {
+        const prof = publicProfiles.get(row.user_id);
+        const hydrated: ExploreStoryCommentItem = {
+          ...row,
+          username: prof?.username || row.username,
+          avatar_url: prof?.avatar_url ?? row.avatar_url ?? null,
+        };
         const list = storyCommentsMap.get(row.story_id) ?? [];
-        list.push(row);
+        list.push(hydrated);
         storyCommentsMap.set(row.story_id, list);
       }
 
-      const formattedStories: ExploreStoryItem[] = (
-        (storiesRes.data ?? []) as RawStoryRow[]
-      ).map((s) => {
+      const formattedStories: ExploreStoryItem[] = rawStories.map((s) => {
         const likeUsers = storyLikesMap.get(s.id) ?? new Set<string>();
+        const prof = publicProfiles.get(s.user_id);
         return {
           ...s,
+          username: prof?.username || s.username,
+          avatar_url: prof?.avatar_url ?? s.avatar_url ?? null,
           likes_count: likeUsers.size,
           liked_by_me: Boolean(userId && likeUsers.has(userId)),
           comments: storyCommentsMap.get(s.id) ?? [],
@@ -685,16 +716,13 @@ export default function ExplorePage() {
               }`}
             >
               <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full border-2 border-[#FFFFFF] bg-[#E7EAEE]">
-                {myAvatarUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={myAvatarUrl}
-                    alt="Your Story"
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <User className="h-6 w-6 text-[#37BD6B]" />
-                )}
+                <UserAvatar
+                  src={myAvatarUrl}
+                  alt="Your Story"
+                  className="h-full w-full object-cover"
+                  fallbackClassName="flex h-full w-full items-center justify-center text-[#37BD6B]"
+                  iconClassName="h-6 w-6"
+                />
               </div>
               <Link
                 href="/explore/story"
@@ -728,16 +756,13 @@ export default function ExplorePage() {
                   }`}
                 >
                   <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full border-2 border-[#FFFFFF] bg-[#E7EAEE]">
-                    {group.avatar_url ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={group.avatar_url}
-                        alt={group.username}
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      <User className="h-6 w-6 text-[#37BD6B]" />
-                    )}
+                    <UserAvatar
+                      src={group.avatar_url}
+                      alt={group.username}
+                      className="h-full w-full object-cover"
+                      fallbackClassName="flex h-full w-full items-center justify-center text-[#37BD6B]"
+                      iconClassName="h-6 w-6"
+                    />
                   </div>
                 </div>
                 <span className="w-full truncate text-center text-[11px] font-medium text-[#1C1C1E]">
@@ -782,18 +807,13 @@ export default function ExplorePage() {
                       href={`/global/${post.user_id}?from=explore`}
                       className="flex min-w-0 items-center gap-2.5"
                     >
-                      {post.avatar_url ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={post.avatar_url}
-                          alt={post.username}
-                          className="h-8 w-8 shrink-0 rounded-full border border-[#E6EAEF] object-cover"
-                        />
-                      ) : (
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#E6EAEF] bg-[#F3F5F7] text-[#37BD6B]">
-                          <User className="h-4 w-4" />
-                        </div>
-                      )}
+                      <UserAvatar
+                        src={post.avatar_url}
+                        alt={post.username}
+                        className="h-8 w-8 shrink-0 rounded-full border border-[#E6EAEF] object-cover"
+                        fallbackClassName="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#E6EAEF] bg-[#F3F5F7] text-[#37BD6B]"
+                        iconClassName="h-4 w-4"
+                      />
                       <div className="min-w-0">
                         <p className="truncate text-[13px] font-bold text-[#1C1C1E]">
                           {post.username}

@@ -22,11 +22,13 @@ import { useUserSettings } from "@/hooks/useUserSettings";
 import { AvatarCropModal } from "@/components/akun/AvatarCropModal";
 import { StoryViewerModal } from "@/components/explore/StoryViewerModal";
 import { ProfileStatsGrid } from "@/components/profile/ProfileStatsGrid";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import { useToast } from "@/components/ui/Toast";
 import { useUserPresence } from "@/components/presence/UserPresenceProvider";
 import { fetchUserWeekRank } from "@/lib/eco-stats";
 import {
   loadUserActiveStoryGroup,
+  syncUserAvatarToSocialTables,
   type ExploreStoryCommentItem,
   type ExploreStoryGroup,
   type ExploreStoryItem,
@@ -51,6 +53,7 @@ function AkunContent() {
   const [localAvatarUrl, setLocalAvatarUrl] = useState<string | null>(null);
   const [authMetaUsername, setAuthMetaUsername] = useState<string>("");
   const [authMetaFullName, setAuthMetaFullName] = useState<string>("");
+  const [authMetaAvatarUrl, setAuthMetaAvatarUrl] = useState<string | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
   const [trips, setTrips] = useState<Trip[]>([]);
   const [myPosts, setMyPosts] = useState<
@@ -108,6 +111,15 @@ function AkunContent() {
         }
         if (typeof user.user_metadata?.full_name === "string") {
           setAuthMetaFullName(user.user_metadata.full_name.trim());
+        }
+        const metaAvatar =
+          (typeof user.user_metadata?.avatar_url === "string" &&
+            user.user_metadata.avatar_url.trim()) ||
+          (typeof user.user_metadata?.picture === "string" &&
+            user.user_metadata.picture.trim()) ||
+          null;
+        if (metaAvatar) {
+          setAuthMetaAvatarUrl(metaAvatar);
         }
 
         const [
@@ -283,6 +295,13 @@ function AkunContent() {
         return;
       }
 
+      if (finalUrl) {
+        void Promise.allSettled([
+          syncUserAvatarToSocialTables(supabase, activeUserId, finalUrl),
+          supabase.auth.updateUser({ data: { avatar_url: finalUrl } }),
+        ]);
+      }
+
       setLocalAvatarUrl(finalUrl);
       if (profile) {
         setProfile({ ...profile, avatar_url: finalUrl });
@@ -318,7 +337,8 @@ function AkunContent() {
     authMetaFullName ||
     localFullName ||
     displayUsername;
-  const displayAvatarUrl = profile?.avatar_url || localAvatarUrl || null;
+  const displayAvatarUrl =
+    profile?.avatar_url || authMetaAvatarUrl || localAvatarUrl || null;
   const hasActiveStory = Boolean(myStoryGroup && myStoryGroup.stories.length > 0);
   const isOnline = Boolean(userId && isUserOnline(userId));
   const catalogScooter = useSelectedScooter();
@@ -387,29 +407,23 @@ function AkunContent() {
                   className="flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-tr from-[#37BD6B] to-[#B6FF29] p-[2.5px]"
                 >
                   <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full border-2 border-[#F3F5F7] bg-[#E7EAEE]">
-                    {displayAvatarUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={displayAvatarUrl}
-                        alt="Avatar"
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      <User className="h-8 w-8 text-[#37BD6B]" />
-                    )}
+                    <UserAvatar
+                      src={displayAvatarUrl}
+                      alt="Avatar"
+                      className="h-full w-full object-cover"
+                      fallbackClassName="flex h-full w-full items-center justify-center text-[#37BD6B]"
+                      iconClassName="h-8 w-8"
+                    />
                   </div>
                 </button>
-              ) : displayAvatarUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
+              ) : (
+                <UserAvatar
                   src={displayAvatarUrl}
                   alt="Avatar"
-                  className="h-20 w-20 rounded-full border border-[#E0E5E9] object-cover"
+                  className="h-20 w-20 rounded-full border border-[#E6EAEF] object-cover"
+                  fallbackClassName="flex h-20 w-20 items-center justify-center rounded-full border border-[#E6EAEF] bg-[#F3F5F7] text-[#37BD6B]"
+                  iconClassName="h-8 w-8"
                 />
-              ) : (
-                <div className="flex h-20 w-20 items-center justify-center rounded-full border border-[#E0E5E9] bg-[#E7EAEE] text-[#37BD6B]">
-                  <User className="h-8 w-8" />
-                </div>
               )}
 
               <label className="absolute -bottom-0.5 -right-0.5 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border-2 border-[#F3F5F7] bg-[#37BD6B] text-white shadow-sm">

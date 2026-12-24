@@ -11,9 +11,9 @@ import {
   MessageCircle,
   Send,
   Trash2,
-  User,
   X,
 } from "lucide-react";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import {
   formatRelativeTime,
@@ -233,18 +233,13 @@ export function StoryViewerModal({
         {/* Header */}
         <div className="absolute inset-x-3 top-[calc(env(safe-area-inset-top)+26px)] z-30 flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2.5">
-            {story.avatar_url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={story.avatar_url}
-                alt={story.username}
-                className="h-9 w-9 shrink-0 rounded-full border border-[#B6FF29] object-cover"
-              />
-            ) : (
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#B6FF29] bg-[#15191F] text-[#B6FF29]">
-                <User className="h-4 w-4" />
-              </div>
-            )}
+            <UserAvatar
+              src={story.avatar_url}
+              alt={story.username}
+              className="h-9 w-9 shrink-0 rounded-full border border-[#B6FF29] object-cover"
+              fallbackClassName="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#B6FF29] bg-[#15191F] text-[#B6FF29]"
+              iconClassName="h-4 w-4"
+            />
             <div className="min-w-0">
               <p className="truncate text-xs font-bold text-white">
                 @{story.username}
@@ -392,18 +387,13 @@ export function StoryViewerModal({
                     className="flex items-center justify-between gap-2.5 rounded-xl px-1.5 py-1 hover:bg-white/10"
                   >
                     <div className="flex min-w-0 items-center gap-2">
-                      {v.avatar_url ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={v.avatar_url}
-                          alt={v.username}
-                          className="h-7 w-7 shrink-0 rounded-full object-cover"
-                        />
-                      ) : (
-                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/15 text-[#B6FF29]">
-                          <User className="h-3.5 w-3.5" />
-                        </div>
-                      )}
+                      <UserAvatar
+                        src={v.avatar_url}
+                        alt={v.username}
+                        className="h-7 w-7 shrink-0 rounded-full object-cover"
+                        fallbackClassName="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/15 text-[#B6FF29]"
+                        iconClassName="h-3.5 w-3.5"
+                      />
                       <span className="truncate text-xs font-semibold text-white">
                         @{v.username}
                       </span>

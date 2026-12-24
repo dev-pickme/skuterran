@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useMemo, useRef, useState } from "react";
-import { Loader2, Reply, Send, Trash2, User, X } from "lucide-react";
+import { Loader2, Reply, Send, Trash2, X } from "lucide-react";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import { formatRelativeTime, type ExploreCommentItem } from "@/lib/explore-media";
 
 export interface ReplyTarget {
@@ -99,24 +100,17 @@ export function CommentBottomSheet({
     isReply = false
   ) => (
     <div key={comment.id} className="flex items-start gap-2.5">
-      {comment.avatar_url ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={comment.avatar_url}
-          alt={comment.username}
-          className={`${
-            isReply ? "h-7 w-7" : "h-8 w-8"
-          } shrink-0 rounded-full border border-[#E6EAEF] object-cover`}
-        />
-      ) : (
-        <div
-          className={`flex ${
-            isReply ? "h-7 w-7" : "h-8 w-8"
-          } shrink-0 items-center justify-center rounded-full bg-[#E7EAEE] text-[#37BD6B]`}
-        >
-          <User className={isReply ? "h-3.5 w-3.5" : "h-4 w-4"} />
-        </div>
-      )}
+      <UserAvatar
+        src={comment.avatar_url}
+        alt={comment.username}
+        className={`${
+          isReply ? "h-7 w-7" : "h-8 w-8"
+        } shrink-0 rounded-full border border-[#E6EAEF] object-cover`}
+        fallbackClassName={`flex ${
+          isReply ? "h-7 w-7" : "h-8 w-8"
+        } shrink-0 items-center justify-center rounded-full border border-[#E6EAEF] bg-[#F3F5F7] text-[#37BD6B]`}
+        iconClassName={isReply ? "h-3.5 w-3.5" : "h-4 w-4"}
+      />
 
       <div className="min-w-0 flex-1">
         <div className="rounded-2xl border border-[#E6EAEF] bg-white px-3 py-2 shadow-[0_1px_6px_rgba(28,28,30,0.03)]">

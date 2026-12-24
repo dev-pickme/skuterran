@@ -8,11 +8,11 @@ import {
   BarChart3,
   Grid3X3,
   Loader2,
-  User,
   Zap,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { useUserSettings } from "@/hooks/useUserSettings";
 import { useToast } from "@/components/ui/Toast";
@@ -302,29 +302,23 @@ export default function FriendProfilePage() {
                 className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-[#37BD6B] to-[#B6FF29] p-[2.5px]"
               >
                 <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full border-2 border-[#F3F5F7] bg-[#E7EAEE]">
-                  {rider.avatar_url ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={rider.avatar_url}
-                      alt={rider.username}
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <User className="h-8 w-8 text-[#37BD6B]" />
-                  )}
+                  <UserAvatar
+                    src={rider.avatar_url}
+                    alt={rider.username}
+                    className="h-full w-full object-cover"
+                    fallbackClassName="flex h-full w-full items-center justify-center text-[#37BD6B]"
+                    iconClassName="h-8 w-8"
+                  />
                 </div>
               </button>
-            ) : rider.avatar_url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
+            ) : (
+              <UserAvatar
                 src={rider.avatar_url}
                 alt={rider.username}
-                className="h-20 w-20 shrink-0 rounded-full border border-[#E0E5E9] object-cover"
+                className="h-20 w-20 shrink-0 rounded-full border border-[#E6EAEF] object-cover"
+                fallbackClassName="flex h-20 w-20 shrink-0 items-center justify-center rounded-full border border-[#E6EAEF] bg-[#F3F5F7] text-[#37BD6B]"
+                iconClassName="h-8 w-8"
               />
-            ) : (
-              <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full border border-[#E0E5E9] bg-[#E7EAEE] text-[#37BD6B]">
-                <User className="h-8 w-8" />
-              </div>
             )}
 
             <div className="grid flex-1 grid-cols-3 text-center">

@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Check, Loader2, MapPin, UserRound, X } from "lucide-react";
+import { ArrowLeft, Check, Loader2, MapPin, X } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { SegmentedTabs } from "@/components/ui/SegmentedTabs";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import { useSkuterranAdmin } from "@/hooks/useSkuterranAdmin";
 import { useUserSettings } from "@/hooks/useUserSettings";
 import { useToast } from "@/components/ui/Toast";
@@ -129,17 +130,43 @@ export default function ApprovalPage() {
     return <AppShell fullBleed hideNav><div className="flex min-h-dvh items-center justify-center bg-[#F3F5F7]"><Loader2 className="h-6 w-6 animate-spin text-[#37BD6B]" /></div></AppShell>;
   }
   if (!isAdmin) {
-    return <AppShell fullBleed hideNav><div className="min-h-dvh bg-[#F3F5F7]"><header className="page-header-surface-fullbleed mx-auto w-full max-w-[402px] gap-5"><Link href="/home" aria-label={isEn ? "Back to Home" : "Kembali ke Home"} className="flex h-10 w-10 items-center justify-center"><ArrowLeft className="h-7 w-7 text-[#1C1C1E]" /></Link><h1 className="text-xl font-bold text-[#1C1C1E]">Approval</h1></header><p className="px-6 pt-8 text-sm text-[#768190]">{isEn ? "Admin access is required." : "Halaman ini hanya untuk admin."}</p></div></AppShell>;
+    return (
+      <AppShell fullBleed hideNav>
+        <div className="min-h-dvh bg-[#F3F5F7]">
+          <header className="page-header-surface-fullbleed mx-auto w-full max-w-[402px] gap-2">
+            <Link
+              href="/home"
+              aria-label={isEn ? "Back to Home" : "Kembali ke Home"}
+              className="inline-flex h-10 w-10 -ml-2 shrink-0 items-center justify-center rounded-xl text-[#1C1C1E] transition-colors hover:bg-[#F3F5F7] hover:text-[#37BD6B]"
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </Link>
+            <h1 className="page-title truncate tracking-tight text-[#1C1C1E]">
+              Approval
+            </h1>
+          </header>
+          <p className="px-6 pt-8 text-sm text-[#768190]">
+            {isEn ? "Admin access is required." : "Halaman ini hanya untuk admin."}
+          </p>
+        </div>
+      </AppShell>
+    );
   }
 
   return (
     <AppShell fullBleed hideNav>
       <div className="min-h-dvh bg-[#F3F5F7] pb-[max(16px,calc(env(safe-area-inset-bottom)+6px))]">
-        <header className="page-header-surface-fullbleed mx-auto w-full max-w-[402px] gap-5">
-          <Link href="/home" aria-label={isEn ? "Back to Home" : "Kembali ke Home"} className="flex h-10 w-8 shrink-0 items-center justify-start">
-            <ArrowLeft className="h-8 w-8 text-[#1C1C1E]" strokeWidth={2.5} />
+        <header className="page-header-surface-fullbleed mx-auto w-full max-w-[402px] gap-2">
+          <Link
+            href="/home"
+            aria-label={isEn ? "Back to Home" : "Kembali ke Home"}
+            className="inline-flex h-10 w-10 -ml-2 shrink-0 items-center justify-center rounded-xl text-[#1C1C1E] transition-colors hover:bg-[#F3F5F7] hover:text-[#37BD6B]"
+          >
+            <ArrowLeft className="h-5 w-5" />
           </Link>
-          <h1 className="text-xl font-bold leading-none text-[#1C1C1E]">Approval</h1>
+          <h1 className="page-title truncate tracking-tight text-[#1C1C1E]">
+            Approval
+          </h1>
         </header>
         <main className="mx-auto w-full max-w-[402px] px-6 pt-5">
           <SegmentedTabs
@@ -204,9 +231,14 @@ export default function ApprovalPage() {
                   : "—";
                 return <article key={request.id} className="rounded-2xl border border-[#E6EAEF] bg-white p-3.5 shadow-[0_2px_10px_rgba(28,28,30,0.03)]">
                   <div className="flex min-h-[70px] items-start gap-3">
-                    {request.avatar_url
-                      ? <img src={request.avatar_url} alt="" className="h-[70px] w-[70px] shrink-0 rounded-[14px] border border-[#E6EAEF] object-cover" />
-                      : <span className="flex h-[70px] w-[70px] shrink-0 items-center justify-center rounded-[14px] border border-[#E6EAEF] bg-[#F3F5F7]"><UserRound className="h-9 w-9 text-[#37BD6B]" /></span>}
+                    <UserAvatar
+                      src={request.avatar_url}
+                      alt={request.username || "User avatar"}
+                      variant="round"
+                      className="h-[70px] w-[70px] shrink-0 rounded-[14px] border border-[#E6EAEF] object-cover"
+                      fallbackClassName="flex h-[70px] w-[70px] shrink-0 items-center justify-center rounded-[14px] border border-[#E6EAEF] bg-[#F3F5F7] text-[#37BD6B]"
+                      iconClassName="h-8 w-8"
+                    />
                     <div className="min-w-0 flex-1 pt-0.5">
                       <h2 className="truncate text-[14px] font-bold leading-[18px] text-[#1C1C1E]">{request.username || "Username"}</h2>
                       <p className="mt-1 truncate text-xs leading-4 text-[#768190]">{request.email || "—"}</p>
