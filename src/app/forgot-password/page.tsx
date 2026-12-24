@@ -29,9 +29,9 @@ export default function ForgotPasswordPage() {
         return;
       }
       setSent(true);
-      showToast("Link reset password telah dikirim ke email Anda.", "success");
+      showToast("Password reset link sent to your email.", "success");
     } catch {
-      showToast("Gagal mengirim email reset password.", "error");
+      showToast("Failed to send password reset email.", "error");
     } finally {
       setLoading(false);
     }
@@ -46,7 +46,7 @@ export default function ForgotPasswordPage() {
             className="inline-flex items-center gap-2 text-sm text-[#768190] hover:text-[#1C1C1E]"
           >
             <ArrowLeft className="h-4 w-4" />
-            <span>Kembali ke Login</span>
+            <span>Back to Sign In</span>
           </Link>
         </div>
 
@@ -54,7 +54,7 @@ export default function ForgotPasswordPage() {
           <div>
             <h1 className="page-title text-[#1C1C1E]">Reset Password</h1>
             <p className="mt-1 text-sm text-[#768190]">
-              Masukkan email terdaftar untuk menerima tautan pemulihan password.
+              Enter your registered email to receive a password recovery link.
             </p>
           </div>
 
@@ -62,9 +62,9 @@ export default function ForgotPasswordPage() {
             <div className="flex items-start gap-3 rounded-xl border border-[#37BD6B]/30 bg-[#37BD6B]/10 p-4 text-sm text-[#1C1C1E]">
               <CheckCircle2 className="h-5 w-5 shrink-0 text-[#37BD6B]" />
               <div>
-                Email pemulihan telah dikirim ke{" "}
-                <span className="font-semibold">{email}</span>. Periksa kotak
-                masuk atau folder spam Anda.
+                Recovery email sent to{" "}
+                <span className="font-semibold">{email}</span>. Check your inbox
+                or spam folder.
               </div>
             </div>
           ) : (
@@ -80,7 +80,7 @@ export default function ForgotPasswordPage() {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="nama@email.com"
+                    placeholder="name@email.com"
                     className="w-full rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] py-2.5 pl-10 pr-4 text-sm text-[#1C1C1E] placeholder-[#768190]/60 focus:border-[#37BD6B] focus:outline-none"
                   />
                 </div>
@@ -94,7 +94,7 @@ export default function ForgotPasswordPage() {
                 {loading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
-                  "Kirim Link Reset"
+                  "Send Reset Link"
                 )}
               </button>
             </form>

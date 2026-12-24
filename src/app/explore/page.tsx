@@ -29,6 +29,7 @@ import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { useToast } from "@/components/ui/Toast";
 import {
   formatPostTimestamp,
+  getNotificationsSeenMs,
   getPostImages,
   groupStoriesByUser,
   type ExploreCommentItem,
@@ -37,6 +38,7 @@ import {
   type ExploreStoryGroup,
   type ExploreStoryItem,
 } from "@/lib/explore-media";
+import { setPendingFeedFiles } from "@/lib/pending-explore-upload";
 
 interface RawPostRow {
   id: string;
@@ -143,12 +145,17 @@ export default function ExplorePage() {
         if (myProf?.username) setMyUsername(myProf.username);
         if (myProf?.avatar_url) setMyAvatarUrl(myProf.avatar_url);
 
-        const { data: notifRows } = await supabase.rpc(
-          "get_explore_notifications"
-        );
-        if (Array.isArray(notifRows) && notifRows.length > 0) {
-          setHasNotifications(true);
-        }
+        const [{ data: notifRows }, seenMs] = await Promise.all([
+          supabase.rpc("get_explore_notifications"),
+          getNotificationsSeenMs(supabase, userId),
+        ]);
+        const hasUnread =
+          Array.isArray(notifRows) &&
+          notifRows.some((row: { created_at?: string }) => {
+            const ms = row.created_at ? Date.parse(row.created_at) : 0;
+            return Number.isFinite(ms) && ms > seenMs;
+          });
+        setHasNotifications(hasUnread);
       }
 
       const [
@@ -266,6 +273,14 @@ export default function ExplorePage() {
   useEffect(() => {
     void loadExplore();
   }, [loadExplore]);
+
+  useEffect(() => {
+    const clearBadge = () => setHasNotifications(false);
+    window.addEventListener("skuterran-notifications-seen", clearBadge);
+    return () => {
+      window.removeEventListener("skuterran-notifications-seen", clearBadge);
+    };
+  }, []);
 
   const { myGroup, otherGroups, allGroups: orderedStoryGroups } = useMemo(
     () => groupStoriesByUser(stories, currentUserId),
@@ -612,14 +627,26 @@ export default function ExplorePage() {
             {showCreateChooser && (
               <div className="absolute left-0 top-12 z-40 w-40 rounded-2xl border border-[#E0E5E9] bg-[#FFFFFF] p-1.5 shadow-xl">
                 <div className="absolute -top-1.5 left-4 h-3 w-3 rotate-45 border-l border-t border-[#E0E5E9] bg-[#FFFFFF]" />
-                <Link
-                  href="/explore/create?type=feed"
-                  onClick={() => setShowCreateChooser(false)}
-                  className="relative flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-bold text-[#1C1C1E] transition-colors hover:bg-[#F3F5F7]"
-                >
+                <label className="relative flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-bold text-[#1C1C1E] transition-colors hover:bg-[#F3F5F7]">
                   <ImagePlus className="h-4 w-4 text-[#37BD6B]" />
                   <span>Feed</span>
-                </Link>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    onChange={(e) => {
+                      const files = Array.from(e.target.files ?? []).filter(
+                        (f) => !f.type || f.type.startsWith("image/")
+                      );
+                      e.target.value = "";
+                      setShowCreateChooser(false);
+                      if (files.length === 0) return;
+                      setPendingFeedFiles(files);
+                      router.push("/explore/create?type=feed");
+                    }}
+                    className="hidden"
+                  />
+                </label>
                 <Link
                   href="/explore/story"
                   onClick={() => setShowCreateChooser(false)}

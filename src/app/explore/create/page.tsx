@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   Camera,
-  ChevronDown,
+  ChevronRight,
   Copy,
   ImagePlus,
   Loader2,
@@ -14,8 +14,10 @@ import {
   X,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
+import { PostPhotoCarousel } from "@/components/explore/PostPhotoCarousel";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { uploadExplorePhoto } from "@/lib/explore-media";
+import { consumePendingFeedFiles } from "@/lib/pending-explore-upload";
 import { useToast } from "@/components/ui/Toast";
 
 interface GalleryPhoto {
@@ -45,6 +47,23 @@ export default function ExploreCreatePage() {
   photosRef.current = galleryPhotos;
 
   useEffect(() => {
+    const initialFiles = consumePendingFeedFiles();
+    if (initialFiles.length > 0) {
+      const added: GalleryPhoto[] = initialFiles.map((file, idx) => ({
+        id: `${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 7)}`,
+        file,
+        previewUrl: URL.createObjectURL(file),
+      }));
+      setGalleryPhotos(added);
+      if (added.length > 1) {
+        setMultiSelect(true);
+        setSelectedIds(added.map((a) => a.id).slice(0, MAX_PHOTOS));
+      } else {
+        setSelectedIds([added[0].id]);
+      }
+      setActiveId(added[0].id);
+    }
+
     return () => {
       photosRef.current.forEach((p) => URL.revokeObjectURL(p.previewUrl));
     };
@@ -89,8 +108,7 @@ export default function ExploreCreatePage() {
     }
     setSelectedIds((prev) => {
       if (prev.includes(photoId)) {
-        const next = prev.filter((id) => id !== photoId);
-        return next;
+        return prev.filter((id) => id !== photoId);
       }
       if (prev.length >= MAX_PHOTOS) {
         showToast(`Maximum ${MAX_PHOTOS} photos per post.`, "info");
@@ -189,7 +207,11 @@ export default function ExploreCreatePage() {
 
   return (
     <AppShell fullBleed hideNav>
-      <div className="mx-auto flex min-h-dvh w-full max-w-[402px] flex-col bg-[#F3F5F7]">
+      <div
+        className={`mx-auto flex min-h-dvh w-full max-w-[402px] flex-col ${
+          step === "pick" ? "bg-[#0B0D10] text-white" : "bg-[#FFFFFF] text-[#1C1C1E]"
+        }`}
+      >
         {/* Hidden Native Pickers */}
         <input
           ref={galleryInputRef}
@@ -210,18 +232,18 @@ export default function ExploreCreatePage() {
 
         {step === "pick" ? (
           <>
-            {/* Top Bar: X | New post | Next */}
-            <header className="page-header-surface-fullbleed sticky top-0 z-30 flex items-center justify-between border-b border-[#E0E5E9] bg-[#FFFFFF] pb-2">
+            {/* Instagram New Post Top Bar */}
+            <header className="sticky top-0 z-30 flex items-center justify-between bg-[#0B0D10] px-3 pb-2.5 pt-[calc(env(safe-area-inset-top)+24px)]">
               <button
                 type="button"
                 onClick={() => router.push("/explore")}
                 aria-label="Close"
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F3F5F7] text-[#1C1C1E]"
+                className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white"
               >
                 <X className="h-5 w-5" />
               </button>
 
-              <h1 className="page-title text-[#1C1C1E]">New post</h1>
+              <h1 className="text-base font-bold text-white">New post</h1>
 
               <button
                 type="button"
@@ -230,15 +252,15 @@ export default function ExploreCreatePage() {
                 className={`rounded-full px-4 py-1.5 text-sm font-bold transition-colors ${
                   selectedPhotos.length > 0
                     ? "bg-[#37BD6B] text-white"
-                    : "bg-[#E7EAEE] text-[#929AA5]"
+                    : "bg-white/15 text-white/45"
                 }`}
               >
                 Next
               </button>
             </header>
 
-            {/* Large Preview Box */}
-            <div className="relative aspect-square w-full overflow-hidden bg-[#1C1C1E]">
+            {/* Large Square Preview Box */}
+            <div className="relative aspect-square w-full overflow-hidden bg-[#14181E]">
               {activePhoto ? (
                 <>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -273,7 +295,7 @@ export default function ExploreCreatePage() {
                     <ImagePlus className="h-7 w-7 text-[#B6FF29]" />
                   </div>
                   <span className="text-sm font-bold">
-                    Tap to choose from Gallery
+                    Tap to open Gallery
                   </span>
                   <span className="text-xs text-white/60">
                     Select 1 or multiple photos
@@ -283,23 +305,23 @@ export default function ExploreCreatePage() {
             </div>
 
             {/* Recents > | Select Toolbar */}
-            <div className="flex items-center justify-between border-y border-[#E0E5E9] bg-[#FFFFFF] px-4 py-2.5">
+            <div className="flex items-center justify-between bg-[#0B0D10] px-4 py-2.5">
               <button
                 type="button"
                 onClick={() => galleryInputRef.current?.click()}
-                className="inline-flex items-center gap-1 text-sm font-bold text-[#1C1C1E]"
+                className="inline-flex items-center gap-1 text-sm font-bold text-white"
               >
                 <span>Recents</span>
-                <ChevronDown className="h-4 w-4 text-[#768190]" />
+                <ChevronRight className="h-4 w-4 text-white/75" />
               </button>
 
               <button
                 type="button"
                 onClick={toggleMultiMode}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                   multiSelect
-                    ? "border-[#37BD6B] bg-[#37BD6B] text-white"
-                    : "border-[#E0E5E9] bg-[#F3F5F7] text-[#1C1C1E]"
+                    ? "bg-[#37BD6B] text-white"
+                    : "bg-white/15 text-white"
                 }`}
               >
                 <Copy className="h-3.5 w-3.5" />
@@ -307,8 +329,8 @@ export default function ExploreCreatePage() {
               </button>
             </div>
 
-            {/* 4-Column Thumbnail Grid (Camera + Gallery Picker + Selected Thumbnails) */}
-            <div className="grid flex-1 auto-rows-[minmax(94px,1fr)] grid-cols-4 gap-0.5 bg-[#E0E5E9] pb-[calc(env(safe-area-inset-bottom)+16px)]">
+            {/* 4-Column Dark Thumbnail Grid */}
+            <div className="grid flex-1 auto-rows-[minmax(94px,1fr)] grid-cols-4 gap-0.5 bg-[#0B0D10] pb-[calc(env(safe-area-inset-bottom)+16px)]">
               {/* Cell 1: Camera */}
               <button
                 type="button"
@@ -324,15 +346,15 @@ export default function ExploreCreatePage() {
                 type="button"
                 onClick={() => galleryInputRef.current?.click()}
                 aria-label="Add photos from gallery"
-                className="flex aspect-square flex-col items-center justify-center gap-1 bg-[#FAFAFA] text-[#1C1C1E] hover:bg-[#E7EAEE]"
+                className="flex aspect-square flex-col items-center justify-center gap-1 bg-[#15191F] text-white hover:bg-[#1E242D]"
               >
                 <Plus className="h-6 w-6 text-[#37BD6B]" />
-                <span className="text-[10px] font-bold text-[#768190]">
+                <span className="text-[10px] font-bold text-white/75">
                   Gallery
                 </span>
               </button>
 
-              {/* Remaining Cells: Picked Gallery Photos */}
+              {/* Picked Photos */}
               {galleryPhotos.map((photo) => {
                 const selIdx = selectedIds.indexOf(photo.id);
                 const isSelected = selIdx >= 0;
@@ -343,7 +365,7 @@ export default function ExploreCreatePage() {
                     key={photo.id}
                     type="button"
                     onClick={() => toggleThumbnail(photo.id)}
-                    className={`relative aspect-square overflow-hidden bg-[#FAFAFA] ${
+                    className={`relative aspect-square overflow-hidden bg-[#14181E] ${
                       isActive ? "ring-2 ring-inset ring-[#37BD6B]" : ""
                     }`}
                   >
@@ -352,7 +374,7 @@ export default function ExploreCreatePage() {
                       src={photo.previewUrl}
                       alt="Gallery thumbnail"
                       className={`h-full w-full object-cover ${
-                        isActive ? "opacity-90" : ""
+                        isActive ? "opacity-85" : ""
                       }`}
                     />
                     {multiSelect && (
@@ -360,7 +382,7 @@ export default function ExploreCreatePage() {
                         className={`absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full border text-[10px] font-bold ${
                           isSelected
                             ? "border-white bg-[#37BD6B] text-white"
-                            : "border-white bg-black/40 text-transparent"
+                            : "border-white bg-black/45 text-transparent"
                         }`}
                       >
                         {isSelected ? selIdx + 1 : ""}
@@ -373,8 +395,8 @@ export default function ExploreCreatePage() {
           </>
         ) : (
           <>
-            {/* Step 2: Caption Screen */}
-            <header className="page-header-surface-fullbleed sticky top-0 z-30 flex items-center justify-between border-b border-[#E0E5E9] bg-[#FFFFFF] pb-2">
+            {/* Step 2: Caption Screen with swipeable multi-photo carousel */}
+            <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[#E0E5E9] bg-[#FFFFFF] px-4 pb-2.5 pt-[calc(env(safe-area-inset-top)+24px)]">
               <button
                 type="button"
                 onClick={() => setStep("pick")}
@@ -392,56 +414,41 @@ export default function ExploreCreatePage() {
             <form
               id="explore-caption-form"
               onSubmit={handlePublish}
-              className="flex flex-1 flex-col justify-between p-4 pb-[calc(env(safe-area-inset-bottom)+24px)]"
+              className="flex flex-1 flex-col justify-between pb-[calc(env(safe-area-inset-bottom)+24px)]"
             >
               <div className="space-y-4">
-                {/* Preview Strip */}
-                <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
-                  {selectedPhotos.map((item, idx) => (
-                    <div
-                      key={item.id}
-                      className="relative h-28 w-28 shrink-0 overflow-hidden rounded-xl border border-[#E0E5E9] bg-[#E7EAEE]"
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={item.previewUrl}
-                        alt={`Photo ${idx + 1}`}
-                        className="h-full w-full object-cover"
-                      />
-                      {selectedPhotos.length > 1 && (
-                        <span className="absolute right-1.5 top-1.5 rounded-full bg-black/65 px-1.5 py-0.5 text-[10px] font-bold text-white">
-                          {idx + 1}
-                        </span>
-                      )}
-                    </div>
-                  ))}
-                </div>
+                <PostPhotoCarousel
+                  images={selectedPhotos.map((p) => p.previewUrl)}
+                  alt="New post photos"
+                />
 
                 {/* Caption Input */}
-                <div className="space-y-1.5">
+                <div className="space-y-1.5 px-4">
                   <label className="text-xs font-medium text-[#768190]">
                     Caption
                   </label>
                   <textarea
-                    rows={5}
+                    rows={4}
                     autoFocus
                     value={caption}
                     onChange={(e) => setCaption(e.target.value)}
                     maxLength={500}
                     placeholder="Write a caption..."
-                    className="w-full rounded-2xl border border-[#E0E5E9] bg-[#FFFFFF] p-3.5 text-sm text-[#1C1C1E] placeholder-[#768190] focus:border-[#37BD6B] focus:outline-none"
+                    className="w-full rounded-2xl border border-[#E0E5E9] bg-[#F3F5F7] p-3.5 text-sm text-[#1C1C1E] placeholder-[#768190] focus:border-[#37BD6B] focus:outline-none"
                   />
                 </div>
               </div>
 
-              <button
-                type="submit"
-                disabled={submitting || selectedPhotos.length === 0}
-                className="mt-6 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-[#37BD6B] text-sm font-bold text-white shadow-sm transition-opacity disabled:opacity-45"
-              >
-                {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-                <span>{submitting ? "Sharing..." : "Share"}</span>
-              </button>
+              <div className="px-4 pt-4">
+                <button
+                  type="submit"
+                  disabled={submitting || selectedPhotos.length === 0}
+                  className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-[#37BD6B] text-sm font-bold text-white shadow-sm transition-opacity disabled:opacity-45"
+                >
+                  {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+                  <span>{submitting ? "Sharing..." : "Share"}</span>
+                </button>
+              </div>
             </form>
           </>
         )}

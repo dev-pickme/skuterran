@@ -195,6 +195,127 @@ export async function loadUserActiveStoryGroup(
   }
 }
 
+export interface ExploreStoryViewerItem {
+  viewer_id: string;
+  username: string;
+  avatar_url: string | null;
+  viewed_at: string;
+}
+
+export async function recordStoryView(
+  supabase: ReturnType<typeof createClient>,
+  storyId: string,
+  viewerId: string
+): Promise<void> {
+  try {
+    await supabase.from("explore_story_views").upsert(
+      {
+        story_id: storyId,
+        viewer_id: viewerId,
+        viewed_at: new Date().toISOString(),
+      },
+      { onConflict: "story_id,viewer_id" }
+    );
+  } catch {
+    // Non-blocking telemetry when table hasn't been migrated yet
+  }
+}
+
+export async function loadStoryViewers(
+  supabase: ReturnType<typeof createClient>,
+  storyId: string
+): Promise<ExploreStoryViewerItem[]> {
+  try {
+    const { data, error } = await supabase.rpc("get_story_viewers", {
+      p_story_id: storyId,
+    });
+    if (!error && Array.isArray(data)) {
+      return data as ExploreStoryViewerItem[];
+    }
+    return [];
+  } catch {
+    return [];
+  }
+}
+
+const NOTIF_SEEN_PREFIX = "skuterran_notif_seen_";
+
+export function readLocalNotificationsSeenMs(userId: string): number {
+  if (typeof window === "undefined") return 0;
+  try {
+    const raw = localStorage.getItem(`${NOTIF_SEEN_PREFIX}${userId}`);
+    if (!raw) return 0;
+    const ms = Date.parse(raw);
+    return Number.isFinite(ms) ? ms : 0;
+  } catch {
+    return 0;
+  }
+}
+
+export async function getNotificationsSeenMs(
+  supabase: ReturnType<typeof createClient>,
+  userId: string
+): Promise<number> {
+  let seenMs = readLocalNotificationsSeenMs(userId);
+  try {
+    const { data } = await supabase
+      .from("user_settings")
+      .select("notifications_seen_at")
+      .eq("user_id", userId)
+      .maybeSingle();
+    const dbIso = data?.notifications_seen_at;
+    if (typeof dbIso === "string") {
+      const dbMs = Date.parse(dbIso);
+      if (Number.isFinite(dbMs) && dbMs > seenMs) {
+        seenMs = dbMs;
+        try {
+          localStorage.setItem(`${NOTIF_SEEN_PREFIX}${userId}`, dbIso);
+        } catch {
+          // Ignore storage quota errors
+        }
+      }
+    }
+  } catch {
+    // Column might not be migrated yet; localStorage value still works
+  }
+  return seenMs;
+}
+
+export async function markNotificationsSeen(
+  supabase: ReturnType<typeof createClient>,
+  userId: string,
+  latestCreatedAt?: string
+): Promise<void> {
+  const seenIso =
+    latestCreatedAt && Number.isFinite(Date.parse(latestCreatedAt))
+      ? latestCreatedAt
+      : new Date().toISOString();
+
+  if (typeof window !== "undefined") {
+    try {
+      const prevMs = readLocalNotificationsSeenMs(userId);
+      const nextMs = Date.parse(seenIso);
+      if (nextMs >= prevMs) {
+        localStorage.setItem(`${NOTIF_SEEN_PREFIX}${userId}`, seenIso);
+      }
+      window.dispatchEvent(new Event("skuterran-notifications-seen"));
+    } catch {
+      // Ignore
+    }
+  }
+
+  try {
+    await supabase
+      .from("user_settings")
+      .upsert(
+        { user_id: userId, notifications_seen_at: seenIso },
+        { onConflict: "user_id" }
+      );
+  } catch {
+    // Safe fallback if migration 0027 hasn't run yet
+  }
+}
+
 export function formatRelativeTime(iso: string): string {
   const diffSec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
   if (diffSec < 60) return "Just now";

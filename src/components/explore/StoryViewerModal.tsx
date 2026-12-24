@@ -1,9 +1,11 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import {
   ChevronLeft,
   ChevronRight,
+  Eye,
   Heart,
   Loader2,
   MessageCircle,
@@ -12,10 +14,14 @@ import {
   User,
   X,
 } from "lucide-react";
+import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import {
   formatRelativeTime,
+  loadStoryViewers,
+  recordStoryView,
   type ExploreStoryGroup,
   type ExploreStoryItem,
+  type ExploreStoryViewerItem,
 } from "@/lib/explore-media";
 
 const STORY_DURATION_MS = 5000;
@@ -51,7 +57,11 @@ export function StoryViewerModal({
   const [commentText, setCommentText] = useState("");
   const [sending, setSending] = useState(false);
   const [showComments, setShowComments] = useState(false);
+  const [showViewers, setShowViewers] = useState(false);
+  const [viewers, setViewers] = useState<ExploreStoryViewerItem[]>([]);
+  const [loadingViewers, setLoadingViewers] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const recordedViewsRef = useRef<Set<string>>(new Set());
 
   // Keep groupIndex & storyIndex valid if a story is deleted
   useEffect(() => {
@@ -82,6 +92,34 @@ export function StoryViewerModal({
     }
   }, [story?.id, onStoryViewed]);
 
+  // Record view for non-owners; fetch viewers list for story owner
+  useEffect(() => {
+    if (!story?.id || !currentUserId || !isSupabaseConfigured()) return;
+    const supabase = createClient();
+
+    if (story.user_id !== currentUserId) {
+      if (!recordedViewsRef.current.has(story.id)) {
+        recordedViewsRef.current.add(story.id);
+        void recordStoryView(supabase, story.id, currentUserId);
+      }
+      setViewers([]);
+      setShowViewers(false);
+    } else {
+      let cancelled = false;
+      setLoadingViewers(true);
+      void loadStoryViewers(supabase, story.id)
+        .then((rows) => {
+          if (!cancelled) setViewers(rows);
+        })
+        .finally(() => {
+          if (!cancelled) setLoadingViewers(false);
+        });
+      return () => {
+        cancelled = true;
+      };
+    }
+  }, [story?.id, story?.user_id, currentUserId]);
+
   const goNext = useCallback(() => {
     if (!currentGroup) {
       onClose();
@@ -91,6 +129,7 @@ export function StoryViewerModal({
       setStoryIndex((s) => s + 1);
       setProgress(0);
       setShowComments(false);
+      setShowViewers(false);
       return;
     }
     if (groupIndex < groups.length - 1) {
@@ -98,6 +137,7 @@ export function StoryViewerModal({
       setStoryIndex(0);
       setProgress(0);
       setShowComments(false);
+      setShowViewers(false);
       return;
     }
     onClose();
@@ -108,6 +148,7 @@ export function StoryViewerModal({
       setStoryIndex((s) => s - 1);
       setProgress(0);
       setShowComments(false);
+      setShowViewers(false);
       return;
     }
     if (groupIndex > 0) {
@@ -116,12 +157,14 @@ export function StoryViewerModal({
       setStoryIndex(Math.max(0, prevGroup.stories.length - 1));
       setProgress(0);
       setShowComments(false);
+      setShowViewers(false);
       return;
     }
     setProgress(0);
   }, [storyIndex, groupIndex, groups]);
 
-  const isPaused = isHolding || inputFocused || showComments || deleting || sending;
+  const isPaused =
+    isHolding || inputFocused || showComments || showViewers || deleting || sending;
 
   useEffect(() => {
     if (!story || isPaused) return;
@@ -317,6 +360,63 @@ export function StoryViewerModal({
             </p>
           )}
 
+          {showViewers && currentUserId === story.user_id && (
+            <div className="max-h-48 space-y-2 overflow-y-auto rounded-2xl border border-white/15 bg-black/80 p-3 backdrop-blur-sm">
+              <div className="flex items-center justify-between border-b border-white/10 pb-1.5">
+                <span className="text-[11px] font-bold text-white">
+                  Viewers ({viewers.length})
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowViewers(false)}
+                  aria-label="Close viewers"
+                  className="text-white/70 hover:text-white"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+              {loadingViewers ? (
+                <p className="py-2 text-center text-[11px] text-white/60">
+                  Loading viewers...
+                </p>
+              ) : viewers.length === 0 ? (
+                <p className="py-2 text-center text-[11px] text-white/60">
+                  No one has viewed this story yet.
+                </p>
+              ) : (
+                viewers.map((v) => (
+                  <Link
+                    key={v.viewer_id}
+                    href={`/global/${v.viewer_id}?from=explore`}
+                    onClick={onClose}
+                    className="flex items-center justify-between gap-2.5 rounded-xl px-1.5 py-1 hover:bg-white/10"
+                  >
+                    <div className="flex min-w-0 items-center gap-2">
+                      {v.avatar_url ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={v.avatar_url}
+                          alt={v.username}
+                          className="h-7 w-7 shrink-0 rounded-full object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/15 text-[#B6FF29]">
+                          <User className="h-3.5 w-3.5" />
+                        </div>
+                      )}
+                      <span className="truncate text-xs font-semibold text-white">
+                        @{v.username}
+                      </span>
+                    </div>
+                    <span className="shrink-0 text-[10px] text-white/60">
+                      {formatRelativeTime(v.viewed_at)}
+                    </span>
+                  </Link>
+                ))
+              )}
+            </div>
+          )}
+
           {showComments && (
             <div className="max-h-40 space-y-2 overflow-y-auto rounded-2xl border border-white/15 bg-black/65 p-3">
               {story.comments.length === 0 ? (
@@ -364,9 +464,31 @@ export function StoryViewerModal({
               )}
             </form>
 
+            {currentUserId === story.user_id && (
+              <button
+                type="button"
+                onClick={() => {
+                  setShowComments(false);
+                  setShowViewers((v) => !v);
+                }}
+                aria-label="View story viewers"
+                className={`flex h-10 items-center gap-1 rounded-full border px-3 text-xs font-semibold transition-colors ${
+                  showViewers
+                    ? "border-[#B6FF29] bg-[#B6FF29]/20 text-[#B6FF29]"
+                    : "border-white/20 bg-white/10 text-white"
+                }`}
+              >
+                <Eye className="h-4 w-4" />
+                <span>{viewers.length}</span>
+              </button>
+            )}
+
             <button
               type="button"
-              onClick={() => setShowComments((v) => !v)}
+              onClick={() => {
+                setShowViewers(false);
+                setShowComments((v) => !v);
+              }}
               aria-label="Toggle story comments"
               className="flex h-10 items-center gap-1 rounded-full border border-white/20 bg-white/10 px-3 text-xs font-semibold text-white"
             >

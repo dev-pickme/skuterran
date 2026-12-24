@@ -6,7 +6,7 @@ import { Heart, MessageCircle, User } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
-import { formatRelativeTime } from "@/lib/explore-media";
+import { formatRelativeTime, markNotificationsSeen } from "@/lib/explore-media";
 
 interface ExploreNotificationRow {
   activity_id: string;
@@ -31,8 +31,17 @@ export default function ExploreNotificationsPage() {
         return;
       }
       try {
-        const { data } = await createClient().rpc("get_explore_notifications");
-        if (data) setItems(data as ExploreNotificationRow[]);
+        const supabase = createClient();
+        const [{ data: { session } }, { data }] = await Promise.all([
+          supabase.auth.getSession(),
+          supabase.rpc("get_explore_notifications"),
+        ]);
+        const rows = Array.isArray(data) ? (data as ExploreNotificationRow[]) : [];
+        setItems(rows);
+        if (session?.user?.id) {
+          const newestIso = rows[0]?.created_at;
+          await markNotificationsSeen(supabase, session.user.id, newestIso);
+        }
       } finally {
         setLoading(false);
       }

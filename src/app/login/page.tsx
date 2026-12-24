@@ -58,11 +58,11 @@ export default function LoginPage() {
         sessionStorage.setItem("skuterran_ephemeral_session", "1");
       }
 
-      showToast("Selamat datang kembali!", "success");
+      showToast("Welcome back!", "success");
       router.push(safeNextPath(new URLSearchParams(window.location.search).get("next")));
       router.refresh();
     } catch {
-      showToast("Terjadi kesalahan saat masuk.", "error");
+      showToast("An error occurred while signing in.", "error");
     } finally {
       setLoading(false);
     }
@@ -77,7 +77,7 @@ export default function LoginPage() {
             SKUTERRAN
           </h1>
           <p className="mt-1 text-sm text-[#768190]">
-            Masuk untuk melacak dan menyimpan perjalanan e-scooter Anda.
+            Sign in to track and save your e-scooter rides.
           </p>
         </div>
 
@@ -96,7 +96,7 @@ export default function LoginPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="nama@email.com"
+                placeholder="name@email.com"
                 className="w-full rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] py-2.5 pl-10 pr-4 text-base text-sm text-[#1C1C1E] placeholder-[#768190]/60 focus:border-[#37BD6B] focus:outline-none"
               />
             </div>
@@ -133,7 +133,7 @@ export default function LoginPage() {
               href="/forgot-password"
               className="font-medium text-[#37BD6B] hover:underline"
             >
-              Lupa password?
+              Forgot password?
             </Link>
           </div>
 
@@ -146,7 +146,7 @@ export default function LoginPage() {
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
               <>
-                <span>Masuk</span>
+                <span>Sign In</span>
                 <ArrowRight className="h-4 w-4" />
               </>
             )}
@@ -155,21 +155,21 @@ export default function LoginPage() {
           <div className="relative flex items-center py-1">
             <div className="flex-1 border-t border-[#E0E5E9]" />
             <span className="px-3 text-xs uppercase tracking-wider text-[#768190]">
-              atau
+              or
             </span>
             <div className="flex-1 border-t border-[#E0E5E9]" />
           </div>
 
-          <GoogleAuthButton label="Masuk dengan Google" />
+          <GoogleAuthButton label="Sign in with Google" />
         </form>
 
         <p className="text-center text-sm text-[#768190]">
-          Belum punya akun?{" "}
+          Don&apos;t have an account?{" "}
           <Link
             href="/signup"
             className="font-medium text-[#37BD6B] hover:underline"
           >
-            Daftar sekarang
+            Sign up
           </Link>
         </p>
       </div>

@@ -243,16 +243,16 @@ export default function SignUpPage() {
             <div className="flex-1 border-t border-[#E0E5E9]" />
           </div>
 
-          <GoogleAuthButton label="Daftar dengan Google" />
+          <GoogleAuthButton label="Sign up with Google" />
         </form>
 
         <p className="text-center text-sm text-[#768190]">
-          Sudah punya akun?{" "}
+          Already have an account?{" "}
           <Link
             href="/login"
             className="font-medium text-[#37BD6B] hover:underline"
           >
-            Masuk di sini
+            Sign in
           </Link>
         </p>
       </div>
