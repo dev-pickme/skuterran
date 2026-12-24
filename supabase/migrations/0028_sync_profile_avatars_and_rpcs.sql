@@ -4,6 +4,9 @@
 -- ============================================================================
 
 -- 1. Backfill profiles.avatar_url and full_name from auth.users OAuth metadata
+ALTER TABLE public.profiles
+  ADD COLUMN IF NOT EXISTS full_name TEXT;
+
 UPDATE public.profiles AS p
 SET
   avatar_url = COALESCE(
@@ -136,7 +139,8 @@ CREATE TRIGGER trg_sync_profile_social_fields
   FOR EACH ROW EXECUTE FUNCTION public.sync_profile_social_fields();
 
 -- 5. Safe public profile lookup RPC (bypasses strict owner-only profiles RLS for social avatars)
-CREATE OR REPLACE FUNCTION public.get_public_profiles(p_user_ids UUID[])
+DROP FUNCTION IF EXISTS public.get_public_profiles(UUID[]);
+CREATE FUNCTION public.get_public_profiles(p_user_ids UUID[])
 RETURNS TABLE (
   id UUID,
   username TEXT,
@@ -193,7 +197,9 @@ $$;
 REVOKE ALL ON FUNCTION public.get_pending_contributor_requests() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.get_pending_contributor_requests() TO authenticated;
 
-CREATE OR REPLACE FUNCTION public.search_riders(search_query TEXT DEFAULT '', viewer_lat DOUBLE PRECISION DEFAULT NULL, viewer_lon DOUBLE PRECISION DEFAULT NULL)
+DROP FUNCTION IF EXISTS public.search_riders(TEXT);
+DROP FUNCTION IF EXISTS public.search_riders(TEXT, DOUBLE PRECISION, DOUBLE PRECISION);
+CREATE FUNCTION public.search_riders(search_query TEXT DEFAULT '', viewer_lat DOUBLE PRECISION DEFAULT NULL, viewer_lon DOUBLE PRECISION DEFAULT NULL)
 RETURNS TABLE (
   id UUID, username TEXT, full_name TEXT, avatar_url TEXT, scooter_id TEXT,
   followers_count BIGINT, following_count BIGINT, total_trips BIGINT,
@@ -234,7 +240,8 @@ $$;
 REVOKE ALL ON FUNCTION public.search_riders(TEXT, DOUBLE PRECISION, DOUBLE PRECISION) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.search_riders(TEXT, DOUBLE PRECISION, DOUBLE PRECISION) TO authenticated;
 
-CREATE OR REPLACE FUNCTION public.get_rider_profile(target_user_id UUID)
+DROP FUNCTION IF EXISTS public.get_rider_profile(UUID);
+CREATE FUNCTION public.get_rider_profile(target_user_id UUID)
 RETURNS TABLE (
   id UUID,
   username TEXT,
@@ -281,7 +288,8 @@ $$;
 REVOKE ALL ON FUNCTION public.get_rider_profile(UUID) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.get_rider_profile(UUID) TO authenticated;
 
-CREATE OR REPLACE FUNCTION public.get_story_viewers(p_story_id UUID)
+DROP FUNCTION IF EXISTS public.get_story_viewers(UUID);
+CREATE FUNCTION public.get_story_viewers(p_story_id UUID)
 RETURNS TABLE (
   viewer_id UUID,
   username TEXT,
@@ -314,7 +322,8 @@ $$;
 REVOKE ALL ON FUNCTION public.get_story_viewers(UUID) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.get_story_viewers(UUID) TO authenticated;
 
-CREATE OR REPLACE FUNCTION public.get_explore_notifications()
+DROP FUNCTION IF EXISTS public.get_explore_notifications();
+CREATE FUNCTION public.get_explore_notifications()
 RETURNS TABLE (
   activity_id TEXT,
   activity_type TEXT,
@@ -430,7 +439,8 @@ $$;
 REVOKE ALL ON FUNCTION public.get_explore_notifications() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.get_explore_notifications() TO authenticated;
 
-CREATE OR REPLACE FUNCTION public.get_monthly_leaderboard(
+DROP FUNCTION IF EXISTS public.get_monthly_leaderboard(TIMESTAMPTZ, TIMESTAMPTZ);
+CREATE FUNCTION public.get_monthly_leaderboard(
   p_start TIMESTAMPTZ,
   p_end TIMESTAMPTZ
 )
@@ -467,9 +477,16 @@ AS $$
   WHERE t.status = 'completed'
     AND t.start_time >= p_start
     AND t.start_time < p_end
-  GROUP BY t.user_id, p.username, p.avatar_url, u.raw_user_meta_data, p.created_at
-  ORDER BY total_distance_m DESC, total_trips DESC, p.created_at ASC
-  LIMIT 50;
+  GROUP BY
+    t.user_id,
+    p.username,
+    p.avatar_url,
+    u.raw_user_meta_data->>'avatar_url',
+    u.raw_user_meta_data->>'picture',
+    p.created_at
+  HAVING COALESCE(SUM(t.total_distance_m), 0) > 0 OR COUNT(t.id) > 0
+  ORDER BY rank ASC
+  LIMIT 100;
 $$;
 REVOKE ALL ON FUNCTION public.get_monthly_leaderboard(TIMESTAMPTZ, TIMESTAMPTZ) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.get_monthly_leaderboard(TIMESTAMPTZ, TIMESTAMPTZ) TO authenticated;
