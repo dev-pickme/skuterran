@@ -46,7 +46,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         {toasts.map((t) => (
           <div
             key={t.id}
-            className="pointer-events-auto flex w-full max-w-[354px] items-center gap-2.5 rounded-full border border-[#E0E5E9]/90 bg-[#FAFAFA]/95 px-4 py-2.5 text-xs font-medium text-[#1C1C1E] shadow-[0_12px_32px_rgba(0,0,0,0.45)] backdrop-blur-xl transition-all"
+            className="pointer-events-auto flex w-full max-w-[354px] items-center gap-2.5 rounded-full border border-[#E6EAEF] bg-[#FEFFFF]/95 px-4 py-2.5 text-xs font-medium text-[#1C1C1E] shadow-[0_12px_30px_rgba(28,28,30,0.14)] backdrop-blur-xl transition-all"
           >
             {t.type === "success" && (
               <CheckCircle2 className="h-4 w-4 shrink-0 text-[#37BD6B]" />
@@ -61,7 +61,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             <button
               onClick={() => dismiss(t.id)}
               className="shrink-0 text-[#768190] hover:text-[#1C1C1E]"
-              aria-label="Tutup notifikasi"
+              aria-label="Dismiss notification"
             >
               <X className="h-3.5 w-3.5" />
             </button>

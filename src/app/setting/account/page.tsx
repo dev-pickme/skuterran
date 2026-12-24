@@ -48,7 +48,7 @@ export default function AccountUnitSettingsPage() {
                     }.`
                   );
                 }}
-                className="w-full rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] px-3 py-2.5 text-sm text-[#1C1C1E]"
+                className="w-full rounded-xl border border-[#E6EAEF] bg-[#F3F5F7] px-3 py-2.5 text-sm text-[#1C1C1E] focus:border-[#37BD6B] focus:bg-white focus:outline-none"
               >
                 <option value="km">Kilometers (KM)</option>
                 <option value="miles">Miles (MI)</option>
@@ -66,7 +66,7 @@ export default function AccountUnitSettingsPage() {
                     `Speed unit changed to ${speed_unit.toUpperCase()}.`
                   );
                 }}
-                className="w-full rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] px-3 py-2.5 text-sm text-[#1C1C1E]"
+                className="w-full rounded-xl border border-[#E6EAEF] bg-[#F3F5F7] px-3 py-2.5 text-sm text-[#1C1C1E] focus:border-[#37BD6B] focus:bg-white focus:outline-none"
               >
                 <option value="kmh">KM/H</option>
                 <option value="mph">MPH</option>

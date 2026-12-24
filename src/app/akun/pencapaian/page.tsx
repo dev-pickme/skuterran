@@ -74,7 +74,7 @@ export default function PencapaianPage() {
         />
 
         {/* Overall Progress Card */}
-        <div className="rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA] p-4 space-y-2.5">
+        <div className="rounded-2xl border border-[#E6EAEF] bg-white p-4 space-y-2.5 shadow-[0_2px_10px_rgba(28,28,30,0.03)]">
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-[#1C1C1E]">
               {isEn ? "Total Progress" : "Progres Keseluruhan"}
@@ -98,7 +98,7 @@ export default function PencapaianPage() {
             {Array.from({ length: 4 }).map((_, i) => (
               <div
                 key={i}
-                className="h-24 animate-pulse rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA]"
+                className="h-24 animate-pulse rounded-2xl border border-[#E6EAEF] bg-white"
               />
             ))}
           </div>
@@ -109,8 +109,8 @@ export default function PencapaianPage() {
                 key={ach.id}
                 className={`rounded-2xl border p-4 space-y-3 transition-colors ${
                   ach.unlocked
-                    ? "border-[#37BD6B]/40 bg-[#37BD6B]/10"
-                    : "border-[#E0E5E9] bg-[#FAFAFA]"
+                    ? "border-[#37BD6B]/45 bg-[#ECFDF3] shadow-[0_2px_10px_rgba(55,189,107,0.08)]"
+                    : "border-[#E6EAEF] bg-white shadow-[0_2px_10px_rgba(28,28,30,0.03)]"
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
@@ -138,7 +138,7 @@ export default function PencapaianPage() {
                       <span>{isEn ? "Unlocked" : "Terbuka"}</span>
                     </span>
                   ) : (
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#E0E5E9] bg-[#F3F5F7] px-2.5 py-0.5 text-xs font-medium text-[#768190]">
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#E6EAEF] bg-[#F3F5F7] px-2.5 py-0.5 text-xs font-medium text-[#768190]">
                       <Lock className="h-3 w-3" />
                       <span>{isEn ? "Locked" : "Terkunci"}</span>
                     </span>

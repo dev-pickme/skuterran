@@ -78,14 +78,14 @@ export default function ExploreNotificationsPage() {
             {Array.from({ length: 5 }).map((_, i) => (
               <div
                 key={i}
-                className="h-16 animate-pulse rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA]"
+                className="h-16 animate-pulse rounded-2xl border border-[#E6EAEF] bg-white"
               />
             ))}
           </div>
         ) : items.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[#E0E5E9] bg-[#FAFAFA] p-8 text-center space-y-2">
-            <Heart className="mx-auto h-7 w-7 text-[#768190]" />
-            <p className="text-sm font-semibold text-[#1C1C1E]">
+          <div className="rounded-2xl border border-dashed border-[#E6EAEF] bg-white p-8 text-center space-y-2 shadow-[0_2px_10px_rgba(28,28,30,0.03)]">
+            <Heart className="mx-auto h-7 w-7 text-[#37BD6B]" />
+            <p className="text-sm font-bold text-[#1C1C1E]">
               No activity yet
             </p>
             <p className="text-xs text-[#768190]">
@@ -109,7 +109,7 @@ export default function ExploreNotificationsPage() {
                 <Link
                   key={item.activity_id}
                   href={targetHref}
-                  className="flex items-center gap-3 rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA] p-3 transition-colors hover:border-[#37BD6B]"
+                  className="flex items-center gap-3 rounded-2xl border border-[#E6EAEF] bg-white p-3 shadow-[0_2px_10px_rgba(28,28,30,0.03)] transition-colors hover:border-[#37BD6B]/50"
                 >
                   <div className="relative shrink-0">
                     {item.actor_avatar_url ? (
@@ -117,15 +117,15 @@ export default function ExploreNotificationsPage() {
                       <img
                         src={item.actor_avatar_url}
                         alt={item.actor_username}
-                        className="h-11 w-11 rounded-full border border-[#E0E5E9] object-cover"
+                        className="h-11 w-11 rounded-full border border-[#E6EAEF] object-cover"
                       />
                     ) : (
-                      <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#E7EAEE] text-[#37BD6B]">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-full border border-[#E6EAEF] bg-[#F3F5F7] text-[#37BD6B]">
                         <User className="h-5 w-5" />
                       </div>
                     )}
                     <span
-                      className={`absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-[#FAFAFA] text-white ${
+                      className={`absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white text-white ${
                         isComment ? "bg-[#37BD6B]" : "bg-[#F06464]"
                       }`}
                     >
@@ -155,7 +155,7 @@ export default function ExploreNotificationsPage() {
                   <img
                     src={item.target_image_url}
                     alt="Post thumbnail"
-                    className="h-11 w-11 shrink-0 rounded-xl border border-[#E0E5E9] object-cover"
+                    className="h-11 w-11 shrink-0 rounded-xl border border-[#E6EAEF] object-cover"
                   />
                 </Link>
               );

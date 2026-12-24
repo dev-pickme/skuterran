@@ -348,8 +348,8 @@ export default function HomePage() {
           </h2>
 
           {todayTrips.length === 0 ? (
-            <div className="flex min-h-[130px] flex-col items-center justify-center rounded-2xl border border-dashed border-[#E0E5E9] bg-[#FAFAFA]/60 p-4 text-center">
-              <p className="text-sm font-medium text-[#1C1C1E]">
+            <div className="flex min-h-[124px] flex-col items-center justify-center rounded-2xl border border-dashed border-[#E6EAEF] bg-white p-5 text-center shadow-[0_2px_10px_rgba(28,28,30,0.03)]">
+              <p className="text-sm font-bold text-[#1C1C1E]">
                 {isEn ? "No trips today yet" : "Belum ada perjalanan hari ini"}
               </p>
               <p className="mt-1 text-xs text-[#768190]">
@@ -369,7 +369,11 @@ export default function HomePage() {
                   <TripActivityCard
                     key={trip.id}
                     href={`/home/${trip.id}`}
-                    title={trip.trip_type === "route" ? "Route" : "Free Drive"}
+                    title={
+                      trip.trip_type === "route"
+                        ? trip.destination_name || "Route"
+                        : "Free Drive"
+                    }
                     isDraft={trip.isDraft}
                     distance={`${d.value} ${d.unitLabel}`}
                     shareLabel={isEn ? "Share trip" : "Bagikan perjalanan"}

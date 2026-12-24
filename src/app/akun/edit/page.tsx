@@ -378,7 +378,7 @@ export default function EditDataDiriPage() {
         />
 
         {loading ? (
-          <div className="h-56 animate-pulse rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA]" />
+          <div className="h-56 animate-pulse rounded-2xl border border-[#E6EAEF] bg-white" />
         ) : (
           <div className="space-y-4">
             {/* Profile Info Card */}
@@ -398,7 +398,7 @@ export default function EditDataDiriPage() {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="Your display name"
-                  className="w-full rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] px-3.5 py-2.5 text-sm text-[#1C1C1E] focus:border-[#37BD6B] focus:outline-none"
+                  className="w-full rounded-xl border border-[#E6EAEF] bg-[#F3F5F7] px-3.5 py-2.5 text-sm text-[#1C1C1E] focus:border-[#37BD6B] focus:bg-white focus:outline-none"
                 />
               </div>
 
@@ -409,7 +409,7 @@ export default function EditDataDiriPage() {
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="Enter username (min. 3 characters)"
-                  className="w-full rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] px-3.5 py-2.5 text-sm text-[#1C1C1E] focus:border-[#37BD6B] focus:outline-none"
+                  className="w-full rounded-xl border border-[#E6EAEF] bg-[#F3F5F7] px-3.5 py-2.5 text-sm text-[#1C1C1E] focus:border-[#37BD6B] focus:bg-white focus:outline-none"
                 />
                 {usernameStatus === "checking" && (
                   <p className="flex items-center gap-1.5 text-xs text-[#768190]">
@@ -443,13 +443,13 @@ export default function EditDataDiriPage() {
                   type="email"
                   value={email || "Local Mode"}
                   disabled
-                  className="w-full rounded-xl border border-[#E0E5E9] bg-[#F3F5F7]/60 px-3.5 py-2.5 text-sm text-[#768190] opacity-75"
+                  className="w-full rounded-xl border border-[#E6EAEF] bg-[#F3F5F7]/60 px-3.5 py-2.5 text-sm text-[#768190] opacity-75"
                 />
               </div>
 
               <div className="space-y-1.5">
                 <label className="text-xs text-[#768190]">Joined</label>
-                <p className="w-full rounded-xl border border-[#E0E5E9] bg-[#F3F5F7]/60 px-3.5 py-2.5 text-sm text-[#768190]">
+                <p className="w-full rounded-xl border border-[#E6EAEF] bg-[#F3F5F7]/60 px-3.5 py-2.5 text-sm text-[#768190]">
                   {joinedAt
                     ? new Date(joinedAt).toLocaleDateString("en-US", {
                         day: "numeric",
@@ -499,7 +499,7 @@ export default function EditDataDiriPage() {
                   onChange={(e) => setNewPassword(e.target.value)}
                   disabled={!supabaseReady}
                   placeholder="Minimum 6 characters"
-                  className="w-full rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] px-3.5 py-2.5 text-sm text-[#1C1C1E] focus:border-[#37BD6B] focus:outline-none disabled:opacity-50"
+                  className="w-full rounded-xl border border-[#E6EAEF] bg-[#F3F5F7] px-3.5 py-2.5 text-sm text-[#1C1C1E] focus:border-[#37BD6B] focus:bg-white focus:outline-none disabled:opacity-50"
                 />
               </div>
 
@@ -513,7 +513,7 @@ export default function EditDataDiriPage() {
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   disabled={!supabaseReady}
                   placeholder="Repeat new password"
-                  className="w-full rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] px-3.5 py-2.5 text-sm text-[#1C1C1E] focus:border-[#37BD6B] focus:outline-none disabled:opacity-50"
+                  className="w-full rounded-xl border border-[#E6EAEF] bg-[#F3F5F7] px-3.5 py-2.5 text-sm text-[#1C1C1E] focus:border-[#37BD6B] focus:bg-white focus:outline-none disabled:opacity-50"
                 />
               </div>
 
@@ -524,7 +524,7 @@ export default function EditDataDiriPage() {
               <button
                 type="submit"
                 disabled={!canSavePassword}
-                className="flex min-h-[44px] w-full items-center justify-center rounded-xl border border-[#E0E5E9] bg-[#E7EAEE] py-2.5 text-xs font-semibold text-[#1C1C1E] hover:border-[#37BD6B] disabled:opacity-40"
+                className="flex min-h-[44px] w-full items-center justify-center rounded-xl border border-[#E6EAEF] bg-[#F3F5F7] py-2.5 text-xs font-semibold text-[#1C1C1E] transition-colors hover:border-[#37BD6B] disabled:opacity-40"
               >
                 <span>
                   {savingPassword

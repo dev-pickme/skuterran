@@ -201,14 +201,14 @@ export function ScooterForm({ scooterId }: { scooterId?: string }) {
       </header>
       <main className="page-container pt-5">
         <form onSubmit={(event) => void handleSave(event)} className="space-y-4">
-          <section className="rounded-2xl border border-[#E0E5E9] bg-white p-4">
+          <section className="rounded-2xl border border-[#E6EAEF] bg-white p-4 shadow-[0_2px_10px_rgba(28,28,30,0.03)]">
             <h2 className="mb-3 text-sm font-bold text-[#1C1C1E]">{isEn ? "Scooter photo" : "Foto skuter"}</h2>
             <div className="flex items-center gap-3">
               <div className="flex h-24 w-28 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#F3F5F7]">
                 {imageUrl ? <img src={imageUrl} alt={isEn ? "Scooter preview" : "Pratinjau skuter"} className="h-full w-full object-contain" /> : <Bike className="h-9 w-9 text-[#929AA5]" />}
               </div>
               <div className="min-w-0 flex-1 space-y-2">
-                <label className="flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] px-3 text-xs font-semibold text-[#1C1C1E]">
+                <label className="flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#E6EAEF] bg-[#F3F5F7] px-3 text-xs font-semibold text-[#1C1C1E]">
                   <ImagePlus className="h-4 w-4 text-[#37BD6B]" />{isEn ? "Choose photo" : "Pilih foto"}
                   <input type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" className="sr-only" onChange={(event) => { choosePhoto(event.target.files?.[0] || null); event.currentTarget.value = ""; }} />
                 </label>
@@ -219,7 +219,7 @@ export function ScooterForm({ scooterId }: { scooterId?: string }) {
             </div>
           </section>
 
-          <section className="grid grid-cols-2 gap-3 rounded-2xl border border-[#E0E5E9] bg-white p-4">
+          <section className="grid grid-cols-2 gap-3 rounded-2xl border border-[#E6EAEF] bg-white p-4 shadow-[0_2px_10px_rgba(28,28,30,0.03)]">
             <label className="col-span-2 space-y-1.5"><span className="text-xs font-medium text-[#768190]">{isEn ? "Category" : "Kategori"}</span><select value={category} onChange={(event) => setCategory(event.target.value as ElectricScooter["category"])} className={fieldClass}>{SCOOTER_CATEGORIES.map((value) => <option key={value} value={value}>{value}</option>)}</select></label>
             {fields.map((field) => <label key={field.label} className="min-w-0 space-y-1.5"><span className="text-xs font-medium text-[#768190]">{field.label}</span><input required={Boolean(field.type)} type={field.type || "text"} min={field.min} step={field.step} value={field.value} onChange={(event) => field.set(event.target.value)} className={fieldClass} /></label>)}
           </section>

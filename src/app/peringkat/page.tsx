@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Share2, Trophy } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { SegmentedTabs } from "@/components/ui/SegmentedTabs";
 import {
   ShareLeaderboardModal,
   type LeaderboardPeriod,
@@ -200,29 +201,16 @@ export default function PeringkatPage() {
         />
 
         <div>
-          <div className="grid grid-cols-3 rounded-xl border border-[#E6EAEF] bg-white p-1.5 shadow-[0_2px_8px_rgba(28,28,30,0.03)]">
-            {(
-              [
-                { id: "weekly" as const, label: isEn ? "Weekly" : "Mingguan" },
-                { id: "monthly" as const, label: isEn ? "This Month" : "Bulan Ini" },
-                { id: "last_month" as const, label: isEn ? "Last Month" : "Bulan Lalu" },
-              ] as const
-            ).map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setScope(item.id)}
-                aria-pressed={scope === item.id}
-                className={`h-8 rounded-lg px-2 text-xs font-bold transition-colors ${
-                  scope === item.id
-                    ? "bg-[#37BD6B] text-white"
-                    : "text-[#768190] hover:text-[#1C1C1E]"
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
+          <SegmentedTabs
+            ariaLabel={isEn ? "Leaderboard period" : "Periode peringkat"}
+            value={scope}
+            onChange={setScope}
+            items={[
+              { id: "weekly", label: isEn ? "Weekly" : "Mingguan" },
+              { id: "monthly", label: isEn ? "This Month" : "Bulan Ini" },
+              { id: "last_month", label: isEn ? "Last Month" : "Bulan Lalu" },
+            ]}
+          />
 
           <div className="mb-3 mt-5 flex flex-wrap items-center justify-between gap-2 text-xs font-bold leading-[normal]">
             <div className="flex flex-wrap items-center gap-2">

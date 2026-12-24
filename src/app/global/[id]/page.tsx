@@ -385,7 +385,7 @@ export default function FriendProfilePage() {
         <div
           role="tablist"
           aria-label="Rider sections"
-          className="mt-5 grid grid-cols-4 border-y border-[#E0E5E9]"
+          className="mt-5 grid grid-cols-4 border-y border-[#E6EAEF] bg-white/70"
         >
           {(
             [
@@ -409,10 +409,10 @@ export default function FriendProfilePage() {
                 aria-label={label}
                 title={label}
                 onClick={() => setActiveTab(id)}
-                className={`flex h-11 items-center justify-center border-b-2 transition-colors ${
+                className={`flex h-12 items-center justify-center border-b-2 transition-colors ${
                   active
-                    ? "border-[#1C1C1E] text-[#1C1C1E]"
-                    : "border-transparent text-[#929AA5] hover:text-[#1C1C1E]"
+                    ? "border-[#37BD6B] bg-[#37BD6B]/[0.06] text-[#37BD6B]"
+                    : "border-transparent text-[#768190] hover:text-[#1C1C1E]"
                 }`}
               >
                 <Icon className="h-5 w-5" />
@@ -422,28 +422,42 @@ export default function FriendProfilePage() {
         </div>
 
         {/* Tab 1: Posting Grid */}
-        {activeTab === "posts" && posts.length > 0 && (
+        {activeTab === "posts" && (
           <section className="mt-3">
-            <div className="grid grid-cols-3 gap-1">
-              {posts.map((post) => {
-                const imgs = getPostImages(post);
-                const thumb = imgs[0] || post.image_url;
-                return (
-                  <Link
-                    key={post.id}
-                    href={`/explore#post-${post.id}`}
-                    className="aspect-square overflow-hidden bg-[#E7EAEE]"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={thumb}
-                      alt={post.caption || "Post"}
-                      className="h-full w-full object-cover"
-                    />
-                  </Link>
-                );
-              })}
-            </div>
+            {posts.length > 0 ? (
+              <div className="grid grid-cols-3 gap-1">
+                {posts.map((post) => {
+                  const imgs = getPostImages(post);
+                  const thumb = imgs[0] || post.image_url;
+                  return (
+                    <Link
+                      key={post.id}
+                      href={`/explore#post-${post.id}`}
+                      className="aspect-square overflow-hidden bg-[#E7EAEE]"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={thumb}
+                        alt={post.caption || "Post"}
+                        className="h-full w-full object-cover"
+                      />
+                    </Link>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="rounded-2xl border border-dashed border-[#E6EAEF] bg-white p-8 text-center shadow-[0_2px_10px_rgba(28,28,30,0.03)]">
+                <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-[#37BD6B]/12 text-[#37BD6B]">
+                  <Grid3X3 className="h-5 w-5" />
+                </div>
+                <p className="mt-2.5 text-sm font-bold text-[#1C1C1E]">
+                  No posts yet
+                </p>
+                <p className="mt-1 text-xs text-[#768190]">
+                  This rider has not shared any posts yet.
+                </p>
+              </div>
+            )}
           </section>
         )}
 

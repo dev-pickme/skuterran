@@ -106,7 +106,7 @@ export function CommentBottomSheet({
           alt={comment.username}
           className={`${
             isReply ? "h-7 w-7" : "h-8 w-8"
-          } shrink-0 rounded-full border border-[#E0E5E9] object-cover`}
+          } shrink-0 rounded-full border border-[#E6EAEF] object-cover`}
         />
       ) : (
         <div
@@ -119,7 +119,7 @@ export function CommentBottomSheet({
       )}
 
       <div className="min-w-0 flex-1">
-        <div className="rounded-2xl border border-[#E0E5E9] bg-[#FFFFFF] px-3 py-2">
+        <div className="rounded-2xl border border-[#E6EAEF] bg-white px-3 py-2 shadow-[0_1px_6px_rgba(28,28,30,0.03)]">
           <div className="flex items-center justify-between gap-2">
             <span className="truncate text-xs font-bold text-[#1C1C1E]">
               @{comment.username}
@@ -169,15 +169,15 @@ export function CommentBottomSheet({
 
   return (
     <div
-      className="fixed inset-0 z-[1300] flex items-end justify-center bg-black/55 backdrop-blur-[2px]"
+      className="fixed inset-0 z-[1300] flex items-end justify-center bg-black/40 backdrop-blur-[6px]"
       onClick={onClose}
     >
       {/* Height adapts dynamically to comment content size */}
       <div
         onClick={(e) => e.stopPropagation()}
-        className="flex w-full max-w-[402px] flex-col rounded-t-3xl border-t border-x border-[#E0E5E9] bg-[#FAFAFA] shadow-2xl transition-all max-h-[85dvh]"
+        className="flex w-full max-w-[402px] flex-col rounded-t-3xl border-t border-x border-[#E6EAEF] bg-[#FEFFFF] shadow-[0_-12px_40px_rgba(28,28,30,0.16)] transition-all max-h-[85dvh]"
       >
-        <div className="flex flex-col items-center border-b border-[#E0E5E9] px-4 pt-2.5 pb-2">
+        <div className="flex flex-col items-center border-b border-[#E6EAEF] px-4 pt-2.5 pb-2">
           <div className="mb-2 h-1 w-10 rounded-full bg-[#D0D6DD]" />
           <div className="flex w-full items-center justify-between">
             <div className="min-w-0">
@@ -211,7 +211,7 @@ export function CommentBottomSheet({
                 <div key={comment.id} className="space-y-2">
                   {renderCommentCard(comment, comment.id, false)}
                   {replies.length > 0 && (
-                    <div className="ml-8 space-y-2.5 border-l-2 border-[#E0E5E9] pl-3">
+                    <div className="ml-8 space-y-2.5 border-l-2 border-[#E6EAEF] pl-3">
                       {replies.map((reply) =>
                         renderCommentCard(reply, comment.id, true)
                       )}
@@ -223,9 +223,9 @@ export function CommentBottomSheet({
           )}
         </div>
 
-        <div className="border-t border-[#E0E5E9] bg-[#FFFFFF]">
+        <div className="border-t border-[#E6EAEF] bg-[#FFFFFF]">
           {replyTarget && (
-            <div className="flex items-center justify-between border-b border-[#E0E5E9] bg-[#F3F5F7] px-4 py-1.5 text-xs">
+            <div className="flex items-center justify-between border-b border-[#E6EAEF] bg-[#F3F5F7] px-4 py-1.5 text-xs">
               <span className="truncate text-[#768190]">
                 Replying to{" "}
                 <strong className="text-[#1C1C1E]">

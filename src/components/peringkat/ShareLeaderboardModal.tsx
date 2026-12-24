@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { Download, Loader2, Share2, Trophy, X } from "lucide-react";
+import { SegmentedTabs } from "@/components/ui/SegmentedTabs";
 import { formatDistance, formatDuration } from "@/lib/geo";
 import { useToast } from "@/components/ui/Toast";
 import type { LeaderboardEntry } from "@/types/database";
@@ -550,29 +551,17 @@ export function ShareLeaderboardModal({
         </div>
 
         {/* Period Switcher inside Share Modal (Weekly / This Month / Last Month) */}
-        <div className="grid grid-cols-3 rounded-xl border border-[#E6EAEF] bg-[#F3F5F7] p-1">
-          {(
-            [
-              { id: "weekly" as const, label: isEn ? "Weekly" : "Mingguan" },
-              { id: "monthly" as const, label: isEn ? "This Month" : "Bulan Ini" },
-              { id: "last_month" as const, label: isEn ? "Last Month" : "Bulan Lalu" },
-            ] as const
-          ).map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setScope(tab.id)}
-              aria-pressed={scope === tab.id}
-              className={`h-7 rounded-lg px-2 text-[11px] font-bold transition-colors ${
-                scope === tab.id
-                  ? "bg-white text-[#1C1C1E] shadow-xs"
-                  : "text-[#768190] hover:text-[#1C1C1E]"
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
+        <SegmentedTabs
+          ariaLabel={isEn ? "Share leaderboard period" : "Periode bagikan peringkat"}
+          variant="inset"
+          value={scope}
+          onChange={setScope}
+          items={[
+            { id: "weekly", label: isEn ? "Weekly" : "Mingguan" },
+            { id: "monthly", label: isEn ? "This Month" : "Bulan Ini" },
+            { id: "last_month", label: isEn ? "Last Month" : "Bulan Lalu" },
+          ]}
+        />
 
         {/* Card Style Switcher: Dark Card / Light Card / Transparent PNG Sticker */}
         <div className="grid grid-cols-3 gap-2">

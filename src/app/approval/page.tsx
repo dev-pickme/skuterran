@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Check, Loader2, MapPin, UserRound, X } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
+import { SegmentedTabs } from "@/components/ui/SegmentedTabs";
 import { useSkuterranAdmin } from "@/hooks/useSkuterranAdmin";
 import { useUserSettings } from "@/hooks/useUserSettings";
 import { useToast } from "@/components/ui/Toast";
@@ -122,43 +123,50 @@ export default function ApprovalPage() {
           </Link>
           <h1 className="text-xl font-bold leading-none text-[#1C1C1E]">Approval</h1>
         </header>
-        <main className="mx-auto w-full max-w-[402px] px-6 pt-6">
-          <div role="tablist" aria-label={isEn ? "Approval type" : "Jenis persetujuan"} className="grid h-11 grid-cols-2 rounded-[14px] bg-white p-1.5">
-            <button role="tab" aria-selected={activeTab === "parking"} type="button" onClick={() => setActiveTab("parking")} className={"flex items-center justify-center gap-2 rounded-[10px] text-sm font-bold transition-colors " + (activeTab === "parking" ? "bg-[#37BD6B] text-white" : "text-[#929AA5]")}>
-              {isEn ? "Parking Spot" : "Parkiran"}
-              <span aria-label={spots.length + (isEn ? " pending" : " menunggu")} className={"min-w-5 rounded-full px-1.5 py-0.5 text-[10px] leading-none " + (activeTab === "parking" ? "bg-white/20 text-white" : "bg-[#F3F5F7] text-[#768190]")}>{spots.length}</span>
-            </button>
-            <button role="tab" aria-selected={activeTab === "contributors"} type="button" onClick={() => setActiveTab("contributors")} className={"flex items-center justify-center gap-2 rounded-[10px] text-sm font-bold transition-colors " + (activeTab === "contributors" ? "bg-[#37BD6B] text-white" : "text-[#929AA5]")}>
-              Contributor
-              <span aria-label={contributorRequests.length + (isEn ? " pending" : " menunggu")} className={"min-w-5 rounded-full px-1.5 py-0.5 text-[10px] leading-none " + (activeTab === "contributors" ? "bg-white/20 text-white" : "bg-[#F3F5F7] text-[#768190]")}>{contributorRequests.length}</span>
-            </button>
-          </div>
+        <main className="mx-auto w-full max-w-[402px] px-6 pt-5">
+          <SegmentedTabs
+            ariaLabel={isEn ? "Approval type" : "Jenis persetujuan"}
+            value={activeTab}
+            onChange={setActiveTab}
+            items={[
+              {
+                id: "parking",
+                label: isEn ? "Parking Spot" : "Parkiran",
+                badge: spots.length,
+              },
+              {
+                id: "contributors",
+                label: "Contributor",
+                badge: contributorRequests.length,
+              },
+            ]}
+          />
           {loading ? (
             <div className="flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-[#37BD6B]" /></div>
           ) : activeTab === "parking" ? (
             spots.length === 0
-              ? <div className="mt-6 rounded-[20px] bg-white px-4 py-8 text-center text-sm text-[#929AA5]">{isEn ? "No parking spot approvals waiting." : "Tidak ada parkiran yang menunggu persetujuan."}</div>
-              : <div className="mt-6 space-y-3">
+              ? <div className="mt-5 rounded-2xl border border-dashed border-[#E6EAEF] bg-white px-4 py-8 text-center text-sm text-[#768190] shadow-[0_2px_10px_rgba(28,28,30,0.03)]">{isEn ? "No parking spot approvals waiting." : "Tidak ada parkiran yang menunggu persetujuan."}</div>
+              : <div className="mt-5 space-y-3">
                 {spots.map((spot) => {
                   const first = spot.address.split(",")[0]?.trim() || (isEn ? "Parking spot" : "Lokasi parkir");
-                  const streetless = first.replace(/^Jl\.?\s*/i, "").replace(/\s+no\.?\s*\d+.*$/i, "");
-                  const title = spot.name?.trim() || ("Rute " + streetless + " Parking Spot");
+                  const streetless = first.replace(/^Jl\.?\s*/i, "").replace(/\s+no\.?\s*\d+.*$/i, "").trim();
+                  const title = spot.name?.trim() || (streetless ? `${streetless} Parking` : "Parking Spot");
                   const busy = busyId === spot.id;
-                  return <article key={spot.id} className="rounded-[20px] bg-white p-3 shadow-[0_5px_12px_rgba(25,35,45,0.04)]">
+                  return <article key={spot.id} className="rounded-2xl border border-[#E6EAEF] bg-white p-3.5 shadow-[0_2px_10px_rgba(28,28,30,0.03)]">
                     <div className="flex min-h-[70px] items-start gap-3">
                       {spot.photos?.[0]
-                        ? <img src={spot.photos[0]} alt="" className="h-[70px] w-[70px] shrink-0 rounded-[14px] object-cover" />
-                        : <span className="flex h-[70px] w-[70px] shrink-0 items-center justify-center rounded-[14px] bg-[#F3F5F7]"><MapPin className="h-6 w-6 text-[#929AA5]" /></span>}
+                        ? <img src={spot.photos[0]} alt="" className="h-[70px] w-[70px] shrink-0 rounded-[14px] border border-[#E6EAEF] object-cover" />
+                        : <span className="flex h-[70px] w-[70px] shrink-0 items-center justify-center rounded-[14px] border border-[#E6EAEF] bg-[#F3F5F7]"><MapPin className="h-6 w-6 text-[#929AA5]" /></span>}
                       <div className="min-w-0 flex-1 pt-0.5">
                         <h2 className="line-clamp-2 text-[14px] font-bold leading-[18px] text-[#1C1C1E]">{title}</h2>
-                        <p className="mt-1 truncate text-xs leading-4 text-[#929AA5]">{spot.address}</p>
-                        <div className="mt-4 flex flex-wrap gap-1.5">
-                          {spot.charger_available && <span className="rounded-full border border-[#37BD6B] bg-[#37BD6B]/15 px-2 py-1 text-[10px] leading-none text-[#37BD6B]">Charger</span>}
-                          <span className="rounded-full border border-[#37BD6B] bg-[#37BD6B]/15 px-2 py-1 text-[10px] leading-none text-[#37BD6B]">{spot.location_type === "indoor" ? "Indoor" : "Outdoor"}</span>
-                          {spot.location_type === "outdoor" && spot.has_canopy && <span className="rounded-full border border-[#37BD6B] bg-[#37BD6B]/15 px-2 py-1 text-[10px] leading-none text-[#37BD6B]">{isEn ? "Has Canopy" : "Ada Kanopi"}</span>}
-                          {spot.free_parking && <span className="rounded-full border border-[#37BD6B] bg-[#37BD6B]/15 px-2 py-1 text-[10px] leading-none text-[#37BD6B]">Free</span>}
+                        <p className="mt-1 truncate text-xs leading-4 text-[#768190]">{spot.address}</p>
+                        <div className="mt-3 flex flex-wrap gap-1.5">
+                          {spot.charger_available && <span className="rounded-full border border-[#37BD6B]/35 bg-[#37BD6B]/10 px-2 py-1 text-[10px] font-semibold leading-none text-[#248A4D]">Charger</span>}
+                          <span className="rounded-full border border-[#37BD6B]/35 bg-[#37BD6B]/10 px-2 py-1 text-[10px] font-semibold leading-none text-[#248A4D]">{spot.location_type === "indoor" ? "Indoor" : "Outdoor"}</span>
+                          {spot.location_type === "outdoor" && spot.has_canopy && <span className="rounded-full border border-[#37BD6B]/35 bg-[#37BD6B]/10 px-2 py-1 text-[10px] font-semibold leading-none text-[#248A4D]">{isEn ? "Has Canopy" : "Ada Kanopi"}</span>}
+                          {spot.free_parking && <span className="rounded-full border border-[#37BD6B]/35 bg-[#37BD6B]/10 px-2 py-1 text-[10px] font-semibold leading-none text-[#248A4D]">Free</span>}
                         </div>
-                        <p className="mt-2 text-[10px] leading-3 text-[#929AA5]">{isEn ? "Submitted " : "Diajukan "}{new Date(spot.created_at).toLocaleString(isEn ? "en-GB" : "id-ID", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}</p>
+                        <p className="mt-2 text-[10px] leading-3 text-[#768190]">{isEn ? "Submitted " : "Diajukan "}{new Date(spot.created_at).toLocaleString(isEn ? "en-GB" : "id-ID", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}</p>
                       </div>
                     </div>
                     <div className="mt-[18px]">{actionButtons(busy, () => void reviewSpot(spot.id, "rejected"), () => void reviewSpot(spot.id, "approved"))}</div>
@@ -166,8 +174,8 @@ export default function ApprovalPage() {
                 })}
               </div>
           ) : contributorRequests.length === 0
-            ? <div className="mt-6 rounded-[20px] bg-white px-4 py-8 text-center text-sm text-[#929AA5]">{isEn ? "No contributor requests waiting." : "Tidak ada permintaan contributor yang menunggu."}</div>
-            : <div className="mt-6 space-y-3">
+            ? <div className="mt-5 rounded-2xl border border-dashed border-[#E6EAEF] bg-white px-4 py-8 text-center text-sm text-[#768190] shadow-[0_2px_10px_rgba(28,28,30,0.03)]">{isEn ? "No contributor requests waiting." : "Tidak ada permintaan contributor yang menunggu."}</div>
+            : <div className="mt-5 space-y-3">
               {contributorRequests.map((request) => {
                 const busy = busyId === "contributor:" + request.id;
                 const joined = request.joined_at
@@ -176,11 +184,11 @@ export default function ApprovalPage() {
                 const requested = request.contributor_requested_at
                   ? new Date(request.contributor_requested_at).toLocaleString(isEn ? "en-GB" : "id-ID", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })
                   : "—";
-                return <article key={request.id} className="rounded-[20px] bg-white p-3 shadow-[0_5px_12px_rgba(25,35,45,0.04)]">
+                return <article key={request.id} className="rounded-2xl border border-[#E6EAEF] bg-white p-3.5 shadow-[0_2px_10px_rgba(28,28,30,0.03)]">
                   <div className="flex min-h-[70px] items-start gap-3">
                     {request.avatar_url
-                      ? <img src={request.avatar_url} alt="" className="h-[70px] w-[70px] shrink-0 rounded-[14px] border border-[#E0E5E9] object-cover" />
-                      : <span className="flex h-[70px] w-[70px] shrink-0 items-center justify-center rounded-[14px] border border-[#E0E5E9] bg-white"><UserRound className="h-9 w-9 text-[#37BD6B]" /></span>}
+                      ? <img src={request.avatar_url} alt="" className="h-[70px] w-[70px] shrink-0 rounded-[14px] border border-[#E6EAEF] object-cover" />
+                      : <span className="flex h-[70px] w-[70px] shrink-0 items-center justify-center rounded-[14px] border border-[#E6EAEF] bg-[#F3F5F7]"><UserRound className="h-9 w-9 text-[#37BD6B]" /></span>}
                     <div className="min-w-0 flex-1 pt-0.5">
                       <h2 className="truncate text-[14px] font-bold leading-[18px] text-[#1C1C1E]">{request.username || "Username"}</h2>
                       <p className="mt-1 truncate text-xs leading-4 text-[#929AA5]">{request.email || "—"}</p>

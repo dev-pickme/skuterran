@@ -6,6 +6,7 @@ import { Download, Loader2, Route as RouteIcon, Share2, X } from "lucide-react";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { useUserSettings } from "@/hooks/useUserSettings";
 import { formatDistance, formatDuration, formatSpeed } from "@/lib/geo";
+import { SegmentedTabs } from "@/components/ui/SegmentedTabs";
 import { useToast } from "@/components/ui/Toast";
 import type { Trip } from "@/types/database";
 
@@ -616,29 +617,17 @@ export function ShareRouteModal({
         </div>
 
         {/* Content Mode Tabs: Complete / Stats Only / Route Only */}
-        <div className="grid grid-cols-3 rounded-xl border border-[#E6EAEF] bg-[#F3F5F7] p-1">
-          {(
-            [
-              { id: "both" as const, label: isEn ? "Complete" : "Lengkap" },
-              { id: "stats" as const, label: isEn ? "Stats Only" : "Statistik" },
-              { id: "route" as const, label: isEn ? "Route Only" : "Rute" },
-            ] as const
-          ).map((mode) => (
-            <button
-              key={mode.id}
-              type="button"
-              onClick={() => setContentMode(mode.id)}
-              aria-pressed={contentMode === mode.id}
-              className={`h-7 rounded-lg px-2 text-[11px] font-bold transition-colors ${
-                contentMode === mode.id
-                  ? "bg-white text-[#1C1C1E] shadow-xs"
-                  : "text-[#768190] hover:text-[#1C1C1E]"
-              }`}
-            >
-              {mode.label}
-            </button>
-          ))}
-        </div>
+        <SegmentedTabs
+          ariaLabel={isEn ? "Share layout mode" : "Mode tata letak"}
+          variant="inset"
+          value={contentMode}
+          onChange={setContentMode}
+          items={[
+            { id: "both", label: isEn ? "Complete" : "Lengkap" },
+            { id: "stats", label: isEn ? "Stats Only" : "Statistik" },
+            { id: "route", label: isEn ? "Route Only" : "Rute" },
+          ]}
+        />
 
         {/* Card Style Tabs: Dark Card / Light Card / Sticker PNG */}
         <div className="grid grid-cols-3 gap-2">

@@ -148,7 +148,7 @@ export function PwaInstallProvider({
 
       {/* Lightweight non-intrusive install banner on mobile web */}
       {showBanner && !isStandalone && (deferredPrompt || isIosSafari) && (
-        <div className="fixed inset-x-0 bottom-[calc(max(14px,env(safe-area-inset-bottom))+5.75rem)] z-[1120] mx-auto w-[min(354px,calc(100%-24px))] overflow-hidden rounded-[18px] border border-[#E0E5E9] bg-[#FAFAFA] shadow-lg">
+        <div className="fixed inset-x-0 bottom-[calc(max(14px,env(safe-area-inset-bottom))+5.75rem)] z-[1120] mx-auto w-[min(354px,calc(100%-24px))] overflow-hidden rounded-[20px] border border-[#E6EAEF] bg-[#FEFFFF] shadow-[0_12px_32px_rgba(28,28,30,0.12)]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/figma/pwa-install-banner.png"
@@ -159,7 +159,7 @@ export function PwaInstallProvider({
             <div className="min-w-0">
               <p className="text-xs font-bold text-[#1C1C1E]">Install SKUTERRAN</p>
               <p className="truncate text-xs text-[#768190]">
-                {deferredPrompt ? "Pasang ke layar utama." : "Tambahkan ke Home Screen."}
+                {deferredPrompt ? "Install to home screen." : "Add to Home Screen."}
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-1">

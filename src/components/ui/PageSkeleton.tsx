@@ -16,12 +16,12 @@ export function PageSkeleton({
     return (
       <AppShell fullBleed hideNav={hideNav} hideMobileNav={hideMobileNav}>
         <div className="relative h-dvh w-full overflow-hidden bg-[#F3F5F7]">
-          <div className="h-full w-full animate-pulse bg-[#FAFAFA]/60" />
+          <div className="h-full w-full animate-pulse bg-[#E7EAEE]/60" />
           <div className="page-gutter absolute inset-x-0 top-0 pt-[calc(env(safe-area-inset-top)+2rem)]">
-            <div className="h-7 w-28 animate-pulse rounded-full bg-[#E7EAEE]" />
+            <div className="h-7 w-28 animate-pulse rounded-full bg-white" />
           </div>
           <div className="page-gutter absolute inset-x-0 bottom-[calc(max(14px,env(safe-area-inset-bottom))+5.5rem)]">
-            <div className="mx-auto h-36 w-full max-w-lg animate-pulse rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA]" />
+            <div className="mx-auto h-36 w-full max-w-lg animate-pulse rounded-2xl border border-[#E6EAEF] bg-white" />
           </div>
         </div>
       </AppShell>
@@ -33,18 +33,18 @@ export function PageSkeleton({
       <div className="page-section-stack">
         {/* Header skeleton */}
         <div className="flex items-center justify-between gap-3">
-          <div className="h-7 w-36 animate-pulse rounded-xl bg-[#FAFAFA]" />
-          <div className="h-9 w-9 animate-pulse rounded-xl bg-[#FAFAFA]" />
+          <div className="h-7 w-36 animate-pulse rounded-xl bg-white" />
+          <div className="h-9 w-9 animate-pulse rounded-xl bg-white" />
         </div>
 
         {variant === "dashboard" && (
           <>
-            <div className="h-24 animate-pulse rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA]" />
-            <div className="grid grid-cols-2 gap-2.5 grid-cols-4">
+            <div className="h-24 animate-pulse rounded-2xl border border-[#E6EAEF] bg-white" />
+            <div className="grid grid-cols-2 gap-2.5">
               {Array.from({ length: 4 }).map((_, i) => (
                 <div
                   key={i}
-                  className="h-20 animate-pulse rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA]"
+                  className="h-20 animate-pulse rounded-2xl border border-[#E6EAEF] bg-white"
                 />
               ))}
             </div>
@@ -52,7 +52,7 @@ export function PageSkeleton({
               {Array.from({ length: 3 }).map((_, i) => (
                 <div
                   key={i}
-                  className="h-16 animate-pulse rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA]"
+                  className="h-16 animate-pulse rounded-2xl border border-[#E6EAEF] bg-white"
                 />
               ))}
             </div>
@@ -65,7 +65,7 @@ export function PageSkeleton({
               {Array.from({ length: 4 }).map((_, i) => (
                 <div
                   key={i}
-                  className="h-8 w-16 animate-pulse rounded-full bg-[#FAFAFA]"
+                  className="h-8 w-16 animate-pulse rounded-full bg-white"
                 />
               ))}
             </div>
@@ -73,7 +73,7 @@ export function PageSkeleton({
               {Array.from({ length: 5 }).map((_, i) => (
                 <div
                   key={i}
-                  className="h-20 animate-pulse rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA]"
+                  className="h-20 animate-pulse rounded-2xl border border-[#E6EAEF] bg-white"
                 />
               ))}
             </div>
@@ -85,7 +85,7 @@ export function PageSkeleton({
             {Array.from({ length: 2 }).map((_, i) => (
               <div
                 key={i}
-                className="h-48 animate-pulse rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA]"
+                className="h-48 animate-pulse rounded-2xl border border-[#E6EAEF] bg-white"
               />
             ))}
           </div>

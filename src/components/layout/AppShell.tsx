@@ -91,7 +91,7 @@ export function AppShell({
   if (requiresLogin && !isLoggedIn) {
     return (
       <div className="app-shell flex min-h-dvh items-center justify-center bg-[#F3F5F7] px-6 text-[#1C1C1E]">
-        <main className="w-full max-w-[354px] rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA] p-5 text-center shadow-sm">
+        <main className="w-full max-w-[354px] rounded-[22px] border border-[#E6EAEF] bg-[#FEFFFF] p-5 text-center shadow-[0_8px_24px_rgba(28,28,30,0.06)]">
           <h1 className="text-base font-bold">{isEn ? "Login required" : "Perlu login"}</h1>
           <p className="mt-2 text-sm leading-5 text-[#768190]">{isEn ? "This menu is only available when you are logged in." : "Menu ini hanya dapat diakses jika kamu login."}</p>
           <Link href={loginHref} className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#37BD6B] px-4 text-sm font-semibold text-white">
@@ -125,7 +125,7 @@ export function AppShell({
       >
         {!configured && !fullBleed && (
           <div className="page-container mb-2">
-            <div className="rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] px-3.5 py-2 text-xs text-[#768190] flex items-center gap-2">
+            <div className="rounded-xl border border-[#E6EAEF] bg-white px-3.5 py-2 text-xs text-[#768190] flex items-center gap-2 shadow-[0_2px_8px_rgba(28,28,30,0.03)]">
               <AlertCircle className="h-3.5 w-3.5 text-[#37BD6B] shrink-0" />
               <span className="truncate">
                 {isEn ? (

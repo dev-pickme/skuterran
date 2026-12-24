@@ -64,18 +64,18 @@ export default function SavedPostsPage() {
             {Array.from({ length: 6 }).map((_, i) => (
               <div
                 key={i}
-                className="aspect-square animate-pulse rounded-xl bg-[#FAFAFA]"
+                className="aspect-square animate-pulse rounded-xl border border-[#E6EAEF] bg-white"
               />
             ))}
           </div>
         ) : posts.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[#E0E5E9] bg-[#FAFAFA] p-8 text-center space-y-2">
-            <Bookmark className="mx-auto h-7 w-7 text-[#768190]" />
-            <p className="text-sm font-semibold text-[#1C1C1E]">
+          <div className="rounded-2xl border border-dashed border-[#E6EAEF] bg-white p-8 text-center space-y-2 shadow-[0_2px_10px_rgba(28,28,30,0.03)]">
+            <Bookmark className="mx-auto h-7 w-7 text-[#37BD6B]" />
+            <p className="text-sm font-bold text-[#1C1C1E]">
               No saved posts yet
             </p>
             <p className="text-xs text-[#768190]">
-              Bookmark posts on Explore to save them here.
+              Tap the bookmark icon on Explore posts to save them here.
             </p>
           </div>
         ) : (
@@ -87,7 +87,7 @@ export default function SavedPostsPage() {
                 <Link
                   key={item.post_id}
                   href={`/explore#post-${post.id}`}
-                  className="aspect-square overflow-hidden rounded-xl border border-[#E0E5E9] bg-[#FAFAFA]"
+                  className="aspect-square overflow-hidden rounded-xl border border-[#E6EAEF] bg-white shadow-[0_2px_8px_rgba(28,28,30,0.03)]"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img

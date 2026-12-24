@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Shield, FileText } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { SegmentedTabs } from "@/components/ui/SegmentedTabs";
 import { useUserSettings } from "@/hooks/useUserSettings";
 
 type LegalTab = "privacy" | "terms";
@@ -179,37 +180,27 @@ export default function LegalPage() {
         />
 
         {/* Tab Switcher */}
-        <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA] p-1.5">
-          <button
-            type="button"
-            onClick={() => setActiveTab("privacy")}
-            className={`flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-bold transition ${
-              activeTab === "privacy"
-                ? "bg-[#37BD6B] text-white"
-                : "text-[#768190] hover:text-[#1C1C1E]"
-            }`}
-          >
-            <Shield className="h-3.5 w-3.5 shrink-0" />
-            <span>{isEn ? "Privacy Policy" : "Kebijakan Privasi"}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab("terms")}
-            className={`flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-bold transition ${
-              activeTab === "terms"
-                ? "bg-[#37BD6B] text-white"
-                : "text-[#768190] hover:text-[#1C1C1E]"
-            }`}
-          >
-            <FileText className="h-3.5 w-3.5 shrink-0" />
-            <span>{isEn ? "Terms of Service" : "Ketentuan Layanan"}</span>
-          </button>
-        </div>
+        <SegmentedTabs
+          ariaLabel={isEn ? "Legal section" : "Dokumen hukum"}
+          value={activeTab}
+          onChange={setActiveTab}
+          items={[
+            {
+              id: "privacy",
+              label: isEn ? "Privacy Policy" : "Kebijakan Privasi",
+              icon: <Shield className="h-3.5 w-3.5 shrink-0" />,
+            },
+            {
+              id: "terms",
+              label: isEn ? "Terms of Service" : "Ketentuan Layanan",
+              icon: <FileText className="h-3.5 w-3.5 shrink-0" />,
+            },
+          ]}
+        />
 
         {/* Document Card */}
-        <div className="space-y-4 rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA] p-4">
-          <div className="border-b border-[#E0E5E9] pb-3">
+        <div className="space-y-4 rounded-2xl border border-[#E6EAEF] bg-white p-4 shadow-[0_2px_10px_rgba(28,28,30,0.03)]">
+          <div className="border-b border-[#E6EAEF] pb-3">
             <h2 className="text-base font-bold text-[#1C1C1E]">
               {activeTab === "privacy"
                 ? isEn

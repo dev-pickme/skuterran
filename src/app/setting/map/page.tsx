@@ -60,7 +60,7 @@ export default function MapSettingsPage() {
                   e.target.value as "high" | "balanced"
                 )
               }
-              className="w-full rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] px-3 py-2.5 text-sm text-[#1C1C1E]"
+              className="w-full rounded-xl border border-[#E6EAEF] bg-[#F3F5F7] px-3 py-2.5 text-sm text-[#1C1C1E] focus:border-[#37BD6B] focus:bg-white focus:outline-none"
             >
               <option value="high">High Accuracy (Strict ≤ 45m)</option>
               <option value="balanced">Balanced (Filter ≤ 85m)</option>
@@ -90,7 +90,7 @@ export default function MapSettingsPage() {
                   role="switch"
                   aria-checked={enabled}
                   onClick={() => void handleToggle(item.key, !enabled)}
-                  className="flex w-full items-center justify-between gap-4 rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] p-3.5 text-left transition-colors active:bg-[#E7EAEE]"
+                  className="flex w-full items-center justify-between gap-4 rounded-xl border border-[#E6EAEF] bg-[#F3F5F7] p-3.5 text-left transition-colors active:bg-[#E7EAEE]"
                 >
                   <div>
                     <p className="text-sm font-medium text-[#1C1C1E]">
@@ -100,11 +100,11 @@ export default function MapSettingsPage() {
                   </div>
                   <span
                     className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
-                      enabled ? "bg-[#37BD6B]" : "bg-[#E0E5E9]"
+                      enabled ? "bg-[#37BD6B]" : "bg-[#D0D6DD]"
                     }`}
                   >
                     <span
-                      className={`inline-block h-4 w-4 transform rounded-full bg-[#F3F5F7] transition-transform ${
+                      className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-xs transition-transform ${
                         enabled ? "translate-x-6" : "translate-x-1"
                       }`}
                     />
