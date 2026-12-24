@@ -12,6 +12,7 @@ import {
   Grid3X3,
   BarChart3,
   Award,
+  Share2,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { getScooterById } from "@/data/scooters";
@@ -22,6 +23,7 @@ import { useUserSettings } from "@/hooks/useUserSettings";
 import { AvatarCropModal } from "@/components/akun/AvatarCropModal";
 import { StoryViewerModal } from "@/components/explore/StoryViewerModal";
 import { ProfileStatsGrid } from "@/components/profile/ProfileStatsGrid";
+import { ShareProfileStatsModal } from "@/components/profile/ShareProfileStatsModal";
 import { UserAvatar } from "@/components/ui/UserAvatar";
 import { useToast } from "@/components/ui/Toast";
 import { useUserPresence } from "@/components/presence/UserPresenceProvider";
@@ -63,6 +65,7 @@ function AkunContent() {
     null
   );
   const [showStoryViewer, setShowStoryViewer] = useState(false);
+  const [showShareStats, setShowShareStats] = useState(false);
   const [activeTab, setActiveTab] = useState<
     "posts" | "stats" | "achievements" | "scooter"
   >("posts");
@@ -562,7 +565,21 @@ function AkunContent() {
 
           {/* Tab 2: Stats */}
           {activeTab === "stats" && (
-            <section className="mt-4">
+            <section className="mt-4 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="section-title text-[#768190]">
+                  {isEn ? "Riding Stats" : "Statistik"}
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setShowShareStats(true)}
+                  aria-label={isEn ? "Share stats image" : "Bagikan gambar statistik"}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-xl bg-[#37BD6B] px-3 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#2EA65D]"
+                >
+                  <Share2 className="h-3.5 w-3.5" />
+                  <span>{isEn ? "Share" : "Bagikan"}</span>
+                </button>
+              </div>
               <ProfileStatsGrid
                 totalDistM={totalDistM}
                 totalDurS={totalDurS}
@@ -875,6 +892,28 @@ function AkunContent() {
             showToast("Story deleted.", "success");
           }}
           onClose={() => setShowStoryViewer(false)}
+        />
+      )}
+
+      {showShareStats && (
+        <ShareProfileStatsModal
+          username={displayUsername}
+          displayName={displayName}
+          tripCount={trips.length}
+          scooterName={
+            activeScooter
+              ? `${activeScooter.brand} ${activeScooter.model}`.trim()
+              : null
+          }
+          totalDistM={totalDistM}
+          totalDurS={totalDurS}
+          avgSpeedKmh={avgSpeedKmh}
+          maxSpeedKmh={maxRecordedSpeedKmh}
+          weekRank={weekRank}
+          distanceUnit={settings.distance_unit}
+          speedUnit={settings.speed_unit}
+          isEn={isEn}
+          onClose={() => setShowShareStats(false)}
         />
       )}
     </div>
