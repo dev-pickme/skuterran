@@ -18,7 +18,9 @@ import { useUserSettings } from "@/hooks/useUserSettings";
 import { useToast } from "@/components/ui/Toast";
 import { useUserPresence } from "@/components/presence/UserPresenceProvider";
 import { getScooterById } from "@/data/scooters";
+import { ProfileStatsGrid } from "@/components/profile/ProfileStatsGrid";
 import { getAchievements } from "@/lib/achievements";
+import { fetchUserWeekRank } from "@/lib/eco-stats";
 import { getPostImages } from "@/lib/explore-media";
 import {
   calculateAverageSpeedKmh,
@@ -90,6 +92,7 @@ export default function FriendProfilePage() {
   const [detailsLoading, setDetailsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [toggling, setToggling] = useState(false);
+  const [weekRank, setWeekRank] = useState<number | null>(null);
 
   const loadProfileData = useCallback(async () => {
     if (!isSupabaseConfigured() || !params?.id) {
@@ -112,7 +115,7 @@ export default function FriendProfilePage() {
       }
       setLoading(false);
 
-      const [tripsRes, postsRes] = await Promise.all([
+      const [tripsRes, postsRes, computedWeekRank] = await Promise.all([
         supabase.rpc("get_rider_trips", { target_user_id: params.id }),
         supabase
           .from("explore_posts")
@@ -120,7 +123,9 @@ export default function FriendProfilePage() {
           .eq("user_id", params.id)
           .order("created_at", { ascending: false })
           .limit(60),
+        fetchUserWeekRank(supabase, params.id),
       ]);
+      setWeekRank(computedWeekRank);
       if (tripsRes.data) setTrips(tripsRes.data as RiderTrip[]);
       if (postsRes.data) setPosts(postsRes.data as RiderPost[]);
     } catch (error) {
@@ -231,13 +236,8 @@ export default function FriendProfilePage() {
     0
   );
   const calculatedAverageKmh = calculateAverageSpeedKmh(totalDistM, totalDurS);
-  const avgFmt = formatSpeed(
-    maxSpeedKmh > 0
-      ? Math.min(calculatedAverageKmh, maxSpeedKmh)
-      : calculatedAverageKmh,
-    settings.speed_unit
-  );
-  const maxFmt = formatSpeed(maxSpeedKmh, settings.speed_unit);
+  const effectiveAverageKmh =
+    maxSpeedKmh > 0 ? Math.min(calculatedAverageKmh, maxSpeedKmh) : calculatedAverageKmh;
   const isMe = currentUserId === rider.id;
   const isOnline = isUserOnline(rider.id);
   const activeScooter = getScooterById(rider.scooter_id);
@@ -414,59 +414,15 @@ export default function FriendProfilePage() {
         {activeTab === "stats" && (
           <div className="mt-4 space-y-6">
             <section>
-              <div className="grid grid-cols-2 gap-3">
-                {[
-                  {
-                    label: "Distance",
-                    value: distFmt.value,
-                    unit: distFmt.unitLabel,
-                    icon: "stat-distance",
-                  },
-                  {
-                    label: "Avg Speed",
-                    value: avgFmt.value,
-                    unit: avgFmt.unitLabel,
-                    icon: "stat-avg",
-                  },
-                  {
-                    label: "Total Time",
-                    value: formatDuration(totalDurS),
-                    unit: "",
-                    icon: "stat-time",
-                  },
-                  {
-                    label: "Max Speed",
-                    value: maxFmt.value,
-                    unit: maxFmt.unitLabel,
-                    icon: "stat-max",
-                  },
-                ].map((stat) => (
-                  <div
-                    key={stat.icon}
-                    className="flex min-h-[78px] min-w-0 flex-col justify-between gap-2 rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] p-3"
-                  >
-                    <div className="flex items-center justify-between gap-2 text-xs leading-4 text-[#1C1C1E]/70">
-                      <span>{stat.label}</span>
-                      <img
-                        src={`/figma/${stat.icon}.svg`}
-                        alt=""
-                        width="12"
-                        height="12"
-                      />
-                    </div>
-                    <div className="flex min-w-0 flex-wrap items-baseline gap-x-1 gap-y-1 leading-none">
-                      <span className="text-lg font-bold tabular-nums text-[#1C1C1E]">
-                        {stat.value}
-                      </span>
-                      {stat.unit && (
-                        <span className="text-xs text-[#37BD6B]/70">
-                          {stat.unit}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <ProfileStatsGrid
+                totalDistM={totalDistM}
+                totalDurS={totalDurS}
+                avgSpeedKmh={effectiveAverageKmh}
+                maxSpeedKmh={maxSpeedKmh}
+                weekRank={weekRank}
+                distanceUnit={settings.distance_unit}
+                speedUnit={settings.speed_unit}
+              />
             </section>
 
             <section className="space-y-3">

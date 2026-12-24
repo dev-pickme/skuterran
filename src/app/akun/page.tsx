@@ -20,13 +20,13 @@ import { getAchievements } from "@/lib/achievements";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { useUserSettings } from "@/hooks/useUserSettings";
 import { AvatarCropModal } from "@/components/akun/AvatarCropModal";
+import { ProfileStatsGrid } from "@/components/profile/ProfileStatsGrid";
 import { useToast } from "@/components/ui/Toast";
 import { useUserPresence } from "@/components/presence/UserPresenceProvider";
+import { fetchUserWeekRank } from "@/lib/eco-stats";
 import {
   calculateAverageSpeedKmh,
   formatDistance,
-  formatDuration,
-  formatSpeed,
 } from "@/lib/geo";
 import type { Profile, Trip } from "@/types/database";
 
@@ -57,6 +57,7 @@ function AkunContent() {
     followers: number;
     following: number;
   }>({ followers: 0, following: 0 });
+  const [weekRank, setWeekRank] = useState<number | null>(null);
 
   useEffect(() => {
     try {
@@ -91,7 +92,7 @@ function AkunContent() {
           setAuthMetaUsername(user.user_metadata.username.trim());
         }
 
-        const [{ data: prof }, { data: tripData }, followRes, postsRes] =
+        const [{ data: prof }, { data: tripData }, followRes, postsRes, computedWeekRank] =
           await Promise.all([
             supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
             supabase
@@ -106,7 +107,9 @@ function AkunContent() {
               .eq("user_id", user.id)
               .order("created_at", { ascending: false })
               .limit(60),
+            fetchUserWeekRank(supabase, user.id),
           ]);
+        setWeekRank(computedWeekRank);
 
         if (prof) {
           const typedProf = prof as Profile;
@@ -278,7 +281,6 @@ function AkunContent() {
   };
 
   const distFmt = formatDistance(totalDistM, settings.distance_unit);
-  const avgFmt = formatSpeed(avgSpeedKmh, settings.speed_unit);
 
   const displayUsername =
     profile?.username?.trim() ||
@@ -476,65 +478,15 @@ function AkunContent() {
           {/* Tab 2: Stats */}
           {activeTab === "stats" && (
             <section className="mt-4">
-              <div className="grid grid-cols-2 gap-3">
-                {[
-                  {
-                    label: "Distance",
-                    value: distFmt.value,
-                    unit: distFmt.unitLabel,
-                    icon: "stat-distance",
-                  },
-                  {
-                    label: "Avg Speed",
-                    value: avgFmt.value,
-                    unit: avgFmt.unitLabel,
-                    icon: "stat-avg",
-                  },
-                  {
-                    label: "Total Time",
-                    value: formatDuration(totalDurS),
-                    unit: "",
-                    icon: "stat-time",
-                  },
-                  {
-                    label: "Max Speed",
-                    value: formatSpeed(
-                      maxRecordedSpeedKmh,
-                      settings.speed_unit
-                    ).value,
-                    unit: formatSpeed(
-                      maxRecordedSpeedKmh,
-                      settings.speed_unit
-                    ).unitLabel,
-                    icon: "stat-max",
-                  },
-                ].map((stat) => (
-                  <div
-                    key={stat.icon}
-                    className="flex min-h-[78px] min-w-0 flex-col justify-between gap-2 rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] p-3"
-                  >
-                    <div className="flex items-center justify-between gap-2 text-xs leading-4 text-[#1C1C1E]/70">
-                      <span>{stat.label}</span>
-                      <img
-                        src={`/figma/${stat.icon}.svg`}
-                        alt=""
-                        width="12"
-                        height="12"
-                      />
-                    </div>
-                    <div className="flex min-w-0 flex-wrap items-baseline gap-x-1 gap-y-1 leading-none">
-                      <span className="text-lg font-bold tabular-nums text-[#1C1C1E]">
-                        {stat.value}
-                      </span>
-                      {stat.unit && (
-                        <span className="text-xs text-[#37BD6B]/70">
-                          {stat.unit}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <ProfileStatsGrid
+                totalDistM={totalDistM}
+                totalDurS={totalDurS}
+                avgSpeedKmh={avgSpeedKmh}
+                maxSpeedKmh={maxRecordedSpeedKmh}
+                weekRank={weekRank}
+                distanceUnit={settings.distance_unit}
+                speedUnit={settings.speed_unit}
+              />
             </section>
           )}
 
