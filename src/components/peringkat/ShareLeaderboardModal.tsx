@@ -600,7 +600,13 @@ export function ShareLeaderboardModal({
         </div>
 
         {/* High-res PNG Image Preview */}
-        <div className="relative flex aspect-[4/5] max-h-[340px] w-full items-center justify-center overflow-hidden rounded-2xl border border-[#E6EAEF] bg-[#F3F5F7] bg-[radial-gradient(#D5DBE1_1px,transparent_1px)] [background-size:14px_14px]">
+        <div
+          className={`relative flex aspect-[4/5] max-h-[340px] w-full items-center justify-center overflow-hidden rounded-2xl border ${
+            template === "transparent"
+              ? "border-[#2A332E] bg-[#161D19] bg-[radial-gradient(#29362F_1px,transparent_1px)] [background-size:14px_14px]"
+              : "border-[#E6EAEF] bg-[#F3F5F7] bg-[radial-gradient(#D5DBE1_1px,transparent_1px)] [background-size:14px_14px]"
+          }`}
+        >
           {loadingScope ? (
             <Loader2 className="h-6 w-6 animate-spin text-[#37BD6B]" />
           ) : activeEntries.length === 0 ? (

@@ -314,11 +314,11 @@ export default function SearchPage() {
   return (
     <AppShell fullBleed hideMobileNav>
       <div className="mx-auto flex min-h-dvh w-full max-w-[402px] flex-col bg-[#F3F5F7] text-[#1C1C1E]">
-        {/* Sticky White Search Header matching Home Hero & Instagram Search Flow */}
-        <header className="sticky top-0 z-30 border-b border-[#EFEFEF] bg-white px-4 pb-3 pt-[calc(env(safe-area-inset-top)+24px)]">
+        {/* Sticky White Search Header aligned identically with Home search pill (px-6, top +24px) */}
+        <header className="sticky top-0 z-30 border-b border-[#EFEFEF] bg-white px-6 pb-3 pt-[calc(env(safe-area-inset-top)+24px)]">
           <div className="flex items-center gap-2.5">
             <div className="relative flex h-11 min-w-0 flex-1 items-center rounded-full border border-[#E6EAEF] bg-[#F3F5F7] transition-colors focus-within:border-[#37BD6B] focus-within:bg-white">
-              <Search className="pointer-events-none ml-3.5 h-4 w-4 shrink-0 text-[#37BD6B]" />
+              <Search className="pointer-events-none ml-4 h-4 w-4 shrink-0 text-[#37BD6B]" />
               <input
                 ref={inputRef}
                 type="text"

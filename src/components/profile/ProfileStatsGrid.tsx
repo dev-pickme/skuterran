@@ -115,14 +115,15 @@ export function ProfileStatsGrid({
               <span className="min-w-0 truncate text-[11px] font-semibold text-[#768190]">
                 {stat.label}
               </span>
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[#F3F5F7]">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[#37BD6B]/12">
                 {stat.svgIcon ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={`/figma/${stat.svgIcon}.svg`}
-                    alt=""
-                    width="13"
-                    height="13"
+                  <span
+                    aria-hidden="true"
+                    className="h-[13px] w-[13px] bg-[#37BD6B]"
+                    style={{
+                      mask: `url('/figma/${stat.svgIcon}.svg') center / contain no-repeat`,
+                      WebkitMask: `url('/figma/${stat.svgIcon}.svg') center / contain no-repeat`,
+                    }}
                   />
                 ) : IconComp ? (
                   <IconComp className="h-3.5 w-3.5 shrink-0 text-[#37BD6B]" />

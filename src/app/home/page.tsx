@@ -137,7 +137,7 @@ export default function HomePage() {
           <Link
             href="/search"
             prefetch
-            className="home-search-link absolute left-1/2 top-[calc(env(safe-area-inset-top)+44px)] z-20 flex h-11 w-[min(354px,calc(100%-48px))] -translate-x-1/2 items-center gap-2.5 rounded-full border border-white/80 bg-white/95 px-4 text-xs font-medium text-[#768190] shadow-[0_8px_24px_rgba(16,42,27,0.14)] backdrop-blur-md transition-all hover:bg-white active:scale-[0.98]"
+            className="home-search-link absolute left-1/2 top-[calc(env(safe-area-inset-top)+24px)] z-20 flex h-11 w-[min(354px,calc(100%-48px))] -translate-x-1/2 items-center gap-2.5 rounded-full border border-white/80 bg-white/95 px-4 text-xs font-medium text-[#768190] shadow-[0_8px_24px_rgba(16,42,27,0.14)] backdrop-blur-md transition-all hover:bg-white active:scale-[0.98]"
           >
             <Search className="h-4 w-4 shrink-0 text-[#37BD6B]" />
             <span className="truncate">{isEn ? "Search by username" : "Cari username"}</span>
@@ -173,8 +173,14 @@ export default function HomePage() {
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-[#37BD6B]/12">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src="/figma/latest/ccf366c63c7ee42b.svg" alt="" width="14" height="14" />
+                      <span
+                        aria-hidden="true"
+                        className="h-3.5 w-3.5 bg-[#37BD6B]"
+                        style={{
+                          mask: "url('/figma/latest/ccf366c63c7ee42b.svg') center / contain no-repeat",
+                          WebkitMask: "url('/figma/latest/ccf366c63c7ee42b.svg') center / contain no-repeat",
+                        }}
+                      />
                     </span>
                     <span className="text-xs font-semibold text-[#768190]">
                       {isEn ? "Distance" : "Jarak"}
@@ -210,9 +216,15 @@ export default function HomePage() {
                       <span className="min-w-0 truncate text-[11px] font-semibold text-[#768190]">
                         {stat.label}
                       </span>
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[#F3F5F7]">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={`/figma/latest/${stat.icon}.svg`} alt="" width="13" height="13" />
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[#37BD6B]/12">
+                        <span
+                          aria-hidden="true"
+                          className="h-[13px] w-[13px] bg-[#37BD6B]"
+                          style={{
+                            mask: `url('/figma/latest/${stat.icon}.svg') center / contain no-repeat`,
+                            WebkitMask: `url('/figma/latest/${stat.icon}.svg') center / contain no-repeat`,
+                          }}
+                        />
                       </span>
                     </div>
                     <div className="mt-2.5 flex flex-wrap items-baseline gap-x-1">
