@@ -604,25 +604,7 @@ export default function ExplorePage() {
               />
             ))}
           </div>
-        ) : posts.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[#E0E5E9] bg-[#FAFAFA] p-8 text-center space-y-3">
-            <ImagePlus className="mx-auto h-8 w-8 text-[#37BD6B]" />
-            <div>
-              <p className="text-sm font-bold text-[#1C1C1E]">No posts yet</p>
-              <p className="mt-1 text-xs text-[#768190]">
-                Tap the + button at the top left to share your first scooter
-                ride photo.
-              </p>
-            </div>
-            <Link
-              href="/explore/create?type=feed"
-              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[#37BD6B] px-4 text-xs font-bold text-white"
-            >
-              <Plus className="h-4 w-4" />
-              <span>Create Post</span>
-            </Link>
-          </div>
-        ) : (
+        ) : posts.length === 0 ? null : (
           <div className="space-y-5">
             {posts.map((post) => {
               const isOwner = currentUserId === post.user_id;

@@ -12,7 +12,6 @@ import {
   Grid3X3,
   BarChart3,
   Award,
-  Plus,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/AppShell";
 import { getScooterById } from "@/data/scooters";
@@ -453,45 +452,24 @@ function AkunContent() {
           </div>
 
           {/* Tab 1: Posting Grid */}
-          {activeTab === "posts" && (
+          {activeTab === "posts" && myPosts.length > 0 && (
             <section className="mt-3">
-              {myPosts.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-[#E0E5E9] bg-[#FAFAFA] p-8 text-center space-y-3">
-                  <Grid3X3 className="mx-auto h-7 w-7 text-[#768190]" />
-                  <div>
-                    <p className="text-sm font-semibold text-[#1C1C1E]">
-                      No posts yet
-                    </p>
-                    <p className="mt-1 text-xs text-[#768190]">
-                      Share photos from your rides on Explore.
-                    </p>
-                  </div>
+              <div className="grid grid-cols-3 gap-1">
+                {myPosts.map((post) => (
                   <Link
-                    href="/explore/create?type=feed"
-                    className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#37BD6B] px-4 text-xs font-bold text-white"
+                    key={post.id}
+                    href={`/explore#post-${post.id}`}
+                    className="aspect-square overflow-hidden bg-[#E7EAEE]"
                   >
-                    <Plus className="h-4 w-4" />
-                    <span>Create Post</span>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={post.image_url}
+                      alt={post.caption || "Post"}
+                      className="h-full w-full object-cover"
+                    />
                   </Link>
-                </div>
-              ) : (
-                <div className="grid grid-cols-3 gap-1">
-                  {myPosts.map((post) => (
-                    <Link
-                      key={post.id}
-                      href={`/explore#post-${post.id}`}
-                      className="aspect-square overflow-hidden bg-[#E7EAEE]"
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={post.image_url}
-                        alt={post.caption || "Post"}
-                        className="h-full w-full object-cover"
-                      />
-                    </Link>
-                  ))}
-                </div>
-              )}
+                ))}
+              </div>
             </section>
           )}
 
