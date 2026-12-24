@@ -52,6 +52,7 @@ export default function SparkParkingMap({
   const onPickRef = useRef(onPickLocation);
   const onUserPanRef = useRef(onUserPan);
   const [mapError, setMapError] = useState(false);
+  const [mapReady, setMapReady] = useState(false);
   pickModeRef.current = pickMode;
   onPickRef.current = onPickLocation;
   onUserPanRef.current = onUserPan;
@@ -76,6 +77,7 @@ export default function SparkParkingMap({
     map.on("load", () => {
       applyNavigationMapStyle(map);
       setMapError(false);
+      setMapReady(true);
     });
     map.on("error", () => { if (!map.isStyleLoaded()) setMapError(true); });
     map.on("click", (event) => {
@@ -124,7 +126,7 @@ export default function SparkParkingMap({
 
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !focusCoords) return;
+    if (!map || !mapReady || !focusCoords) return;
     const height = map.getCanvas().clientHeight;
     map.easeTo({
       center: [focusCoords.lon, focusCoords.lat],
@@ -134,7 +136,7 @@ export default function SparkParkingMap({
         : { top: 0, right: 0, bottom: 0, left: 0 },
       duration: 300,
     });
-  }, [focusCoords, explorerStyle]);
+  }, [focusCoords, explorerStyle, mapReady]);
 
   useEffect(() => {
     const map = mapRef.current;

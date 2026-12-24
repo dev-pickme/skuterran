@@ -52,7 +52,7 @@ export function SparkExperience() {
   const contributor = useContributor();
   const { isAdmin } = useSkuterranAdmin();
   const { showToast } = useToast();
-  const canAddParking = (contributor.enabled || isAdmin) && Boolean(contributor.userId);
+  const canAddParking = contributor.enabled && Boolean(contributor.userId);
   const isEn = settings.language === "en";
 
   const [spots, setSpots] = useState<ScooterParkingSpot[]>([]);
@@ -108,6 +108,9 @@ export function SparkExperience() {
     }
     setSpots(all);
     setSelectedSpot((current) => current ? all.find((spot) => spot.id === current.id) ?? current : current);
+    if (all.length > 0) {
+      setFocusCoords((current) => current ?? { lat: all[0].latitude, lon: all[0].longitude });
+    }
   }, []);
 
   useEffect(() => {

@@ -174,7 +174,7 @@ export function SparkExplorerPanel({
           type="button"
           aria-pressed={active}
           onClick={() => onSelect(spot)}
-          className="flex w-full items-stretch gap-[12px] text-left"
+          className="flex w-full min-w-0 items-stretch gap-[12px] text-left"
         >
           {spot.photos?.[0] ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -189,12 +189,12 @@ export function SparkExplorerPanel({
               <MapPin className="h-6 w-6 text-[#37BD6B]" />
             </span>
           )}
-          <span className="flex min-h-[70px] min-w-0 flex-1 flex-col justify-between gap-[12px]">
-            <span className="flex flex-col gap-[4px]">
-              <span className="block truncate pr-1 text-[12px] font-bold leading-normal text-[#1C1C1E]">
+          <span className="flex min-h-[70px] w-0 min-w-0 flex-1 flex-col justify-between gap-[12px]">
+            <span className="flex w-full min-w-0 flex-col gap-[4px]">
+              <span className="block w-full overflow-hidden text-ellipsis whitespace-nowrap pr-1 text-[12px] font-bold leading-normal text-[#1C1C1E]">
                 {title}
               </span>
-              <span className="block line-clamp-2 text-[10px] font-normal leading-normal text-[#929AA5]">
+              <span className="block w-full overflow-hidden text-ellipsis whitespace-nowrap text-[10px] font-normal leading-normal text-[#929AA5]">
                 {spot.address}
               </span>
             </span>
@@ -241,8 +241,8 @@ export function SparkExplorerPanel({
   };
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[700] flex justify-center">
-      <div className="pointer-events-auto relative flex h-[min(500px,56dvh)] w-full sm:max-w-[430px] flex-col gap-[18px] rounded-tl-[32px] rounded-tr-[32px] bg-[#FEFFFF] px-[24px] pt-[24px] pb-[calc(env(safe-area-inset-bottom)+32px)] shadow-[0_-4px_20px_rgba(28,28,30,0.06)]">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[700] flex justify-center">
+      <div className="pointer-events-auto relative flex max-h-[min(500px,60dvh)] w-full max-w-[402px] flex-col gap-[18px] rounded-tl-[32px] rounded-tr-[32px] bg-[#FEFFFF] px-[24px] pt-[24px] pb-[calc(env(safe-area-inset-bottom)+32px)] shadow-[0_-4px_20px_rgba(28,28,30,0.06)]">
         {/* Floating Circular Back Button */}
         <Link
           href="/home"
@@ -329,7 +329,7 @@ export function SparkExplorerPanel({
         </div>
 
         {/* Scrollable Parking Spot Cards */}
-        <div className="-mx-[2px] flex min-h-0 flex-1 flex-col gap-[8px] overflow-y-auto overscroll-contain px-[2px] pb-[4px] no-scrollbar">
+        <div className="-mx-[4px] flex min-h-0 flex-1 flex-col gap-[8px] overflow-y-auto overscroll-contain px-[4px] pb-[4px] no-scrollbar">
           {loading ? (
             <p className="py-3 text-xs text-[#929AA5]">
               {isEn ? "Loading parking spots…" : "Memuat lokasi parkir…"}

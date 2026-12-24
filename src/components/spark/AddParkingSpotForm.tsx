@@ -95,7 +95,7 @@ export function AddParkingSpotForm() {
   // Keep the form mounted during the focus refresh that follows the native file dialog.
   // useContributor preserves the last known status while loading, so the file input and
   // the user's selected File objects survive the browser regaining focus.
-  const canAddParking = (contributor.enabled || isAdmin) && Boolean(contributor.userId);
+  const canAddParking = contributor.enabled && Boolean(contributor.userId);
   const { showToast } = useToast();
 
   const [pickedLoc, setPickedLoc] = useState<Coordinates | null>(null);
@@ -344,7 +344,7 @@ export function AddParkingSpotForm() {
     try {
       const permission = await getContributorStatus();
       const admin = await getSkuterranAdminStatus();
-      if (!permission.userId || (editId ? !admin.isAdmin : (!permission.enabled && !admin.isAdmin))) {
+      if (!permission.userId || (editId ? !admin.isAdmin : !permission.enabled)) {
         void contributor.reload();
         throw new Error(editId
           ? (isEn ? "Only an admin can edit parking." : "Hanya admin yang dapat mengedit parkiran.")
