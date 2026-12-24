@@ -95,14 +95,32 @@ export default function ApprovalPage() {
   const rejectText = isEn ? "Reject" : "Tolak";
   const approveText = isEn ? "Approve" : "Setujui";
   const actionButtons = (busy: boolean, onReject: () => void, onApprove: () => void) => (
-    <div className="grid grid-cols-2 gap-2">
-      <button type="button" disabled={busy} onClick={onReject} className="flex h-[42px] items-center justify-center gap-2 rounded-[14px] border border-[#FF625D] bg-white text-sm font-bold text-[#FF625D] disabled:opacity-50">
-        {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <X className="h-6 w-6" strokeWidth={2.5} />}
-        {rejectText}
+    <div className="grid grid-cols-2 gap-2.5">
+      <button
+        type="button"
+        disabled={busy}
+        onClick={onReject}
+        className="flex h-9 items-center justify-center gap-1.5 rounded-xl border border-[#F06464]/55 bg-white text-xs font-bold text-[#F06464] transition-colors hover:bg-[#F06464]/8 active:scale-[0.99] disabled:opacity-50"
+      >
+        {busy ? (
+          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+        ) : (
+          <X className="h-3.5 w-3.5" strokeWidth={2.25} />
+        )}
+        <span>{rejectText}</span>
       </button>
-      <button type="button" disabled={busy} onClick={onApprove} className="flex h-[42px] items-center justify-center gap-2 rounded-[14px] bg-[#37BD6B] text-sm font-bold text-white disabled:opacity-50">
-        {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Check className="h-6 w-6" strokeWidth={2.5} />}
-        {approveText}
+      <button
+        type="button"
+        disabled={busy}
+        onClick={onApprove}
+        className="flex h-9 items-center justify-center gap-1.5 rounded-xl bg-[#37BD6B] text-xs font-bold text-white shadow-[0_2px_8px_rgba(55,189,107,0.22)] transition-colors hover:bg-[#2EA65D] active:scale-[0.99] disabled:opacity-50"
+      >
+        {busy ? (
+          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+        ) : (
+          <Check className="h-3.5 w-3.5" strokeWidth={2.25} />
+        )}
+        <span>{approveText}</span>
       </button>
     </div>
   );
@@ -169,7 +187,7 @@ export default function ApprovalPage() {
                         <p className="mt-2 text-[10px] leading-3 text-[#768190]">{isEn ? "Submitted " : "Diajukan "}{new Date(spot.created_at).toLocaleString(isEn ? "en-GB" : "id-ID", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}</p>
                       </div>
                     </div>
-                    <div className="mt-[18px]">{actionButtons(busy, () => void reviewSpot(spot.id, "rejected"), () => void reviewSpot(spot.id, "approved"))}</div>
+                    <div className="mt-3.5">{actionButtons(busy, () => void reviewSpot(spot.id, "rejected"), () => void reviewSpot(spot.id, "approved"))}</div>
                   </article>;
                 })}
               </div>
@@ -191,12 +209,12 @@ export default function ApprovalPage() {
                       : <span className="flex h-[70px] w-[70px] shrink-0 items-center justify-center rounded-[14px] border border-[#E6EAEF] bg-[#F3F5F7]"><UserRound className="h-9 w-9 text-[#37BD6B]" /></span>}
                     <div className="min-w-0 flex-1 pt-0.5">
                       <h2 className="truncate text-[14px] font-bold leading-[18px] text-[#1C1C1E]">{request.username || "Username"}</h2>
-                      <p className="mt-1 truncate text-xs leading-4 text-[#929AA5]">{request.email || "—"}</p>
-                      <p className="mt-1 truncate text-xs leading-4 text-[#929AA5]">{isEn ? "joined " : "bergabung "}{joined}</p>
-                      <p className="mt-2 truncate text-[10px] leading-3 text-[#929AA5]">{isEn ? "requested " : "diajukan "}{requested}</p>
+                      <p className="mt-1 truncate text-xs leading-4 text-[#768190]">{request.email || "—"}</p>
+                      <p className="mt-0.5 truncate text-xs leading-4 text-[#768190]">{isEn ? "Joined " : "Bergabung "}{joined}</p>
+                      <p className="mt-1.5 truncate text-[11px] leading-3.5 text-[#768190]">{isEn ? "Requested " : "Diajukan "}{requested}</p>
                     </div>
                   </div>
-                  <div className="mt-[18px]">{actionButtons(busy, () => void reviewContributor(request.id, "rejected"), () => void reviewContributor(request.id, "approved"))}</div>
+                  <div className="mt-3.5">{actionButtons(busy, () => void reviewContributor(request.id, "rejected"), () => void reviewContributor(request.id, "approved"))}</div>
                 </article>;
               })}
             </div>}
