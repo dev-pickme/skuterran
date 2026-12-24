@@ -379,7 +379,7 @@ export default function FriendProfilePage() {
         <div
           role="tablist"
           aria-label="Rider sections"
-          className="mt-5 grid grid-cols-4 border-y border-[#E6EAEF] bg-white/70"
+          className="-mx-[var(--page-gutter)] mt-5 grid grid-cols-4 border-y border-[#E6EAEF] bg-white/70"
         >
           {(
             [
@@ -419,7 +419,7 @@ export default function FriendProfilePage() {
         {activeTab === "posts" && (
           <section className="mt-3">
             {posts.length > 0 ? (
-              <div className="grid grid-cols-3 gap-1">
+              <div className="-mx-[var(--page-gutter)] grid grid-cols-3 gap-1">
                 {posts.map((post) => {
                   const imgs = getPostImages(post);
                   const thumb = imgs[0] || post.image_url;

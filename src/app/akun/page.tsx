@@ -488,7 +488,7 @@ function AkunContent() {
           <div
             role="tablist"
             aria-label="Account sections"
-            className="mt-5 grid grid-cols-4 border-y border-[#E6EAEF] bg-white/70"
+            className="-mx-[var(--page-gutter)] mt-5 grid grid-cols-4 border-y border-[#E6EAEF] bg-white/70"
           >
             {(
               [
@@ -528,7 +528,7 @@ function AkunContent() {
           {activeTab === "posts" && (
             <section className="mt-3">
               {myPosts.length > 0 ? (
-                <div className="grid grid-cols-3 gap-1">
+                <div className="-mx-[var(--page-gutter)] grid grid-cols-3 gap-1">
                   {myPosts.map((post) => (
                     <Link
                       key={post.id}
