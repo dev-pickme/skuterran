@@ -126,7 +126,7 @@ export default function HomePage() {
 
   return (
     <AppShell fullBleed>
-      <div className="min-h-dvh bg-[#F3F5F7] pb-[calc(env(safe-area-inset-bottom)+8rem)]">
+      <div className="min-h-dvh bg-[#F3F5F7] pb-[calc(max(14px,env(safe-area-inset-bottom))+84px)]">
         <div className="relative h-[calc(257px+env(safe-area-inset-top))] overflow-hidden bg-[#37BD6B] pt-[env(safe-area-inset-top)]">
           {/* Keep the standalone PWA artwork scaled to the full safe-area header. */}
           <picture className="home-banner-art pointer-events-none" aria-hidden="true">

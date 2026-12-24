@@ -177,7 +177,7 @@ export default function PilihSkuterPage() {
 
   return (
     <AppShell hideNav>
-      <div className="page-section-stack min-w-0 pb-24">
+      <div className="page-section-stack min-w-0 pb-16">
         <PageHeader
           backHref="/akun"
           backLabel={isEn ? "Back to Account" : "Kembali ke Akun"}
@@ -333,7 +333,7 @@ export default function PilihSkuterPage() {
         )}
 
         {/* Fixed Save Changes Button — matched to screen/container width */}
-        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[550] mx-auto w-full max-w-[402px] bg-[#F3F5F7]/95 px-[var(--page-gutter)] pb-[calc(env(safe-area-inset-bottom)+24px)] pt-3 backdrop-blur-sm">
+        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[550] mx-auto w-full max-w-[402px] bg-[#F3F5F7]/95 px-[var(--page-gutter)] pb-[max(16px,calc(env(safe-area-inset-bottom)+4px))] pt-3 backdrop-blur-sm">
           <button
             type="button"
             disabled={!selectedScooter || selectedId === initialSelectedId || saving}

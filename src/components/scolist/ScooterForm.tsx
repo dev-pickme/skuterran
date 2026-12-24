@@ -194,7 +194,7 @@ export function ScooterForm({ scooterId }: { scooterId?: string }) {
   ];
 
   return (
-    <div className="min-h-dvh bg-[#F3F5F7] pb-[calc(env(safe-area-inset-bottom)+24px)]">
+    <div className="min-h-dvh bg-[#F3F5F7] pb-[max(16px,calc(env(safe-area-inset-bottom)+6px))]">
       <header className="page-header-surface-fullbleed mx-auto w-full max-w-[402px] gap-4">
         <Link href="/scolist" aria-label={isEn ? "Back to Scolist" : "Kembali ke Scolist"} className="flex h-10 w-10 shrink-0 items-center justify-center"><ArrowLeft className="h-6 w-6 text-[#1C1C1E]" /></Link>
         <div className="min-w-0"><h1 className="page-title">{isEditing ? (isEn ? "Edit Scooter" : "Edit Skuter") : (isEn ? "Add Scooter" : "Tambah Skuter")}</h1><p className="text-xs text-[#768190]">{isEn ? "Scooter catalog details" : "Detail katalog skuter"}</p></div>

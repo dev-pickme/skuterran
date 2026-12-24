@@ -119,8 +119,8 @@ export function AppShell({
           fullBleed
             ? ""
             : hideNav || hideMobileNav
-              ? "pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-[calc(env(safe-area-inset-bottom)+5.5rem)]"
-              : "pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-[calc(env(safe-area-inset-bottom)+8rem)]"
+              ? "pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-[max(20px,calc(env(safe-area-inset-bottom)+10px))]"
+              : "pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-[calc(max(14px,env(safe-area-inset-bottom))+84px)]"
         }`}
       >
         {!configured && !fullBleed && (
@@ -160,7 +160,7 @@ export function AppShell({
       {!hideNav && !hideMobileNav && (
         <nav
           aria-label={isEn ? "Main navigation" : "Navigasi utama"}
-          className={`pointer-events-none fixed inset-x-0 bottom-0 z-[1100] mx-auto flex w-full max-w-[402px] justify-center bg-gradient-to-b from-transparent to-[34.135%] px-[12px] pb-[calc(env(safe-area-inset-bottom)+24px)] pt-8 ${
+          className={`pointer-events-none fixed inset-x-0 bottom-0 z-[1100] mx-auto flex w-full max-w-[402px] justify-center bg-gradient-to-b from-transparent to-[34.135%] px-[12px] pb-[max(14px,calc(env(safe-area-inset-bottom)+2px))] pt-6 ${
             isWhiteSurface ? "to-[#FFFFFF]" : "to-[#F3F5F7]"
           }`}
         >

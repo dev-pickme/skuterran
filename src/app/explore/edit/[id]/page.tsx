@@ -362,7 +362,7 @@ export default function EditExplorePostPage() {
           <form
             id="edit-post-form"
             onSubmit={handleSave}
-            className="flex flex-1 flex-col pb-[calc(env(safe-area-inset-bottom)+24px)]"
+            className="flex flex-1 flex-col pb-[max(16px,calc(env(safe-area-inset-bottom)+6px))]"
           >
             <input
               ref={fileInputRef}

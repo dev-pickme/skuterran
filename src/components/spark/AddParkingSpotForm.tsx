@@ -424,7 +424,7 @@ export function AddParkingSpotForm() {
 
   return (
     <div className="relative h-dvh w-full overflow-hidden bg-[#F3F5F7]">
-      <div className="page-gutter absolute inset-0 z-[800] overflow-y-auto bg-[#F3F5F7] pb-[calc(env(safe-area-inset-bottom)+116px)]">
+      <div className="page-gutter absolute inset-0 z-[800] overflow-y-auto bg-[#F3F5F7] pb-[calc(max(16px,env(safe-area-inset-bottom))+76px)]">
         <form id="parking-spot-form" onSubmit={handleSubmit} className="mx-auto w-full max-w-[354px]">
           <header className="page-header-surface-fullbleed sticky top-0 z-30 -mx-[var(--page-gutter)] gap-[10px]">
             <button type="button" onClick={() => router.push("/spark")} aria-label={isEn ? "Back to Spark" : "Kembali ke Spark"} className="flex h-11 w-11 shrink-0 items-center justify-center">
@@ -551,7 +551,7 @@ export function AddParkingSpotForm() {
         </form>
       </div>
 
-      <div className="page-gutter pointer-events-none fixed inset-x-0 bottom-0 z-[850] mx-auto flex w-full max-w-[402px] justify-center bg-gradient-to-b from-[#F3F5F700] to-[#F3F5F7] to-[34.135%] pb-[calc(env(safe-area-inset-bottom)+32px)] pt-8">
+      <div className="page-gutter pointer-events-none fixed inset-x-0 bottom-0 z-[850] mx-auto flex w-full max-w-[402px] justify-center bg-gradient-to-b from-[#F3F5F700] to-[#F3F5F7] to-[34.135%] pb-[max(16px,calc(env(safe-area-inset-bottom)+6px))] pt-6">
         <button type="submit" form="parking-spot-form" disabled={submitting || compressingPhoto || (editId ? !isAdmin : !canAddParking) || existingPhotos.length + photos.length === 0 || !nameInput.trim() || !addressInput.trim() || !pickedLoc} className="pointer-events-auto flex h-[42px] w-full max-w-[354px] items-center justify-center gap-2 rounded-xl bg-[#37BD6B] px-6 text-base font-bold leading-[normal] text-white disabled:opacity-50">
           {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
           <span>{submitting ? (isEn ? "Uploading and saving…" : "Mengunggah dan menyimpan…") : editId ? (isEn ? "Save Changes" : "Simpan Perubahan") : (isEn ? "Save" : "Simpan")}</span>

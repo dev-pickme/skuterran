@@ -620,7 +620,7 @@ export default function ExploreCreatePage() {
             </div>
 
             {/* 4-Column Dark Thumbnail Grid */}
-            <div className="grid flex-1 auto-rows-[minmax(94px,1fr)] grid-cols-4 gap-[1.5px] bg-[#000000] pb-[calc(env(safe-area-inset-bottom)+72px)]">
+            <div className="grid flex-1 auto-rows-[minmax(94px,1fr)] grid-cols-4 gap-[1.5px] bg-[#000000] pb-[calc(max(14px,env(safe-area-inset-bottom))+60px)]">
               {/* Cell 1: Camera */}
               <button
                 type="button"
@@ -699,7 +699,7 @@ export default function ExploreCreatePage() {
             </div>
 
             {/* Bottom Floating POST | STORY Switcher Pill (centered like Story screen) */}
-            <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+14px)] z-40 mx-auto flex w-full max-w-[402px] justify-center px-4">
+            <div className="pointer-events-none fixed inset-x-0 bottom-[max(14px,calc(env(safe-area-inset-bottom)+4px))] z-40 mx-auto flex w-full max-w-[402px] justify-center px-4">
               <div className="pointer-events-auto inline-flex items-center gap-1 rounded-full bg-[#1C1C1E]/95 p-1 text-[11px] font-bold tracking-wider backdrop-blur-md shadow-xl">
                 <span className="rounded-full bg-white/12 px-3.5 py-1.5 text-white">
                   POST
@@ -734,7 +734,7 @@ export default function ExploreCreatePage() {
             <form
               id="explore-caption-form"
               onSubmit={handlePublish}
-              className="flex flex-1 flex-col justify-between pb-[calc(env(safe-area-inset-bottom)+16px)]"
+              className="flex flex-1 flex-col justify-between pb-[max(16px,calc(env(safe-area-inset-bottom)+4px))]"
             >
               <div>
                 {/* Preview Carousel */}

@@ -76,7 +76,7 @@ export default function ScolistPage() {
 
   return (
     <AppShell hideNav>
-      <div className="page-section-stack min-w-0 pb-[calc(env(safe-area-inset-bottom)+24px)]">
+      <div className="page-section-stack min-w-0 pb-16">
         <PageHeader
           backHref="/home"
           backLabel={isEn ? "Back to Home" : "Kembali ke Home"}
@@ -122,7 +122,7 @@ export default function ScolistPage() {
           })}</div>}
         </div>
       </div>
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-[402px] bg-[#F3F5F7]/95 px-6 pb-[calc(env(safe-area-inset-bottom)+24px)] pt-3 backdrop-blur-sm">
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-[402px] bg-[#F3F5F7]/95 px-6 pb-[max(16px,calc(env(safe-area-inset-bottom)+6px))] pt-3 backdrop-blur-sm">
         <Link href="/scolist/new" className="pointer-events-auto flex h-[42px] w-full items-center justify-center rounded-xl bg-[#37BD6B] text-xs font-bold text-white">
           {isEn ? "Add New Scooter" : "Tambah Skuter Baru"}
         </Link>

@@ -353,7 +353,7 @@ export function StoryViewerModal({
         </div>
 
         {/* Bottom Caption + Comments Drawer + Like/Reply Bar */}
-        <div className="z-30 space-y-2.5 bg-gradient-to-t from-black via-black/85 to-transparent px-4 pt-6 pb-[calc(env(safe-area-inset-bottom)+18px)]">
+        <div className="z-30 space-y-2.5 bg-gradient-to-t from-black via-black/85 to-transparent px-4 pt-6 pb-[max(16px,calc(env(safe-area-inset-bottom)+4px))]">
           {story.caption && (
             <p className="text-xs leading-relaxed text-white">
               {story.caption}

@@ -20,7 +20,7 @@ export function PageSkeleton({
           <div className="page-gutter absolute inset-x-0 top-0 pt-[calc(env(safe-area-inset-top)+2rem)]">
             <div className="h-7 w-28 animate-pulse rounded-full bg-[#E7EAEE]" />
           </div>
-          <div className="page-gutter absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+6.75rem)]">
+          <div className="page-gutter absolute inset-x-0 bottom-[calc(max(14px,env(safe-area-inset-bottom))+5.5rem)]">
             <div className="mx-auto h-36 w-full max-w-lg animate-pulse rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA]" />
           </div>
         </div>

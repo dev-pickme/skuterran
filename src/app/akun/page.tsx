@@ -341,7 +341,7 @@ function AkunContent() {
   const previewAchievements = achievements.slice(0, 4);
 
   return (
-    <div className="page-container pt-[calc(env(safe-area-inset-top)+24px)] pb-[calc(env(safe-area-inset-bottom)+8rem)]">
+    <div className="page-container pt-[calc(env(safe-area-inset-top)+24px)] pb-[calc(max(14px,env(safe-area-inset-bottom))+84px)]">
       {/* Top Sticky Bar: centered @username + right Burger Menu */}
       <header className="page-header-surface mb-4 grid grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-2">
         <div aria-hidden="true" />

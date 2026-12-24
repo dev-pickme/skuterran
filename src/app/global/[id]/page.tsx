@@ -85,7 +85,7 @@ export default function FriendProfilePage() {
       : from === "account"
       ? "/akun"
       : from === "global"
-      ? "/global"
+      ? "/search"
       : "/explore";
   const { settings } = useUserSettings();
   const { showToast } = useToast();

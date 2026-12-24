@@ -245,7 +245,7 @@ export function CommentBottomSheet({
 
           <form
             onSubmit={handleSubmit}
-            className="flex items-end gap-2 px-4 py-3 pb-[calc(env(safe-area-inset-bottom)+14px)]"
+            className="flex items-end gap-2 px-4 py-3 pb-[max(14px,calc(env(safe-area-inset-bottom)+4px))]"
           >
             <textarea
               ref={inputRef}

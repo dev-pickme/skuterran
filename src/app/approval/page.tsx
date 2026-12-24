@@ -115,7 +115,7 @@ export default function ApprovalPage() {
 
   return (
     <AppShell fullBleed hideNav>
-      <div className="min-h-dvh bg-[#F3F5F7] pb-[calc(env(safe-area-inset-bottom)+24px)]">
+      <div className="min-h-dvh bg-[#F3F5F7] pb-[max(16px,calc(env(safe-area-inset-bottom)+6px))]">
         <header className="page-header-surface-fullbleed mx-auto w-full max-w-[402px] gap-5">
           <Link href="/home" aria-label={isEn ? "Back to Home" : "Kembali ke Home"} className="flex h-10 w-8 shrink-0 items-center justify-start">
             <ArrowLeft className="h-8 w-8 text-[#1C1C1E]" strokeWidth={2.5} />

@@ -242,7 +242,7 @@ export function SparkExplorerPanel({
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[700] flex justify-center">
-      <div className="pointer-events-auto relative flex max-h-[min(500px,60dvh)] w-full max-w-[402px] flex-col gap-[18px] rounded-tl-[32px] rounded-tr-[32px] bg-[#FEFFFF] px-[24px] pt-[24px] pb-[calc(env(safe-area-inset-bottom)+32px)] shadow-[0_-4px_20px_rgba(28,28,30,0.06)]">
+      <div className="pointer-events-auto relative flex max-h-[min(500px,60dvh)] w-full max-w-[402px] flex-col gap-[18px] rounded-tl-[32px] rounded-tr-[32px] bg-[#FEFFFF] px-[24px] pt-[24px] pb-[max(18px,calc(env(safe-area-inset-bottom)+6px))] shadow-[0_-4px_20px_rgba(28,28,30,0.06)]">
         {/* Floating Circular Back Button */}
         <Link
           href="/home"

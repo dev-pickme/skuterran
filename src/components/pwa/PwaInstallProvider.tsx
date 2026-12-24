@@ -148,7 +148,7 @@ export function PwaInstallProvider({
 
       {/* Lightweight non-intrusive install banner on mobile web */}
       {showBanner && !isStandalone && (deferredPrompt || isIosSafari) && (
-        <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+6.75rem)] z-[1120] mx-auto w-[min(354px,calc(100%-24px))] overflow-hidden rounded-[18px] border border-[#E0E5E9] bg-[#FAFAFA] shadow-lg">
+        <div className="fixed inset-x-0 bottom-[calc(max(14px,env(safe-area-inset-bottom))+5.75rem)] z-[1120] mx-auto w-[min(354px,calc(100%-24px))] overflow-hidden rounded-[18px] border border-[#E0E5E9] bg-[#FAFAFA] shadow-lg">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/figma/pwa-install-banner.png"

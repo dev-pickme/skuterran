@@ -438,7 +438,7 @@ export default function ExploreStoryCameraPage() {
 
           {/* Bottom Bar: Camera Mode Switcher OR Instagram "Your story" Footer */}
           {!capturedFile ? (
-            <div className="flex items-center justify-center bg-[#000000] px-4 py-3 pb-[calc(env(safe-area-inset-bottom)+14px)]">
+            <div className="flex items-center justify-center bg-[#000000] px-4 py-3 pb-[max(14px,calc(env(safe-area-inset-bottom)+4px))]">
               <div className="inline-flex items-center gap-1 rounded-full bg-[#1C1C1E] p-1 text-[11px] font-bold tracking-wider">
                 <Link
                   href="/explore/create?type=feed"
@@ -452,7 +452,7 @@ export default function ExploreStoryCameraPage() {
               </div>
             </div>
           ) : (
-            <div className="flex items-center justify-between gap-3 bg-[#000000] px-4 py-3 pb-[calc(env(safe-area-inset-bottom)+16px)]">
+            <div className="flex items-center justify-between gap-3 bg-[#000000] px-4 py-3 pb-[max(14px,calc(env(safe-area-inset-bottom)+4px))]">
               <button
                 type="button"
                 disabled={publishing}

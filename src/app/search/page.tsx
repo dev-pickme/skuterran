@@ -368,7 +368,7 @@ export default function SearchPage() {
           </div>
         </header>
 
-        <main className="flex-1 space-y-5 px-4 pb-[calc(env(safe-area-inset-bottom)+24px)] pt-4">
+        <main className="flex-1 space-y-5 px-4 pb-[max(16px,calc(env(safe-area-inset-bottom)+6px))] pt-4">
           {errorMsg && !authRequired && (
             <div className="rounded-2xl border border-[#F06464]/40 bg-[#F06464]/10 p-3.5 text-xs text-[#F06464]">
               {errorMsg}
@@ -474,14 +474,6 @@ export default function SearchPage() {
                       ? "Suggested Riders"
                       : "Rekomendasi Rider"}
                   </h2>
-                  {!trimmedQuery && (
-                    <Link
-                      href="/global"
-                      className="text-xs font-semibold text-[#37BD6B] hover:underline"
-                    >
-                      {isEn ? "View all" : "Lihat semua"}
-                    </Link>
-                  )}
                 </div>
 
                 {loading ? (
