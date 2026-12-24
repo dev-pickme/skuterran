@@ -103,34 +103,40 @@ export function ProfileStatsGrid({
   ];
 
   return (
-    <div className="grid grid-cols-2 gap-3">
+    <div className="grid grid-cols-2 gap-2.5">
       {stats.map((stat) => {
         const IconComp = stat.LucideIcon;
         return (
           <div
             key={stat.key}
-            className="flex min-h-[78px] min-w-0 flex-col justify-between gap-2 rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] p-3"
+            className="flex min-w-0 flex-col justify-between rounded-2xl border border-[#E6EAEF] bg-white p-3.5 shadow-[0_2px_10px_rgba(28,28,30,0.03)]"
           >
-            <div className="flex items-center justify-between gap-2 text-xs leading-4 text-[#1C1C1E]/70">
-              <span>{stat.label}</span>
-              {stat.svgIcon ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={`/figma/${stat.svgIcon}.svg`}
-                  alt=""
-                  width="12"
-                  height="12"
-                />
-              ) : IconComp ? (
-                <IconComp className="h-3.5 w-3.5 shrink-0 text-[#37BD6B]" />
-              ) : null}
+            <div className="flex items-center justify-between gap-2">
+              <span className="min-w-0 truncate text-[11px] font-semibold text-[#768190]">
+                {stat.label}
+              </span>
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[#F3F5F7]">
+                {stat.svgIcon ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={`/figma/${stat.svgIcon}.svg`}
+                    alt=""
+                    width="13"
+                    height="13"
+                  />
+                ) : IconComp ? (
+                  <IconComp className="h-3.5 w-3.5 shrink-0 text-[#37BD6B]" />
+                ) : null}
+              </span>
             </div>
-            <div className="flex min-w-0 flex-wrap items-baseline gap-x-1 gap-y-1 leading-none">
-              <span className="text-lg font-bold tabular-nums text-[#1C1C1E]">
+            <div className="mt-2.5 flex min-w-0 flex-wrap items-baseline gap-x-1 leading-none">
+              <span className="text-[19px] font-bold leading-none tabular-nums text-[#1C1C1E]">
                 {stat.value}
               </span>
               {stat.unit && (
-                <span className="text-xs text-[#37BD6B]/70">{stat.unit}</span>
+                <span className="text-[11px] font-bold text-[#37BD6B]">
+                  {stat.unit}
+                </span>
               )}
             </div>
           </div>

@@ -34,7 +34,7 @@ export default function LoginPage() {
     e.preventDefault();
     if (!isSupabaseConfigured()) {
       showToast(
-        "Supabase belum dikonfigurasi di .env.local. Membuka mode preview.",
+        "Supabase is not configured in .env.local. Opening preview mode.",
         "info"
       );
       router.push(safeNextPath(new URLSearchParams(window.location.search).get("next")));
@@ -70,7 +70,7 @@ export default function LoginPage() {
 
   return (
     <div className="page-gutter flex min-h-dvh flex-col items-center justify-center bg-[#F3F5F7] pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-[calc(env(safe-area-inset-bottom)+2.5rem)]">
-      <div className="w-full max-w-md space-y-6">
+      <div className="w-full max-w-[354px] space-y-6">
         <div className="flex flex-col items-center text-center">
           <AppLogo className="mb-3 h-14 w-14 object-contain" />
           <h1 className="page-title tracking-tight text-[#1C1C1E]">
@@ -83,7 +83,7 @@ export default function LoginPage() {
 
         <form
           onSubmit={handleSubmit}
-          className="space-y-5 rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA] p-4"
+          className="space-y-5 rounded-2xl border border-[#E6EAEF] bg-white p-5 shadow-[0_6px_20px_rgba(28,28,30,0.05)]"
         >
           <div className="space-y-1.5">
             <label className="text-xs font-medium uppercase tracking-wider text-[#768190]">
@@ -97,7 +97,7 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@email.com"
-                className="w-full rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] py-2.5 pl-10 pr-4 text-base text-sm text-[#1C1C1E] placeholder-[#768190]/60 focus:border-[#37BD6B] focus:outline-none"
+                className="w-full rounded-xl border border-[#E6EAEF] bg-[#F3F5F7] py-2.5 pl-10 pr-4 text-sm text-[#1C1C1E] placeholder-[#768190]/60 focus:border-[#37BD6B] focus:outline-none"
               />
             </div>
           </div>
@@ -114,7 +114,7 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] py-2.5 pl-10 pr-4 text-base text-sm text-[#1C1C1E] placeholder-[#768190]/60 focus:border-[#37BD6B] focus:outline-none"
+                className="w-full rounded-xl border border-[#E6EAEF] bg-[#F3F5F7] py-2.5 pl-10 pr-4 text-sm text-[#1C1C1E] placeholder-[#768190]/60 focus:border-[#37BD6B] focus:outline-none"
               />
             </div>
           </div>

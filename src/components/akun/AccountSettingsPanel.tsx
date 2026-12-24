@@ -70,7 +70,7 @@ export function AccountSettingsPanel() {
         <p className="px-1 text-xs font-semibold uppercase tracking-wider text-[#768190]">
           Account
         </p>
-        <section className="overflow-hidden rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA] divide-y divide-[#E0E5E9]">
+        <section className="overflow-hidden rounded-2xl border border-[#E6EAEF] bg-white shadow-[0_2px_10px_rgba(28,28,30,0.03)] divide-y divide-[#E6EAEF]">
           <Link
             href="/setting/account"
             className="flex items-center justify-between gap-3 p-4 transition-colors hover:bg-[#F3F5F7]"
@@ -132,7 +132,7 @@ export function AccountSettingsPanel() {
         <p className="px-1 text-xs font-semibold uppercase tracking-wider text-[#768190]">
           Preferences
         </p>
-        <section className="overflow-hidden rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA] divide-y divide-[#E0E5E9]">
+        <section className="overflow-hidden rounded-2xl border border-[#E6EAEF] bg-white shadow-[0_2px_10px_rgba(28,28,30,0.03)] divide-y divide-[#E6EAEF]">
           <Link
             href="/setting/map"
             className="flex items-center justify-between gap-3 p-4 transition-colors hover:bg-[#F3F5F7]"
@@ -246,7 +246,7 @@ export function AccountSettingsPanel() {
         <p className="px-1 text-xs font-semibold uppercase tracking-wider text-[#768190]">
           Privacy & Legal
         </p>
-        <section className="overflow-hidden rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA] divide-y divide-[#E0E5E9]">
+        <section className="overflow-hidden rounded-2xl border border-[#E6EAEF] bg-white shadow-[0_2px_10px_rgba(28,28,30,0.03)] divide-y divide-[#E6EAEF]">
           {canDeleteHistory && (
             <Link
               href="/setting/privacy"
@@ -296,7 +296,7 @@ export function AccountSettingsPanel() {
       </div>
 
       {/* Install App (PWA iOS & Android) */}
-      <section className="rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA] p-4 space-y-3">
+      <section className="rounded-2xl border border-[#E6EAEF] bg-white p-4 space-y-3 shadow-[0_2px_10px_rgba(28,28,30,0.03)]">
         <div className="flex items-center gap-2 text-sm font-semibold text-[#1C1C1E]">
           <Smartphone className="h-4 w-4 text-[#37BD6B]" />
           <span>Install App (iOS & Android)</span>

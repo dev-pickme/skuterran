@@ -742,11 +742,11 @@ export default function TrackingPage() {
       setCompletedSummary(result.trip);
     }
     if (result.savedToCloud) {
-      showToast("Perjalanan berhasil disimpan ke database!", "success");
+      showToast("Trip saved to database!", "success");
     } else {
       showToast(
-        `Perjalanan belum tersimpan ke database: ${
-          result.errorMessage || "Periksa koneksi & migrasi Supabase."
+        `Trip could not be saved to database: ${
+          result.errorMessage || "Check connection & Supabase setup."
         }`,
         "error"
       );
@@ -806,8 +806,8 @@ export default function TrackingPage() {
         />
 
         {!tracker.isOnline && isTracking && (
-          <div role="status" className="page-inset-x absolute top-28 z-[600] rounded-xl bg-amber-950/95 p-3 text-center text-xs text-amber-100">
-            Offline — titik GPS disimpan di perangkat dan disinkronkan saat online kembali.
+          <div role="status" className="page-inset-x absolute top-28 z-[600] rounded-xl border border-amber-400/50 bg-[#FEFFFF]/95 p-3 text-center text-xs font-medium text-amber-800 shadow-[0_8px_20px_rgba(28,28,30,0.12)] backdrop-blur-md">
+            Offline — GPS points saved locally and will sync when back online.
           </div>
         )}
         {/* Top Bar: Warnings / Route Search */}
@@ -1513,8 +1513,8 @@ export default function TrackingPage() {
 
         {/* Trip Summary Modal */}
         {completedSummary && (
-          <div className="page-gutter fixed inset-0 z-[1200] flex items-center justify-center bg-black/80 py-4 backdrop-blur-sm">
-            <div className="w-full max-w-[354px] space-y-4 rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA] p-4 shadow-2xl">
+          <div className="page-gutter fixed inset-0 z-[1200] flex items-center justify-center bg-black/40 py-4 backdrop-blur-[6px]">
+            <div className="w-full max-w-[354px] space-y-4 rounded-[22px] border border-[#E6EAEF] bg-[#FEFFFF] p-4 shadow-[0_20px_50px_rgba(28,28,30,0.16)]">
               <header className="flex items-center gap-2.5">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#37BD6B]/15 text-[#37BD6B]">
                   <CheckCircle2 className="h-4 w-4" />
@@ -1524,7 +1524,7 @@ export default function TrackingPage() {
                 </h3>
               </header>
 
-              <div className="rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] p-3">
+              <div className="rounded-xl border border-[#E6EAEF] bg-[#F3F5F7] p-3">
                 <p className="text-xs font-medium text-[#768190]">{isEn ? "Distance" : "Jarak"}</p>
                 <p className="mt-1 text-2xl font-bold leading-8 text-[#37BD6B] tabular-nums">
                     {
@@ -1543,11 +1543,11 @@ export default function TrackingPage() {
               </div>
 
               <div className="grid grid-cols-3 gap-2">
-                <div className="min-w-0 rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] p-3">
+                <div className="min-w-0 rounded-xl border border-[#E6EAEF] bg-[#F3F5F7] p-3">
                   <p className="truncate text-xs leading-4 text-[#768190]">{isEn ? "Time" : "Waktu"}</p>
                   <p className="mt-1 truncate text-xs font-bold text-[#1C1C1E] tabular-nums">{formatDuration(completedSummary.total_duration_seconds)}</p>
                 </div>
-                <div className="min-w-0 rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] p-3">
+                <div className="min-w-0 rounded-xl border border-[#E6EAEF] bg-[#F3F5F7] p-3">
                   <p className="truncate text-xs leading-4 text-[#768190]">{isEn ? "Avg Speed" : "Rata-rata"}</p>
                   <p className="mt-1 truncate text-xs font-bold text-[#1C1C1E] tabular-nums">
                     {
@@ -1564,7 +1564,7 @@ export default function TrackingPage() {
                     }
                   </p>
                 </div>
-                <div className="min-w-0 rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] p-3">
+                <div className="min-w-0 rounded-xl border border-[#E6EAEF] bg-[#F3F5F7] p-3">
                   <p className="truncate text-xs leading-4 text-[#768190]">{isEn ? "Max Speed" : "Maks"}</p>
                   <p className="mt-1 truncate text-xs font-bold text-[#1C1C1E] tabular-nums">
                     {
@@ -1583,17 +1583,17 @@ export default function TrackingPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2 border-t border-[#E0E5E9] pt-3">
+              <div className="grid grid-cols-2 gap-2 border-t border-[#E6EAEF] pt-3">
                 <button
                   onClick={() => setCompletedSummary(null)}
-                  className="min-h-11 rounded-xl border border-[#E0E5E9] bg-[#E7EAEE] text-xs font-semibold text-[#1C1C1E]"
+                  className="min-h-11 rounded-xl border border-[#E6EAEF] bg-[#F3F5F7] text-xs font-semibold text-[#1C1C1E] transition-colors hover:bg-[#E7EAEE]"
                 >
                   {isEn ? "Close" : "Tutup"}
                 </button>
                 <button
                   type="button"
                   onClick={() => setShareSummaryOpen(true)}
-                  className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-[#37BD6B] text-xs font-bold text-white hover:bg-[#37BD6B]"
+                  className="flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-[#37BD6B] text-xs font-bold text-white transition-colors hover:bg-[#2EA65D]"
                 >
                   <Share2 className="h-3.5 w-3.5" />
                   <span>{isEn ? "Share" : "Bagikan"}</span>

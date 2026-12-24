@@ -384,7 +384,7 @@ export default function EditDataDiriPage() {
             {/* Profile Info Card */}
             <form
               onSubmit={handleSaveProfile}
-              className="rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA] p-4 space-y-4"
+              className="rounded-2xl border border-[#E6EAEF] bg-white p-4 space-y-4 shadow-[0_2px_10px_rgba(28,28,30,0.03)]"
             >
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#37BD6B]">
                 <User className="h-3.5 w-3.5" />
@@ -478,7 +478,7 @@ export default function EditDataDiriPage() {
             {/* Password Card */}
             <form
               onSubmit={handleChangePassword}
-              className="rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA] p-4 space-y-4"
+              className="rounded-2xl border border-[#E6EAEF] bg-white p-4 space-y-4 shadow-[0_2px_10px_rgba(28,28,30,0.03)]"
             >
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#37BD6B]">
                 <KeyRound className="h-3.5 w-3.5" />

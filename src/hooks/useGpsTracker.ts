@@ -692,7 +692,7 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
       localStorage.removeItem(STORAGE_KEY);
       notifyTripsChanged();
     } catch {
-      errorMessage = "Log lokal tidak dapat disimpan. Penyimpanan perangkat penuh atau tidak tersedia.";
+      errorMessage = "Could not save local log. Device storage is full or unavailable.";
     }
     setStatus("idle");
     statusRef.current = "idle";
@@ -703,7 +703,7 @@ export function useGpsTracker(options: UseGpsTrackerOptions = {}) {
     pointsRef.current = [];
     const savedToCloud = await uploadCompletedTrip(entry);
     if (!savedToCloud && !errorMessage) {
-      errorMessage = "Perjalanan tersimpan di perangkat dan akan dicoba kembali saat online.";
+      errorMessage = "Trip saved locally on device and will sync when back online.";
     }
     return { trip: savedTrip, savedToCloud, errorMessage };
   }, [clearWatches, totalDistanceM, activeDurationSeconds, maxSpeedKmh,

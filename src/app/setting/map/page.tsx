@@ -43,7 +43,7 @@ export default function MapSettingsPage() {
           title="Map Settings"
         />
 
-        <section className="rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA] p-4 space-y-4">
+        <section className="rounded-2xl border border-[#E6EAEF] bg-white p-4 space-y-4 shadow-[0_2px_10px_rgba(28,28,30,0.03)]">
           <div className="flex items-center gap-2 text-sm font-semibold text-[#1C1C1E]">
             <Navigation className="h-4 w-4 text-[#37BD6B]" />
             <span>GPS & Navigation</span>
@@ -115,7 +115,7 @@ export default function MapSettingsPage() {
           </div>
         </section>
 
-        <section className="overflow-hidden rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA]">
+        <section className="overflow-hidden rounded-2xl border border-[#E6EAEF] bg-white shadow-[0_2px_10px_rgba(28,28,30,0.03)]">
           <Link
             href="/tracking/addresses?from=setting-map"
             className="flex items-center justify-between gap-3 p-4 transition-colors hover:bg-[#F3F5F7]"

@@ -214,7 +214,7 @@ export default function GlobalPage() {
                 ? "Search by username"
                 : "Cari berdasarkan username"
             }
-            className={`${isSearchPage ? `h-[42px] pl-[42px] pr-3 ${query ? "border-[#E0E5E9]" : "border-[#37BD6B]"}` : "h-[50px] pl-11 pr-9 border-[#E0E5E9]"} w-full rounded-3xl border bg-[#FAFAFA]/50 text-xs text-[#1C1C1E] placeholder-[#768190]/70 focus:border-[#37BD6B] focus:outline-none`}
+            className={`${isSearchPage ? `h-[42px] pl-[42px] pr-3 ${query ? "border-[#E6EAEF]" : "border-[#37BD6B]"}` : "h-[50px] pl-11 pr-9 border-[#E6EAEF]"} w-full rounded-3xl border bg-white text-xs text-[#1C1C1E] placeholder-[#768190]/70 shadow-[0_2px_8px_rgba(28,28,30,0.03)] focus:border-[#37BD6B] focus:outline-none`}
           />
           {query && !isSearchPage && (
             <button
@@ -238,7 +238,7 @@ export default function GlobalPage() {
 
         {/* Riders List */}
         {isSearchPage && !query.trim() ? null : authRequired && isSearchPage ? (
-          <section className="mt-3 rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA] p-5 text-center">
+          <section className="mt-3 rounded-2xl border border-[#E6EAEF] bg-white p-5 text-center shadow-[0_2px_10px_rgba(28,28,30,0.03)]">
             <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#E7EAEE] text-[#768190]">
               <Users className="h-5 w-5" />
             </div>
@@ -260,12 +260,12 @@ export default function GlobalPage() {
             {Array.from({ length: 5 }).map((_, i) => (
               <div
                 key={i}
-                className={`${isSearchPage ? "h-[70px] rounded-xl" : "h-20 rounded-2xl"} animate-pulse border border-[#E0E5E9] bg-[#FAFAFA]`}
+                className={`${isSearchPage ? "h-[70px] rounded-xl" : "h-20 rounded-2xl"} animate-pulse border border-[#E6EAEF] bg-white`}
               />
             ))}
           </div>
         ) : riders.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[#E0E5E9] bg-[#FAFAFA]/60 p-8 text-center">
+          <div className="rounded-2xl border border-dashed border-[#E6EAEF] bg-white p-8 text-center shadow-[0_2px_10px_rgba(28,28,30,0.03)]">
             <Users className="mx-auto h-7 w-7 text-[#768190]" />
             <p className="mt-2 text-sm font-medium text-[#1C1C1E]">
               {isEn ? "No riders found" : "Rider tidak ditemukan"}
@@ -288,7 +288,7 @@ export default function GlobalPage() {
               return (
                 <div
                   key={rider.id}
-                  className="flex items-center gap-3 rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] p-3 transition-colors hover:border-[#3A4250]"
+                  className="flex items-center gap-3 rounded-2xl border border-[#E6EAEF] bg-white p-3.5 shadow-[0_2px_10px_rgba(28,28,30,0.03)] transition-colors hover:border-[#37BD6B]/50"
                 >
                   <Link
                     href={`/global/${rider.id}?from=${isSearchPage ? "search" : "global"}`}

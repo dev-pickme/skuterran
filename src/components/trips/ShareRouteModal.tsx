@@ -423,8 +423,8 @@ export function ShareRouteModal({
   };
 
   return (
-    <div className="page-gutter fixed inset-0 z-[1300] flex items-center justify-center bg-black/80 py-4 backdrop-blur-sm">
-      <div className="w-full max-w-sm rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA] p-5 shadow-2xl space-y-4">
+    <div className="page-gutter fixed inset-0 z-[1300] flex items-center justify-center bg-black/40 py-4 backdrop-blur-[6px]">
+      <div className="w-full max-w-[354px] space-y-4 rounded-[22px] border border-[#E6EAEF] bg-[#FEFFFF] p-5 shadow-[0_20px_50px_rgba(28,28,30,0.16)]">
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
             <h3 className="truncate text-base font-bold text-[#1C1C1E]">

@@ -112,10 +112,10 @@ export default function PeringkatPage() {
           title={isEn ? "Leaderboard" : "Peringkat"}
         />
         <div>
-        <div className="grid grid-cols-2 rounded-xl bg-[#FAFAFA] p-1.5">
+        <div className="grid grid-cols-2 rounded-xl border border-[#E6EAEF] bg-white p-1.5 shadow-[0_2px_8px_rgba(28,28,30,0.03)]">
           {(["current", "previous"] as const).map(value => (
             <button key={value} type="button" onClick={() => setScope(value)} aria-pressed={scope === value}
-              className={`h-8 rounded-lg px-4 text-xs font-bold ${scope === value ? "bg-[#37BD6B] text-white" : "text-[#1C1C1E]/70"}`}>
+              className={`h-8 rounded-lg px-4 text-xs font-bold transition-colors ${scope === value ? "bg-[#37BD6B] text-white" : "text-[#768190] hover:text-[#1C1C1E]"}`}>
               {value === "current" ? (isEn ? "This Month" : "Bulan Ini") : (isEn ? "Last Month" : "Bulan Lalu")}
             </button>
           ))}
@@ -138,7 +138,7 @@ export default function PeringkatPage() {
                 const dist = formatDistance(item.total_distance_m, settings.distance_unit);
                 const isMe = item.user_id === currentUserId;
                 return (
-                  <div key={item.user_id} className="flex min-h-[72px] items-center gap-2.5 rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] px-3 py-2.5">
+                  <div key={item.user_id} className="flex min-h-[72px] items-center gap-2.5 rounded-2xl border border-[#E6EAEF] bg-white px-3 py-2.5 shadow-[0_2px_10px_rgba(28,28,30,0.03)]">
                     <span className="w-7 shrink-0 text-sm font-bold tabular-nums text-[#37BD6B]">#{item.rank}</span>
                     <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                       <div className="flex min-w-0 items-center gap-1.5">

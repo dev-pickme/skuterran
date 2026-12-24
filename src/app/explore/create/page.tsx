@@ -698,15 +698,15 @@ export default function ExploreCreatePage() {
               ))}
             </div>
 
-            {/* Bottom Floating POST | STORY Switcher Pill (1:1 Instagram) */}
-            <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+18px)] z-40 mx-auto flex w-full max-w-[402px] justify-end px-4">
-              <div className="pointer-events-auto inline-flex items-center gap-1 rounded-full bg-[#262626]/90 p-1 text-[11px] font-bold tracking-wider backdrop-blur-md shadow-xl">
-                <span className="rounded-full bg-white/12 px-3 py-1.5 text-white">
+            {/* Bottom Floating POST | STORY Switcher Pill (centered like Story screen) */}
+            <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+14px)] z-40 mx-auto flex w-full max-w-[402px] justify-center px-4">
+              <div className="pointer-events-auto inline-flex items-center gap-1 rounded-full bg-[#1C1C1E]/95 p-1 text-[11px] font-bold tracking-wider backdrop-blur-md shadow-xl">
+                <span className="rounded-full bg-white/12 px-3.5 py-1.5 text-white">
                   POST
                 </span>
                 <Link
                   href="/explore/story"
-                  className="rounded-full px-3 py-1.5 text-white/55 transition-colors hover:text-white"
+                  className="rounded-full px-3.5 py-1.5 text-white/55 transition-colors hover:text-white"
                 >
                   STORY
                 </Link>

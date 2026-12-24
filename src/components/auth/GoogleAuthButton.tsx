@@ -7,7 +7,7 @@ import { useToast } from "@/components/ui/Toast";
 import { safeNextPath } from "@/lib/safe-next-path";
 
 export function GoogleAuthButton({
-  label = "Masuk dengan Google",
+  label = "Continue with Google",
 }: {
   label?: string;
 }) {
@@ -17,7 +17,7 @@ export function GoogleAuthButton({
   const handleGoogleLogin = async () => {
     if (!isSupabaseConfigured()) {
       showToast(
-        "Supabase belum dikonfigurasi. Tidak dapat login dengan Google di mode lokal.",
+        "Supabase is not configured. Google sign-in is unavailable in local mode.",
         "info"
       );
       return;
@@ -38,7 +38,7 @@ export function GoogleAuthButton({
       }
     } catch (err) {
       showToast(
-        err instanceof Error ? err.message : "Gagal menghubungkan ke Google.",
+        err instanceof Error ? err.message : "Failed to connect to Google.",
         "error"
       );
       setLoading(false);
@@ -50,7 +50,7 @@ export function GoogleAuthButton({
       type="button"
       onClick={() => void handleGoogleLogin()}
       disabled={loading}
-      className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-[#E0E5E9] bg-[#F3F5F7] py-3 text-sm font-semibold text-[#1C1C1E] transition-colors hover:border-[#37BD6B]/60 hover:bg-[#E7EAEE] disabled:opacity-50"
+      className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-[#E6EAEF] bg-[#F3F5F7] py-3 text-sm font-semibold text-[#1C1C1E] transition-colors hover:border-[#37BD6B]/60 hover:bg-[#E7EAEE] disabled:opacity-50"
     >
       {loading ? (
         <Loader2 className="h-4 w-4 animate-spin" />

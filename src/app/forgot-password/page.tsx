@@ -15,7 +15,7 @@ export default function ForgotPasswordPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isSupabaseConfigured()) {
-      showToast("Supabase belum dikonfigurasi di .env.local.", "error");
+      showToast("Supabase is not configured in .env.local.", "error");
       return;
     }
     setLoading(true);
@@ -39,7 +39,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="page-gutter flex min-h-dvh flex-col items-center justify-center bg-[#F3F5F7] pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-[calc(env(safe-area-inset-bottom)+2.5rem)]">
-      <div className="w-full max-w-md space-y-6">
+      <div className="w-full max-w-[354px] space-y-6">
         <div>
           <Link
             href="/login"
@@ -50,7 +50,7 @@ export default function ForgotPasswordPage() {
           </Link>
         </div>
 
-        <div className="rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA] p-4 space-y-5">
+        <div className="space-y-5 rounded-2xl border border-[#E6EAEF] bg-white p-5 shadow-[0_6px_20px_rgba(28,28,30,0.05)]">
           <div>
             <h1 className="page-title text-[#1C1C1E]">Reset Password</h1>
             <p className="mt-1 text-sm text-[#768190]">

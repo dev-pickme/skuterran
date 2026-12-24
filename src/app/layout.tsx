@@ -62,8 +62,8 @@ export default function RootLayout({
       <body className="min-h-screen bg-[#F3F5F7] text-[#1C1C1E] antialiased selection:bg-[#37BD6B]/30 selection:text-[#37BD6B]">
         <div className="portrait-only-overlay" role="status" aria-live="polite">
           <span className="portrait-only-overlay__icon" aria-hidden="true">↻</span>
-          <p className="portrait-only-overlay__title">Gunakan mode portrait</p>
-          <p className="portrait-only-overlay__body">SKUTERRAN dirancang untuk tampilan mobile vertikal. Putar kembali perangkat Anda untuk melanjutkan.</p>
+          <p className="portrait-only-overlay__title">Use portrait mode</p>
+          <p className="portrait-only-overlay__body">SKUTERRAN is designed for vertical mobile view. Rotate your device back to continue.</p>
         </div>
         <ToastProvider>
           <SplashScreen />

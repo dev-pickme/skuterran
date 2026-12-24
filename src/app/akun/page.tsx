@@ -572,7 +572,7 @@ function AkunContent() {
                     className={`flex min-h-[100px] min-w-0 flex-col items-start gap-2 rounded-xl border p-3 ${
                       ach.unlocked
                         ? "border-[#37BD6B] bg-[#E8F5ED]"
-                        : "border-[#E0E5E9] bg-[#FAFAFA] opacity-60"
+                        : "border-[#E6EAEF] bg-white opacity-60 shadow-[0_2px_10px_rgba(28,28,30,0.03)]"
                     }`}
                   >
                     <img
@@ -614,7 +614,7 @@ function AkunContent() {
               </div>
 
               {activeScooter ? (
-                <div className="rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] p-3.5">
+                <div className="rounded-2xl border border-[#E6EAEF] bg-white p-4 shadow-[0_2px_10px_rgba(28,28,30,0.03)]">
                   {activeScooter.imageUrl && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -645,7 +645,7 @@ function AkunContent() {
                   </div>
 
                   <div className="mt-4 grid grid-cols-2 gap-2.5">
-                    <div className="rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] p-3">
+                    <div className="rounded-xl border border-[#E6EAEF] bg-[#F3F5F7] p-3">
                       <p className="flex items-center gap-1 text-xs text-[#768190]">
                         <img
                           src="/figma/stat-avg.svg"
@@ -659,7 +659,7 @@ function AkunContent() {
                         {activeScooter.maxSpeedKmh} km/h
                       </p>
                     </div>
-                    <div className="rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] p-3">
+                    <div className="rounded-xl border border-[#E6EAEF] bg-[#F3F5F7] p-3">
                       <p className="flex items-center gap-1 text-xs text-[#768190]">
                         <img
                           src="/figma/scooter-range.svg"
@@ -673,7 +673,7 @@ function AkunContent() {
                         {activeScooter.rangeKm} km
                       </p>
                     </div>
-                    <div className="rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] p-3">
+                    <div className="rounded-xl border border-[#E6EAEF] bg-[#F3F5F7] p-3">
                       <p className="flex items-center gap-1 text-xs text-[#768190]">
                         <img
                           src="/figma/scooter-weight.svg"
@@ -687,7 +687,7 @@ function AkunContent() {
                         {activeScooter.weightKg} kg
                       </p>
                     </div>
-                    <div className="rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] p-3">
+                    <div className="rounded-xl border border-[#E6EAEF] bg-[#F3F5F7] p-3">
                       <p className="flex items-center gap-1 text-xs text-[#768190]">
                         <img
                           src="/figma/scooter-motor.svg"
@@ -701,7 +701,7 @@ function AkunContent() {
                         {activeScooter.motorPower}
                       </p>
                     </div>
-                    <div className="rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] p-3">
+                    <div className="rounded-xl border border-[#E6EAEF] bg-[#F3F5F7] p-3">
                       <p className="flex items-center gap-1 text-xs text-[#768190]">
                         <img
                           src="/figma/scooter-battery.svg"
@@ -720,7 +720,7 @@ function AkunContent() {
               ) : (
                 <Link
                   href="/akun/skuter"
-                  className="flex w-full items-center justify-between gap-3 rounded-xl border border-dashed border-[#E0E5E9] bg-[#FAFAFA] p-3.5 text-left transition-colors hover:border-[#37BD6B]"
+                  className="flex w-full items-center justify-between gap-3 rounded-2xl border border-dashed border-[#E6EAEF] bg-white p-4 text-left shadow-[0_2px_10px_rgba(28,28,30,0.03)] transition-colors hover:border-[#37BD6B]"
                 >
                   <div className="flex items-center gap-3">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E7EAEE] text-[#37BD6B]">

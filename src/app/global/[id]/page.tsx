@@ -462,9 +462,9 @@ export default function FriendProfilePage() {
             <section className="space-y-3">
               <h2 className="section-title text-[#768190]">Activity</h2>
               {detailsLoading ? (
-                <div className="h-20 animate-pulse rounded-xl border border-[#E0E5E9] bg-[#FAFAFA]" />
+                <div className="h-20 animate-pulse rounded-2xl border border-[#E6EAEF] bg-white" />
               ) : trips.length === 0 ? (
-                <div className="rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] p-3 text-xs text-[#1C1C1E]/70">
+                <div className="rounded-2xl border border-[#E6EAEF] bg-white p-3.5 text-xs text-[#768190] shadow-[0_2px_10px_rgba(28,28,30,0.03)]">
                   No completed trips yet.
                 </div>
               ) : (
@@ -491,7 +491,7 @@ export default function FriendProfilePage() {
                     return (
                       <article
                         key={trip.id}
-                        className="rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] p-3.5"
+                        className="rounded-2xl border border-[#E6EAEF] bg-white p-3.5 shadow-[0_2px_10px_rgba(28,28,30,0.03)]"
                       >
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0 space-y-2">

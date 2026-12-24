@@ -61,8 +61,10 @@ export function TripActivityCard({
     }
   };
 
+  const revealProgress = Math.min(1, Math.max(0, -translateX / 24));
+
   return (
-    <div className="relative overflow-hidden rounded-xl">
+    <div className="relative overflow-hidden rounded-2xl">
       {swipeEnabled && onDelete && (
         <button
           type="button"
@@ -73,7 +75,10 @@ export function TripActivityCard({
             onDelete();
           }}
           aria-label={deleteLabel ?? "Delete trip"}
-          className="absolute inset-y-0 right-0 flex w-[72px] items-center justify-center bg-[#D94343] text-white transition-colors hover:bg-[#c53838]"
+          style={{ opacity: revealProgress }}
+          className={`absolute inset-y-0 right-0 flex w-[72px] items-center justify-center bg-[#F06464] text-white transition-colors hover:bg-[#E05353] ${
+            revealProgress === 0 ? "pointer-events-none" : ""
+          }`}
         >
           <Trash2 className="h-5 w-5" />
         </button>
@@ -122,7 +127,7 @@ export function TripActivityCard({
         onDragStart={(event) => {
           if (swipeEnabled) event.preventDefault();
         }}
-        className={`relative z-10 flex items-center gap-3 rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] p-3 touch-pan-y ${
+        className={`relative z-10 flex items-center gap-3 rounded-2xl border border-[#E6EAEF] bg-white p-3.5 shadow-[0_2px_10px_rgba(28,28,30,0.03)] touch-pan-y ${
           swipeEnabled ? "select-none" : ""
         } ${
           dragOffset !== null ? "transition-none" : "transition-transform duration-200 ease-out"
@@ -154,7 +159,7 @@ export function TripActivityCard({
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <p className="text-xs leading-4 text-[#1C1C1E]/70">{title}</p>
             {isDraft && (
-              <span className="rounded-full border border-amber-400/50 bg-amber-400/10 px-2 py-0.5 text-xs font-semibold text-amber-300">
+              <span className="rounded-full border border-amber-500/35 bg-amber-500/10 px-2 py-0.5 text-xs font-semibold text-amber-700">
                 Draft
               </span>
             )}

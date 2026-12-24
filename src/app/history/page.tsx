@@ -62,7 +62,7 @@ export default function HistoryPage() {
         )}
 
         <section>
-          <div className="grid w-full grid-cols-2 rounded-xl bg-[#FAFAFA] p-1.5">
+          <div className="grid w-full grid-cols-2 rounded-xl border border-[#E6EAEF] bg-white p-1.5 shadow-[0_2px_8px_rgba(28,28,30,0.03)]">
             {(["history", "ongoing"] as const).map((value) => (
               <button
                 key={value}
@@ -91,7 +91,7 @@ export default function HistoryPage() {
               ))}
             </div>
           ) : paginatedHistory.length === 0 ? (
-            <div className="rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA] p-6 text-center text-sm text-[#768190]">
+            <div className="rounded-2xl border border-[#E6EAEF] bg-white p-6 text-center text-sm text-[#768190] shadow-[0_2px_10px_rgba(28,28,30,0.03)]">
               {isEn
                 ? "No trips yet."
                 : "Belum ada perjalanan."}

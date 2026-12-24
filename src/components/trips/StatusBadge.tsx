@@ -20,10 +20,10 @@ export function getTodayLocalStr(): string {
 
 export function StatusBadge({ status }: { status: Trip["status"] }) {
   const styles: Record<Trip["status"], string> = {
-    completed: "bg-[#37BD6B]/20 text-[#37BD6B] border-[#37BD6B]",
-    paused: "bg-amber-400/15 text-amber-300 border-amber-400/30",
-    interrupted: "bg-[#F06464]/15 text-[#F06464] border-[#F06464]/30",
-    active: "bg-sky-400/15 text-sky-300 border-sky-400/30",
+    completed: "bg-[#37BD6B]/15 text-[#248A4D] border-[#37BD6B]/35",
+    paused: "bg-amber-500/10 text-amber-700 border-amber-500/35",
+    interrupted: "bg-[#F06464]/15 text-[#C43C3C] border-[#F06464]/35",
+    active: "bg-sky-500/10 text-sky-700 border-sky-500/35",
   };
   const labels: Record<Trip["status"], string> = {
     completed: "Completed",

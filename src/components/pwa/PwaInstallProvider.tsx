@@ -184,8 +184,8 @@ export function PwaInstallProvider({
 
       {/* iOS Add to Home Screen Instructions Modal */}
       {showIosModal && (
-        <div className="page-gutter fixed inset-0 z-[1200] flex items-center justify-center bg-black/80 py-4">
-          <div className="w-full max-w-sm rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA] p-5 space-y-4">
+        <div className="page-gutter fixed inset-0 z-[1200] flex items-center justify-center bg-black/40 py-4 backdrop-blur-[6px]">
+          <div className="w-full max-w-[354px] space-y-4 rounded-[22px] border border-[#E6EAEF] bg-[#FEFFFF] p-5 shadow-[0_20px_50px_rgba(28,28,30,0.16)]">
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-[#1C1C1E]">
                 Install di iOS (Safari)

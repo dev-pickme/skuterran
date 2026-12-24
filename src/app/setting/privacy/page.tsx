@@ -58,7 +58,7 @@ export default function PrivacyLocationSettingsPage() {
           title="Privacy & Location"
         />
 
-        <section className="rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA] p-4 space-y-3.5">
+        <section className="rounded-2xl border border-[#E6EAEF] bg-white p-4 space-y-3.5 shadow-[0_2px_10px_rgba(28,28,30,0.03)]">
           <div className="flex items-center gap-2 text-sm font-semibold text-[#1C1C1E]">
             <Shield className="h-4 w-4 text-[#37BD6B]" />
             <span>Privacy & Location Data</span>
