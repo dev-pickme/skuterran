@@ -380,7 +380,7 @@ function AkunContent() {
                 <p className="text-xs text-[#768190]">Posts</p>
               </button>
               <Link
-                href={userId ? `/global/${userId}` : "/global"}
+                href={userId ? `/global/${userId}?from=account` : "/explore"}
                 className="py-1 transition-colors hover:text-[#37BD6B]"
               >
                 <p className="text-base font-bold tabular-nums text-[#1C1C1E]">
@@ -389,7 +389,7 @@ function AkunContent() {
                 <p className="text-xs text-[#768190]">Followers</p>
               </Link>
               <Link
-                href={userId ? `/global/${userId}` : "/global"}
+                href={userId ? `/global/${userId}?from=account` : "/explore"}
                 className="py-1 transition-colors hover:text-[#37BD6B]"
               >
                 <p className="text-base font-bold tabular-nums text-[#1C1C1E]">

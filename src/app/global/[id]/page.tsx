@@ -64,7 +64,17 @@ interface RiderPost {
 export default function FriendProfilePage() {
   const params = useParams<{ id: string }>();
   const searchParams = useSearchParams();
-  const backHref = searchParams.get("from") === "search" ? "/search" : "/global";
+  const from = searchParams.get("from");
+  const backHref =
+    from === "search"
+      ? "/search"
+      : from === "notifications"
+      ? "/explore/notifications"
+      : from === "account"
+      ? "/akun"
+      : from === "global"
+      ? "/global"
+      : "/explore";
   const { settings } = useUserSettings();
   const { showToast } = useToast();
   const { isUserOnline } = useUserPresence();

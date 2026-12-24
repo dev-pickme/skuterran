@@ -90,10 +90,16 @@ export default function ExploreNotificationsPage() {
                 item.activity_type === "post_comment" ||
                 item.activity_type === "post_reply" ||
                 item.activity_type === "story_comment";
+              const isStory =
+                item.activity_type === "story_like" ||
+                item.activity_type === "story_comment";
+              const targetHref = isStory
+                ? `/explore?story=${item.target_id}`
+                : `/explore?post=${item.target_id}${isComment ? "&comments=1" : ""}`;
               return (
                 <Link
                   key={item.activity_id}
-                  href={`/global/${item.actor_id}`}
+                  href={targetHref}
                   className="flex items-center gap-3 rounded-2xl border border-[#E0E5E9] bg-[#FAFAFA] p-3 transition-colors hover:border-[#37BD6B]"
                 >
                   <div className="relative shrink-0">

@@ -291,7 +291,7 @@ export default function GlobalPage() {
                   className="flex items-center gap-3 rounded-xl border border-[#E0E5E9] bg-[#FAFAFA] p-3 transition-colors hover:border-[#3A4250]"
                 >
                   <Link
-                    href={`/global/${rider.id}${isSearchPage ? "?from=search" : ""}`}
+                    href={`/global/${rider.id}?from=${isSearchPage ? "search" : "global"}`}
                     className="flex flex-1 min-w-0 items-center gap-3"
                   >
                     {rider.avatar_url ? (

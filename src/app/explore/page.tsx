@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -85,6 +85,7 @@ export default function ExplorePage() {
     () => new Set()
   );
   const [storyViewerIndex, setStoryViewerIndex] = useState<number | null>(null);
+  const handledDeepLinkRef = useRef(false);
 
   const loadExplore = useCallback(async () => {
     if (!isSupabaseConfigured()) {
@@ -233,6 +234,39 @@ export default function ExplorePage() {
   useEffect(() => {
     void loadExplore();
   }, [loadExplore]);
+
+  // Focus post/comments or story once when opened from notifications or saved posts
+  useEffect(() => {
+    if (loading || handledDeepLinkRef.current || typeof window === "undefined") return;
+    handledDeepLinkRef.current = true;
+    const params = new URLSearchParams(window.location.search);
+    const postParam =
+      params.get("post") ||
+      (window.location.hash.startsWith("#post-")
+        ? window.location.hash.slice("#post-".length)
+        : null);
+    const wantsComments = params.get("comments") === "1";
+    const storyParam = params.get("story");
+
+    if (postParam) {
+      const targetPost = posts.find((p) => p.id === postParam);
+      if (targetPost) {
+        setTimeout(() => {
+          document
+            .getElementById(`post-${postParam}`)
+            ?.scrollIntoView({ behavior: "smooth", block: "center" });
+        }, 60);
+        if (wantsComments) {
+          setCommentPostId(postParam);
+        }
+      }
+    } else if (storyParam) {
+      const sIdx = stories.findIndex((s) => s.id === storyParam);
+      if (sIdx >= 0) {
+        setStoryViewerIndex(sIdx);
+      }
+    }
+  }, [loading, posts, stories]);
 
   const handleToggleLike = async (post: ExplorePostItem) => {
     if (!currentUserId) return;
@@ -668,7 +702,7 @@ export default function ExplorePage() {
                   {/* Post Header */}
                   <div className="relative flex items-center justify-between gap-3 px-3.5 py-2.5">
                     <Link
-                      href={`/global/${post.user_id}`}
+                      href={`/global/${post.user_id}?from=explore`}
                       className="flex min-w-0 items-center gap-2.5"
                     >
                       {post.avatar_url ? (
