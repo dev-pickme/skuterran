@@ -52,6 +52,15 @@ CREATE TABLE IF NOT EXISTS public.explore_posts (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+ALTER TABLE public.explore_posts
+  ADD COLUMN IF NOT EXISTS username TEXT NOT NULL DEFAULT 'Rider',
+  ADD COLUMN IF NOT EXISTS avatar_url TEXT,
+  ADD COLUMN IF NOT EXISTS image_url TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS caption TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS location_name TEXT,
+  ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
+
 CREATE INDEX IF NOT EXISTS idx_explore_posts_created
   ON public.explore_posts (created_at DESC);
 
@@ -121,6 +130,12 @@ CREATE TABLE IF NOT EXISTS public.explore_post_comments (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+ALTER TABLE public.explore_post_comments
+  ADD COLUMN IF NOT EXISTS username TEXT NOT NULL DEFAULT 'Rider',
+  ADD COLUMN IF NOT EXISTS avatar_url TEXT,
+  ADD COLUMN IF NOT EXISTS body TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
+
 CREATE INDEX IF NOT EXISTS idx_explore_post_comments_post
   ON public.explore_post_comments (post_id, created_at DESC);
 
@@ -182,6 +197,14 @@ CREATE TABLE IF NOT EXISTS public.explore_stories (
   expires_at TIMESTAMPTZ NOT NULL DEFAULT (NOW() + INTERVAL '24 hours')
 );
 
+ALTER TABLE public.explore_stories
+  ADD COLUMN IF NOT EXISTS username TEXT NOT NULL DEFAULT 'Rider',
+  ADD COLUMN IF NOT EXISTS avatar_url TEXT,
+  ADD COLUMN IF NOT EXISTS image_url TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS caption TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ NOT NULL DEFAULT (NOW() + INTERVAL '24 hours');
+
 CREATE INDEX IF NOT EXISTS idx_explore_stories_expires
   ON public.explore_stories (expires_at DESC, created_at DESC);
 
@@ -241,6 +264,12 @@ CREATE TABLE IF NOT EXISTS public.explore_story_comments (
   body TEXT NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE public.explore_story_comments
+  ADD COLUMN IF NOT EXISTS username TEXT NOT NULL DEFAULT 'Rider',
+  ADD COLUMN IF NOT EXISTS avatar_url TEXT,
+  ADD COLUMN IF NOT EXISTS body TEXT NOT NULL DEFAULT '',
+  ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
 
 CREATE INDEX IF NOT EXISTS idx_explore_story_comments_story
   ON public.explore_story_comments (story_id, created_at ASC);
